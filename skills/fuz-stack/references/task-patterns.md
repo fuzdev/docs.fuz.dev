@@ -1,5 +1,5 @@
 ---
-description: Gro tasks — .task.ts modules, Args schemas, invoke_task, names vs paths, errors
+description: Gro tasks — .task.ts modules, Args schemas, invoke_task, names vs paths, errors, the config and genfiles on gro's host modules
 ---
 
 # Task Patterns
@@ -167,3 +167,47 @@ depth. The first word after each `--` names the tool:
 
 The CLI exits `1`, or the `exit_code` of a `TaskError` thrown by the task it
 invoked (`new TaskError(message, {exit_code})`, 1 to 255).
+
+## The config and genfiles
+
+`gro.config.ts` loads for every command, the bare listing included, and a
+genfile runs under `gro gen` and `gro check`. On gro's binary both run inside
+the run's box, where a `node:` import fails to load, so the whole command
+fails. Reach the filesystem and environment through gro's host modules, which
+behave the same on the Node gro:
+
+- **Files**: `import { fs } from '@fuzdev/gro/fs.ts'`. Paths in the project go
+  through `fs.project`: `mkdir(path, {recursive: true})`, `copy`,
+  `remove(path, {recursive: true, missing_ok: true})`, `read`,
+  `read_text_if_exists`, `write`, and `read_text_sync` in a genfile that reads
+  synchronously. Build paths with template strings, not `join`.
+- **A sibling checkout** (`../fuz`) is outside the project: test for it with
+  `fs.real_path`, which follows a symlink anywhere, and treat `not_found` as
+  absent:
+
+  ```typescript
+  import { is_fs_error } from '@fuzdev/gro/fs_error.ts';
+
+  const sibling_exists = async (name: string): Promise<boolean> => {
+  	try {
+  		await fs.real_path(`${fs.project.path}/../${name}`);
+  		return true;
+  	} catch (error) {
+  		if (is_fs_error(error, 'not_found')) return false;
+  		throw error;
+  	}
+  };
+  ```
+
+- **Environment**: `env.get(name)` from `@fuzdev/gro/env.ts`, not
+  `process.env`.
+- **Read outside the project only inside a plugin hook**, never in code that
+  runs at load time: the config's top level and `build_cache_config` run on
+  every command, and the box refuses a read it wasn't granted even when the
+  code catches the error.
+- **Hashes**: `@fuzdev/gro/blake3.ts` for a new digest; `crypto.subtle` in a
+  plugin hook for a format a consumer fixes (SHA-512 sums).
+- **Float output a check compares**: the binary's `Math.tan`, `log`, `exp`
+  and the like are correctly rounded and Node's can differ in the last bit,
+  so a genfile shouldn't round a computed value near a boundary
+  (`Math.ceil(span * (1000 / span))` can give 1001): emit the exact value.

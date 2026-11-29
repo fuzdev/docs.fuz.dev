@@ -250,7 +250,7 @@ gro sync        # svelte-kit sync + package.json exports; run when check says th
 - ./references/mdz.md — writing mdz content or wiring its renderer
 - ./references/documentation-system.md — setting up or changing a docs site:
   the pipeline, tomes, the library context
-- ./references/task-patterns.md — writing or invoking a gro task
+- ./references/task-patterns.md — writing or invoking a gro task; the config and genfiles on gro's host modules
 - ./references/code-generation.md — writing a `.gen.*` file
 - ./references/npm-dependencies.md — before adding a package, or choosing
   between peer, dependency, and dev

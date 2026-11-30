@@ -201,10 +201,12 @@ behave the same on the Node gro:
 
 - **Environment**: `env.get(name)` from `@fuzdev/gro/env.ts`, not
   `process.env`.
-- **Read outside the project only inside a plugin hook**, never in code that
-  runs at load time: the config's top level and `build_cache_config` run on
+- **Read outside the project only inside a plugin hook or a
+  `build_cache_config` function**, never in code that runs at load time: the
+  config's top level (an object-form `build_cache_config` included) runs on
   every command, and the box refuses a read it wasn't granted even when the
-  code catches the error.
+  code catches the error. A `build_cache_config` function runs only when a
+  build checks its cache.
 - **Hashes**: `@fuzdev/gro/blake3.ts` for a new digest; `crypto.subtle` in a
   plugin hook for a format a consumer fixes (SHA-512 sums).
 - **Float output a check compares**: the binary's `Math.tan`, `log`, `exp`

@@ -144,6 +144,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz',
 		sections: {
 			used_by: 'What uses it',
+			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			commands: 'Its check script and CI',
 			holds: 'Holds that name it',

@@ -1,6 +1,6 @@
 {
-	"checked": "2026-11-21",
-	"commit": "aeb7b648062a0d542506ffe151c3a628d6e32cdf",
+	"checked": "2026-11-30",
+	"commit": "545135f91dfcc62a1a9984a3f9da12d34406ec02",
 	"layers": [
 		"apps and sites",
 		"fullstack",
@@ -74,7 +74,7 @@
 				"svelte",
 				"rust"
 			],
-			"site": null
+			"site": "https://cord.fuz.dev/"
 		},
 		{
 			"name": "zzz",

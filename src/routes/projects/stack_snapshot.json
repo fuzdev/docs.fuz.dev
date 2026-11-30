@@ -1,10 +1,10 @@
 {
-	"checked": "2026-11-21",
+	"checked": "2026-11-30",
 	"repos": [
 		{
 			"repo": "fuz_template",
 			"project": "fuz_template",
-			"commit": "57237c3234b890e5285d983418a6fd390180d35e",
+			"commit": "66289c56d81572a84220e60edd38c088e4720a16",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -13,7 +13,7 @@
 				{
 					"line": 16,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check (run before committing)",
+					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -67,7 +67,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						},
@@ -104,16 +104,16 @@
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "1dd54a805ed32413c393a89e88241a47e42988ca",
+			"commit": "ad5fe9e6d2f8132abd11d9e90526e3673c95ce43",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 397,
+					"line": 422,
 					"command": "gro check",
-					"comment": "typecheck, test, gen --check, lint, format check",
+					"comment": "typecheck, test, gen --check, format check",
 					"before_committing": false
 				}
 			],
@@ -197,7 +197,57 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
+								}
+							]
+						},
+						{
+							"id": "rust",
+							"runs_on": "ubuntu-latest",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Rust",
+									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain\ncargo --version"
+								},
+								{
+									"uses": "Swatinem/rust-cache",
+									"pin": "commit"
+								},
+								{
+									"name": "Format",
+									"run": "cargo fmt -p cord_server -p testing_cord_server -p xtask --check"
+								},
+								{
+									"name": "Clippy",
+									"run": "cargo clippy --locked --workspace --all-targets -- -D warnings"
+								},
+								{
+									"name": "Test",
+									"run": "cargo test --locked --workspace"
+								},
+								{
+									"name": "Test (Postgres)",
+									"run": "cargo test --locked -p cord_server -- --include-ignored"
+								},
+								{
+									"name": "Release dep-graph audit",
+									"run": "cargo xtask check-release"
+								},
+								{
+									"name": "Rustdoc",
+									"run": "cargo doc --locked --workspace --no-deps"
 								}
 							]
 						}
@@ -208,7 +258,7 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "9fcc74c0119227ab8ea4fadc9db8c8860a4dc43e",
+			"commit": "f14980ce684725d438100247d13e35df0a0309eb",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -361,6 +411,30 @@
 									"pin": "commit"
 								},
 								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Rust",
+									"run": "rustup toolchain install --no-self-update\ncargo --version"
+								},
+								{
+									"name": "Install Zig",
+									"run": "curl --fail --silent --show-error --location --output zig.tar.xz \\\n  \"https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz\"\necho \"${ZIG_SHA256}  zig.tar.xz\" | sha256sum --check\nmkdir zig\ntar -xJf zig.tar.xz -C zig --strip-components=1\necho \"$PWD/zig\" >> \"$GITHUB_PATH\""
+								},
+								{
+									"name": "Build the terminal emulator module",
+									"run": "cargo run --locked --package xtask -- ghostty-vt"
+								},
+								{
 									"name": "Use Node.js ${{ matrix.node-version }}",
 									"uses": "actions/setup-node",
 									"pin": "commit"
@@ -378,7 +452,57 @@
 									"run": "npx svelte-kit sync"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
+								}
+							]
+						},
+						{
+							"id": "rust",
+							"runs_on": "ubuntu-latest",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Rust",
+									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain\ncargo --version"
+								},
+								{
+									"uses": "Swatinem/rust-cache",
+									"pin": "commit"
+								},
+								{
+									"name": "Format",
+									"run": "cargo fmt -p zzz -p zzz_server -p testing_zzz_server -p xtask --check"
+								},
+								{
+									"name": "Clippy",
+									"run": "cargo clippy --locked --workspace --all-targets -- -D warnings"
+								},
+								{
+									"name": "Test",
+									"run": "cargo test --locked --workspace"
+								},
+								{
+									"name": "Release dep-graph audit",
+									"run": "cargo xtask check-release"
+								},
+								{
+									"name": "Rustdoc",
+									"run": "cargo doc --locked --workspace --no-deps --document-private-items"
 								}
 							]
 						}
@@ -389,7 +513,7 @@
 		{
 			"repo": "zervo",
 			"project": "zervo",
-			"commit": "353cc873f04f0364a17b1e2b00639d384586c50c",
+			"commit": "e4153594df4f10255f6c9384ac2bb80d4773effb",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -472,7 +596,7 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "a75a99c6f269569c9a524a83a201773679e61dcb",
+			"commit": "cf85aaaf322df5d828cb58e1a345b17199c7120e",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -614,6 +738,10 @@
 									"pin": "commit"
 								},
 								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
 									"name": "Install Rust",
 									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain\ncargo --version"
 								},
@@ -635,7 +763,7 @@
 								},
 								{
 									"name": "Test (Postgres)",
-									"run": "cargo test --locked -p fuz_forge_server -- --ignored --test-threads=1"
+									"run": "cargo test --locked -p fuz_forge_server -- --include-ignored"
 								},
 								{
 									"name": "Release dep-graph audit",
@@ -665,7 +793,7 @@
 								},
 								{
 									"name": "gro check",
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -676,7 +804,7 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "db3ebc904725ca89a9398a6762d7cc41cb42408e",
+			"commit": "fcfbf0adfa3ce302e0af49f997326a9a1ae8a528",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -772,7 +900,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						},
@@ -866,7 +994,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "d7b81db78f3fd99c34d63397c4a080fc7db83932",
+			"commit": "d1539c8a2edcc6dae36d446026824d9fa91ebb29",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -1134,6 +1262,10 @@
 									"pin": "commit"
 								},
 								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
 									"name": "Install Rust",
 									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain\ncargo --version"
 								},
@@ -1171,6 +1303,10 @@
 							"id": "fuzi-gate",
 							"runs_on": "ubuntu-latest",
 							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
 								{
 									"uses": "actions/checkout",
 									"pin": "commit"
@@ -1220,6 +1356,10 @@
 									"pin": "commit"
 								},
 								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
 									"name": "Install Rust",
 									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain"
 								},
@@ -1228,12 +1368,8 @@
 									"pin": "commit"
 								},
 								{
-									"name": "Create test databases",
-									"run": "psql postgres://fuz_test:fuz_test@localhost:5432/fuz_test \\\n  -c 'CREATE DATABASE fuz_db_test;' \\\n  -c 'CREATE DATABASE fuz_auth_test;' \\\n  -c 'CREATE DATABASE fuz_cell_test;' \\\n  -c 'CREATE DATABASE fuz_fact_test;' \\\n  -c 'CREATE DATABASE fuz_fact_serving_test;' \\\n  -c 'CREATE DATABASE fuz_actions_test;' \\\n  -c 'CREATE DATABASE fuz_db_admin_test;' \\\n  -c 'CREATE DATABASE fuz_realtime_test;' \\\n  -c 'CREATE DATABASE fuz_cell_actions_test;'"
-								},
-								{
-									"name": "DB integration tests",
-									"run": "cargo test --locked -p fuz_db -p fuz_http -p fuz_auth -p fuz_cell -p fuz_fact -p fuz_fact_serving -p fuz_actions -p fuz_db_admin -p fuz_realtime -p fuz_cell_actions -- --ignored --test-threads=1"
+									"name": "DB tests on PostgreSQL",
+									"run": "cargo test --locked -p fuz_db -p fuz_http -p fuz_auth -p fuz_cell -p fuz_fact -p fuz_fact_serving -p fuz_actions -p fuz_db_admin -p fuz_realtime -p fuz_cell_actions -p fuz_testing -- --include-ignored"
 								}
 							]
 						}
@@ -1257,6 +1393,10 @@
 							"id": "cross-contract",
 							"runs_on": "ubuntu-latest",
 							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
 								{
 									"uses": "actions/checkout",
 									"pin": "commit"
@@ -1311,7 +1451,7 @@
 		{
 			"repo": "fuz_css",
 			"project": "fuz_css",
-			"commit": "2c6bbb3d6037bf32e371a7cec5b4af7d61f48029",
+			"commit": "7d067fe6f5b345b1efe6cfdf4b626bd119e79dd1",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1320,7 +1460,7 @@
 				{
 					"line": 18,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check (run before committing)",
+					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -1394,7 +1534,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -1405,7 +1545,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "08fbf2802480a9546b355be159018768d0f3d7ab",
+			"commit": "bd0e6e2d7030063c4dfaaddc7bf7398aec814c2d",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1414,7 +1554,7 @@
 				{
 					"line": 13,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check (run before committing)",
+					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -1473,7 +1613,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -1484,7 +1624,7 @@
 		{
 			"repo": "fuz_code",
 			"project": "fuz_code",
-			"commit": "23284bdc66f32dd15cb2c620ebf68d5cf4ea6596",
+			"commit": "ca9756bde0dc597f8c5490743a672f75fca4e5cc",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1493,7 +1633,7 @@
 				{
 					"line": 16,
 					"command": "gro check",
-					"comment": "typecheck, test, gen check, format check, lint (run before committing)",
+					"comment": "typecheck, test, gen check, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -1557,7 +1697,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -1568,7 +1708,7 @@
 		{
 			"repo": "mdz",
 			"project": "mdz",
-			"commit": "c4bb18fe5b2eaf2e023cb8c9d586d278f34d3394",
+			"commit": "7ad94a4a3594178e9cceaeee1f949bcc2c3ba908",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1577,7 +1717,7 @@
 				{
 					"line": 25,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check",
+					"comment": "typecheck, test, format check",
 					"before_committing": false
 				}
 			],
@@ -1651,7 +1791,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -1662,7 +1802,7 @@
 		{
 			"repo": "fuz_blog",
 			"project": "fuz_blog",
-			"commit": "ef104dc09b97224407dbb53db5a69dee1b8cb455",
+			"commit": "1bf5fc5093802d7d69b68902e59d1e4980234a98",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1671,7 +1811,7 @@
 				{
 					"line": 13,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check (run before committing)",
+					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -1725,7 +1865,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -1736,7 +1876,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "9bf72e22ca92438436c507e9f2602cf36c4c0980",
+			"commit": "b3ad2f469f29ad645e8110ae712c91b5942d6402",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -1890,7 +2030,7 @@
 									"run": "npm run bootstrap"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								},
 								{
 									"name": "Install Rust",
@@ -1923,8 +2063,24 @@
 									"pin": "commit"
 								},
 								{
+									"name": "Use Node.js 24.14",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"run": "npm ci"
+								},
+								{
+									"name": "Check the run's box with user namespaces restricted",
+									"run": "test \"$(sysctl -n kernel.apparmor_restrict_unprivileged_userns)\" = 1\ncargo xtask fetch-v8\ncargo test --locked --workspace --test run_box"
+								},
+								{
 									"name": "Check",
 									"run": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0\ncargo xtask check-rust"
+								},
+								{
+									"name": "Check the boxed verb with user namespaces restricted",
+									"run": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1\nfgro=target/gro_snapshot/debug/fgro\nGRO_SNAPSHOT_DIR=\"$PWD/target/gro_snapshot/debug\" \\\nGRO_COMMIT=\"$(\"$fgro\" --version | sed -n 's/.*(commit \\([^,]*\\),.*/\\1/p')\" \\\nGRO_VERSION=\"$(\"$fgro\" --version | cut -d' ' -f2)\" \\\n  cargo test --locked -p gro_cli --features snapshot --test verb_box --test run_boxed"
 								}
 							]
 						},
@@ -1958,7 +2114,7 @@
 						{
 							"event": "push",
 							"tags": [
-								"fgro-v*"
+								"v*"
 							]
 						},
 						{
@@ -1966,6 +2122,24 @@
 						}
 					],
 					"jobs": [
+						{
+							"id": "gate",
+							"runs_on": "ubuntu-24.04",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Check the tag and write the Release notes",
+									"run": "version=$(jq -r '.version | strings' package.json)\nif [ -z \"$version\" ]; then\n  echo \"::error::no string version in package.json\"\n  exit 1\nfi\necho \"version=$version\" >> \"$GITHUB_OUTPUT\"\nif [ \"$GITHUB_EVENT_NAME\" != push ]; then\n  echo \"::notice::a $GITHUB_EVENT_NAME run on $GITHUB_REF has no tag: the tag check is skipped, not passed (package version $version)\"\nelif [ \"$GITHUB_REF_NAME\" != \"v$version\" ]; then\n  echo \"::error::the tag '$GITHUB_REF_NAME' isn't 'v' + package.json's version '$version'\"\n  exit 1\nfi\nmkdir -p \"$RUNNER_TEMP/notes\"\nnotes=\"$RUNNER_TEMP/notes/release_notes.md\"\nawk -v heading=\"## $version\" '\n  $0 == heading { found = 1; next }\n  found && /^## / { exit }\n  found { print }\n' CHANGELOG.md | sed -e '/./,$!d' > \"$notes\"\nif ! grep -q '[^[:space:]]' \"$notes\"; then\n  echo \"::error::CHANGELOG.md has no '## $version' section, or it's empty: every version releases a binary, with that section as its notes\"\n  exit 1\nfi\n{\n  echo\n  echo \"Linux x86_64 only, built on Ubuntu 24.04, so it needs glibc 2.39 or later (not Debian 12 or Ubuntu 22.04), and Linux 6.12 or later for its kernel box.\"\n  echo \"To verify and install it, see [install](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/src/docs/runtime.md#install).\"\n} >> \"$notes\"\ncat \"$notes\""
+								},
+								{
+									"uses": "actions/upload-artifact",
+									"pin": "commit"
+								}
+							]
+						},
 						{
 							"id": "build",
 							"runs_on": "ubuntu-24.04",
@@ -1983,8 +2157,13 @@
 									"run": "if [ -e \"$BUILD_ROOT\" ]; then\n  echo \"::error::$BUILD_ROOT already exists on this runner\"\n  exit 1\nfi\nsudo install -d -o \"$(id -u)\" -g \"$(id -g)\" -m 755 \"$BUILD_ROOT\"\ncp -a \"$GITHUB_WORKSPACE\" \"$BUILD_ROOT/gro\"\nmkdir \"$BUILD_ROOT/cargo\"\necho \"CARGO_HOME=$BUILD_ROOT/cargo\" >> \"$GITHUB_ENV\""
 								},
 								{
-									"name": "Refuse a tag that isn't the package's version",
-									"run": "version=$(jq -r '.version | strings' package.json)\nif [ -z \"$version\" ]; then\n  echo \"::error::no string version in package.json\"\n  exit 1\nfi\nif [ \"$GITHUB_EVENT_NAME\" != push ]; then\n  echo \"::notice::a $GITHUB_EVENT_NAME run on $GITHUB_REF has no tag: the tag check is skipped, not passed (package version $version)\"\nelif [ \"$GITHUB_REF_NAME\" != \"fgro-v$version\" ]; then\n  echo \"::error::the tag '$GITHUB_REF_NAME' isn't 'fgro-v' + package.json's version '$version'\"\n  exit 1\nfi\necho \"VERSION=$version\" >> \"$GITHUB_ENV\""
+									"name": "Use Node.js 24.14",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"name": "Install the npm dependencies",
+									"run": "npm ci"
 								},
 								{
 									"name": "Fetch V8",
@@ -1996,7 +2175,7 @@
 								},
 								{
 									"name": "Check the version line",
-									"run": "line=$(target/gro_snapshot/release/fgro --version)\necho \"$line\"\ncase \"$line\" in\n  \"fgro $VERSION (commit $GITHUB_SHA, \"*\", snapshot)\") ;;\n  *)\n    echo \"::error::expected 'fgro $VERSION (commit $GITHUB_SHA, …, snapshot)'\"\n    exit 1\n    ;;\nesac"
+									"run": "line=$(target/gro_snapshot/release/fgro --version)\necho \"$line\"\ncase \"$line\" in\n  \"gro $VERSION (commit $GITHUB_SHA, \"*\", snapshot)\") ;;\n  *)\n    echo \"::error::expected 'gro $VERSION (commit $GITHUB_SHA, …, snapshot)'\"\n    exit 1\n    ;;\nesac"
 								},
 								{
 									"name": "Check for builder paths",
@@ -2004,7 +2183,7 @@
 								},
 								{
 									"name": "Stage the asset",
-									"run": "mkdir -p \"$RUNNER_TEMP/asset\"\ncp target/gro_snapshot/release/fgro \"$RUNNER_TEMP/asset/fgro-linux-x64-gnu\"\nsha512=$(sha512sum \"$RUNNER_TEMP/asset/fgro-linux-x64-gnu\" | cut -d ' ' -f 1)\necho \"sha512=$sha512\" >> \"$GITHUB_OUTPUT\"\necho \"$sha512  fgro-linux-x64-gnu\""
+									"run": "mkdir -p \"$RUNNER_TEMP/asset\"\ncp target/gro_snapshot/release/fgro \"$RUNNER_TEMP/asset/gro\"\nsha512=$(sha512sum \"$RUNNER_TEMP/asset/gro\" | cut -d ' ' -f 1)\necho \"sha512=$sha512\" >> \"$GITHUB_OUTPUT\"\necho \"$sha512  gro\""
 								},
 								{
 									"uses": "actions/upload-artifact",
@@ -2017,7 +2196,7 @@
 							"runs_on": "ubuntu-24.04",
 							"steps": [
 								{
-									"uses": "actions/checkout",
+									"uses": "actions/download-artifact",
 									"pin": "commit"
 								},
 								{
@@ -2026,11 +2205,7 @@
 								},
 								{
 									"name": "Check the digest and write SHA512SUMS",
-									"run": "downloaded=$(sha512sum fgro-linux-x64-gnu | cut -d ' ' -f 1)\nif [ -z \"$BUILT_SHA512\" ] || [ \"$downloaded\" != \"$BUILT_SHA512\" ]; then\n  echo \"::error::the downloaded binary's SHA-512 '$downloaded' isn't the build job's '$BUILT_SHA512'\"\n  exit 1\nfi\nsha512sum fgro-linux-x64-gnu > SHA512SUMS\ncat SHA512SUMS"
-								},
-								{
-									"name": "Release notes",
-									"run": "version=${GITHUB_REF_NAME#fgro-v}\nnotes=\"$RUNNER_TEMP/release_notes.md\"\nawk -v heading=\"## $version\" '\n  $0 == heading { found = 1; next }\n  found && /^## / { exit }\n  found { print }\n' crates/CHANGELOG.md | sed -e '/./,$!d' > \"$notes\"\nif ! grep -q '[^[:space:]]' \"$notes\"; then\n  echo \"::error::crates/CHANGELOG.md has no '## $version' section, or it's empty\"\n  exit 1\nfi\n{\n  echo\n  echo \"Linux x86_64 only, built on Ubuntu 24.04, so it needs glibc 2.39 or later (not Debian 12 or Ubuntu 22.04).\"\n  echo \"To verify and install it, see [install](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/src/docs/runtime.md#install).\"\n} >> \"$notes\"\ncat \"$notes\""
+									"run": "downloaded=$(sha512sum gro | cut -d ' ' -f 1)\nif [ -z \"$BUILT_SHA512\" ] || [ \"$downloaded\" != \"$BUILT_SHA512\" ]; then\n  echo \"::error::the downloaded binary's SHA-512 '$downloaded' isn't the build job's '$BUILT_SHA512'\"\n  exit 1\nfi\nsha512sum gro > SHA512SUMS\ncat SHA512SUMS"
 								},
 								{
 									"name": "Attest build provenance",
@@ -2039,7 +2214,7 @@
 								},
 								{
 									"name": "Create the GitHub Release",
-									"run": "version=${GITHUB_REF_NAME#fgro-v}\nprerelease=()\ncase \"$version\" in *-*) prerelease=(--prerelease) ;; esac\ngh release create \"$GITHUB_REF_NAME\" \\\n  \"$RUNNER_TEMP/assets/fgro-linux-x64-gnu\" \"$RUNNER_TEMP/assets/SHA512SUMS\" \\\n  --verify-tag --title \"fgro $version\" \\\n  --notes-file \"$RUNNER_TEMP/release_notes.md\" \\\n  \"${prerelease[@]}\""
+									"run": "version=${GITHUB_REF_NAME#v}\nprerelease=()\ncase \"$version\" in *-*) prerelease=(--prerelease) ;; esac\ngh release create \"$GITHUB_REF_NAME\" \\\n  \"$RUNNER_TEMP/assets/gro\" \"$RUNNER_TEMP/assets/SHA512SUMS\" \\\n  --verify-tag --title \"gro $version\" \\\n  --notes-file \"$RUNNER_TEMP/notes/release_notes.md\" \\\n  \"${prerelease[@]}\""
 								}
 							],
 							"if": "github.event_name == 'push' && github.ref_type == 'tag'"
@@ -2051,11 +2226,11 @@
 		{
 			"repo": "tsv",
 			"project": "tsv",
-			"commit": "2d14cc132dde4825d3d35656519ec058317f8148",
+			"commit": "0fb01c691d8b58287bc2068105148dd6c747bee2",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
-			"check_script": "cargo fmt --check && npm run format:audit && npm run pins:audit && npm run docs:audit && npm run docs:audit:docsrs && npm run deps:audit && npm run package:audit && npm run typecheck && npm run typecheck:features && npm run typecheck:wasm32 && npm run typecheck:scripts && npm run typecheck:bench-core && npm run conformance:audit && npm run variants:audit && npm run scan:audit && npm run fanout:audit && npm run roundtrip:audit && npm run roundtrip:audit:prettier && npm run discovery:audit && npm run binding:audit && npm run authoring:audit && npm run paren:audit && npm run razor:audit && npm run fuzz:audit && npm run fuzz:audit:debug && npm run test:node && npm run test && npm run test:depth && npm run test:audits && npm run swallow:audit && npm run comments:audit && npm run gaps:audit && npm run blanks:audit && npm run fabrication:audit && npm run census:audit && npm run width:audit && npm run ignore:audit && npm run check:ast-types && npm run check:loc && npm run lint",
+			"check_script": "cargo fmt --check && npm run check:ast-schema && npm run format:audit && npm run pins:audit && npm run docs:audit && npm run docs:audit:docsrs && npm run deps:audit && npm run package:audit && npm run typecheck && npm run typecheck:features && npm run typecheck:wasm32 && npm run typecheck:release && npm run typecheck:scripts && npm run typecheck:bench-core && npm run conformance:audit && npm run conformance:audit:compiler && npm run variants:audit && npm run schema:audit && npm run scan:audit && npm run fanout:audit && npm run roundtrip:audit && npm run roundtrip:audit:prettier && npm run discovery:audit && npm run canonicalize:audit && npm run binding:audit && npm run authoring:audit && npm run paren:audit && npm run razor:audit && npm run fuzz:audit && npm run fuzz:audit:debug && npm run test:node && npm run test && npm run test:depth && npm run test:audits && npm run swallow:audit && npm run comments:audit && npm run gaps:audit && npm run blanks:audit && npm run fabrication:audit && npm run census:audit && npm run width:audit && npm run ignore:audit && npm run check:ast-types && npm run check:loc && npm run check:tape && npm run lint",
 			"check_lines": [
 				{
 					"line": 108,
@@ -2256,7 +2431,7 @@
 									"run": "npm run build:packages"
 								},
 								{
-									"name": "Validate artifact sizes",
+									"name": "Validate artifacts",
 									"run": "npm run validate:artifacts"
 								},
 								{
@@ -2525,7 +2700,7 @@
 								},
 								{
 									"name": "Publish",
-									"run": "flags=()\nif [ \"$GITHUB_REF_TYPE\" = \"tag\" ]; then\n  flags+=(--expect-tag \"$GITHUB_REF_NAME\")\nfi\nif [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ] || [ \"$DRY_RUN\" = \"true\" ]; then\n  # schedule is ALWAYS dry-run — see the trigger comment.\n  flags+=(--dry-run)\nelif [ \"$GITHUB_REF_TYPE\" != \"tag\" ]; then\n  echo \"::error::refusing a real publish off the non-tag ref '$GITHUB_REF_NAME' — dispatch it on the release tag\"\n  exit 1\nelse\n  flags+=(--provenance)\nfi\nnode scripts/roots/publish_napi.ts \"${flags[@]}\""
+									"run": "flags=()\nif [ \"$GITHUB_REF_TYPE\" = \"tag\" ]; then\n  flags+=(--expect-tag \"$GITHUB_REF_NAME\")\nfi\n# The script is a dry run unless `--wetrun`, so a rehearsal passes no flag of its own.\nif [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ] || [ \"$DRY_RUN\" = \"true\" ]; then\n  # schedule is ALWAYS dry-run — see the trigger comment.\n  :\nelif [ \"$GITHUB_REF_TYPE\" != \"tag\" ]; then\n  echo \"::error::refusing a real publish off the non-tag ref '$GITHUB_REF_NAME' — dispatch it on the release tag\"\n  exit 1\nelse\n  flags+=(--wetrun --provenance)\nfi\nnode scripts/roots/publish_napi.ts \"${flags[@]}\""
 								}
 							]
 						},
@@ -2602,7 +2777,7 @@
 		{
 			"repo": "tsv.fuz.dev",
 			"project": "tsv",
-			"commit": "68f315a3a87e2725176135a84e77eda20cc4e888",
+			"commit": "4fd57c75812efb4986b49017c6416e7fc82f6a27",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -2611,7 +2786,7 @@
 				{
 					"line": 12,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check (run before committing)",
+					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -2654,7 +2829,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -2677,7 +2852,7 @@
 		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
-			"commit": "fd495034f09a3ed355910f455c086d4c0edcdee3",
+			"commit": "efcfe1e8dfdea55a917dfff4b99699d145c048a6",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2686,7 +2861,7 @@
 				{
 					"line": 841,
 					"command": "gro check",
-					"comment": "typecheck, test, gen --check, format --check, lint",
+					"comment": "typecheck, test, gen --check, format --check",
 					"before_committing": false
 				}
 			],
@@ -2773,7 +2948,7 @@
 									"run": "npm run setup-examples"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -2784,7 +2959,7 @@
 		{
 			"repo": "fuz_repos",
 			"project": "fuz_repos",
-			"commit": "d3f57730f6b2417203645f110b834d0b4574c14e",
+			"commit": "41308ce2076778e4b04d0393de64b46211232687",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -2865,7 +3040,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						},
@@ -2910,7 +3085,7 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "7b2332235fb67a025ea5800a570b5516577f44e1",
+			"commit": "55bfb3a15267eba7670b5742dbc595ea601c56ac",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -2919,7 +3094,7 @@
 				{
 					"line": 70,
 					"command": "gro check",
-					"comment": "typecheck, test, gen --check, format --check, lint (run before committing)",
+					"comment": "typecheck, test, gen --check, format --check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -2962,7 +3137,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -2973,7 +3148,7 @@
 		{
 			"repo": "corpora",
 			"project": "corpora",
-			"commit": "9043a0582dd1b503447b165f112fb6487f979619",
+			"commit": "ee37bdf967161ad4a12527e3dc58ba95209ee13f",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3025,7 +3200,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace"
+									"run": "npx @fuzdev/gro check --workspace --lint"
 								},
 								{
 									"run": "npm run materialize:check"
@@ -3039,7 +3214,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "4c1820e5765fcfb9059b8b0c2b97f93bfb82ae48",
+			"commit": "f9b1f26aa99d2432dbd15703dc6fb4b3766d5209",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -3048,7 +3223,7 @@
 				{
 					"line": 14,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check (run before committing)",
+					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -3112,7 +3287,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						}
@@ -3123,7 +3298,7 @@
 		{
 			"repo": "fuz_schema",
 			"project": "fuz_schema",
-			"commit": "2c5e7d0e500af05fef0754718b554447aaa69e5b",
+			"commit": "bd77a33e7663a4adde6ea97d3adc008eceee213a",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3132,7 +3307,7 @@
 				{
 					"line": 19,
 					"command": "gro check",
-					"comment": "typecheck, test, lint, format check (run before committing)",
+					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -3191,7 +3366,7 @@
 									"run": "npm ci"
 								},
 								{
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								}
 							]
 						},
@@ -3232,7 +3407,7 @@
 		{
 			"repo": "blake3",
 			"project": "blake3",
-			"commit": "62f8fc37afa6d7f0e27806de5994faa54e0804e6",
+			"commit": "b6b536cd1bef0fc045b6258f6e7bf88cbae4c44c",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -3293,7 +3468,7 @@
 		{
 			"repo": "zap",
 			"project": "zap",
-			"commit": "4caf2e82178eb3e944d10fe92ffed14f0e981c2a",
+			"commit": "01968d9a6b4559a53d5bddd8bad5ad3fbba5aabd",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3302,7 +3477,7 @@
 				{
 					"line": 102,
 					"command": "gro check",
-					"comment": "typecheck, test, gen --check, lint, format check (run before committing)",
+					"comment": "typecheck, test, gen --check, format check (run before committing)",
 					"before_committing": true
 				}
 			],
@@ -3444,11 +3619,11 @@
 								},
 								{
 									"name": "Note the e2e's skip and verify its zap binary",
-									"run": "echo \"::warning::zap config validate e2e skipped: no fgro build in CI (ZAP_FGRO unset)\"\ntarget/debug/zap version"
+									"run": "echo \"::warning::zap config validate e2e skipped: no gro in CI (ZAP_GRO unset)\"\ntarget/debug/zap version"
 								},
 								{
 									"name": "gro check",
-									"run": "npx @fuzdev/gro check --workspace --build"
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
 								},
 								{
 									"name": "Release dep-graph audit",
@@ -3467,14 +3642,14 @@
 		{
 			"repo": "pglet",
 			"project": "pglet",
-			"commit": "f57e3a0177f8a8816c17b7e08247a8b152936c1b",
+			"commit": "c800333f01aa18c1d5180b718adfad07f8da5b41",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "cargo clippy --workspace --all-targets -- -D warnings && npm run check:stripped && npm run check:wasm-features && cargo fmt --check && npm run check:docs && npm run check:ts && npm run check:benches && npm run check:release",
 			"check_lines": [
 				{
-					"line": 568,
+					"line": 576,
 					"command": "npm run check",
 					"comment": "clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit",
 					"before_committing": false
@@ -5353,6 +5528,18 @@
 			"kind": "dev",
 			"via": [
 				"@fuzdev/mdz"
+			]
+		},
+		{
+			"from": "fuz",
+			"from_repo": "fuz",
+			"to": "pglet",
+			"manifest": "cargo",
+			"source": "path",
+			"kind": "dev",
+			"via": [
+				"pglet",
+				"pglet_server"
 			]
 		},
 		{

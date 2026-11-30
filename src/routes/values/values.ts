@@ -546,13 +546,13 @@ export const verification: Array<VerificationRung> = [
 		shows:
 			'The binary is what the source builds: two builds of one commit come out the same, byte for byte.',
 		built: [
-			"gro's snapshot build of `fgro` is [reproducible](https://github.com/fuzdev/gro/blob/main/src/docs/run.md#usage) from any path, given the same toolchain and cargo home",
+			"gro's snapshot build is [reproducible](https://github.com/fuzdev/gro/blob/main/src/docs/run.md#usage) from any path, given the same toolchain and cargo home",
 			"The comparison that holds gro's build in CI is a row of the [oracle table](/coherence/oracles)",
 			'fuz has `fuz artifact build --verify`, which [rebuilds and compares](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#cli-commands) the output hashes'
 		],
 		limits: [
 			'fuz lists reproducible builds with attestations from outside rebuilders as [deferred](https://github.com/fuzdev/fuz/blob/main/docs/deferred_security.md#generic-hardening)',
-			"zap's lock says a build of `fgro` is [not reproducible across machines](https://github.com/fuzdev/zap/blob/main/docs/lock.md#the-toolchain-pin), so its pin names one build"
+			"zap's lock says a build of gro is [not reproducible across machines](https://github.com/fuzdev/zap/blob/main/docs/lock.md#the-toolchain-pin), so its pin names one build"
 		]
 	},
 	{

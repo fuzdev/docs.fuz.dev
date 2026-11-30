@@ -472,7 +472,7 @@ Unit tests in `#[cfg(test)] mod tests`, integration tests in `tests/`.
   program returns early where it's absent, and one sentinel test fails
   naming every missing program unless an explicit `*_ALLOW_NO_<NAME>=1`
   accepts it (zap's `required_programs.rs`). Where a stand-in binary can replace the program,
-  build one (`testing_fake_fgro`).
+  build one (`testing_fake_gro`).
 - **Assert each exit-code category and each file mode.** A mode assertion is
   only as strict as the umask the tree was born under, so CI runs the suite
   twice, at the runner's umask and at `000`.
@@ -528,15 +528,14 @@ it writes may assume either.
   escaped for display. A test's expected output holds a placeholder for it.
   Renaming the binary is then one line.
 - **A development build takes a prefixed name, and the shipped artifact the
-  plain one.** gro's runtime develops as `fgro` and ships as `gro`, so a
+  plain one.** gro develops as `fgro` and ships as `gro`, so a
   build from the checkout never stands in for the installed tool on `PATH`,
   and prose can say which one it means while the two differ.
 - **Config is named for the role, never for the development binary.** An
   environment variable, a flag, a lock-file field, or a wire field that
   points at another tool says what the tool is (`ZAP_GRO`, `--gro`,
   `gro_blake3`), since these outlive the development name and a lock or wire
-  field costs a version bump to rename. zap's `ZAP_FGRO`, `--fgro`, and
-  `fgro_blake3` predate the rule and move before gro's binary ships.
+  field costs a version bump to rename.
 - **An installed development copy sits at a path no build overwrites**, and
   is updated deliberately. A tool that pins another by hash pins that copy,
   never one in a build tree.
@@ -633,7 +632,7 @@ wrong.
 
 Executable config (a TS module that yields JSON) is evaluated by a separate,
 pinned, sandboxed runtime, one fresh process per call. `fuz_eval` is the
-client and `fgro eval` the runtime; don't re-roll either half.
+client and `gro eval` the runtime; don't re-roll either half.
 
 - **The walls belong to the runtime**: no write, network, exec, or
   environment; reads only under the project; the clock, randomness, and

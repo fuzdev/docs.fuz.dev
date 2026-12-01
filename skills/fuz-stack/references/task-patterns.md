@@ -151,7 +151,8 @@ depth. The first word after each `--` names the tool:
   `-- gro task src/lib/foo.task.ts --a`. Forwarded args beat the args passed
   to `invoke_task`.
 - **`gro test -- --watch` is special to `gro test` invoked directly.** Any
-  other builtin refuses a section starting with a flag, which it would drop:
+  other builtin but `gro run` refuses a section starting with a flag, which
+  it would drop:
   `gro check -- --watch` is refused, so write `gro check -- vitest --watch`,
   and `gro publish -- --dry` is refused, so write `gro publish --dry`.
 - **`gro run <path> …rest`** runs a TS file like `node` does. Everything after

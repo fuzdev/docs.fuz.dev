@@ -7,8 +7,9 @@ description: TS ↔ Rust twin implementations — naming parity, enforcement, wi
 The same backend spine (auth, db, http, realtime, actions) ships as two
 implementations, TypeScript in `fuz_app` and Rust in the spine crates
 (see ./rust-spine.md), held observably equivalent on the wire. Each is a
-_spine_: "both spines" means both implementations. A consumer picks either,
-or runs both over one database.
+_spine_: "both spines" means both implementations. A consumer picks either, and
+one database serves either. Run one at a time in production: live-connection
+closes, rate limiters, and the daemon token's keeper are per process.
 
 **Convergence is bidirectional.** Whichever implementation lands the better
 shape (security, correctness, abstraction, forensic detail) becomes canonical

@@ -150,9 +150,10 @@ depth. The first word after each `--` names the tool:
 - **A gro task is `-- gro test --coverage`**, or by path
   `-- gro task src/lib/foo.task.ts --a`. Forwarded args beat the args passed
   to `invoke_task`.
-- **`gro test -- --watch` is special to `gro test` invoked directly.**
-  `gro check -- --watch` gives the nested `test` nothing: write
-  `gro check -- vitest --watch`.
+- **`gro test -- --watch` is special to `gro test` invoked directly.** Any
+  other builtin refuses a section starting with a flag, which it would drop:
+  `gro check -- --watch` is refused, so write `gro check -- vitest --watch`,
+  and `gro publish -- --dry` is refused, so write `gro publish --dry`.
 - **`gro run <path> …rest`** runs a TS file like `node` does. Everything after
   the path reaches the script, a `--` included, and gro exits with the
   script's code. A flag before the path, other than `--help`, is an error.

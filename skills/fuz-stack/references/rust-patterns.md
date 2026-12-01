@@ -24,7 +24,7 @@ for implementation notes.
 ## Workspace setup
 
 1. `[workspace.package]`: `edition = "2024"`, `license = "0BSD"`,
-   `publish = false` until publishing is real. `resolver = "2"`.
+   `publish = false` until publishing is real. `resolver = "3"`.
 2. `rust-toolchain.toml` pins an exact stable version with the `rustfmt` and
    `clippy` components. Nursery lints at warn plus a gate that denies warnings
    means a floating toolchain breaks the build on a new lint. CI installs from
@@ -248,10 +248,9 @@ fn main() -> ExitCode {
   live on library errors, and every wrapper forwards them complete, even one
   nothing calls yet, so a future caller never inherits a fail-closed
   classification with a hole in it.
-- **A parser error carries its location and stays small.** tsv's `Error` is a
-  pointer-sized newtype over a boxed private payload with accessors
-  (`kind()` to branch on, `span()`, `to_report()` for a caret frame), so no
-  hot `Result` pays for the error's size (see ./rust-perf.md).
+- **A parser error carries its location behind accessors** (tsv's `Error`:
+  `kind()` to branch on, `span()`, `to_report()` for a caret frame) and
+  stays pointer-sized (see ./rust-perf.md §Hot-path idioms).
 
 ## Shutdown and background work
 
@@ -273,9 +272,9 @@ without it hand-rolls one task selecting ctrl-c and SIGTERM.
   at startup and then one per interval, passes never overlap and a slow one
   delays the schedule instead of bursting to catch up, a failed pass is
   logged with its chain and retried next interval, and cancelling drops the
-  pass in progress. So a pass
-  must be safe to drop mid-flight: transactional work rolls back and the next
-  start's pass picks it up. The owner awaits the handle after the drain.
+  pass in progress. So a pass must be safe to drop mid-flight: transactional
+  work rolls back and the next start's pass picks it up. The owner awaits
+  the handle after the drain.
 - **A batching flusher is `Notify`-driven with a debounce and a throttle**:
   wait for activity to settle, but force a flush after a maximum wait, since
   steady traffic would otherwise hold the flush off indefinitely. An idle
@@ -285,8 +284,7 @@ without it hand-rolls one task selecting ctrl-c and SIGTERM.
 
 **Don't**: `std::process::exit` in async code (it skips `Drop`); a bare
 `tokio::spawn` with no shutdown awareness for anything holding resources;
-`tokio::sync::broadcast` as a cancellation token; a sync lock held across
-`.await` (see ./rust-perf.md §Locks).
+`tokio::sync::broadcast` as a cancellation token.
 
 ## Naming
 
@@ -320,6 +318,21 @@ like any other.
   co-present → struct. A field that means something only for some variants
   goes inside those variants, not beside them as an `Option` the rest
   ignore. Two bools whose `{true, true}` is meaningless are one enum.
+- **"Can't happen" is the never type, `!`**, not `Infallible`, an empty enum,
+  or a `()` placeholder: `Result<T, !>`, `Ok::<_, !>(…)` from a callback that
+  can't fail (the annotation is still needed), `-> !` on a function that
+  never returns. A dependency's `Infallible` is the same type.
+  - Unpack with the irrefutable `let Ok(v) = r;`, never `.unwrap()` or
+    `Err(e) => match e {}`. Nothing else catches those: `unwrap_used` is
+    silent on a `Result<_, !>`, and a leftover `Err` arm draws no warning.
+  - `?` can't widen a `Result<T, !>` into another error (there is no
+    `From<!>`); the `let` does.
+  - Code after a `!` value is `unreachable_code`, which the gate denies, and
+    spawning an `async fn … -> !` gives a `JoinHandle<!>`.
+  - An empty enum stays where its name is the point: marker tags that must
+    be distinct types, which `!` would make one.
+  - A workspace whose `rust-version` is below 1.100 writes `Infallible` and
+    gets the same patterns.
 - **A validated scalar is a transparent newtype** checked at the serde
   boundary (zap's `AccountName`, `Mode`, `EnvVarName`, `ContentHash`), with a
   validating constructor for parsed input and an infallible one for computed
@@ -344,8 +357,8 @@ like any other.
   constructor requiring a `Confined` or an explicitly named
   `Confinement::Unconfined`, so the unconfined choice is written down at the
   call site; zap's `SecretRegistry::freeze(self) -> Result<SecretMasker>`.
-  In both, the fallible transition doubles as validation. Skip it when the states are data-driven
-  or the API serves casual callers.
+  In both, the fallible transition doubles as validation. Skip it when the
+  states are data-driven or the API serves casual callers.
 - **A failure is an enum, never parsed from a message**: the step that failed
   builds the kind a caller branches on.
 
@@ -431,13 +444,12 @@ Rules along the way:
   `EventHandler::Capture`). What's ruled out is the `cfg(test)` shadow: a
   production item given a different body under test, so the tests exercise
   code that never ships.
-- `std::env::set_var` is `unsafe` in edition 2024, so `unsafe_code = "forbid"`
-  rules it out. Read through an injected getter (`from_vars(get, …)`), or overlay a process-wide
-  `OnceLock<HashMap>` consulted before `std::env` (zap's `--env-file`).
+- `std::env::set_var` is `unsafe` in edition 2024, so
+  `unsafe_code = "forbid"` rules it out. Read through an injected getter
+  (`from_vars(get, …)`), or overlay a process-wide `OnceLock<HashMap>`
+  consulted before `std::env` (zap's `--env-file`).
 
 ## Testing
-
-Unit tests in `#[cfg(test)] mod tests`, integration tests in `tests/`.
 
 - **Parsers and formatters**: snapshot fixtures (input plus a generated
   `expected.json`, never hand-edited) and a differential oracle, with the
@@ -457,8 +469,8 @@ Unit tests in `#[cfg(test)] mod tests`, integration tests in `tests/`.
   waiting on pglet, `#[ignore = "pglet: <feature>"]`), and the Postgres leg
   is `cargo test -p <db crates> -- --include-ignored` with the variable set.
   Run it locally. A crate that gains DB tests joins the CI job's `-p` list
-  by hand, and a missing entry leaves the job green with the
-  suite never run, so a test holds that list to the tree (fuz's
+  by hand, and a missing entry leaves the job green with the suite never
+  run, so a test holds that list to the tree (fuz's
   `db_suite_lists.rs`). A workspace with such a job has one. A race is made
   exact, not hammered (./testing-patterns.md §Tests that pin a change): a
   lock wait is observed with `fuz_testing`'s `until_lock_waiters` or
@@ -471,8 +483,8 @@ Unit tests in `#[cfg(test)] mod tests`, integration tests in `tests/`.
 - **A gated suite never passes by skipping.** A test that needs an external
   program returns early where it's absent, and one sentinel test fails
   naming every missing program unless an explicit `*_ALLOW_NO_<NAME>=1`
-  accepts it (zap's `required_programs.rs`). Where a stand-in binary can replace the program,
-  build one (`testing_fake_gro`).
+  accepts it (zap's `required_programs.rs`). Where a stand-in binary can
+  replace the program, build one (`testing_fake_gro`).
 - **Assert each exit-code category and each file mode.** A mode assertion is
   only as strict as the umask the tree was born under, so CI runs the suite
   twice, at the runner's umask and at `000`.
@@ -496,8 +508,7 @@ Unit tests in `#[cfg(test)] mod tests`, integration tests in `tests/`.
 **argh** (`#[derive(FromArgs)]`) for every shipped binary with flags or
 subcommands; it's a small fraction of clap's size, and clap isn't used.
 Hand-parsing is for a test stub, a one-flag binary, or an xtask with a few
-subcommands. Where a CLI exists in TS and Rust, flag names
-and aliases match.
+subcommands. Where a CLI exists in TS and Rust, flag names and aliases match.
 
 - **Never `argh::from_env()`**: it exits `1` on a parse error, the code that
   means a real outcome. Parse through
@@ -616,8 +627,8 @@ wrong.
 - **A child that runs code you don't control** gets a cleared environment
   built from an allowlist (a language runtime acts on its environment before
   any permission check of its own, so a denylist is incomplete by
-  construction), a
-  wall-clock timeout that kills its process group, and capped output.
+  construction), a wall-clock timeout that kills its process group, and
+  capped output.
 - **Secrets**: compare in constant time (`subtle::ConstantTimeEq`); prefer
   OS-level peer auth over a token where the transport allows (`fuzd`
   authenticates its socket by `SO_PEERCRED`). Mask at the consumption
@@ -642,8 +653,8 @@ client and `gro eval` the runtime; don't re-roll either half.
   believed**: the binary is pinned by hash and executed through the
   descriptor that was hashed; it never runs as root (a root caller drops to
   the project's owner, and a root-owned project is refused); the config's
-  directory chain must not be writable by others; stdout is capped and read as one strict envelope; a timeout kills
-  the process group.
+  directory chain must not be writable by others; stdout is capped and read
+  as one strict envelope; a timeout kills the process group.
 - Anything the evaluated code needs from the world is a **declared, inert
   input** the trusted parent resolves and records. An injected live
   capability is an input no cache key can capture.
@@ -679,4 +690,4 @@ correct" into "true even if it has a bug".
 Servers and daemons use `tracing`, with subscriber setup single-sourced in
 `fuz_sys::logging::init_non_blocking_stdout` (`logging` feature; hold the
 returned guard for the life of the process). Consumers depend on `tracing`
-alone. CLIs write diagnostics to stderr and results to stdout.
+alone.

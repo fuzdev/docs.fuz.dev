@@ -14,8 +14,7 @@ Shape and idiom conventions are in ./rust-patterns.md. This reference is the
 exception to conventions-not-inventory: a server author needs the names they
 call in one place. Behavior, gate orders, and error cases are each crate's
 rustdoc, the source to read before changing a call. A spine signature change
-sweeps every consumer and its test targets (`cargo clippy --all-targets`,
-not `cargo check`).
+sweeps every consumer and its test targets.
 
 ## What a server names
 
@@ -137,8 +136,9 @@ bind, start upkeep, serve, then within one timeout close live connections,
 drain requests, join upkeep, drain detached writes; a shutdown that ran out
 of time is `StartupError::ShutdownGivenUp`, exit `1`), the standard command
 line (`start`, `db-status`, `--help`; a server with commands of its own
-extends it over `parse_server_invocation`), and the error policy (`StartupError`, whose `exit_code()` is `2` for what the
-operator must fix locally and `1` otherwise).
+extends it over `parse_server_invocation`), and the error policy
+(`StartupError`, whose `exit_code()` is `2` for what the operator must fix
+locally and `1` otherwise).
 
 The workspace's release profile sets `panic = "unwind"`, so the stack can
 answer a request panic with a 500 (see ./rust-patterns.md §Release profile).
@@ -228,8 +228,7 @@ suite launches.
   workspace enforces it with clippy's `disallowed-types` and
   `disallowed-methods` (axum's `Path`, `RawPathParams`, `Query` and `Form`,
   `form_urlencoded::parse`, `Url::query_pairs`); a consumer workspace copies
-  those entries into its own `clippy.toml`, which replaces rather than
-  merges with any other.
+  those entries into its own `clippy.toml`.
 - Route each path in one `RouteGroup`: each group's method router carries
   the 405 fallback, and `compose_stack` panics at boot on a path split
   across two. A server with a static or SPA fallback of its own answers an
@@ -253,8 +252,8 @@ suite launches.
 - The spine's auth cleanup rides on the router. `SpineBackendOptions`
   carries an `AuthCleanupSchedule` with no default (`Every(interval)` in
   production, `Off` for a server held to a twin that sweeps nothing, or a
-  test that must not sweep), and for `Every` the backend's serve duties carry `fuz_auth::AuthCleanup`,
-  a `fuz_http::Upkeep`.
+  test that must not sweep), and for `Every` the backend's serve duties
+  carry `fuz_auth::AuthCleanup`, a `fuz_http::Upkeep`.
 - A server's own periodic work goes in `ServeOptions::extra_upkeep`: each a
   boxed closure taking the shutdown token and calling
   `fuz_http::spawn_periodic` or a spine sweeper
@@ -314,8 +313,8 @@ fn thing_get_spec() -> ActionSpec {
   assert the envelope.
 - `internal_error_with_source(context, &e)` and `db_unavailable_with_source`
   (and their flat-REST `*_response_with_source` forms) take the error and
-  log its cause chain and SQLSTATE. Use them over the bare forms whenever there is a
-  source.
+  log its cause chain and SQLSTATE. Use them over the bare forms whenever
+  there is a source.
 - Codes are `JsonrpcErrorCode` variants, never magic numbers. A consumer's
   own code is one `const` declaring number and HTTP status together,
   `ConsumerErrorCode::new(-32020, StatusCode::BAD_GATEWAY)`, emitted with

@@ -5,9 +5,8 @@ description: Rust performance — measuring and gating changes, stores and arena
 # Rust Performance
 
 **Applies to**: every Rust workspace in the ecosystem. ./rust-patterns.md
-covers shape; this covers speed. Generic hygiene (`with_capacity`, iterator
-fusion, bounds-check elision) is assumed. This is the layer specific to the
-stack, and most of it is method: how a perf claim gets made.
+covers shape; this covers speed: the layer specific to the stack, most of it
+method, how a perf claim gets made.
 
 Constraints: stable Rust, no `#![feature]`; `unsafe_code = "forbid"` outside
 boundary crates; tokio.
@@ -45,9 +44,8 @@ measured, on what, against what.
   regression instrument uses plain builds on both sides.
 - **Corpora are pinned.** Benches and audits read real code from the
   `corpora` checkout at a recorded tree, so two runs measure the same bytes.
-- **Profile with Linux `perf`** on a `profiling` profile
-  (`inherits = "release"`, `debug` on, `strip = false`; codegen is identical
-  to release):
+- **Profile with Linux `perf`** on the `profiling` profile
+  (./rust-patterns.md §Release profile; codegen is identical to release):
   `perf record --call-graph=dwarf`, then `perf report` and `perf annotate`.
   `heaptrack` for allocation sites.
 - **Sizes are gated like speed**: a WASM artifact has a committed size band

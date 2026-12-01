@@ -106,8 +106,8 @@ consumed through `fuz_sys::logging`, not per consumer (a test may take
 
 **Images** — `libvips`, bindings to the system library (the engine `sharp`
 wraps), for a server's upload pipeline; approved, and in no public workspace
-yet. It links dynamically (`libvips-dev`
-to build, the runtime package on the host), so it's not for a static-musl
+yet. It links dynamically (`libvips-dev` to build, the runtime package on
+the host), so it's not for a static-musl
 binary. Its `unsafe` stays inside the binding. Chosen over the pure-Rust
 `image` stack, which needs the same C codecs for WebP and AVIF across more
 crates.

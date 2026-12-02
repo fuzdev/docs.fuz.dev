@@ -174,7 +174,7 @@ invoked (`new TaskError(message, {exit_code})`, 1 to 255).
 
 `gro.config.ts` loads for every command, the bare listing included, and a
 genfile runs under `gro gen` and `gro check`. On gro's binary both run inside
-the run's box, where a `node:` import fails to load, so the whole command
+the run's box, where a `node:` import or a `.json` module fails to load, so the whole command
 fails. Reach the filesystem and environment through gro's host modules, which
 behave the same on the Node gro:
 

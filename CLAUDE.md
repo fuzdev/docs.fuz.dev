@@ -77,6 +77,11 @@ gro task src/routes/evidence_check.task.ts  # resolve the claims' links and file
 gro task src/routes/projects/stack_snapshot.task.ts  # reread the stack repos into the committed files (--check to compare)
 ```
 
+`gro check`, `gro gen`, and `gro sync` run on the Node gro here (`npm run check`,
+`node_modules/.bin/gro gen`): on gro, `site_nav_manifest.gen.ts` fails to load,
+since `projects/stack_data.ts` imports `stack_facets.json` and gro loads no JSON
+module.
+
 The two tasks are the commands that need the sibling repos.
 
 ## Reading other repos

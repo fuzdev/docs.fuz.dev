@@ -53,7 +53,11 @@ if invocation == ServerInvocation::DbStatus {
 match run_app(RunAppOptions {
     spine: SpineRunOptions::production(
         Arc::new(Argon2idHasher::new()),
-        AuthCleanupSchedule::Every(DEFAULT_AUTH_CLEANUP_INTERVAL), // required: there is no default schedule
+        // required: there is no default schedule
+        AuthCleanupSchedule::Every {
+            interval: DEFAULT_AUTH_CLEANUP_INTERVAL,
+            audit_retention: DEFAULT_AUDIT_RETENTION,
+        },
         DEFAULT_ADDR,
     ),
     extra_action_specs_factory: None,
@@ -250,10 +254,13 @@ suite launches.
 **Upkeep**
 
 - The spine's auth cleanup rides on the router. `SpineBackendOptions`
-  carries an `AuthCleanupSchedule` with no default (`Every(interval)` in
-  production, `Off` for a server held to a twin that sweeps nothing, or a
-  test that must not sweep), and for `Every` the backend's serve duties
-  carry `fuz_auth::AuthCleanup`, a `fuz_http::Upkeep`.
+  carries an `AuthCleanupSchedule` with no default (`Every { interval,
+  audit_retention }` in production, `Off` for a server held to a twin that
+  sweeps nothing, or a test that must not sweep), and for `Every` the
+  backend's serve duties carry `fuz_auth::AuthCleanup`, a `fuz_http::Upkeep`
+  that also deletes audit rows past `audit_retention`
+  (`DEFAULT_AUDIT_RETENTION`; each outcome within 1 through
+  `AUDIT_RETENTION_MAX_DAYS` days, else the boot refuses).
 - A server's own periodic work goes in `ServeOptions::extra_upkeep`: each a
   boxed closure taking the shutdown token and calling
   `fuz_http::spawn_periodic` or a spine sweeper

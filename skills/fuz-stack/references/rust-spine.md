@@ -61,6 +61,7 @@ match run_app(RunAppOptions {
         DEFAULT_ADDR,
     ),
     extra_action_specs_factory: None,
+    final_action_specs_factory: None,
 }).await {
     Ok(()) => ExitCode::SUCCESS,
     Err(e) => fuz_sys::cli::report_failure(&e, e.hint(), e.exit_code()),
@@ -68,12 +69,12 @@ match run_app(RunAppOptions {
 
 // runtime.rs
 pub async fn run_app(options: RunAppOptions) -> Result<(), StartupError> {
-    let RunAppOptions { spine, extra_action_specs_factory } = options;
+    let RunAppOptions { spine, extra_action_specs_factory, final_action_specs_factory } = options;
     let SpineRunOptions { backend, default_addr, drain_timeout } = spine;
     let env = BaseServerEnv::from_process(ENV_OPTIONS)?;
     let addr = env.bind_addr(default_addr)?;
     let shutdown = fuz_http::shutdown_token();
-    let router = match build_router(&env, backend, extra_action_specs_factory).await? {
+    let router = match build_router(&env, backend, extra_action_specs_factory, final_action_specs_factory).await? {
         BuiltRouter::BootOnly(router) => router,
         // the backend's auth cleanup rides on the router (its serve duties)
         BuiltRouter::Live { router, .. } => router,
@@ -179,6 +180,13 @@ suite launches.
   The `testing_` prefix and `check-release` keep the binary unshippable.
 - The factory returns `Result<Vec<ActionSpec>, StartupError>`, so a test seam
   can refuse the boot.
+- `fuz_actions::FinalActionSpecsFactory` is optional, applied last in
+  `build_action_registry` over the assembled spec list. The testing sibling
+  uses it to mount
+  `fuz_testing::create_testing_action_manifest_action_spec(mounted)`, which
+  feeds the rate census and the frontend action-manifest parity test. It is
+  the second `RunAppOptions` field, `final_action_specs_factory`, beside
+  `extra_action_specs_factory`.
 - In-process router tests build the core with `fuz_testing::test_app_backend`
   (`inert_app_backend` without a database) and send through
   `GatedRouter::send_for_testing` from `fuz_http::TEST_PEER` (`fuz_http`'s

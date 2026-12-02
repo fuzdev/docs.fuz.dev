@@ -135,8 +135,8 @@ conflict. Resolve one by renaming the side that isn't the primary API:
   there. Two paths to one symbol drift and hide its source. The exceptions
   are modules whose job is to aggregate or wrap: a generated registry, a
   hand-written entry over generated output that can't be imported directly
-  (wasm-pack's `pkg/`), and a project file that re-exports a task or gen a
-  package ships, so gro can run it by path.
+  (wasm-pack's `pkg/`), and a project file that re-exports a task a package
+  ships, so gro can run it by path.
 - **Most repos keep `src/lib` flat** and cluster by filename prefix
   (`git.ts`, `sveltekit_shim_*.ts`): the libraries, and zzz, the largest app.
   **fuz_app and fuz_forge group each domain into a subdirectory**

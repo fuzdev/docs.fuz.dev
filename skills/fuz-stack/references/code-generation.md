@@ -86,9 +86,23 @@ until the next `gro gen`:
 - **Action codegen** is the commonest: an app reads its action specs and
   emits typed method enums, metatypes, and handler interfaces through
   fuz_app's `actions/action_codegen.ts` (zzz, fuz_forge).
-- **A gen a package ships** is re-exported at a project path, as tasks are:
-  fuz_blog's `blog.gen.ts` writes the feed and its routes in each site that
-  re-exports it.
+- **A gen a package ships** is a factory the project's genfile calls. A
+  package's module can't import the project's modules, and on gro it isn't
+  granted `fs` unless the project's policy file accepts it, so the genfile
+  imports the project's data and gro's `fs` itself and hands the factory a
+  read-only handle beside that data. fuz_blog's `create_blog_gen` writes the
+  feed and its routes in each site that calls it:
+
+  ```typescript
+  // src/routes/blog.gen.ts
+  import { fs } from '@fuzdev/gro/fs.ts';
+  import { create_blog_gen } from '@fuzdev/fuz_blog/blog_gen.ts';
+
+  import { blogs } from './blogs.ts';
+
+  /** @nodocs */
+  export const gen = create_blog_gen({ project: fs.project.readonly(), blogs });
+  ```
 - **A route tree from content**: docs.fuz.dev's `skill_docs.gen.ts` discovers
   the skills and returns a manifest, a data file per skill, and the
   `+page.svelte` routes from one gen.

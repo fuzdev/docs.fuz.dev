@@ -21,7 +21,7 @@ Don't assume a feature because GFM has it.
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Inline code            | a span between single backticks, on one line                                                                                           |
 | Bold / italic / strike | `**bold**`, `_italic_`, `~~strike~~`                                                                                                   |
-| Links                  | URLs, `./relative` and `../relative` (autolinked after whitespace or `(`), `[text](url)`; an absolute link is `[text](/path)`          |
+| Links                  | URLs, `./relative` and `../relative` (autolinked after whitespace or `(`), `[text](url)`                                               |
 | Headings               | `#` to `######` at column 0, with a slugified `id`                                                                                     |
 | Lists                  | `- item` and `1. item` at column 0; indent nests; block children go on indented lines                                                  |
 | Blockquotes            | `> ` on every line; nest with `>>`; a bare `>` is the paragraph break inside a quote                                                   |
@@ -47,10 +47,8 @@ for what parses.
 - **A table row needs both outer pipes.** A header and delimiter that
   disagree on column count stay a paragraph. Inside a cell, inline code
   protects a pipe, and backslash-pipe is the one escape.
-- **A bare relative path is a link** (see ./path-references.md): `./x` and
-  `../x` after whitespace or a `(`. Backtick a path that is only an example.
-  A bare `/word` stays text, so an absolute link must be `[text](/path)`.
-  A route (`POST /login`) is still code-shaped and reads better backticked.
+- **A bare path is a link** (see ./path-references.md): `./x` and `../x`
+  after whitespace or a `(`. Backtick a path that is only an example.
 - **A path keeps a `'`, `*`, `_`, or `~` that follows it.** `./foo.md's`
   links to a file ending in `'s`, and a closing `**` or `_` directly after a
   path joins the link (`**see ./foo.md**` leaves the bold open). Put a space

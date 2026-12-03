@@ -77,9 +77,6 @@ editor only displays:
 - **Backtick every `./` and `../` example that isn't a real `.md` file
   beside the doc.** Bare relative `.md` links are rewritten to routes; any
   other bare relative path becomes a broken link.
-- **A bare `/word` stays text.** Link an absolute route as
-  `[text](/path)`; backtick one you only mention, since a route is
-  code-shaped.
 - `~/dev/foo` is safe bare: mdz doesn't link that prefix.
 - **A `_` at a word boundary opens italic**, and can run to the next one
   across code spans. Backtick identifiers that begin or end with an

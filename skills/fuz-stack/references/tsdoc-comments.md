@@ -128,10 +128,7 @@ anything else stays code (see ./mdz.md).
 - **An `@` after whitespace starts a tag, even mid-sentence.** Backtick a
   tag name wherever it appears in prose or in link text: a markdown link
   whose text holds a bare `@module` is cut in two at it.
-- **Backtick an HTTP route**: `POST /login`. A bare `/login` renders as
-  plain text, but a route is code-shaped. An internal link is
-  `[text](/path)`, and one to a page that doesn't exist fails the
-  prerender.
+- **Backtick an HTTP route**: `POST /login`. It's code, not prose.
 - **Links work in descriptions, `@param`, `@returns`, `@example`, `@see`,
   and the descriptions of `@throws` and `@mutates`.** A `@throws` type links
   when it names a declaration, a braced one (`@throws {Failure<Reason>}`)

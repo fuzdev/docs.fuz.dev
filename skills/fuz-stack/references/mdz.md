@@ -21,7 +21,7 @@ Don't assume a feature because GFM has it.
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Inline code            | a span between single backticks, on one line                                                                                           |
 | Bold / italic / strike | `**bold**`, `_italic_`, `~~strike~~`                                                                                                   |
-| Links                  | URLs, `/internal/path`, `./relative` and `../relative` (autolinked after whitespace), `[text](url)`                                    |
+| Links                  | URLs, `./relative` and `../relative` (autolinked after whitespace or `(`), `[text](url)`; an absolute link is `[text](/path)`          |
 | Headings               | `#` to `######` at column 0, with a slugified `id`                                                                                     |
 | Lists                  | `- item` and `1. item` at column 0; indent nests; block children go on indented lines                                                  |
 | Blockquotes            | `> ` on every line; nest with `>>`; a bare `>` is the paragraph break inside a quote                                                   |
@@ -47,10 +47,10 @@ for what parses.
 - **A table row needs both outer pipes.** A header and delimiter that
   disagree on column count stay a paragraph. Inside a cell, inline code
   protects a pipe, and backslash-pipe is the one escape.
-- **A bare path is a link** (see ./path-references.md): `./x` and `../x`
-  after whitespace, and `/word` too. Backtick a path that is only an example,
-  and backtick an HTTP route (`POST /login`), which would otherwise
-  become a link to a page that doesn't exist.
+- **A bare relative path is a link** (see ./path-references.md): `./x` and
+  `../x` after whitespace or a `(`. Backtick a path that is only an example.
+  A bare `/word` stays text, so an absolute link must be `[text](/path)`.
+  A route (`POST /login`) is still code-shaped and reads better backticked.
 - **A path keeps a `'`, `*`, `_`, or `~` that follows it.** `./foo.md's`
   links to a file ending in `'s`, and a closing `**` or `_` directly after a
   path joins the link (`**see ./foo.md**` leaves the bold open). Put a space
@@ -60,7 +60,8 @@ for what parses.
   hard-wrapping prose, don't let a line begin with `- `, `1. `, `#`, or `>`.
 - **A code span can't cross a line break**, and there are no double-backtick
   spans. Keep a span on one line.
-- **A path directly after `(` doesn't link.** Write `(see ./x.md)`.
+- **A path glued to a word doesn't link.** `(./x.md)` links the path and
+  leaves the parens as text, but `foo(./x)` stays literal.
 - **A tag that fails to parse stays literal, whole.** Attribute values are
   quoted strings or absent (`<input disabled />`). An unquoted value,
   `a={5}`, spaces around `=`, a duplicate name, or a newline inside the open

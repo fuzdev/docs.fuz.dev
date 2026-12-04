@@ -179,8 +179,9 @@ invoked (`new TaskError(message, {exit_code})`, 1 to 255).
 `gro.config.ts` loads for every command, the bare listing included, and a
 genfile runs under `gro gen` and `gro check`. On gro's binary both run inside
 the run's box, where a `node:` import fails to load, so the whole command
-fails; a `.json` module loads when imported `with { type: 'json' }`. Reach the filesystem and environment through gro's host modules, which
-behave the same on the Node gro:
+fails; a `.json` module loads when imported `with { type: 'json' }`. Reach
+the filesystem and environment through gro's host modules, which behave the
+same on the Node gro:
 
 - **Files**: `import { fs } from '@fuzdev/gro/fs.ts'`. Paths in the project go
   through `fs.project`: `mkdir(path, {recursive: true})`, `copy`,

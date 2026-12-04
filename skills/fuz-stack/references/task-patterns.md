@@ -43,7 +43,11 @@ export const task: Task<Args> = {
 gro's `check`; `gro task src/lib/db/migrate.task.ts` runs yours, relative to
 the project root, the `.task.ts` suffix required. Nothing is searched, and a
 project task never shadows a builtin. `gro` alone lists the builtins,
-`gro task` the project's tasks under `src/`. Flags go after the path.
+`gro task` the project's tasks under `src/`. Flags go after the path. A
+project task runs on gro's binary, in the run's box, when `gro.policy.json`
+lists it under `tasks` with the builtins it invokes
+(`{"tasks": {"src/routes/post.task.ts": {"invokes": {"gen": {}}}}}`); an
+unlisted one runs on the Node gro.
 
 - **To change what a builtin does, wrap it.** Write a task that invokes the
   builtin by name, reuse its `Args` so the pass-through type-checks, and
@@ -174,8 +178,8 @@ invoked (`new TaskError(message, {exit_code})`, 1 to 255).
 
 `gro.config.ts` loads for every command, the bare listing included, and a
 genfile runs under `gro gen` and `gro check`. On gro's binary both run inside
-the run's box, where a `node:` import or a `.json` module fails to load, so the whole command
-fails. Reach the filesystem and environment through gro's host modules, which
+the run's box, where a `node:` import fails to load, so the whole command
+fails; a `.json` module loads when imported `with { type: 'json' }`. Reach the filesystem and environment through gro's host modules, which
 behave the same on the Node gro:
 
 - **Files**: `import { fs } from '@fuzdev/gro/fs.ts'`. Paths in the project go

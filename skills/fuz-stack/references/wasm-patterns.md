@@ -29,7 +29,7 @@ numbers. This reference owns what the binding crates have in common.
 - **A binding crate is a thin wrapper over a core crate**, one crate per
   technology. Where several bindings export the same operations, the export
   bodies are defined once in a shared crate and each binding only adapts
-  types (tsv's `tsv_arena` macros behind `tsv_wasm`, `tsv_napi`, and
+  types (tsv's `tsv_binding` macros behind `tsv_wasm`, `tsv_napi`, and
   `tsv_ffi`), so the bindings can't disagree about what an export does.
 - **A failure the input causes is returned as a value; only misuse throws.**
   tsv's exports return `{ok: false, error}` for a parse failure or refusal
@@ -38,10 +38,10 @@ numbers. This reference owns what the binding crates have in common.
   bare wasm-bindgen `Result<T, JsError>` is fine for a library whose only
   failure is misuse (blake3's wrong key length).
 - **Cross the boundary few times, with flat data.** An AST crosses as one
-  JSON string that the engine's own `JSON.parse` materializes (`js_sys`),
-  with a `*_json` export for a consumer that forwards the string; building
-  the object graph node by node through `serde-wasm-bindgen` measured
-  slower. Bytes cross as views. A hot validator lends a buffer in module
+  binary buffer (tsv's tape, written in the same walk as its JSON wire) that a
+  generated JS decoder turns into the tree; a JSON string through the engine's
+  `JSON.parse` measured slower, and building the object graph node by node
+  through `serde-wasm-bindgen` slower still. Bytes cross as views. A hot validator lends a buffer in module
   memory that the caller writes into (`fuz_schema_wasm`'s `input_ptr`), so
   nothing is copied. Stream helpers batch chunks before crossing.
 - **Reuse allocations across calls** with per-thread parked stores and

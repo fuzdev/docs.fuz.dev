@@ -64,7 +64,7 @@ builds into a separate doc arena, flat vectors named by ids too. Neither
 allocates per node, and both are rewound between documents instead of freed.
 
 - **Per-thread parked state for a binding's hot loop** (each language
-  crate's `with_stores`, `tsv_arena`'s `with_doc_arena`): one value per
+  crate's `with_stores`, `tsv_lang`'s `with_doc_arena`): one value per
   thread in a `Cell<Option<T>>`, boxed where it is large so a take moves a
   pointer. Each call takes it out and parks it back rewound, so the capacity
   the largest input grew is kept and per-call allocation amortizes to zero.

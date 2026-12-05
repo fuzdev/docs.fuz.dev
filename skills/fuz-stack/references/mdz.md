@@ -36,11 +36,16 @@ for what parses.
 
 ## Authoring traps
 
-- **Italic is a single `_` at word boundaries.** Single `*` and `~` are
-  literal, and so is an intraword `_`, which is why `snake_case` renders as
-  written. A `_` at a word boundary does open italic, and it can run across
-  a code span to the next boundary `_`: backtick identifiers that begin or
-  end with an underscore.
+- **Emphasis sits at word boundaries, with no space inside.** `**`, `_`,
+  and `~~` share one rule: an opener can't follow a letter or digit or
+  precede whitespace, a closer can't follow whitespace or precede a letter
+  or digit, and the first closer candidate decides. So intraword emphasis
+  (`foo**bar**baz`, `**404**s`) and inner-spaced emphasis (`** x **`) stay
+  literal, and so does `snake_case`. For the rare intraword case, use a
+  registered `<strong>` or `<em>` element. Single `*` and `~` are always
+  literal.
+- **A boundary `_` can run across a code span** to the next boundary `_`:
+  backtick identifiers that begin or end with an underscore.
 - **`*` and `+` are not bullets**, and there are no task lists, setext
   headings, or reference links.
 - **A blockquote has no lazy continuation.** A line without `>` ends it.

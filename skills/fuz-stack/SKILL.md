@@ -221,7 +221,7 @@ gro sync        # svelte-kit sync + package.json exports; run when check says th
 - **Docs prose** — a bare `./` or `../` path is a promise that it resolves on
   disk and renders as a link; backtick an illustrative one. A module is its
   backticked `src/lib`-relative path. mdz is not GFM: single `*` is literal,
-  and `snake_case` survives.
+  emphasis needs word boundaries, and `snake_case` survives.
 - **Tasks and gen** — a task's `Args` is a fuz_schema schema. Generated
   files are committed and `gro check` fails on drift.
 

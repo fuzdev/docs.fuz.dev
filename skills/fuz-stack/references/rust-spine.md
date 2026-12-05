@@ -350,7 +350,11 @@ fn thing_get_spec() -> ActionSpec {
   client, or a commit on a task the request spawns, marks nothing: a
   request write with a tail (a broadcast, a close, an effect, an audit
   row) goes in a transaction committed through `commit_checked`, or keeps
-  its tail on the task that commits.
+  its tail on the task that commits. Such a route that resolves an acting
+  actor calls `fuz_auth::confirm_actor_role_grants_active` last before that
+  commit, as the dispatcher does for an action, and on a refusal writes the
+  `role_snapshot_refused` row itself (`role_snapshot_refused_input`, on the
+  pool) and answers 403 `role_revoked`.
 - Gate reads by the action's `AuthSpec`, not by which transport it arrived
   on.
 

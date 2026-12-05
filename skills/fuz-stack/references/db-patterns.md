@@ -237,6 +237,21 @@ fn decode_grant_row(row: &tokio_postgres::Row) -> Result<CellGrantRow, CellError
   (`query_account_lock_for_purge`, `FOR UPDATE`, before it revokes the
   credentials its cascade would otherwise delete in plan order). A new
   transaction that takes rows in another order is the next deadlock.
+- **A request's role grants are locked last, at its commit.** The role
+  snapshot a request was authorized on is read before its transaction, so
+  the spine reconfirms it just before the commit
+  (`query_role_grant_lock_active`): every grant in the snapshot, `FOR SHARE`,
+  in one id-ordered statement, after every lock the handler took.
+  `FOR SHARE`, not `FOR KEY SHARE`: a revoke writes the non-key `revoked_at`,
+  which takes `FOR NO KEY UPDATE`, and `FOR KEY SHARE` admits that. Taken at
+  the transaction's start instead, it deadlocks the last-admin guard, which
+  locks accounts before grants.
+- **A per-site re-read of authority takes its locks before any row it
+  decides on**: the scope lock shared (holding no row), then the caller's
+  account `FOR SHARE`, then the content rows, the grants last — the order the
+  review verbs re-read a reviewer's authority in. A teardown takes the scope
+  lock and a removal or a revoke the account row, so one in flight is waited
+  for and then read.
 - **Lock several rows of one class in one statement, in id order**
   (`query_account_lock_live_many`; `ORDER BY` the ids on a locking read that
   feeds a count, as the last-admin guard does). Two transactions that take

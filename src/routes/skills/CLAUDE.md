@@ -67,7 +67,7 @@ src/routes/skills/
 
 The skill docs render through mdz's full grammar: headings, lists, tables,
 blockquotes, code blocks, horizontal rules, and inline formatting. mdz is a
-strict dialect, not a CommonMark or GFM superset: single-delimiter emphasis
+small and strict dialect, not a CommonMark or GFM superset: single-delimiter emphasis
 (`*x*`) and intraword or inner-spaced emphasis (`foo**bar**baz`, `** x **`)
 stay literal, a code span can't cross a line break,
 and component and element tags render only when registered. The authoring

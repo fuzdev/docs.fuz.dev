@@ -53,18 +53,18 @@ patterns are what let an agent learn a rule once and apply it in every repo.
 **Dependency order**:
 `fuz_schema → fuz_util → gro, fuz_css → fuz_code, mdz → fuz_ui → fuz_app → apps`.
 
-| Package          | What it is                                                          |
-| ---------------- | ------------------------------------------------------------------- |
-| `fuz_schema`     | the stack's schema library                                          |
-| `fuz_util`       | foundation utilities, with no `dependencies` of its own             |
-| `gro`            | task runner and toolchain; becoming a JS runtime on V8              |
-| `fuz_css`        | semantic-first CSS framework and design system                      |
-| `fuz_code`       | syntax highlighting                                                 |
-| `mdz`            | strict markdown dialect: parser, renderer, Svelte preprocessor      |
-| `fuz_ui`         | Svelte 5 components, theming, the docs system                       |
-| `fuz_app`        | the TS backend spine: auth, sessions, DB, actions, realtime         |
-| `svelte-docinfo` | static analysis of TS and Svelte, behind the API docs               |
-| `tsv`            | formatter and parser for TS, Svelte, and CSS (Rust)                 |
+| Package          | What it is                                                               |
+| ---------------- | ------------------------------------------------------------------------ |
+| `fuz_schema`     | the stack's schema library                                               |
+| `fuz_util`       | foundation utilities, with no `dependencies` of its own                  |
+| `gro`            | task runner and toolchain; becoming a JS runtime on V8                   |
+| `fuz_css`        | semantic-first CSS framework and design system                           |
+| `fuz_code`       | syntax highlighting                                                      |
+| `mdz`            | small and strict markdown dialect: parser, renderer, Svelte preprocessor |
+| `fuz_ui`         | Svelte 5 components, theming, the docs system                            |
+| `fuz_app`        | the TS backend spine: auth, sessions, DB, actions, realtime              |
+| `svelte-docinfo` | static analysis of TS and Svelte, behind the API docs                    |
+| `tsv`            | formatter and parser for TS, Svelte, and CSS (Rust)                      |
 
 fuz_app's Rust twin is the spine crates in the `fuz` repo; servers such as
 zzz's and fuz_forge's are built on those, and fuz_app's cross-backend suites

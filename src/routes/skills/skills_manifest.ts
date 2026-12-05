@@ -71,7 +71,7 @@ export const skills = [
 			{
 				slug: 'mdz',
 				path: '/skills/fuz-stack/references/mdz',
-				title: 'mdz — Strict Markdown Dialect',
+				title: 'mdz — Small and Strict Markdown Dialect',
 				description:
 					'mdz dialect — what parses, authoring traps, the rendering seam, autolinks, preprocessor'
 			},

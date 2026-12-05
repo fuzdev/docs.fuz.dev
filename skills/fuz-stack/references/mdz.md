@@ -2,7 +2,7 @@
 description: mdz dialect — what parses, authoring traps, the rendering seam, autolinks, preprocessor
 ---
 
-# mdz — Strict Markdown Dialect
+# mdz — Small and Strict Markdown Dialect
 
 `mdz` (`@fuzdev/mdz`) is a small, unambiguous markdown grammar. You meet it in
 three places: **TSDoc prose** rendered on docs sites, **`<Mdz>` content**

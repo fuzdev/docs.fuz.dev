@@ -96,14 +96,16 @@ let limits = ActionRateLimits::defaults(backend.rate_limiters); // one budget ac
 let mut specs = PROTOCOL_ACTION_SPECS();
 specs.extend(backend.auth_spec_set(authorize, role_registry));
 specs.extend(app_action_specs(&app));
-if let Some(factory) = extra_action_specs_factory { // the testing binary's seam
-    specs.extend(factory(Arc::new(app.clone()), backend.extra_action_specs_runtime())?);
-}
-let registry = compile_action_registry(specs)?; // a failed compile refuses the boot
+// then the testing binary's seams (its extra specs, then the manifest over the
+// whole list), then the compile; a failed compile refuses the boot
+let registry = assemble_action_registry(
+    specs, backend, || Arc::new(app.clone()),
+    extra_action_specs_factory, final_action_specs_factory,
+)?;
 let dispatch = backend.action_dispatch(gate.clone(), registry, &limits);
 let group = RouteGroup::new(
     "api",
-    probe_router(SERVER_NAME) // `/health` and `/`
+    probe_router(SERVER_NAME) // `/health` and `/`; `health_router()` when `/` is the app's
         .merge(ready.unwrap_or_default())
         .nest("/api/account", backend.auth_rest_routes(gate.clone()).into_router())
         .nest("/api", create_rpc_router(dispatch.clone())
@@ -199,8 +201,10 @@ suite launches.
 **Env**
 
 - Read the shared vars through `BaseServerEnv::from_vars(get, options)`
-  (`from_process` in `run_app`), so tests inject a map. No stray
-  `std::env::var` in router code. Test that retired var names are no longer
+  (`from_process` in `run_app`), so tests inject a map. A consumer's own
+  `from_process` reads through `fuz_http::EnvLookup` (`get` per var, then
+  `finish()?`), which refuses a non-UTF-8 value where `std::env::var(k).ok()`
+  would read it as unset. No stray `std::env::var` in router code. Test that retired var names are no longer
   read.
 - **Fail loud, not just closed.** Misconfiguration with a security
   consequence refuses the boot instead of running degraded. Exit `2`: an
@@ -298,10 +302,11 @@ suite launches.
 struct ThingGetParams { id: Uuid }
 
 fn thing_get_spec() -> ActionSpec {
-    let handler: ActionHandler = Arc::new(|params: Value, ctx: ActionContext<'_>| {
+    // `action_handler` gives the unannotated closure its higher-ranked type
+    let handler = fuz_actions::action_handler(|params, ctx| {
         Box::pin(async move {
             let ThingGetParams { id } = fuz_http::parse_strict_params(params)?;
-            let thing = fuz_db::action_db_dispatch!(ctx.db, client => query_thing_get(client, &id).await)
+            let thing = fuz_db::action_db_call!(ctx, query_thing_get(&id))
                 .map_err(|e| fuz_http::internal_error_with_source("thing_get", &e))?
                 .ok_or_else(|| fuz_http::not_found("thing", None))?;
             serde_json::to_value(thing)
@@ -339,7 +344,10 @@ fn thing_get_spec() -> ActionSpec {
   (`ActionSpec::with_side_effects`; `read_only` otherwise) runs in one,
   committed after the handler returns, and a handler never commits. A handler
   reaches the database through `ctx.db`, which is a pooled client or that
-  transaction: `fuz_db::action_db_dispatch!(ctx.db, client => query_x(client, …).await)`.
+  transaction: `fuz_db::action_db_call!(ctx, query_x(…))` runs
+  `query_x(client, …)` over whichever it holds (`action_db_call_ctx!` passes
+  `&ctx` after the client, for a mutation's audit), and
+  `fuz_db::action_db_dispatch!(ctx.db, client => …)` is the general form.
   Effects that leave the database (closing a socket, a notification) queue
   on `post_commit_effects` and run after the commit.
 - Code that opens its own transaction (a hand-written route, a task) commits

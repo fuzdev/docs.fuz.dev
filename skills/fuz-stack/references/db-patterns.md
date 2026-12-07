@@ -237,6 +237,16 @@ fn decode_grant_row(row: &tokio_postgres::Row) -> Result<CellGrantRow, CellError
   (`query_account_lock_for_purge`, `FOR UPDATE`, before it revokes the
   credentials its cascade would otherwise delete in plan order). A new
   transaction that takes rows in another order is the next deadlock.
+- **A member or holder is a live grant.** A read of who holds a role goes
+  through `fuz_auth::role_grant_live_sql` (unrevoked, unexpired, on a live
+  actor and account); a hand-rolled `revoked_at IS NULL` lets a tombstoned
+  account's grant count. A grant's audit metadata comes from
+  `role_grant_audit_metadata`, so every event names the grant the same way.
+- **A race test races the spine's own lock order.** The removals export
+  their phases (`account_purge_lock` / `account_purge_cascade`,
+  `account_delete_lock` / `_apply`, `role_grant_revoke_lock` / `_apply`), so
+  a test holds a transaction open between them instead of copying their
+  statements.
 - **A request's role grants are locked last, at its commit.** The role
   snapshot a request was authorized on is read before its transaction, so
   the spine reconfirms it just before the commit

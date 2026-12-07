@@ -182,15 +182,17 @@ suite launches.
   The `testing_` prefix and `check-release` keep the binary unshippable.
 - The factory returns `Result<Vec<ActionSpec>, StartupError>`, so a test seam
   can refuse the boot.
-- `fuz_actions::FinalActionSpecsFactory` is optional, applied last in
-  `build_action_registry` over the assembled spec list. The testing sibling
+- `fuz_actions::FinalActionSpecsFactory` is optional, applied last by the
+  toolkit's `assemble_action_registry` over the assembled spec list. The testing sibling
   uses it to mount
   `fuz_testing::create_testing_action_manifest_action_spec(mounted)`, which
   feeds the rate census and the frontend action-manifest parity test. It is
   the second `RunAppOptions` field, `final_action_specs_factory`, beside
   `extra_action_specs_factory`.
 - In-process router tests build the core with `fuz_testing::test_app_backend`
-  (`inert_app_backend` without a database) and send through
+  (`inert_app_backend` without a database); the censuses over a consumer's
+  mounted specs build theirs with `fuz_testing::census_app_backend`, and a
+  test-only action declares `fuz_testing::TESTING_ACTION_AUTH`. They send through
   `GatedRouter::send_for_testing` from `fuz_http::TEST_PEER` (`fuz_http`'s
   `test_router_access` feature, dev-deps only, which also has
   `into_router_for_testing`). `fuz_testing::assert_strict_server_argv` pins
@@ -202,10 +204,14 @@ suite launches.
 
 - Read the shared vars through `BaseServerEnv::from_vars(get, options)`
   (`from_process` in `run_app`), so tests inject a map. A consumer's own
-  `from_process` reads through `fuz_http::EnvLookup` (`get` per var, then
-  `finish()?`), which refuses a non-UTF-8 value where `std::env::var(k).ok()`
-  would read it as unset. No stray `std::env::var` in router code. Test that retired var names are no longer
-  read.
+  `from_process` is `fuz_http::EnvLookup::read_process(|get|
+  Self::from_vars(&get))`, which refuses a non-UTF-8 value where
+  `std::env::var(k).ok()` would read it as unset, and reports it ahead of any
+  other refusal. No stray `std::env::var` in router code. Test that retired
+  var names are no longer read.
+- A hand-parsed command line reads `fuz_sys::cli::env_args_utf8()`, never
+  `std::env::args`, which panics (exit `101`) on an argument that isn't
+  UTF-8.
 - **Fail loud, not just closed.** Misconfiguration with a security
   consequence refuses the boot instead of running degraded. Exit `2`: an
   empty origin allowlist, a wildcard origin without
@@ -373,6 +379,10 @@ fn thing_get_spec() -> ActionSpec {
   thread into long work), `request_id`, `connection_id` (set on WebSocket,
   `None` on HTTP), `client_ip`, `credential_type`, `post_commit_effects`,
   among others.
+- A handler whose spec requires an actor takes it with
+  `ctx.auth.require_actor()?`: a missing one is a wiring bug, answered
+  `internal_error`. Only a handler that admits anonymous or account-grain
+  callers reads `ctx.auth.actor()` and branches.
 - Handlers capture `Arc<App>`, so the compiled registry can't exist before
   the App. Where the App must hold its registry, the field is a
   `OnceLock<Arc<ActionRegistry>>` set after construction.

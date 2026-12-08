@@ -119,14 +119,19 @@ Ok(BuiltRouter::Live { router, app })
 
 **The consumer declares**:
 
-- `AppBackendSpec`, a `const`: session cookie name, `migration_namespaces`,
+- `AppBackendSpec`, a `const` (or built once at startup and leaked, for a
+  server whose cookie name or chain follows its command line or what it
+  mounts): session cookie name, `migration_namespaces`,
   `expected_schema_json` (the committed fixture `/ready` compares against,
   regenerated and drift-guarded by a test over
-  `fuz_testing::assert_expected_schema_fixture`), `audit_sse`,
-  `browser_gates`
+  `fuz_testing::assert_expected_schema_fixture`; a namespace run only when
+  mounted commits a fragment instead, guarded by
+  `fuz_testing::assert_expected_schema_fragment` and merged at startup with
+  `fuz_db::merge_expected_schemas`), `audit_sse`, `browser_gates`
 - `ServerEnvOptions`, a `const` naming its trusted-proxy var, and any env of
   its own beside `BaseServerEnv`
-- one `const fn` returning its migration chain, shared by the boot,
+- one function returning its migration chain (a `const fn` when the chain
+  is fixed; one taking what's mounted when it isn't), shared by the boot,
   `db-status`, and the schema fixture test so they can't drift. Auth first:
   the other chains reference `actor`.
 - `RunAppOptions`, embedding `SpineRunOptions` as `spine` and adding only its

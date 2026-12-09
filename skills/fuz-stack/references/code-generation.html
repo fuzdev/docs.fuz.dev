@@ -24,27 +24,27 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Ca92e7Wu.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.CSr7qELL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.fDHsoNzO.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.C51UrM5v.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.DBXuAAFk.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/tGSav42S.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CzM4Strj.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/yWx_1vUe.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/DXCuyhVU.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/XtE8z5Ke.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BHxjmzFX.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DE9usYFE.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C1WpzStk.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/I43VcF-0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Dhra7MwJ.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/DH3EA9C4.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CUDRLyB4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DHi_evLC.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BNQrbBnx.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/C3r36__a.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Ci0j2YBJ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Bx_WCNb3.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BnG-MPC6.js" rel="modulepreload">
 		<link href="/_app/immutable/nodes/2.D3d_i9nN.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/26.0H8ZKE9g.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BOKZrYN9.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D7jy1q1g.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D6McuMuf.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/26.g5MLHyEx.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DllIFx5c.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CliV22xC.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BaFQgBes.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -144,14 +144,24 @@ and a deletion never does. <!--]--><!--[3--><!--[-1--><code>gro dev</code><!--]-
 an edit to them applies on restart. <!--]--><!--[3--><!--[-1--><code>gro gen</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>gro gen --check</code><!--]--><!--]--><!--[2--> always
 run every gen file.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="where-it-is-used"><!--[--><!--[2-->Where it is used<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Action codegen<!--]--><!--]--><!----></strong><!--]--><!--[2--> is the commonest: an app reads its action specs and
 emits typed method enums, metatypes, and handler interfaces through
-fuz_app's <!--]--><!--[3--><!--[-1--><code>actions/action_codegen.ts</code><!--]--><!--]--><!--[2--> (zzz, fuz_forge).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A gen a package ships<!--]--><!--]--><!----></strong><!--]--><!--[2--> is re-exported at a project path, as tasks are:
-fuz_blog's <!--]--><!--[3--><!--[-1--><code>blog.gen.ts</code><!--]--><!--]--><!--[2--> writes the feed and its routes in each site that
-re-exports it.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A route tree from content<!--]--><!--]--><!----></strong><!--]--><!--[2-->: docs.fuz.dev's <!--]--><!--[3--><!--[-1--><code>skill_docs.gen.ts</code><!--]--><!--]--><!--[2--> discovers
+fuz_app's <!--]--><!--[3--><!--[-1--><code>actions/action_codegen.ts</code><!--]--><!--]--><!--[2--> (zzz, fuz_forge).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A gen a package ships<!--]--><!--]--><!----></strong><!--]--><!--[2--> is a factory the project's genfile calls. A
+package's module can't import the project's modules, and on gro it isn't
+granted <!--]--><!--[3--><!--[-1--><code>fs</code><!--]--><!--]--><!--[2--> unless the project's policy file accepts it, so the genfile
+imports the project's data and gro's <!--]--><!--[3--><!--[-1--><code>fs</code><!--]--><!--]--><!--[2--> itself and hands the factory a
+read-only handle beside that data. fuz_blog's <!--]--><!--[3--><!--[-1--><code>create_blog_gen</code><!--]--><!--]--><!--[2--> writes the
+feed and its routes in each site that calls it:<!--]--><!--[15--><!--[0--><!--[--><code data-lang="typescript" class="svelte-jqsy8a"><!--[-1--><!----><span class="token_comment">// src/routes/blog.gen.ts</span>
+<span class="token_special_keyword">import</span> <span class="token_punctuation">{</span> fs <span class="token_punctuation">}</span> <span class="token_special_keyword">from</span> <span class="token_string">'@fuzdev/gro/fs.ts'</span><span class="token_punctuation">;</span>
+<span class="token_special_keyword">import</span> <span class="token_punctuation">{</span> create_blog_gen <span class="token_punctuation">}</span> <span class="token_special_keyword">from</span> <span class="token_string">'@fuzdev/fuz_blog/blog_gen.ts'</span><span class="token_punctuation">;</span>
+
+<span class="token_special_keyword">import</span> <span class="token_punctuation">{</span> blogs <span class="token_punctuation">}</span> <span class="token_special_keyword">from</span> <span class="token_string">'./blogs.ts'</span><span class="token_punctuation">;</span>
+
+<span class="token_comment">/** @nodocs */</span>
+<span class="token_special_keyword">export</span> <span class="token_keyword">const</span> gen <span class="token_operator">=</span> <span class="token_function">create_blog_gen</span><span class="token_punctuation">({</span> project<span class="token_operator">:</span> fs<span class="token_punctuation">.</span>project<span class="token_punctuation">.</span><span class="token_function">readonly</span><span class="token_punctuation">(),</span> blogs <span class="token_punctuation">});</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A route tree from content<!--]--><!--]--><!----></strong><!--]--><!--[2-->: docs.fuz.dev's <!--]--><!--[3--><!--[-1--><code>skill_docs.gen.ts</code><!--]--><!--]--><!--[2--> discovers
 the skills and returns a manifest, a data file per skill, and the
 <!--]--><!--[3--><!--[-1--><code>+page.svelte</code><!--]--><!--]--><!--[2--> routes from one gen.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A data file<!--]--><!--]--><!----></strong><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>foo.gen.json.ts</code><!--]--><!--]--><!--[2-->) computed from other files in the
 repo, with those files as its <!--]--><!--[3--><!--[-1--><code>inputs</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A task registry<!--]--><!--]--><!----></strong><!--]--><!--[2--> that types <!--]--><!--[3--><!--[-1--><code>invoke_task</code><!--]--><!--]--><!--[2--> for a project's own tasks (see
 <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/task-patterns"><!--[--><!--[2-->./task-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--]--><!--]--><!----></div><!----><!----><!----> <footer class="mt_xl5"><small>source: <a href="https://github.com/fuzdev/docs.fuz.dev/blob/main/skills/fuz-stack/references/code-generation.md">skills/fuz-stack/references/code-generation.md</a></small></footer><!--]--><!--]--><!--]--><!----></div><!--]--><!--]--><!--]--><!----></main><!----></div> <div class="app-shell-scrim svelte-1p7q6x9" aria-hidden="true"></div> <!--[-1--><!--]-->  <div class="app-shell-sidebar svelte-1p7q6x9" id="site-nav"><nav aria-label="site" class="p_md"><ul class="unstyled"><!--[--><li><a class="menuitem" href="/skills"><!---->🧙
-					skills<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack"><!---->fuz-stack<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem selected" href="/skills/fuz-stack/references/code-generation" aria-current="page"><!---->Code Generation<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/css-patterns"><!---->CSS Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/db-patterns"><!---->Database Query Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/dependency-injection"><!---->Dependency Injection<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/documentation-system"><!---->Documentation System<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-schema"><!---->fuz_schema Schemas<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-util"><!---->fuz_util<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/mdz"><!---->mdz — Strict Markdown Dialect<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/npm-dependencies"><!---->Approved npm Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/path-references"><!---->Path References<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-dependencies"><!---->Approved Rust Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-patterns"><!---->Rust Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-perf"><!---->Rust Performance<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-spine"><!---->Rust Spine and Consumer Servers<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/svelte-patterns"><!---->Svelte 5 Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/task-patterns"><!---->Task Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/testing-patterns"><!---->Testing Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/tsdoc-comments"><!---->TSDoc Comments<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/twin-impl"><!---->Twin Implementations (TS ↔ Rust)<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/wasm-patterns"><!---->WASM and Native Bindings<!----></a><!----></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/skills/grimoire"><!---->grimoire<!----></a><!----> <!--[-1--><!--]--></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/coherence"><!---->🪜
+					skills<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack"><!---->fuz-stack<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem selected" href="/skills/fuz-stack/references/code-generation" aria-current="page"><!---->Code Generation<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/css-patterns"><!---->CSS Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/db-patterns"><!---->Database Query Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/dependency-injection"><!---->Dependency Injection<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/documentation-system"><!---->Documentation System<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-schema"><!---->fuz_schema Schemas<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-util"><!---->fuz_util<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/mdz"><!---->mdz — Small and Strict Markdown Dialect<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/npm-dependencies"><!---->Approved npm Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/path-references"><!---->Path References<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-dependencies"><!---->Approved Rust Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-patterns"><!---->Rust Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-perf"><!---->Rust Performance<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-spine"><!---->Rust Spine and Consumer Servers<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/svelte-patterns"><!---->Svelte 5 Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/task-patterns"><!---->Task Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/testing-patterns"><!---->Testing Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/tsdoc-comments"><!---->TSDoc Comments<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/twin-impl"><!---->Twin Implementations (TS ↔ Rust)<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/wasm-patterns"><!---->WASM and Native Bindings<!----></a><!----></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/skills/grimoire"><!---->grimoire<!----></a><!----> <!--[-1--><!--]--></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/coherence"><!---->🪜
 					coherence<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/values"><!---->⚖️
 					values<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/projects"><!---->📦
 					projects<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/glossary"><!---->📖
@@ -161,16 +171,16 @@ repo, with those files as its <!--]--><!--[3--><!--[-1--><code>inputs</code><!--
 			
 			<script>
 				{
-					__sveltekit_5jy0qt = {
+					__sveltekit_1c7433k = {
 						base: "",
-						version: "629949baf38a1871356ad2d6bef890a7a308ddee"
+						version: "e727a934ba06ab8f256316bdff5bca3e5d91814a"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DUOMWNPK.js").then(async (kit) => {
-						kit.init(__sveltekit_5jy0qt);
-						const app = await import("/_app/immutable/entry/app.CSr7qELL.js");
+						kit.init(__sveltekit_1c7433k);
+						const app = await import("/_app/immutable/entry/app.C51UrM5v.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 26],
 							data: [null,null,null],

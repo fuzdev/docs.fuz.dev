@@ -24,27 +24,27 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Ca92e7Wu.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.CSr7qELL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.fDHsoNzO.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.C51UrM5v.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.DBXuAAFk.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/tGSav42S.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CzM4Strj.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/yWx_1vUe.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/DXCuyhVU.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/XtE8z5Ke.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BHxjmzFX.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DE9usYFE.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C1WpzStk.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/I43VcF-0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Dhra7MwJ.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/DH3EA9C4.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CUDRLyB4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DHi_evLC.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BNQrbBnx.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/C3r36__a.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Ci0j2YBJ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Bx_WCNb3.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BnG-MPC6.js" rel="modulepreload">
 		<link href="/_app/immutable/nodes/2.D3d_i9nN.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/37.LxFyj5Gl.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BOKZrYN9.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D7jy1q1g.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D6McuMuf.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/37.N_-QoBXM.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DllIFx5c.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CliV22xC.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BaFQgBes.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -102,7 +102,7 @@ engine is the worked precedent).<!--]--><!--]--><!----></p><!--]--><!--[8--><p><
 a dedicated boundary crate; every production panic point is explicit and
 justified; slow is a bug, so measure; copious <!--]--><!--[3--><!--[-1--><code>// TODO:</code><!--]--><!--]--><!--[2-->; <!--]--><!--[3--><!--[-1--><code>///</code><!--]--><!--]--><!--[2--> for API, <!--]--><!--[3--><!--[-1--><code>//</code><!--]--><!--]--><!--[2-->
 for implementation notes.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="workspace-setup"><!--[--><!--[2-->Workspace setup<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[0--><ol><!--[--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>[workspace.package]</code><!--]--><!--]--><!--[2-->: <!--]--><!--[3--><!--[-1--><code>edition = "2024"</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>license = "0BSD"</code><!--]--><!--]--><!--[2-->,
-<!--]--><!--[3--><!--[-1--><code>publish = false</code><!--]--><!--]--><!--[2--> until publishing is real. <!--]--><!--[3--><!--[-1--><code>resolver = "2"</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>rust-toolchain.toml</code><!--]--><!--]--><!--[2--> pins an exact stable version with the <!--]--><!--[3--><!--[-1--><code>rustfmt</code><!--]--><!--]--><!--[2--> and
+<!--]--><!--[3--><!--[-1--><code>publish = false</code><!--]--><!--]--><!--[2--> until publishing is real. <!--]--><!--[3--><!--[-1--><code>resolver = "3"</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>rust-toolchain.toml</code><!--]--><!--]--><!--[2--> pins an exact stable version with the <!--]--><!--[3--><!--[-1--><code>rustfmt</code><!--]--><!--]--><!--[2--> and
 <!--]--><!--[3--><!--[-1--><code>clippy</code><!--]--><!--]--><!--[2--> components. Nursery lints at warn plus a gate that denies warnings
 means a floating toolchain breaks the build on a new lint. CI installs from
 the file (<!--]--><!--[3--><!--[-1--><code>rustup toolchain install --no-self-update</code><!--]--><!--]--><!--[2-->) and names no second
@@ -262,10 +262,9 @@ not for the variant: <!--]--><!--[3--><!--[-1--><code>is_security_violation</cod
 bytes), <!--]--><!--[3--><!--[-1--><code>is_unconfirmed</code><!--]--><!--]--><!--[2--> (couldn't confirm; retrying may succeed). They
 live on library errors, and every wrapper forwards them complete, even one
 nothing calls yet, so a future caller never inherits a fail-closed
-classification with a hole in it.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A parser error carries its location and stays small.<!--]--><!--]--><!----></strong><!--]--><!--[2--> tsv's <!--]--><!--[3--><!--[-1--><code>Error</code><!--]--><!--]--><!--[2--> is a
-pointer-sized newtype over a boxed private payload with accessors
-(<!--]--><!--[3--><!--[-1--><code>kind()</code><!--]--><!--]--><!--[2--> to branch on, <!--]--><!--[3--><!--[-1--><code>span()</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>to_report()</code><!--]--><!--]--><!--[2--> for a caret frame), so no
-hot <!--]--><!--[3--><!--[-1--><code>Result</code><!--]--><!--]--><!--[2--> pays for the error's size (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-perf"><!--[--><!--[2-->./rust-perf<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="shutdown-and-background-work"><!--[--><!--[2-->Shutdown and background work<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->tokio, with one <!--]--><!--[3--><!--[-1--><code>CancellationToken</code><!--]--><!--]--><!--[2--> owned at the top and cloned into every
+classification with a hole in it.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A parser error carries its location behind accessors<!--]--><!--]--><!----></strong><!--]--><!--[2--> (tsv's <!--]--><!--[3--><!--[-1--><code>Error</code><!--]--><!--]--><!--[2-->:
+<!--]--><!--[3--><!--[-1--><code>kind()</code><!--]--><!--]--><!--[2--> to branch on, <!--]--><!--[3--><!--[-1--><code>span()</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>to_report()</code><!--]--><!--]--><!--[2--> for a caret frame) and
+stays pointer-sized (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-perf"><!--[--><!--[2-->./rust-perf<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Hot-path idioms).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="shutdown-and-background-work"><!--[--><!--[2-->Shutdown and background work<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->tokio, with one <!--]--><!--[3--><!--[-1--><code>CancellationToken</code><!--]--><!--]--><!--[2--> owned at the top and cloned into every
 task that must react. The signal → token helper is single-sourced
 (<!--]--><!--[3--><!--[-1--><code>fuz_sys::signal::shutdown_token()</code><!--]--><!--]--><!--[2-->, re-exported by <!--]--><!--[3--><!--[-1--><code>fuz_http</code><!--]--><!--]--><!--[2-->); a workspace
 without it hand-rolls one task selecting ctrl-c and SIGTERM.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A spine server calls <!--]--><!--[3--><!--[-1--><code>serve_until_shutdown</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2--> and writes none of this
@@ -278,20 +277,23 @@ process alive forever.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[-->
 at startup and then one per interval, passes never overlap and a slow one
 delays the schedule instead of bursting to catch up, a failed pass is
 logged with its chain and retried next interval, and cancelling drops the
-pass in progress. So a pass
-must be safe to drop mid-flight: transactional work rolls back and the next
-start's pass picks it up. The owner awaits the handle after the drain.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A batching flusher is <!--]--><!--[3--><!--[-1--><code>Notify</code><!--]--><!--]--><!--[2-->-driven with a debounce and a throttle<!--]--><!--]--><!----></strong><!--]--><!--[2-->:
+pass in progress. So a pass must be safe to drop mid-flight: transactional
+work rolls back and the next start's pass picks it up. The owner awaits
+the handle after the drain.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A batching flusher is <!--]--><!--[3--><!--[-1--><code>Notify</code><!--]--><!--]--><!--[2-->-driven with a debounce and a throttle<!--]--><!--]--><!----></strong><!--]--><!--[2-->:
 wait for activity to settle, but force a flush after a maximum wait, since
 steady traffic would otherwise hold the flush off indefinitely. An idle
 daemon doesn't tick. Its <!--]--><!--[3--><!--[-1--><code>select!</code><!--]--><!--]--><!--[2--> carries the shutdown arm with a final
 flush.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Add <!--]--><!--[3--><!--[-1--><code>TaskTracker</code><!--]--><!--]--><!--[2--> when shutdown must prove every worker exited.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Don't<!--]--><!--]--><!----></strong><!--]--><!--[2-->: <!--]--><!--[3--><!--[-1--><code>std::process::exit</code><!--]--><!--]--><!--[2--> in async code (it skips <!--]--><!--[3--><!--[-1--><code>Drop</code><!--]--><!--]--><!--[2-->); a bare
 <!--]--><!--[3--><!--[-1--><code>tokio::spawn</code><!--]--><!--]--><!--[2--> with no shutdown awareness for anything holding resources;
-<!--]--><!--[3--><!--[-1--><code>tokio::sync::broadcast</code><!--]--><!--]--><!--[2--> as a cancellation token; a sync lock held across
-<!--]--><!--[3--><!--[-1--><code>.await</code><!--]--><!--]--><!--[2--> (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-perf"><!--[--><!--[2-->./rust-perf<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Locks).<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="naming"><!--[--><!--[2-->Naming<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Ordinary Rust naming for free functions: <!--]--><!--[3--><!--[-1--><code>fn parse</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>fn create_artifact</code><!--]--><!--]--><!--[2-->,
+<!--]--><!--[3--><!--[-1--><code>tokio::sync::broadcast</code><!--]--><!--]--><!--[2--> as a cancellation token.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="naming"><!--[--><!--[2-->Naming<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Ordinary Rust naming for free functions: <!--]--><!--[3--><!--[-1--><code>fn parse</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>fn create_artifact</code><!--]--><!--]--><!--[2-->,
 not the TS <!--]--><!--[3--><!--[-1--><code>domain_action</code><!--]--><!--]--><!--[2--> form. The exception is a name that mirrors a twin
 or wire identifier, which matches the other side exactly:
 <!--]--><!--[3--><!--[-1--><code>query_&lt;table>_&lt;verb></code><!--]--><!--]--><!--[2--> (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/db-patterns"><!--[--><!--[2-->./db-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->), a handler named for its wire
-method (<!--]--><!--[3--><!--[-1--><code>diskfile_create</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="type-modeling"><!--[--><!--[2-->Type modeling<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A closed set is an enum<!--]--><!--]--><!----></strong><!--]--><!--[2-->, not a <!--]--><!--[3--><!--[-1--><code>bool</code><!--]--><!--]--><!--[2--> or a sentinel string. An
+method (<!--]--><!--[3--><!--[-1--><code>diskfile_create</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[2-->A crate may expose a flat root API over private modules (<!--]--><!--[3--><!--[-1--><code>mod seed;</code><!--]--><!--]--><!--[2--> and a
+root <!--]--><!--[3--><!--[-1--><code>pub use seed::seed_account_actor;</code><!--]--><!--]--><!--[2-->), so each item has one path, the
+root's (<!--]--><!--[3--><!--[-1--><code>fuz_testing</code><!--]--><!--]--><!--[2-->). The TS rule against re-exports doesn't carry over,
+but a re-export kept so an old path still works is a compat shim, banned
+like any other.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="type-modeling"><!--[--><!--[2-->Type modeling<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A closed set is an enum<!--]--><!--]--><!----></strong><!--]--><!--[2-->, not a <!--]--><!--[3--><!--[-1--><code>bool</code><!--]--><!--]--><!--[2--> or a sentinel string. An
 exhaustive <!--]--><!--[3--><!--[-1--><code>match</code><!--]--><!--]--><!--[2--> is a contract that fires when the set changes. At a
 deserialization boundary this is validation: a <!--]--><!--[3--><!--[-1--><code>String</code><!--]--><!--]--><!--[2--> accepts a typo that
 fails at a late guard or misbehaves silently, where a
@@ -304,7 +306,16 @@ reader of server output, which tolerates unknown fields so an added field
 doesn't break an older client; its variant sets stay closed.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Make impossible states unrepresentable.<!--]--><!--]--><!----></strong><!--]--><!--[2--> Mutually exclusive → enum;
 co-present → struct. A field that means something only for some variants
 goes inside those variants, not beside them as an <!--]--><!--[3--><!--[-1--><code>Option</code><!--]--><!--]--><!--[2--> the rest
-ignore. Two bools whose <!--]--><!--[3--><!--[-1--><code>{true, true}</code><!--]--><!--]--><!--[2--> is meaningless are one enum.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A validated scalar is a transparent newtype<!--]--><!--]--><!----></strong><!--]--><!--[2--> checked at the serde
+ignore. Two bools whose <!--]--><!--[3--><!--[-1--><code>{true, true}</code><!--]--><!--]--><!--[2--> is meaningless are one enum.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->"Can't happen" is the never type, <!--]--><!--[3--><!--[-1--><code>!</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2-->, not <!--]--><!--[3--><!--[-1--><code>Infallible</code><!--]--><!--]--><!--[2-->, an empty enum,
+or a <!--]--><!--[3--><!--[-1--><code>()</code><!--]--><!--]--><!--[2--> placeholder: <!--]--><!--[3--><!--[-1--><code>Result&lt;T, !></code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>Ok::&lt;_, !>(…)</code><!--]--><!--]--><!--[2--> from a callback that
+can't fail (the annotation is still needed), <!--]--><!--[3--><!--[-1--><code>-> !</code><!--]--><!--]--><!--[2--> on a function that
+never returns. A dependency's <!--]--><!--[3--><!--[-1--><code>Infallible</code><!--]--><!--]--><!--[2--> is the same type.<!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[2-->Unpack with the irrefutable <!--]--><!--[3--><!--[-1--><code>let Ok(v) = r;</code><!--]--><!--]--><!--[2-->, never <!--]--><!--[3--><!--[-1--><code>.unwrap()</code><!--]--><!--]--><!--[2--> or
+<!--]--><!--[3--><!--[-1--><code>Err(e) => match e {}</code><!--]--><!--]--><!--[2-->. Nothing else catches those: <!--]--><!--[3--><!--[-1--><code>unwrap_used</code><!--]--><!--]--><!--[2--> is
+silent on a <!--]--><!--[3--><!--[-1--><code>Result&lt;_, !></code><!--]--><!--]--><!--[2-->, and a leftover <!--]--><!--[3--><!--[-1--><code>Err</code><!--]--><!--]--><!--[2--> arm draws no warning.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>?</code><!--]--><!--]--><!--[2--> can't widen a <!--]--><!--[3--><!--[-1--><code>Result&lt;T, !></code><!--]--><!--]--><!--[2--> into another error (there is no
+<!--]--><!--[3--><!--[-1--><code>From&lt;!></code><!--]--><!--]--><!--[2-->); the <!--]--><!--[3--><!--[-1--><code>let</code><!--]--><!--]--><!--[2--> does.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Code after a <!--]--><!--[3--><!--[-1--><code>!</code><!--]--><!--]--><!--[2--> value is <!--]--><!--[3--><!--[-1--><code>unreachable_code</code><!--]--><!--]--><!--[2-->, which the gate denies, and
+spawning an <!--]--><!--[3--><!--[-1--><code>async fn … -> !</code><!--]--><!--]--><!--[2--> gives a <!--]--><!--[3--><!--[-1--><code>JoinHandle&lt;!></code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->An empty enum stays where its name is the point: marker tags that must
+be distinct types, which <!--]--><!--[3--><!--[-1--><code>!</code><!--]--><!--]--><!--[2--> would make one.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A workspace whose <!--]--><!--[3--><!--[-1--><code>rust-version</code><!--]--><!--]--><!--[2--> is below 1.100 writes <!--]--><!--[3--><!--[-1--><code>Infallible</code><!--]--><!--]--><!--[2--> and
+gets the same patterns.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A validated scalar is a transparent newtype<!--]--><!--]--><!----></strong><!--]--><!--[2--> checked at the serde
 boundary (zap's <!--]--><!--[3--><!--[-1--><code>AccountName</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>Mode</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>EnvVarName</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>ContentHash</code><!--]--><!--]--><!--[2-->), with a
 validating constructor for parsed input and an infallible one for computed
 values (<!--]--><!--[3--><!--[-1--><code>ContentHash::new</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>of_bytes</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A newtype reaches the wire and persistence shapes<!--]--><!--]--><!----></strong><!--]--><!--[2-->, not only the compute
@@ -325,8 +336,8 @@ the consuming transition, not <!--]--><!--[3--><!--[-1--><code>PhantomData&lt;S>
 constructor requiring a <!--]--><!--[3--><!--[-1--><code>Confined</code><!--]--><!--]--><!--[2--> or an explicitly named
 <!--]--><!--[3--><!--[-1--><code>Confinement::Unconfined</code><!--]--><!--]--><!--[2-->, so the unconfined choice is written down at the
 call site; zap's <!--]--><!--[3--><!--[-1--><code>SecretRegistry::freeze(self) -> Result&lt;SecretMasker></code><!--]--><!--]--><!--[2-->.
-In both, the fallible transition doubles as validation. Skip it when the states are data-driven
-or the API serves casual callers.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A failure is an enum, never parsed from a message<!--]--><!--]--><!----></strong><!--]--><!--[2-->: the step that failed
+In both, the fallible transition doubles as validation. Skip it when the
+states are data-driven or the API serves casual callers.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A failure is an enum, never parsed from a message<!--]--><!--]--><!----></strong><!--]--><!--[2-->: the step that failed
 builds the kind a caller branches on.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[3--><!--[-1--><code>zap_types</code><!--]--><!--]--><!--[2--> is the reference crate for all of the above.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="dependency-injection"><!--[--><!--[2-->Dependency injection<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->The TS <!--]--><!--[3--><!--[-1--><code>*Deps</code><!--]--><!--]--><!--[2--> discipline doesn't carry over: the crate graph, trait bounds,
 test crates, and tokio's mock clock already solve what it exists for. Treat
 DI as a ladder and climb only on a concrete need.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[2-->The goal is <!--]--><!--[4--><strong><!--[--><!--[2-->effects at the edges<!--]--><!--]--><!----></strong><!--]--><!--[2-->: a thin edge reads, a pure function
@@ -380,24 +391,38 @@ only tests construct (<!--]--><!--[3--><!--[-1--><code>zap_core::Connection</cod
 variant or impl beside its own crate's unit tests (zap's
 <!--]--><!--[3--><!--[-1--><code>EventHandler::Capture</code><!--]--><!--]--><!--[2-->). What's ruled out is the <!--]--><!--[3--><!--[-1--><code>cfg(test)</code><!--]--><!--]--><!--[2--> shadow: a
 production item given a different body under test, so the tests exercise
-code that never ships.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>std::env::set_var</code><!--]--><!--]--><!--[2--> is <!--]--><!--[3--><!--[-1--><code>unsafe</code><!--]--><!--]--><!--[2--> in edition 2024, so <!--]--><!--[3--><!--[-1--><code>unsafe_code = "forbid"</code><!--]--><!--]--><!--[2-->
-rules it out. Read through an injected getter (<!--]--><!--[3--><!--[-1--><code>from_vars(get, …)</code><!--]--><!--]--><!--[2-->), or overlay a process-wide
-<!--]--><!--[3--><!--[-1--><code>OnceLock&lt;HashMap></code><!--]--><!--]--><!--[2--> consulted before <!--]--><!--[3--><!--[-1--><code>std::env</code><!--]--><!--]--><!--[2--> (zap's <!--]--><!--[3--><!--[-1--><code>--env-file</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="testing"><!--[--><!--[2-->Testing<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Unit tests in <!--]--><!--[3--><!--[-1--><code>#[cfg(test)] mod tests</code><!--]--><!--]--><!--[2-->, integration tests in <!--]--><!--[3--><!--[-1--><code>tests/</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Parsers and formatters<!--]--><!--]--><!----></strong><!--]--><!--[2-->: snapshot fixtures (input plus a generated
+code that never ships.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>std::env::set_var</code><!--]--><!--]--><!--[2--> is <!--]--><!--[3--><!--[-1--><code>unsafe</code><!--]--><!--]--><!--[2--> in edition 2024, so
+<!--]--><!--[3--><!--[-1--><code>unsafe_code = "forbid"</code><!--]--><!--]--><!--[2--> rules it out. Read through an injected getter
+(<!--]--><!--[3--><!--[-1--><code>from_vars(get, …)</code><!--]--><!--]--><!--[2-->), or overlay a process-wide <!--]--><!--[3--><!--[-1--><code>OnceLock&lt;HashMap></code><!--]--><!--]--><!--[2-->
+consulted before <!--]--><!--[3--><!--[-1--><code>std::env</code><!--]--><!--]--><!--[2--> (zap's <!--]--><!--[3--><!--[-1--><code>--env-file</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="testing"><!--[--><!--[2-->Testing<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Parsers and formatters<!--]--><!--]--><!----></strong><!--]--><!--[2-->: snapshot fixtures (input plus a generated
 <!--]--><!--[3--><!--[-1--><code>expected.json</code><!--]--><!--]--><!--[2-->, never hand-edited) and a differential oracle, with the
 corpus run under an unwind profile so a panic is recorded as data.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Binding crates<!--]--><!--]--><!----></strong><!--]--><!--[2-->: correctness is asserted from the consumer language
 against shared vectors. <!--]--><!--[3--><!--[-1--><code>cargo test</code><!--]--><!--]--><!--[2--> may be only a compile gate
 (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/wasm-patterns"><!--[--><!--[2-->./wasm-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Servers on the spine<!--]--><!--]--><!----></strong><!--]--><!--[2-->: the TS cross-backend suite (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/twin-impl"><!--[--><!--[2-->./twin-impl<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->)
-drives the server's <!--]--><!--[3--><!--[-1--><code>testing_*</code><!--]--><!--]--><!--[2--> sibling binary (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-spine"><!--[--><!--[2-->./rust-spine<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Real-Postgres suites are <!--]--><!--[3--><!--[-1--><code>#[ignore]</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2-->, each reading a <!--]--><!--[3--><!--[-1--><code>*_TEST_URL</code><!--]--><!--]--><!--[2-->, run
-with <!--]--><!--[3--><!--[-1--><code>--ignored --test-threads=1</code><!--]--><!--]--><!--[2--> (a suite shares one database it resets
-per test). Write and run them locally. A crate that gains one joins the CI
-job's <!--]--><!--[3--><!--[-1--><code>-p</code><!--]--><!--]--><!--[2--> list by hand, and a missing entry leaves the job green with the
-suite never run, so a test holds that list to the tree (fuz's
+drives the server's <!--]--><!--[3--><!--[-1--><code>testing_*</code><!--]--><!--]--><!--[2--> sibling binary (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-spine"><!--[--><!--[2-->./rust-spine<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->DB tests open their database with <!--]--><!--[3--><!--[-1--><code>fuz_testing::fresh_test_db</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2--> (a
+suite's const as <!--]--><!--[3--><!--[-1--><code>DB.open()</code><!--]--><!--]--><!--[2-->): an in-process pglet server per test, forked
+copy-on-write from a base the process migrated once for that migration
+set, so they run in plain <!--]--><!--[3--><!--[-1--><code>cargo test</code><!--]--><!--]--><!--[2-->, in parallel; with
+<!--]--><!--[3--><!--[-1--><code>FUZ_TEST_POSTGRES_URL</code><!--]--><!--]--><!--[2--> set, each creates and drops a PostgreSQL database
+of its own. A test of what only PostgreSQL has takes
+<!--]--><!--[3--><!--[-1--><code>TestEngine::Postgres</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>#[ignore = "postgres-only: &lt;why>"]</code><!--]--><!--]--><!--[2--> (one
+waiting on pglet, <!--]--><!--[3--><!--[-1--><code>#[ignore = "pglet: &lt;feature>"]</code><!--]--><!--]--><!--[2-->), and the Postgres leg
+is <!--]--><!--[3--><!--[-1--><code>cargo test -p &lt;db crates> -- --include-ignored</code><!--]--><!--]--><!--[2--> with the variable set.
+Run it locally. A crate that gains DB tests joins the CI job's <!--]--><!--[3--><!--[-1--><code>-p</code><!--]--><!--]--><!--[2--> list
+by hand, and a missing entry leaves the job green with the suite never
+run, so a test holds that list to the tree (fuz's
 <!--]--><!--[3--><!--[-1--><code>db_suite_lists.rs</code><!--]--><!--]--><!--[2-->). A workspace with such a job has one. A race is made
-exact, not hammered (<!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/testing-patterns"><!--[--><!--[2-->./testing-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Tests that pin a change).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A gated suite never passes by skipping.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A test that needs an external
+exact, not hammered (<!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/testing-patterns"><!--[--><!--[2-->./testing-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Tests that pin a change): a
+lock wait is observed with <!--]--><!--[3--><!--[-1--><code>fuz_testing</code><!--]--><!--]--><!--[2-->'s <!--]--><!--[3--><!--[-1--><code>until_lock_waiters</code><!--]--><!--]--><!--[2--> or
+<!--]--><!--[3--><!--[-1--><code>until_blocked_by</code><!--]--><!--]--><!--[2--> (PostgreSQL only; pglet has no <!--]--><!--[3--><!--[-1--><code>pg_stat_activity</code><!--]--><!--]--><!--[2-->),
+never inferred from a sleep, and <!--]--><!--[3--><!--[-1--><code>in_tx!</code><!--]--><!--]--><!--[2--> / <!--]--><!--[3--><!--[-1--><code>race!</code><!--]--><!--]--><!--[2--> play the transactions.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Shared spine doubles are <!--]--><!--[3--><!--[-1--><code>fuz_testing</code><!--]--><!--]--><!--[2-->'s<!--]--><!--]--><!----></strong><!--]--><!--[2-->: <!--]--><!--[3--><!--[-1--><code>unreachable_pool</code><!--]--><!--]--><!--[2-->,
+<!--]--><!--[3--><!--[-1--><code>RecordingConnectionCloser</code><!--]--><!--]--><!--[2-->, the seeding and credential mints, and the
+dispatcher harness (<!--]--><!--[3--><!--[-1--><code>dispatch_options</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>perform_as</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>assert_rpc_ok</code><!--]--><!--]--><!--[2-->,
+<!--]--><!--[3--><!--[-1--><code>assert_rpc_err</code><!--]--><!--]--><!--[2-->) for a suite that drives <!--]--><!--[3--><!--[-1--><code>perform_action</code><!--]--><!--]--><!--[2--> directly.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A gated suite never passes by skipping.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A test that needs an external
 program returns early where it's absent, and one sentinel test fails
 naming every missing program unless an explicit <!--]--><!--[3--><!--[-1--><code>*_ALLOW_NO_&lt;NAME>=1</code><!--]--><!--]--><!--[2-->
-accepts it (zap's <!--]--><!--[3--><!--[-1--><code>required_programs.rs</code><!--]--><!--]--><!--[2-->). Where a stand-in binary can replace the program,
-build one (<!--]--><!--[3--><!--[-1--><code>testing_fake_fgro</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Assert each exit-code category and each file mode.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A mode assertion is
+accepts it (zap's <!--]--><!--[3--><!--[-1--><code>required_programs.rs</code><!--]--><!--]--><!--[2-->). Where a stand-in binary can
+replace the program, build one (<!--]--><!--[3--><!--[-1--><code>testing_fake_gro</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Assert each exit-code category and each file mode.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A mode assertion is
 only as strict as the umask the tree was born under, so CI runs the suite
 twice, at the runner's umask and at <!--]--><!--[3--><!--[-1--><code>000</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A test of a path guard runs where a broken guard is harmless<!--]--><!--]--><!----></strong><!--]--><!--[2-->: the real
 binary under a scratch <!--]--><!--[3--><!--[-1--><code>HOME</code><!--]--><!--]--><!--[2--> and cwd, a decoy seeded where the wrong
@@ -413,8 +438,7 @@ every exit path, and spawn it from the harness: a non-interactive shell's
 <!--]--><!--[3--><!--[-1--><code>&amp;</code><!--]--><!--]--><!--[2--> job starts with <!--]--><!--[3--><!--[-1--><code>SIGINT</code><!--]--><!--]--><!--[2--> ignored.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="cli"><!--[--><!--[2-->CLI<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->argh<!--]--><!--]--><!----></strong><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>#[derive(FromArgs)]</code><!--]--><!--]--><!--[2-->) for every shipped binary with flags or
 subcommands; it's a small fraction of clap's size, and clap isn't used.
 Hand-parsing is for a test stub, a one-flag binary, or an xtask with a few
-subcommands. Where a CLI exists in TS and Rust, flag names
-and aliases match.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Never <!--]--><!--[3--><!--[-1--><code>argh::from_env()</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2-->: it exits <!--]--><!--[3--><!--[-1--><code>1</code><!--]--><!--]--><!--[2--> on a parse error, the code that
+subcommands. Where a CLI exists in TS and Rust, flag names and aliases match.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Never <!--]--><!--[3--><!--[-1--><code>argh::from_env()</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2-->: it exits <!--]--><!--[3--><!--[-1--><code>1</code><!--]--><!--]--><!--[2--> on a parse error, the code that
 means a real outcome. Parse through
 <!--]--><!--[3--><!--[-1--><code>fuz_sys::cli::parse_env_args::&lt;T>(usage_exit)</code><!--]--><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>argh</code><!--]--><!--]--><!--[2--> feature): help goes
 to stdout with exit <!--]--><!--[3--><!--[-1--><code>0</code><!--]--><!--]--><!--[2-->, a parse error to stderr with <!--]--><!--[3--><!--[-1--><code>usage_exit</code><!--]--><!--]--><!--[2-->
@@ -433,14 +457,13 @@ it writes may assume either.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1-
 the name from one constant, or from the name the program was invoked as,
 escaped for display. A test's expected output holds a placeholder for it.
 Renaming the binary is then one line.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A development build takes a prefixed name, and the shipped artifact the
-plain one.<!--]--><!--]--><!----></strong><!--]--><!--[2--> gro's runtime develops as <!--]--><!--[3--><!--[-1--><code>fgro</code><!--]--><!--]--><!--[2--> and ships as <!--]--><!--[3--><!--[-1--><code>gro</code><!--]--><!--]--><!--[2-->, so a
+plain one.<!--]--><!--]--><!----></strong><!--]--><!--[2--> gro develops as <!--]--><!--[3--><!--[-1--><code>fgro</code><!--]--><!--]--><!--[2--> and ships as <!--]--><!--[3--><!--[-1--><code>gro</code><!--]--><!--]--><!--[2-->, so a
 build from the checkout never stands in for the installed tool on <!--]--><!--[3--><!--[-1--><code>PATH</code><!--]--><!--]--><!--[2-->,
 and prose can say which one it means while the two differ.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Config is named for the role, never for the development binary.<!--]--><!--]--><!----></strong><!--]--><!--[2--> An
 environment variable, a flag, a lock-file field, or a wire field that
 points at another tool says what the tool is (<!--]--><!--[3--><!--[-1--><code>ZAP_GRO</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>--gro</code><!--]--><!--]--><!--[2-->,
 <!--]--><!--[3--><!--[-1--><code>gro_blake3</code><!--]--><!--]--><!--[2-->), since these outlive the development name and a lock or wire
-field costs a version bump to rename. zap's <!--]--><!--[3--><!--[-1--><code>ZAP_FGRO</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>--fgro</code><!--]--><!--]--><!--[2-->, and
-<!--]--><!--[3--><!--[-1--><code>fgro_blake3</code><!--]--><!--]--><!--[2--> predate the rule and move before gro's binary ships.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->An installed development copy sits at a path no build overwrites<!--]--><!--]--><!----></strong><!--]--><!--[2-->, and
+field costs a version bump to rename.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->An installed development copy sits at a path no build overwrites<!--]--><!--]--><!----></strong><!--]--><!--[2-->, and
 is updated deliberately. A tool that pins another by hash pins that copy,
 never one in a build tree.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h3 id="exit-codes"><!--[--><!--[2-->Exit codes<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->A small, stable contract: settle it early, document the table in the crate
 doc, assert each category in a test. <!--]--><!--[4--><strong><!--[--><!--[2-->Key codes to what the caller must do
@@ -496,8 +519,8 @@ never creates the base; a removed root then fails the next write.<!--]--><!--]--
 a missing local root; only the first publish creates one.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A child that runs code you don't control<!--]--><!--]--><!----></strong><!--]--><!--[2--> gets a cleared environment
 built from an allowlist (a language runtime acts on its environment before
 any permission check of its own, so a denylist is incomplete by
-construction), a
-wall-clock timeout that kills its process group, and capped output.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Secrets<!--]--><!--]--><!----></strong><!--]--><!--[2-->: compare in constant time (<!--]--><!--[3--><!--[-1--><code>subtle::ConstantTimeEq</code><!--]--><!--]--><!--[2-->); prefer
+construction), a wall-clock timeout that kills its process group, and
+capped output.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Secrets<!--]--><!--]--><!----></strong><!--]--><!--[2-->: compare in constant time (<!--]--><!--[3--><!--[-1--><code>subtle::ConstantTimeEq</code><!--]--><!--]--><!--[2-->); prefer
 OS-level peer auth over a token where the transport allows (<!--]--><!--[3--><!--[-1--><code>fuzd</code><!--]--><!--]--><!--[2-->
 authenticates its socket by <!--]--><!--[3--><!--[-1--><code>SO_PEERCRED</code><!--]--><!--]--><!--[2-->). Mask at the consumption
 boundary, not at emission: execution stays masking-unaware, a report is
@@ -506,15 +529,15 @@ sink. Register each secret with its encoded forms (URL-encoded,
 JSON-escaped, shell-quoted) and replace longest first.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A checked-in <!--]--><!--[3--><!--[-1--><code>.cargo/config.toml</code><!--]--><!--]--><!--[2--> <!--]--><!--[3--><!--[-1--><code>[env]</code><!--]--><!--]--><!--[2--> holds only non-secret dev
 overrides<!--]--><!--]--><!----></strong><!--]--><!--[2-->; every <!--]--><!--[3--><!--[-1--><code>cargo run</code><!--]--><!--]--><!--[2--> inherits it.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h3 id="evaluating-config-code"><!--[--><!--[2-->Evaluating config code<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->Executable config (a TS module that yields JSON) is evaluated by a separate,
 pinned, sandboxed runtime, one fresh process per call. <!--]--><!--[3--><!--[-1--><code>fuz_eval</code><!--]--><!--]--><!--[2--> is the
-client and <!--]--><!--[3--><!--[-1--><code>fgro eval</code><!--]--><!--]--><!--[2--> the runtime; don't re-roll either half.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The walls belong to the runtime<!--]--><!--]--><!----></strong><!--]--><!--[2-->: no write, network, exec, or
+client and <!--]--><!--[3--><!--[-1--><code>gro eval</code><!--]--><!--]--><!--[2--> the runtime; don't re-roll either half.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The walls belong to the runtime<!--]--><!--]--><!----></strong><!--]--><!--[2-->: no write, network, exec, or
 environment; reads only under the project; the clock, randomness, and
 dynamic import refused. So the result is a pure function of declared
 inputs, which is what lets it be cached and reviewed by hash.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The client decides which binary runs, as whom, and how far its output is
 believed<!--]--><!--]--><!----></strong><!--]--><!--[2-->: the binary is pinned by hash and executed through the
 descriptor that was hashed; it never runs as root (a root caller drops to
 the project's owner, and a root-owned project is refused); the config's
-directory chain must not be writable by others; stdout is capped and read as one strict envelope; a timeout kills
-the process group.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Anything the evaluated code needs from the world is a <!--]--><!--[4--><strong><!--[--><!--[2-->declared, inert
+directory chain must not be writable by others; stdout is capped and read
+as one strict envelope; a timeout kills the process group.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Anything the evaluated code needs from the world is a <!--]--><!--[4--><strong><!--[--><!--[2-->declared, inert
 input<!--]--><!--]--><!----></strong><!--]--><!--[2--> the trusted parent resolves and records. An injected live
 capability is an input no cache key can capture.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h3 id="kernel-box"><!--[--><!--[2-->Kernel box<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->A process whose job is to run untrusted code confines itself on Linux before
 that code runs. gro's <!--]--><!--[3--><!--[-1--><code>confine</code><!--]--><!--]--><!--[2--> module is the reference, and its rustdoc
@@ -532,8 +555,8 @@ kernel, and a change to it reruns the census.<!--]--><!--]--><!----></li><!--]--
 correct" into "true even if it has a bug".<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="logging"><!--[--><!--[2-->Logging<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Servers and daemons use <!--]--><!--[3--><!--[-1--><code>tracing</code><!--]--><!--]--><!--[2-->, with subscriber setup single-sourced in
 <!--]--><!--[3--><!--[-1--><code>fuz_sys::logging::init_non_blocking_stdout</code><!--]--><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>logging</code><!--]--><!--]--><!--[2--> feature; hold the
 returned guard for the life of the process). Consumers depend on <!--]--><!--[3--><!--[-1--><code>tracing</code><!--]--><!--]--><!--[2-->
-alone. CLIs write diagnostics to stderr and results to stdout.<!--]--><!--]--><!----></p><!--]--><!--]--><!--]--><!----></div><!----><!----><!----> <footer class="mt_xl5"><small>source: <a href="https://github.com/fuzdev/docs.fuz.dev/blob/main/skills/fuz-stack/references/rust-patterns.md">skills/fuz-stack/references/rust-patterns.md</a></small></footer><!--]--><!--]--><!--]--><!----></div><!--]--><!--]--><!--]--><!----></main><!----></div> <div class="app-shell-scrim svelte-1p7q6x9" aria-hidden="true"></div> <!--[-1--><!--]-->  <div class="app-shell-sidebar svelte-1p7q6x9" id="site-nav"><nav aria-label="site" class="p_md"><ul class="unstyled"><!--[--><li><a class="menuitem" href="/skills"><!---->🧙
-					skills<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack"><!---->fuz-stack<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack/references/code-generation"><!---->Code Generation<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/css-patterns"><!---->CSS Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/db-patterns"><!---->Database Query Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/dependency-injection"><!---->Dependency Injection<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/documentation-system"><!---->Documentation System<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-schema"><!---->fuz_schema Schemas<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-util"><!---->fuz_util<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/mdz"><!---->mdz — Strict Markdown Dialect<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/npm-dependencies"><!---->Approved npm Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/path-references"><!---->Path References<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-dependencies"><!---->Approved Rust Dependencies<!----></a><!----></li><li><a class="menuitem selected" href="/skills/fuz-stack/references/rust-patterns" aria-current="page"><!---->Rust Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-perf"><!---->Rust Performance<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-spine"><!---->Rust Spine and Consumer Servers<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/svelte-patterns"><!---->Svelte 5 Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/task-patterns"><!---->Task Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/testing-patterns"><!---->Testing Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/tsdoc-comments"><!---->TSDoc Comments<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/twin-impl"><!---->Twin Implementations (TS ↔ Rust)<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/wasm-patterns"><!---->WASM and Native Bindings<!----></a><!----></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/skills/grimoire"><!---->grimoire<!----></a><!----> <!--[-1--><!--]--></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/coherence"><!---->🪜
+alone.<!--]--><!--]--><!----></p><!--]--><!--]--><!--]--><!----></div><!----><!----><!----> <footer class="mt_xl5"><small>source: <a href="https://github.com/fuzdev/docs.fuz.dev/blob/main/skills/fuz-stack/references/rust-patterns.md">skills/fuz-stack/references/rust-patterns.md</a></small></footer><!--]--><!--]--><!--]--><!----></div><!--]--><!--]--><!--]--><!----></main><!----></div> <div class="app-shell-scrim svelte-1p7q6x9" aria-hidden="true"></div> <!--[-1--><!--]-->  <div class="app-shell-sidebar svelte-1p7q6x9" id="site-nav"><nav aria-label="site" class="p_md"><ul class="unstyled"><!--[--><li><a class="menuitem" href="/skills"><!---->🧙
+					skills<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack"><!---->fuz-stack<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack/references/code-generation"><!---->Code Generation<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/css-patterns"><!---->CSS Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/db-patterns"><!---->Database Query Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/dependency-injection"><!---->Dependency Injection<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/documentation-system"><!---->Documentation System<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-schema"><!---->fuz_schema Schemas<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-util"><!---->fuz_util<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/mdz"><!---->mdz — Small and Strict Markdown Dialect<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/npm-dependencies"><!---->Approved npm Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/path-references"><!---->Path References<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-dependencies"><!---->Approved Rust Dependencies<!----></a><!----></li><li><a class="menuitem selected" href="/skills/fuz-stack/references/rust-patterns" aria-current="page"><!---->Rust Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-perf"><!---->Rust Performance<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-spine"><!---->Rust Spine and Consumer Servers<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/svelte-patterns"><!---->Svelte 5 Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/task-patterns"><!---->Task Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/testing-patterns"><!---->Testing Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/tsdoc-comments"><!---->TSDoc Comments<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/twin-impl"><!---->Twin Implementations (TS ↔ Rust)<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/wasm-patterns"><!---->WASM and Native Bindings<!----></a><!----></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/skills/grimoire"><!---->grimoire<!----></a><!----> <!--[-1--><!--]--></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/coherence"><!---->🪜
 					coherence<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/values"><!---->⚖️
 					values<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/projects"><!---->📦
 					projects<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/glossary"><!---->📖
@@ -543,16 +566,16 @@ alone. CLIs write diagnostics to stderr and results to stdout.<!--]--><!--]--><!
 			
 			<script>
 				{
-					__sveltekit_5jy0qt = {
+					__sveltekit_1c7433k = {
 						base: "",
-						version: "629949baf38a1871356ad2d6bef890a7a308ddee"
+						version: "e727a934ba06ab8f256316bdff5bca3e5d91814a"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DUOMWNPK.js").then(async (kit) => {
-						kit.init(__sveltekit_5jy0qt);
-						const app = await import("/_app/immutable/entry/app.CSr7qELL.js");
+						kit.init(__sveltekit_1c7433k);
+						const app = await import("/_app/immutable/entry/app.C51UrM5v.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 37],
 							data: [null,null,null],

@@ -315,6 +315,18 @@ parent-child selectors, with every value a token.
   The compiler warns only when nothing in the parent's own markup matches
   either, so a list that mixes elements and components fails silently. Pass
   a class or a variable, or write `.list > :global(*)`.
+- **A default a class should override goes in `@layer fuz.components`.**
+  fuz_css's utility classes live in `fuz.utilities`, and an unlayered rule
+  beats every layer whatever its specificity, so a component's own
+  `:where(.popover-button) { display: inline-flex; }` would still win over a
+  caller's `display:flex`. fuz_css orders `fuz.components` above the reset
+  and below the preference mappings and utilities, and ships nothing in it.
+  A layer's place is fixed where its name first appears, so start the
+  `<style>` with fuz's full statement, `@layer fuz.base, fuz.components,
+  fuz.preferences, fuz.theme, fuz.utilities;`: loaded before fuz_css, a bare
+  `fuz.components` block would land below the reset. Not `fuz.base`: there
+  a default ties with the reset's zero-specificity rules, and sheet load
+  order decides.
 - **Reveal-on-hover and other parent-driven states** are the standard reason
   for a `<style>` block. Across a component boundary the parent sets a
   variable the child reads, not `:global`: fuz_ui's

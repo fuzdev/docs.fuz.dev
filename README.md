@@ -1,5 +1,7 @@
 # docs.fuz.dev
 
+<img src="static/logo.svg" alt="a friendly cyan spider facing you" align="right" width="192" height="192">
+
 > experimental AI-generated docs and
 > [skills](https://agentskills.io/) for [Fuz](https://fuz.dev/),
 > a zippy stack for human agency

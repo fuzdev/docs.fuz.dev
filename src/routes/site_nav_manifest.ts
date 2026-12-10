@@ -74,15 +74,6 @@ export const nav_glossary_sections: Record<string, string> = {
 /** The stack's projects, each with its page's sections by anchor. */
 export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string, string> }> = [
 	{
-		name: 'fuz_template',
-		sections: {
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
-			commands: 'Its check script and CI',
-			gates: 'Gates'
-		}
-	},
-	{
 		name: 'cord',
 		sections: {
 			uses: 'What it uses',
@@ -127,6 +118,20 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		}
 	},
 	{
+		name: 'fuz',
+		sections: {
+			used_by: 'What uses it',
+			uses: 'What it uses',
+			third_party: 'What it declares from outside the stack',
+			commands: 'Its check script and CI',
+			holds: 'Holds that name it',
+			oracles: 'Comparisons that name it',
+			gates: 'Gates',
+			moved: 'Rules that moved down',
+			values: 'Values'
+		}
+	},
+	{
 		name: 'fuz_app',
 		sections: {
 			used_by: 'What uses it',
@@ -141,17 +146,12 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		}
 	},
 	{
-		name: 'fuz',
+		name: 'fuz_template',
 		sections: {
-			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			commands: 'Its check script and CI',
-			holds: 'Holds that name it',
-			oracles: 'Comparisons that name it',
-			gates: 'Gates',
-			moved: 'Rules that moved down',
-			values: 'Values'
+			gates: 'Gates'
 		}
 	},
 	{
@@ -281,6 +281,34 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		sections: { uses: 'What it uses', commands: 'Its check script and CI', gates: 'Gates' }
 	},
 	{
+		name: 'zap',
+		sections: {
+			used_by: 'What uses it',
+			uses: 'What it uses',
+			third_party: 'What it declares from outside the stack',
+			commands: 'Its check script and CI',
+			holds: 'Holds that name it',
+			oracles: 'Comparisons that name it',
+			gates: 'Gates',
+			actions: 'Actions kept with a person',
+			values: 'Values'
+		}
+	},
+	{
+		name: 'pglet',
+		sections: {
+			used_by: 'What uses it',
+			uses: 'What it uses',
+			third_party: 'What it declares from outside the stack',
+			commands: 'Its check script and CI',
+			holds: 'Holds that name it',
+			oracles: 'Comparisons that name it',
+			gates: 'Gates',
+			actions: 'Actions kept with a person',
+			values: 'Values'
+		}
+	},
+	{
 		name: 'fuz_util',
 		sections: {
 			used_by: 'What uses it',
@@ -306,34 +334,6 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 	},
 	{
 		name: 'blake3',
-		sections: {
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
-			commands: 'Its check script and CI',
-			holds: 'Holds that name it',
-			oracles: 'Comparisons that name it',
-			gates: 'Gates',
-			actions: 'Actions kept with a person',
-			values: 'Values'
-		}
-	},
-	{
-		name: 'zap',
-		sections: {
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
-			commands: 'Its check script and CI',
-			holds: 'Holds that name it',
-			oracles: 'Comparisons that name it',
-			gates: 'Gates',
-			actions: 'Actions kept with a person',
-			values: 'Values'
-		}
-	},
-	{
-		name: 'pglet',
 		sections: {
 			used_by: 'What uses it',
 			uses: 'What it uses',

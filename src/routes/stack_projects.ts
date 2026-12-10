@@ -28,13 +28,13 @@ export interface StackProject {
 
 /** In the stack page's order. */
 export const stack_projects = [
-	{ name: 'fuz_template', repos: ['fuz_template'] },
 	{ name: 'cord', repos: ['cord'] },
 	{ name: 'zzz', repos: ['zzz'] },
 	{ name: 'zervo', repos: ['zervo'] },
 	{ name: 'fuz_forge', repos: ['fuz_forge'] },
-	{ name: 'fuz_app', repos: ['fuz_app'] },
 	{ name: 'fuz', repos: ['fuz'] },
+	{ name: 'fuz_app', repos: ['fuz_app'] },
+	{ name: 'fuz_template', repos: ['fuz_template'] },
 	{ name: 'fuz_css', repos: ['fuz_css'] },
 	{ name: 'fuz_ui', repos: ['fuz_ui'] },
 	{ name: 'fuz_code', repos: ['fuz_code'] },
@@ -56,11 +56,11 @@ export const stack_projects = [
 	{ name: 'fuz_repos', repos: ['fuz_repos'] },
 	{ name: 'fuz-stack', repos: ['docs.fuz.dev'], routes: ['/skills'] },
 	{ name: 'corpora', repos: ['corpora'] },
+	{ name: 'zap', repos: ['zap'] },
+	{ name: 'pglet', repos: ['pglet'], packages: ['@fuzdev/pglet-wasm'] },
 	{ name: 'fuz_util', repos: ['fuz_util'] },
 	{ name: 'fuz_schema', repos: ['fuz_schema'] },
-	{ name: 'blake3', repos: ['blake3'], packages: ['@fuzdev/blake3-wasm'] },
-	{ name: 'zap', repos: ['zap'] },
-	{ name: 'pglet', repos: ['pglet'], packages: ['@fuzdev/pglet-wasm'] }
+	{ name: 'blake3', repos: ['blake3'], packages: ['@fuzdev/blake3-wasm'] }
 ] as const satisfies ReadonlyArray<StackProject>;
 
 /** A project's name. A record that is about one project is typed with it. */

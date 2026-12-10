@@ -1,13 +1,14 @@
 {
-	"checked": "2026-11-30",
-	"commit": "545135f91dfcc62a1a9984a3f9da12d34406ec02",
+	"checked": "2026-12-10",
+	"commit": "74f29a631e9b455de8b819fb14270d0527962859",
 	"layers": [
-		"apps and sites",
+		"apps",
+		"dev apps",
 		"fullstack",
 		"frontend",
 		"tooling",
-		"utilities",
-		"native and data"
+		"native and data",
+		"utilities"
 	],
 	"statuses": [
 		{
@@ -55,19 +56,8 @@
 	],
 	"projects": [
 		{
-			"name": "fuz_template",
-			"layer": "apps and sites",
-			"status": "ready",
-			"languages": [
-				"ts",
-				"svelte",
-				"rust"
-			],
-			"site": "https://template.fuz.dev/"
-		},
-		{
 			"name": "cord",
-			"layer": "apps and sites",
+			"layer": "apps",
 			"status": "early",
 			"languages": [
 				"ts",
@@ -78,7 +68,7 @@
 		},
 		{
 			"name": "zzz",
-			"layer": "apps and sites",
+			"layer": "dev apps",
 			"status": "experimental",
 			"languages": [
 				"ts",
@@ -89,7 +79,7 @@
 		},
 		{
 			"name": "zervo",
-			"layer": "apps and sites",
+			"layer": "dev apps",
 			"status": "experimental",
 			"languages": [
 				"rust"
@@ -98,11 +88,20 @@
 		},
 		{
 			"name": "fuz_forge",
-			"layer": "apps and sites",
+			"layer": "dev apps",
 			"status": "early",
 			"languages": [
 				"rust",
 				"svelte"
+			],
+			"site": null
+		},
+		{
+			"name": "fuz",
+			"layer": "fullstack",
+			"status": "early",
+			"languages": [
+				"rust"
 			],
 			"site": null
 		},
@@ -116,13 +115,15 @@
 			"site": "https://app.fuz.dev/"
 		},
 		{
-			"name": "fuz",
+			"name": "fuz_template",
 			"layer": "fullstack",
-			"status": "early",
+			"status": "ready",
 			"languages": [
+				"ts",
+				"svelte",
 				"rust"
 			],
-			"site": null
+			"site": "https://template.fuz.dev/"
 		},
 		{
 			"name": "fuz_css",
@@ -233,6 +234,25 @@
 			"site": null
 		},
 		{
+			"name": "zap",
+			"layer": "native and data",
+			"status": "early",
+			"languages": [
+				"ts",
+				"rust"
+			],
+			"site": "https://zap.fuz.dev/"
+		},
+		{
+			"name": "pglet",
+			"layer": "native and data",
+			"status": "early",
+			"languages": [
+				"rust"
+			],
+			"site": null
+		},
+		{
 			"name": "fuz_util",
 			"layer": "utilities",
 			"status": "ready",
@@ -258,25 +278,6 @@
 			"languages": [
 				"rust",
 				"wasm"
-			],
-			"site": null
-		},
-		{
-			"name": "zap",
-			"layer": "native and data",
-			"status": "early",
-			"languages": [
-				"ts",
-				"rust"
-			],
-			"site": "https://zap.fuz.dev/"
-		},
-		{
-			"name": "pglet",
-			"layer": "native and data",
-			"status": "early",
-			"languages": [
-				"rust"
 			],
 			"site": null
 		}

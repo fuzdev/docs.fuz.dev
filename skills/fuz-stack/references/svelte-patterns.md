@@ -236,7 +236,10 @@ export const autofocus =
 
 - **`on()` from `svelte/events` for a DOM listener added in code**: an
   attachment, a `.svelte.ts` class, a helper. It keeps ordering with
-  Svelte's delegated handlers and returns its cleanup. This is the form for
+  Svelte's delegated handlers and returns its cleanup. On an ancestor it
+  runs the delegated handlers below it first; on the event's target it runs
+  before them, so a listener there can `swallow` the element's own
+  `onclick`, as `PendingButton` does while pending. This is the form for
   new code; some listeners still call `addEventListener`. Non-DOM targets (an
   `AbortSignal`, a `WebSocket`) take `addEventListener`.
 - **Handling an event claims it.** `swallow(event)` from

@@ -1,0 +1,1 @@
+import{ot as e,st as t}from"../chunks/4hYOTDS5.js";import{t as n}from"../chunks/DllIFx5c.js";import{n as r}from"../chunks/BLK9CaMH.js";function i(i,a){t(a,!0),n(i,{get doc(){return r[7]},skill:`fuz-stack`,base:`/skills/fuz-stack/references/`}),e()}export{i as component};

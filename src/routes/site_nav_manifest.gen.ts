@@ -10,9 +10,10 @@ import {
 import { gaps_sections } from '#routes/coherence/gaps_sections.ts';
 import { glossary_groups } from '#routes/glossary/glossary.ts';
 import { project_pages } from '#routes/projects/project_page.ts';
+import { verify_sections } from '#routes/verify/verify.ts';
 
 /**
- * Writes what the sidebar lists under the coherence and projects sections, so the
+ * Writes what the sidebar lists under the coherence, glossary, verify and projects sections, so the
  * site's layout loads a few names and not the data files they come from.
  *
  * @nodocs
@@ -45,6 +46,9 @@ export const nav_coherence_tables = ${JSON.stringify(coherence_tables)} as const
 
 /** The glossary page's sections, by anchor. */
 export const nav_glossary_sections: Record<string, string> = ${JSON.stringify(glossary_groups)};
+
+/** The verify page's sections, by anchor. */
+export const nav_verify_sections: Record<string, string> = ${JSON.stringify(verify_sections)};
 
 /** The stack's projects, each with its page's sections by anchor. */
 export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string, string> }> = ${JSON.stringify(projects)};

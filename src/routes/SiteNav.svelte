@@ -20,7 +20,8 @@
 		nav_coherence_families,
 		nav_coherence_tables,
 		nav_glossary_sections,
-		nav_projects
+		nav_projects,
+		nav_verify_sections
 	} from './site_nav_manifest.ts';
 	import { project_views } from './projects/project_views.ts';
 	import { site_sections, type SiteSectionName } from './site_sections.ts';
@@ -31,6 +32,7 @@
 	// the single pages that list their own sections
 	const page_sections: Partial<Record<SiteSectionName, Record<string, string>>> = {
 		values: values_sections,
+		verify: nav_verify_sections,
 		glossary: nav_glossary_sections
 	};
 </script>

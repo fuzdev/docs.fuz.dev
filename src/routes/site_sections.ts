@@ -32,6 +32,12 @@ export const site_sections = [
 		summary: "what the stack's design is measured against (a sketch)"
 	},
 	{
+		name: 'verify',
+		icon: '🔏',
+		summary:
+			"what a reader can check of what the stack publishes, without taking the publisher's word"
+	},
+	{
 		name: 'projects',
 		icon: '📦',
 		summary: "each project of the stack, as its own files and this site's data show it"

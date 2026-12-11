@@ -6,13 +6,12 @@
  */
 
 /** A heading's anchor on the page. */
-export type ValuesSectionId = 'values' | 'orders' | 'contexts' | 'decisions' | 'verification';
+export type ValuesSectionId = 'values' | 'orders' | 'contexts' | 'decisions';
 
 /** Each section's title, in page order. */
 export const values_sections: Record<ValuesSectionId, string> = {
 	values: 'The values',
 	orders: 'Stated orders',
 	contexts: 'By context',
-	decisions: 'Decisions',
-	verification: 'What a reader can verify'
+	decisions: 'Decisions'
 };

@@ -10,6 +10,7 @@ import { probe_check_file, probe_is_snapshot, probe_label } from './probe.ts';
 import { STACK_PAGE_DATA, STACK_PAGE_REPO } from './projects/stack_read.ts';
 import { STACK_OWNER, stack_projects } from './stack_projects.ts';
 import { values_entries } from './values/values.ts';
+import { verify_entries } from './verify/verify.ts';
 import {
 	entries_to_links,
 	evidence_check,
@@ -44,6 +45,7 @@ export const task: Task<Args> = {
 		const links = entries_to_links([
 			...coherence_entries(),
 			...values_entries(),
+			...verify_entries(),
 			...glossary_entries()
 		]);
 		const results = await evidence_check(links, {

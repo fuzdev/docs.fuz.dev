@@ -23,9 +23,12 @@ Each section is a route and a directory of `src/routes/` by the same name:
   `src/routes/coherence/CLAUDE.md`
 - **`/values`** - the values the stack's design is measured against (a
   sketch), from `values/values.ts`. Rules: § Values
+- **`/verify`** - what a reader can check of what the stack publishes,
+  without taking the publisher's word, from `verify/verify.ts`. Rules:
+  § Verify
 - **`/projects`** - a page per project of the stack and pages across it
-  (dependencies, checks, third-party code), all computed from the coherence
-  and values data and a committed snapshot of the stack repos' own files.
+  (dependencies, checks, third-party code), all computed from the coherence,
+  values and verify data and a committed snapshot of the stack repos' own files.
   Rules: `src/routes/projects/CLAUDE.md`
 - **`/glossary`** - the words the site and the stack use in a sense of their
   own, from `glossary/glossary.ts`. Rules: § Glossary
@@ -49,7 +52,7 @@ elsewhere.
 
 How far each section has been reviewed differs. The site says once, on the
 landing page, that it is machine-written and inconsistently reviewed;
-`/coherence`, `/values` and `/glossary` each carry their own review flags and
+`/coherence`, `/values`, `/verify` and `/glossary` each carry their own review flags and
 the date their claims were checked.
 
 What the stack is belongs to [fuz.dev/stack](https://www.fuz.dev/stack), and
@@ -116,7 +119,7 @@ src/
 │   ├── +page.svelte      # landing page
 │   ├── site_sections.ts  # the site's sections: name, emoji, one-line summary
 │   ├── SiteNav.svelte    # the sidebar, built from site_sections
-│   ├── site_nav_manifest.gen.ts  # what the sidebar lists under /coherence, /projects and /glossary
+│   ├── site_nav_manifest.gen.ts  # what the sidebar lists under /coherence, /projects, /glossary and /verify
 │   ├── PageSections.svelte  # a page with a column listing its sections
 │   ├── style.css         # the styles the coherence and values pages share
 │   ├── stack_projects.ts # the projects the data pages may name, with their repos
@@ -141,8 +144,8 @@ target clear of the header.
 - **Under a section the sidebar lists what that section's own data names**:
   the skills and their references (`skills/skills_manifest.ts`), the tools
   (`tools/tools_manifest.ts`), the coherence pages, the stack-wide project
-  pages and the projects, and for `/values` and `/glossary` the page's
-  sections. What it lists under `/coherence`, `/projects` and `/glossary`
+  pages and the projects, and for `/values`, `/verify` and `/glossary` the page's
+  sections. What it lists under `/coherence`, `/projects`, `/glossary` and `/verify`
   comes from `site_nav_manifest.ts`, generated from the data, so the layout
   every page shares loads a few names and not the data files.
 - **`PageSections.svelte` gives a page a column of its sections** on wide
@@ -166,7 +169,7 @@ follow it:
   the data.
 - **Each claim links a public artifact**, as mdz, landing on the section
   that shows it. Each data file lists its links for the checker
-  (`coherence_entries`, `values_entries`, `glossary_entries`).
+  (`coherence_entries`, `values_entries`, `verify_entries`, `glossary_entries`).
 - **`claims_checked`** is the date the claims were last checked against the
   repos, and **`reviewed`** records the maintainer's review. Move the date
   only after re-checking; leave the review flags to the maintainer.
@@ -187,12 +190,18 @@ follow it:
 `src/routes/values/values.ts`: the values and the kind of thing each is
 (gate, default, objective, budget, overarching), the order each project
 states them in, how the order among the performance axes changes by context,
-recorded decisions where one value beat another, and the checks a reader can
-run on what the stack publishes without taking the publisher's word, each
-with where it is built and what it does not yet cover. The page is a sketch:
+and recorded decisions where one value beat another. The page is a sketch:
 it draws the same data several ways so the views worth keeping can be
 chosen, and its section intros still carry sentences of their own, to move
 into the data file when the views settle.
+
+### Verify
+
+`src/routes/verify/verify.ts`: the checks a reader can run on what the stack
+publishes without taking the publisher's word (content addressing, signing,
+reproducible builds, the release log), each with what passing it shows,
+where it is built, and what it leaves out. It is its own section because it
+brings its own data: it states no value and weighs none against another.
 
 ### Glossary
 
@@ -206,7 +215,7 @@ resolved by the evidence task with the rest, and the page carries its own
 ### Evidence check
 
 `gro task src/routes/evidence_check.task.ts` resolves every evidence link in
-the coherence, values and glossary data against this repo and its sibling
+the coherence, values, verify and glossary data against this repo and its sibling
 checkouts: the file exists, and for Markdown so does the heading the link
 names. It checks the coherence data's probes of a file the same way, and
 holds `stack_projects.ts`, and the repos the links name, to the stack page's

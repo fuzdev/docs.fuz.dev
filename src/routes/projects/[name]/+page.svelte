@@ -50,13 +50,14 @@
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href="https://github.com/fuzdev/{project.repos[0]}">{project.name}</a> as this site sees
 				it: what its repo's own files declare, and every record on the
-				<a href={resolve('/coherence')}>coherence</a> and <a href={resolve('/values')}>values</a>
-				pages that names it or links it. This page is computed and adds nothing of its own. For what
-				the project is, see the <a href="https://www.fuz.dev/stack">Fuz stack page</a>.
+				<a href={resolve('/coherence')}>coherence</a>, <a href={resolve('/values')}>values</a>, and
+				<a href={resolve('/verify')}>verify</a> pages that names it or links it. This page is
+				computed and adds nothing of its own. For what the project is, see the
+				<a href="https://www.fuz.dev/stack">Fuz stack page</a>.
 			</p>
 			{#if project_lens_size(lens) === 0}
 				<p class="width_atmost_md">
-					<small>The coherence and values pages do not yet name this project.</small>
+					<small>The coherence, values, and verify pages do not yet name this project.</small>
 				</p>
 			{/if}
 		</header>
@@ -379,17 +380,26 @@
 							<Mdz content={evidence} inline />
 						</li>
 					{/each}
-					{#each lens.verifications as { rung, entry, limit } (`${rung.id}|${entry}`)}
+				</ul>
+				<p>
+					<small>From the <a href={resolve('/values')}>values</a> page.</small>
+				</p>
+			</section>
+		{/if}
+
+		{#if sections.verify}
+			<section>
+				<h2 id="verify">{sections.verify}</h2>
+				<ul class="unstyled">
+					{#each lens.verifications as { check, entry, limit } (`${check.id}|${entry}`)}
 						<li class="mb_sm">
-							<span class="text_70">
-								{limit ? 'A limit of what a reader can verify' : 'What a reader can verify'},
-							</span>
-							<strong>{rung.name.toLowerCase()}</strong>: <Mdz content={entry} inline />
+							<span class="text_70">{limit ? 'What it leaves out' : 'Where it is built'},</span>
+							<strong>{check.name.toLowerCase()}</strong>: <Mdz content={entry} inline />
 						</li>
 					{/each}
 				</ul>
 				<p>
-					<small>From the <a href={resolve('/values')}>values</a> page.</small>
+					<small>From the <a href={resolve('/verify')}>verify</a> page.</small>
 				</p>
 			</section>
 		{/if}

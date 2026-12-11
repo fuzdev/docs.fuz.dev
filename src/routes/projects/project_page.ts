@@ -47,7 +47,8 @@ const PROJECT_SECTIONS = [
 	'gates',
 	'actions',
 	'moved',
-	'values'
+	'values',
+	'verify'
 ] as const;
 
 /** Builds a project's page from the snapshot and the data pages. */

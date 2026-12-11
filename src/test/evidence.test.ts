@@ -23,6 +23,7 @@ import {
 } from '#routes/evidence.ts';
 import { STACK_OWNER, stack_repos } from '#routes/stack_projects.ts';
 import { values_entries } from '#routes/values/values.ts';
+import { verify_entries } from '#routes/verify/verify.ts';
 
 // a `repos_dir` over an in-memory tree of `repo/path` to file text
 const fake_repos_dir = (files: Record<string, string>): EvidenceCheckOptions['repos_dir'] => ({
@@ -425,7 +426,12 @@ describe('links_outside_repos', () => {
 });
 
 describe("the pages' data", () => {
-	const entries = [...coherence_entries(), ...values_entries(), ...glossary_entries()];
+	const entries = [
+		...coherence_entries(),
+		...values_entries(),
+		...verify_entries(),
+		...glossary_entries()
+	];
 	const links = entries_to_links(entries);
 
 	// a record's entry is one claim with its one source; a paragraph of the coherence

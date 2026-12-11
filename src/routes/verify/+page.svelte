@@ -1,0 +1,70 @@
+<script lang="ts">
+	import Mdz from '@fuzdev/mdz/Mdz.svelte';
+	import { site_context } from '@fuzdev/fuz_ui/site.svelte.ts';
+
+	import PageSections from '#routes/PageSections.svelte';
+	import {
+		checks,
+		claims_checked,
+		intro,
+		reviewed,
+		verify_sections,
+		written_by
+	} from './verify.ts';
+
+	const site = site_context.get();
+</script>
+
+<svelte:head>
+	<title>what a reader can verify - docs.fuz.dev</title>
+</svelte:head>
+
+<PageSections sections={verify_sections}>
+	<header>
+		<h1>What a reader can verify</h1>
+		<p class="width_atmost_md">{intro}</p>
+		<p class="width_atmost_md">
+			<small>
+				{written_by} wrote this page and its
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a href="{site.repo_url}/blob/main/src/routes/verify/verify.ts">data file</a>. Its claims
+				were checked against the repos on <time datetime={claims_checked}>{claims_checked}</time>.
+				The maintainer {reviewed ? 'has reviewed it' : 'has not yet reviewed it'}.
+			</small>
+		</p>
+	</header>
+	<div class="overflow-x:auto">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Check</th>
+					<th scope="col">What passing it shows</th>
+					<th scope="col">Where it is built</th>
+					<th scope="col">What it leaves out</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each checks as check (check.id)}
+					<tr id={check.id}>
+						<th scope="row" class="text-align:left">{check.name}</th>
+						<td>{check.shows}</td>
+						<td>
+							<ul class="unstyled">
+								{#each check.built as built (built)}
+									<li><Mdz content={built} inline /></li>
+								{/each}
+							</ul>
+						</td>
+						<td>
+							<ul class="unstyled">
+								{#each check.limits as limit (limit)}
+									<li><Mdz content={limit} inline /></li>
+								{/each}
+							</ul>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+</PageSections>

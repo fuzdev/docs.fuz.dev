@@ -14,6 +14,8 @@ them. The site also has:
 - [coherence](https://docs.fuz.dev/coherence) and
   [values](https://docs.fuz.dev/values): checkable claims about how the stack
   is built
+- [verify](https://docs.fuz.dev/verify): what a reader can check of what the
+  stack publishes, without taking the publisher's word
 - [projects](https://docs.fuz.dev/projects): a page per project, computed
   from those claims and from what each repo's own files declare
 - a [glossary](https://docs.fuz.dev/glossary) and a few

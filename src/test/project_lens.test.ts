@@ -29,10 +29,9 @@ import {
 	headword,
 	method,
 	stated_orders,
-	values,
-	verification,
-	verification_intro
+	values
 } from '#routes/values/values.ts';
+import { checks, intro as verify_intro } from '#routes/verify/verify.ts';
 
 const project = (name: string): StackProject => {
 	const found = stack_projects.find((p) => p.name === name);
@@ -132,7 +131,7 @@ const data_strings = record_strings([
 	decisions,
 	method.evidence,
 	efficiency.evidence,
-	verification
+	checks
 ]);
 
 const project_lenses = stack_projects.map(project_lens);
@@ -180,8 +179,8 @@ describe('project_lenses', () => {
 			headword,
 			method.text,
 			efficiency.text,
-			verification_intro,
-			verification.map((r) => [r.name, r.shows])
+			verify_intro,
+			checks.map((c) => [c.name, c.shows])
 		];
 		for (const text of record_strings(outside)) {
 			for (const p of stack_projects) {

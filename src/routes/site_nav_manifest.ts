@@ -71,6 +71,14 @@ export const nav_glossary_sections: Record<string, string> = {
 	planning: 'Planning'
 };
 
+/** The verify page's sections, by anchor. */
+export const nav_verify_sections: Record<string, string> = {
+	addressing: 'Content addressing',
+	signing: 'Signing',
+	rebuilding: 'Reproducible builds',
+	log: 'Release log'
+};
+
 /** The stack's projects, each with its page's sections by anchor. */
 export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string, string> }> = [
 	{
@@ -114,7 +122,8 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			moved: 'Rules that moved down',
-			values: 'Values'
+			values: 'Values',
+			verify: 'What a reader can verify'
 		}
 	},
 	{
@@ -128,7 +137,8 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			moved: 'Rules that moved down',
-			values: 'Values'
+			values: 'Values',
+			verify: 'What a reader can verify'
 		}
 	},
 	{
@@ -219,7 +229,8 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
-			values: 'Values'
+			values: 'Values',
+			verify: 'What a reader can verify'
 		}
 	},
 	{
@@ -291,7 +302,8 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
-			values: 'Values'
+			values: 'Values',
+			verify: 'What a reader can verify'
 		}
 	},
 	{

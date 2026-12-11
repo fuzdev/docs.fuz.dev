@@ -794,7 +794,7 @@ export const failures: Array<Failure> = [
 				does: 'Design docs in gro and fuz_forge mark what is built and what is only designed, and the written rules treat a wrong doc comment as worse than a missing one.',
 				gap: 'No public rule asks for the status marks.',
 				evidence: [
-					'A [gro design doc](https://github.com/fuzdev/gro/blob/main/src/docs/backstop.md) that opens with its status',
+					'A [gro design doc](https://github.com/fuzdev/gro/blob/main/src/docs/box.md) that opens with its status',
 					"fuz_forge's [list of what is not built](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#not-built)",
 					'The rule that [a wrong doc comment is worse than a missing one](/skills/fuz-stack/references/tsdoc-comments#drift)'
 				]
@@ -1160,7 +1160,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						kind: 'file',
 						repo: 'tsv',
 						path: 'package.json',
-						has: '"test": "cargo test --workspace"'
+						has: '"test": "cargo test --workspace &&'
 					},
 					{ kind: 'workflow', repo: 'tsv', file: 'check.yml', has: 'npm run check' },
 					{
@@ -1613,7 +1613,12 @@ export const oracle_comparisons: Array<OracleComparison> = [
 			{
 				when: 'every_change',
 				probes: [
-					{ kind: 'file', repo: 'gro', path: 'crates/gro_cli/tests/host.rs', has: 'expected.json' },
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'crates/gro_cli/tests/host/differential.rs',
+						has: 'expected.json'
+					},
 					{ kind: 'file', repo: 'gro', path: 'crates/gro_cli/tests/fixtures/host/oracle.js' },
 					{ kind: 'workflow', repo: 'gro', file: 'check.yml', has: 'cargo xtask check-rust' }
 				]

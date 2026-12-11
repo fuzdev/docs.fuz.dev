@@ -546,7 +546,7 @@ export const verification: Array<VerificationRung> = [
 		shows:
 			'The binary is what the source builds: two builds of one commit come out the same, byte for byte.',
 		built: [
-			"gro's snapshot build is [reproducible](https://github.com/fuzdev/gro/blob/main/src/docs/run.md#usage) from any path, given the same toolchain and cargo home",
+			"gro's snapshot build is [reproducible](https://github.com/fuzdev/gro/blob/main/README.md#develop) from any path, given the same toolchain and cargo home",
 			"The comparison that holds gro's build in CI is a row of the [oracle table](/coherence/oracles)",
 			'fuz has `fuz artifact build --verify`, which [rebuilds and compares](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#cli-commands) the output hashes'
 		],

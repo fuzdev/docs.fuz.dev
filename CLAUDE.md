@@ -76,7 +76,7 @@ gro test       # run tests with vitest
 gro gen        # regenerate the skill routes from skills/, and the sidebar manifest
 gro build      # build for production (static adapter)
 gro deploy     # build, commit, and push to the deploy branch (the maintainer's)
-gro task src/routes/evidence_check.task.ts  # resolve the claims' links and file probes against sibling checkouts
+gro task --allow-read=.. src/routes/evidence_check.task.ts # resolve the claims' links and file probes against sibling checkouts
 gro task src/routes/projects/stack_snapshot.task.ts  # reread the stack repos into the committed files (--check to compare)
 ```
 
@@ -214,7 +214,7 @@ resolved by the evidence task with the rest, and the page carries its own
 
 ### Evidence check
 
-`gro task src/routes/evidence_check.task.ts` resolves every evidence link in
+`gro task --allow-read=.. src/routes/evidence_check.task.ts` resolves every evidence link in
 the coherence, values, verify and glossary data against this repo and its sibling
 checkouts: the file exists, and for Markdown so does the heading the link
 names. It checks the coherence data's probes of a file the same way, and

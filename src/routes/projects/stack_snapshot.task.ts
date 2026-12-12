@@ -1,10 +1,10 @@
-import { dirname } from 'node:path';
 import { fs } from '@fuzdev/gro/fs.ts';
 import { spawn } from '@fuzdev/gro/spawn.ts';
 import type { Task } from '@fuzdev/gro/task.ts';
 import { TaskError } from '@fuzdev/gro/task_error.ts';
 import { meta } from '@fuzdev/fuz_schema/meta.ts';
 import * as s from '@fuzdev/fuz_schema/schema.ts';
+import { posix_dirname } from '@fuzdev/fuz_util/path.ts';
 
 import { STACK_OWNER, stack_projects, type StackProject } from '#routes/stack_projects.ts';
 import { build_stack_edges } from './stack_edges.ts';
@@ -69,7 +69,7 @@ export const task: Task<Args> = {
 	Args,
 	run: async ({ task_args, log }) => {
 		const deps: StackReadDeps = {
-			repos_dir: await fs.open_dir(dirname(fs.project.path)),
+			repos_dir: await fs.open_dir(posix_dirname(fs.project.path)),
 			git: spawn.program('git'),
 			cargo: spawn.program('cargo', { pass_env: ['RUSTUP_*', 'CARGO_HOME'] })
 		};

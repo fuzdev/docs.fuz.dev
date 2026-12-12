@@ -11,11 +11,11 @@
  * @module
  */
 
-import { pathToFileURL } from 'node:url';
 import type { FsReadDir } from '@fuzdev/gro/fs.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 import * as s from '@fuzdev/fuz_schema/schema.ts';
 import { to_error_message } from '@fuzdev/fuz_util/error.ts';
+import { to_file_url } from '@fuzdev/fuz_util/path.ts';
 
 import { claude_check_lines } from './check_lines.ts';
 import { CargoMetadata, PackageJson, type RepoManifests } from './stack_edges.ts';
@@ -188,6 +188,6 @@ export const stack_page_read = async (
 	const commit = await stack_repo_commit(deps, STACK_PAGE_REPO);
 	await stack_repo_require_main(deps, STACK_PAGE_REPO, STACK_PAGE_DATA);
 	const path = `${deps.repos_dir.path}/${STACK_PAGE_REPO}/${STACK_PAGE_DATA}`;
-	const module: unknown = await import(/* @vite-ignore */ pathToFileURL(path).href);
+	const module: unknown = await import(/* @vite-ignore */ to_file_url(path));
 	return { commit, module: s.parse_or_throw(StackPageModule, { ...(module as object) }) };
 };

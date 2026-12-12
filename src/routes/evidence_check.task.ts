@@ -1,8 +1,8 @@
-import { basename, dirname } from 'node:path';
 import { fs } from '@fuzdev/gro/fs.ts';
 import type { Task } from '@fuzdev/gro/task.ts';
 import { TaskError } from '@fuzdev/gro/task_error.ts';
 import * as s from '@fuzdev/fuz_schema/schema.ts';
+import { posix_basename, posix_dirname } from '@fuzdev/fuz_util/path.ts';
 
 import { coherence_entries, coherence_probes } from './coherence/coherence.ts';
 import { glossary_entries } from './glossary/glossary.ts';
@@ -29,7 +29,7 @@ export type Args = s.Infer<typeof Args>;
 const STACK_PAGE_PATH = `${STACK_PAGE_REPO}/${STACK_PAGE_DATA}`;
 
 /**
- * Run as `gro task src/routes/evidence_check.task.ts`, with the repos the pages cite
+ * Run as `gro task --allow-read=.. src/routes/evidence_check.task.ts`, with the repos the pages cite
  * checked out beside this one. Covers the links of the `/coherence`, `/values` and
  * `/glossary` pages, and the probes of a file that the coherence data carries. A probe
  * of a check script or a workflow is held by this repo's tests, against the snapshot.
@@ -41,7 +41,7 @@ export const task: Task<Args> = {
 		'check that the data pages cite files that exist, in stack repos, and that their file probes hold',
 	Args,
 	run: async ({ log }) => {
-		const repos_dir = await fs.open_dir(dirname(fs.project.path));
+		const repos_dir = await fs.open_dir(posix_dirname(fs.project.path));
 		const links = entries_to_links([
 			...coherence_entries(),
 			...values_entries(),
@@ -50,7 +50,7 @@ export const task: Task<Args> = {
 		]);
 		const results = await evidence_check(links, {
 			repos_dir,
-			site_repo: basename(fs.project.path)
+			site_repo: posix_basename(fs.project.path)
 		});
 
 		const failed = results.filter((r) => evidence_verdict_fails(r.verdict));

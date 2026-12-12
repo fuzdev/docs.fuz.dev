@@ -128,8 +128,7 @@ Ok(BuiltRouter::Live { router, app })
   mounted commits a fragment instead, guarded by
   `fuz_testing::assert_expected_schema_fragment` and merged at startup with
   `fuz_db::merge_expected_schemas`), `audit_sse`, `browser_gates`
-- `ServerEnvOptions`, a `const` naming its trusted-proxy var, and any env of
-  its own beside `BaseServerEnv`
+- any env of its own, read beside `BaseServerEnv`
 - one function returning its migration chain (a `const fn` when the chain
   is fixed; one taking what's mounted when it isn't), shared by the boot,
   `db-status`, and the schema fixture test so they can't drift. Auth first:
@@ -228,9 +227,9 @@ suite launches.
   consumer's booleans parse through `fuz_sys::env::parse_stringbool` (a
   closed set; unknown values error); the spine's wildcard opt-in takes
   exactly `true` or `false`.
-- Through `from_vars`, trusted proxies default to the loopback hop under
-  the consumer's own var, and `,` trusts none, the setting for a server with
-  no reverse proxy.
+- `FUZ_TRUSTED_PROXIES` is required on every spine server, one name like
+  `FUZ_ALLOWED_ORIGINS`: `127.0.0.1,::1` is a local reverse proxy, and `,`
+  trusts none, the setting for a server with no reverse proxy.
 
 **Browser gates**
 

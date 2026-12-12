@@ -18,7 +18,7 @@ import * as s from '@fuzdev/fuz_schema/schema.ts';
 export const MyThing = s.object({
 	name: s.pipe(s.string, s.min_length(1)),
 	count: s.with_default(s.pipe(s.number, s.safe_integer), 0),
-	kind: s.one_of(['a', 'b'])
+	kind: s.literals(['a', 'b'])
 });
 export type MyThing = s.Infer<typeof MyThing>;
 ```
@@ -35,12 +35,12 @@ most tests. Follow the files beside the one you are in. This page writes
 
 1. **`s.object` by default. It rejects unknown keys**, where Zod's and
    Valibot's `object` drop them. Action inputs and outputs, route inputs, and
-   the members of a `union` or `variant` are all strict.
+   the members of a `union` or `tagged_union` are all strict.
 2. **Forward compatibility is the reader's job, not the schema's.** A reader
    of a remote payload (an action result, a peer's reply) parses with
    fuz_app's `safe_parse_dropping_unknown_keys`, as serde ignores unknown
    fields. It can't drop a key inside a `union`, so type a remote output that
-   branches as a `variant`.
+   branches as a `tagged_union`.
 3. **`s.loose_object` (keeps unknown keys) and `s.strip_object` (drops them)
    are for data the stack doesn't author**, each with a comment saying why:
    a third party's API response, a file read across versions
@@ -173,7 +173,7 @@ export const User: UserSchema = s.object(UserEntries);
 export type User = s.Infer<typeof User>;
 ```
 
-The README's "Exporting schemas from a library" covers variants, pipes, and
+The README's "Exporting schemas from a library" covers tagged unions, pipes, and
 naming the output type.
 
 **Raise the range's floor on every fuz_schema upgrade.** A `dist` built
@@ -222,11 +222,11 @@ install `skipLibCheck` reads the missing name as `any`, with no error. Before
 
 ## Unions
 
-**`s.variant(key, options)` when one field decides the shape**; `s.union`
+**`s.tagged_union(key, options)` when one field decides the shape**; `s.union`
 when none does, or when shapes mix with literals. A failed `union` reports one
 issue naming its options. On untrusted recursive input a `union` whose options
 walk their children before telling themselves apart costs time exponential in
-the depth: use `variant`, or `s.memo_union` where there is no discriminant.
+the depth: use `tagged_union`, or `s.memo_union` where there is no discriminant.
 Recursion is `s.lazy(() => schema)`, with the schema typed `s.Schema<T>`, or
 `s.Schema<T, TInput>` when it holds a default.
 
@@ -252,10 +252,10 @@ declare module '@fuzdev/fuz_schema/meta.ts' {
   applicator keyword** (`type`, `pattern`). `to_json_schema` copies every key
   into its output and refuses both. Annotation names (`title`, `examples`)
   are fine.
-- **Read security-relevant metadata with `find_schema_meta`**, which reaches
+- **Read security-relevant metadata with `collect_schema_meta`**, which reaches
   every schema a value can pass through (pipe steps, union options, and with
   `{structural: true}` object entries). `get_meta` reads only the schema it is
-  given, and `get_schema_meta` only the outer wrappers, so either can miss a
+  given, and `resolve_schema_meta` only the outer wrappers, so either can miss a
   mark.
 - fuz_app's `sensitivity` key is the worked case: `'secret'` masks a value in
   logs and surface snapshots, and either `'secret'` or `'personal'` keeps an

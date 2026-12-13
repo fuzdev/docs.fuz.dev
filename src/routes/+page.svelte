@@ -37,8 +37,11 @@
 						<a href="https://github.com/fuzdev"><code>@fuzdev</code></a> projects.
 					</p>
 					<p>
-						For what the stack is, see the <a href="https://www.fuz.dev/stack">Fuz stack page</a>,
-						and for API docs and human-written docs, visit the packages below.
+						For what the stack is, see the <a href="https://www.fuz.dev/stack">Fuz stack page</a>
+						and
+						<a href="https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency">
+							intro post
+						</a>, and for API docs and human-written docs, visit the packages below.
 					</p>
 				</div>
 			</div>

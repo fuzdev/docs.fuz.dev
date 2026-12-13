@@ -24,7 +24,8 @@ them. The site also has:
 It is written by agents and inconsistently reviewed; where it and the code
 disagree, the code is right.
 
-For what the stack is, see [fuz.dev/stack](https://www.fuz.dev/stack).
+For what the stack is, see [fuz.dev/stack](https://www.fuz.dev/stack)
+and the [intro post](https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency).
 
 ## Skills
 

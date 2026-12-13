@@ -24,7 +24,7 @@ import * as s from '@fuzdev/fuz_schema/schema.ts';
 export const dep_kinds = ['runtime', 'peer', 'peer_optional', 'optional', 'build', 'dev'] as const;
 
 /** Which table of a manifest declares a dependency. */
-export const DepKind = s.one_of(dep_kinds);
+export const DepKind = s.literals(dep_kinds);
 export type DepKind = s.Infer<typeof DepKind>;
 
 /** What each kind means, for a legend. */
@@ -58,10 +58,10 @@ export const StackDepEdge = s.object({
 	from_repo: s.string,
 	/** The project depended on. */
 	to: s.string,
-	manifest: s.one_of(['npm', 'cargo'] as const),
+	manifest: s.literals(['npm', 'cargo'] as const),
 	kind: DepKind,
 	/** For a crate: a sibling checkout by path, or the registry. */
-	source: s.optional(s.one_of(['path', 'registry'] as const)),
+	source: s.optional(s.literals(['path', 'registry'] as const)),
 	/** The packages or crates of `to` that are depended on, sorted. */
 	via: s.array(s.string)
 });
@@ -79,7 +79,7 @@ export const StackStep = s.object({
 	run: s.optional(s.string),
 	/** The action without its ref, when the step uses one. */
 	uses: s.optional(s.string),
-	pin: s.optional(s.one_of(pin_kinds)),
+	pin: s.optional(s.literals(pin_kinds)),
 	/** The step's `continue-on-error`, as written, when it has one: a step that may fail without failing its job. */
 	continue_on_error: s.optional(s.string)
 });
@@ -118,7 +118,7 @@ export type StackWorkflow = s.Infer<typeof StackWorkflow>;
 /** A package or crate from outside the stack that a repo declares, at the strongest kind. */
 export const StackThirdParty = s.object({
 	name: s.string,
-	manifest: s.one_of(['npm', 'cargo'] as const),
+	manifest: s.literals(['npm', 'cargo'] as const),
 	kind: DepKind
 });
 export type StackThirdParty = s.Infer<typeof StackThirdParty>;

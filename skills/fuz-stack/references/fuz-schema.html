@@ -24,10 +24,10 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Ca92e7Wu.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.CVLwVkqM.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.D4eWavJK.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.fV6fGjq0.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.sMkMQJu1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/XtE8z5Ke.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BHxjmzFX.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BYSFLHIc.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/mCPY3t-S.js" rel="modulepreload">
@@ -36,15 +36,15 @@
 		<link href="/_app/immutable/chunks/CUDRLyB4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cs8us9i6.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BNQrbBnx.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/C3r36__a.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BhHpD4O9.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Bx_WCNb3.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BnG-MPC6.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B8-97J5J.js" rel="modulepreload">
 		<link href="/_app/immutable/nodes/2.D3d_i9nN.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/31.B9WDoA29.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/31.DknESEPm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DllIFx5c.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CliV22xC.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BLK9CaMH.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/z_tGGQD_.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -103,7 +103,7 @@ conventions over it and the traps.<!--]--><!--]--><!----></p><!--]--><!--[15--><
 <span class="token_special_keyword">export</span> <span class="token_keyword">const</span> <span class="token_capitalized_identifier token_class_name">MyThing</span> <span class="token_operator">=</span> s<span class="token_punctuation">.</span><span class="token_function">object</span><span class="token_punctuation">({</span>
 	name<span class="token_operator">:</span> s<span class="token_punctuation">.</span><span class="token_function">pipe</span><span class="token_punctuation">(</span>s<span class="token_punctuation">.</span>string<span class="token_punctuation">,</span> s<span class="token_punctuation">.</span><span class="token_function">min_length</span><span class="token_punctuation">(</span><span class="token_number">1</span><span class="token_punctuation">)),</span>
 	count<span class="token_operator">:</span> s<span class="token_punctuation">.</span><span class="token_function">with_default</span><span class="token_punctuation">(</span>s<span class="token_punctuation">.</span><span class="token_function">pipe</span><span class="token_punctuation">(</span>s<span class="token_punctuation">.</span>number<span class="token_punctuation">,</span> s<span class="token_punctuation">.</span>safe_integer<span class="token_punctuation">),</span> <span class="token_number">0</span><span class="token_punctuation">),</span>
-	kind<span class="token_operator">:</span> s<span class="token_punctuation">.</span><span class="token_function">one_of</span><span class="token_punctuation">([</span><span class="token_string">'a'</span><span class="token_punctuation">,</span> <span class="token_string">'b'</span><span class="token_punctuation">])</span>
+	kind<span class="token_operator">:</span> s<span class="token_punctuation">.</span><span class="token_function">literals</span><span class="token_punctuation">([</span><span class="token_string">'a'</span><span class="token_punctuation">,</span> <span class="token_string">'b'</span><span class="token_punctuation">])</span>
 <span class="token_punctuation">});</span>
 <span class="token_special_keyword">export</span> <span class="token_keyword">type</span> <span class="token_class_name">MyThing</span> <span class="token_operator">=</span> s<span class="token_punctuation">.</span><span class="token_type_name token_class_name">Infer</span><span class="token_operator">&lt;</span><span class="token_keyword">typeof</span> <span class="token_type_name token_class_name">MyThing</span><span class="token_operator">></span><span class="token_punctuation">;</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Imports<!--]--><!--]--><!----></strong><!--]--><!--[2-->: the library code of fuz_app and of the apps built on it imports
 by name
@@ -113,11 +113,11 @@ namespace (<!--]--><!--[3--><!--[-1--><code>import * as s</code><!--]--><!--]-->
 most tests. Follow the files beside the one you are in. This page writes
 <!--]--><!--[3--><!--[-1--><code>s.</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="rules"><!--[--><!--[2-->Rules<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[0--><ol><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>s.object</code><!--]--><!--]--><!--[2--> by default. It rejects unknown keys<!--]--><!--]--><!----></strong><!--]--><!--[2-->, where Zod's and
 Valibot's <!--]--><!--[3--><!--[-1--><code>object</code><!--]--><!--]--><!--[2--> drop them. Action inputs and outputs, route inputs, and
-the members of a <!--]--><!--[3--><!--[-1--><code>union</code><!--]--><!--]--><!--[2--> or <!--]--><!--[3--><!--[-1--><code>variant</code><!--]--><!--]--><!--[2--> are all strict.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Forward compatibility is the reader's job, not the schema's.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A reader
+the members of a <!--]--><!--[3--><!--[-1--><code>union</code><!--]--><!--]--><!--[2--> or <!--]--><!--[3--><!--[-1--><code>tagged_union</code><!--]--><!--]--><!--[2--> are all strict.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Forward compatibility is the reader's job, not the schema's.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A reader
 of a remote payload (an action result, a peer's reply) parses with
 fuz_app's <!--]--><!--[3--><!--[-1--><code>safe_parse_dropping_unknown_keys</code><!--]--><!--]--><!--[2-->, as serde ignores unknown
 fields. It can't drop a key inside a <!--]--><!--[3--><!--[-1--><code>union</code><!--]--><!--]--><!--[2-->, so type a remote output that
-branches as a <!--]--><!--[3--><!--[-1--><code>variant</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>s.loose_object</code><!--]--><!--]--><!--[2--> (keeps unknown keys) and <!--]--><!--[3--><!--[-1--><code>s.strip_object</code><!--]--><!--]--><!--[2--> (drops them)
+branches as a <!--]--><!--[3--><!--[-1--><code>tagged_union</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>s.loose_object</code><!--]--><!--]--><!--[2--> (keeps unknown keys) and <!--]--><!--[3--><!--[-1--><code>s.strip_object</code><!--]--><!--]--><!--[2--> (drops them)
 are for data the stack doesn't author<!--]--><!--]--><!----></strong><!--]--><!--[2-->, each with a comment saying why:
 a third party's API response, a file read across versions
 (<!--]--><!--[3--><!--[-1--><code>strip_object</code><!--]--><!--]--><!--[2-->), protocol envelopes (JSON-RPC), REST error bodies, audit
@@ -190,7 +190,7 @@ print the name and not the entries again:<!--]--><!--]--><!----></p><!--]--><!--
 <span class="token_punctuation">};</span>
 <span class="token_special_keyword">export</span> <span class="token_keyword">interface</span> <span class="token_class_name">UserSchema</span> <span class="token_keyword">extends</span> <span class="token_class_name">s</span><span class="token_punctuation">.</span><span class="token_class_name">ObjectSchema</span><span class="token_operator">&lt;</span><span class="token_keyword">typeof</span> <span class="token_type_name token_class_name">UserEntries</span><span class="token_operator">></span> <span class="token_punctuation">{}</span>
 <span class="token_special_keyword">export</span> <span class="token_keyword">const</span> <span class="token_capitalized_identifier token_class_name">User</span><span class="token_type_annotation"><span class="token_operator">:</span> <span class="token_type"><span class="token_type_name token_class_name">UserSchema</span></span></span> <span class="token_operator">=</span> s<span class="token_punctuation">.</span><span class="token_function">object</span><span class="token_punctuation">(</span><span class="token_capitalized_identifier token_class_name">UserEntries</span><span class="token_punctuation">);</span>
-<span class="token_special_keyword">export</span> <span class="token_keyword">type</span> <span class="token_class_name">User</span> <span class="token_operator">=</span> s<span class="token_punctuation">.</span><span class="token_type_name token_class_name">Infer</span><span class="token_operator">&lt;</span><span class="token_keyword">typeof</span> <span class="token_type_name token_class_name">User</span><span class="token_operator">></span><span class="token_punctuation">;</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[2-->The README's "Exporting schemas from a library" covers variants, pipes, and
+<span class="token_special_keyword">export</span> <span class="token_keyword">type</span> <span class="token_class_name">User</span> <span class="token_operator">=</span> s<span class="token_punctuation">.</span><span class="token_type_name token_class_name">Infer</span><span class="token_operator">&lt;</span><span class="token_keyword">typeof</span> <span class="token_type_name token_class_name">User</span><span class="token_operator">></span><span class="token_punctuation">;</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[2-->The README's "Exporting schemas from a library" covers tagged unions, pipes, and
 naming the output type.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Raise the range's floor on every fuz_schema upgrade.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A <!--]--><!--[3--><!--[-1--><code>dist</code><!--]--><!--]--><!--[2--> built
 against a fuz_schema that names a type prints that name, and over an older
 install <!--]--><!--[3--><!--[-1--><code>skipLibCheck</code><!--]--><!--]--><!--[2--> reads the missing name as <!--]--><!--[3--><!--[-1--><code>any</code><!--]--><!--]--><!--[2-->, with no error. Before
@@ -214,11 +214,11 @@ default filled in, a <!--]--><!--[3--><!--[-1--><code>transform</code><!--]--><!
 order.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>s.record(value)</code><!--]--><!--]--><!--[2--> doesn't check its keys; <!--]--><!--[3--><!--[-1--><code>s.keyed_record(key, value)</code><!--]--><!--]--><!--[2-->
 does, and needs a fuz_schema 0.6 range.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="no-input-no-output"><!--[--><!--[2-->No input, no output<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[2-->An action with no input: a bare <!--]--><!--[3--><!--[-1--><code>s.void</code><!--]--><!--]--><!--[2-->. <!--]--><!--[3--><!--[-1--><code>s.optional(s.void)</code><!--]--><!--]--><!--[2--> isn't read
 as void, so the dispatcher hands it <!--]--><!--[3--><!--[-1--><code>{}</code><!--]--><!--]--><!--[2--> and it refuses every call.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A <!--]--><!--[3--><!--[-1--><code>request_response</code><!--]--><!--]--><!--[2--> action with nothing to return: <!--]--><!--[3--><!--[-1--><code>s.literal(null)</code><!--]--><!--]--><!--[2-->. A
-response always carries a <!--]--><!--[3--><!--[-1--><code>result</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A notification's output: <!--]--><!--[3--><!--[-1--><code>s.void</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A route with no body: <!--]--><!--[3--><!--[-1--><code>input: s.literal(null)</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="unions"><!--[--><!--[2-->Unions<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>s.variant(key, options)</code><!--]--><!--]--><!--[2--> when one field decides the shape<!--]--><!--]--><!----></strong><!--]--><!--[2-->; <!--]--><!--[3--><!--[-1--><code>s.union</code><!--]--><!--]--><!--[2-->
+response always carries a <!--]--><!--[3--><!--[-1--><code>result</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A notification's output: <!--]--><!--[3--><!--[-1--><code>s.void</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A route with no body: <!--]--><!--[3--><!--[-1--><code>input: s.literal(null)</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="unions"><!--[--><!--[2-->Unions<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>s.tagged_union(key, options)</code><!--]--><!--]--><!--[2--> when one field decides the shape<!--]--><!--]--><!----></strong><!--]--><!--[2-->; <!--]--><!--[3--><!--[-1--><code>s.union</code><!--]--><!--]--><!--[2-->
 when none does, or when shapes mix with literals. A failed <!--]--><!--[3--><!--[-1--><code>union</code><!--]--><!--]--><!--[2--> reports one
 issue naming its options. On untrusted recursive input a <!--]--><!--[3--><!--[-1--><code>union</code><!--]--><!--]--><!--[2--> whose options
 walk their children before telling themselves apart costs time exponential in
-the depth: use <!--]--><!--[3--><!--[-1--><code>variant</code><!--]--><!--]--><!--[2-->, or <!--]--><!--[3--><!--[-1--><code>s.memo_union</code><!--]--><!--]--><!--[2--> where there is no discriminant.
+the depth: use <!--]--><!--[3--><!--[-1--><code>tagged_union</code><!--]--><!--]--><!--[2-->, or <!--]--><!--[3--><!--[-1--><code>s.memo_union</code><!--]--><!--]--><!--[2--> where there is no discriminant.
 Recursion is <!--]--><!--[3--><!--[-1--><code>s.lazy(() => schema)</code><!--]--><!--]--><!--[2-->, with the schema typed <!--]--><!--[3--><!--[-1--><code>s.Schema&lt;T></code><!--]--><!--]--><!--[2-->, or
 <!--]--><!--[3--><!--[-1--><code>s.Schema&lt;T, TInput></code><!--]--><!--]--><!--[2--> when it holds a default.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[2-->A registry that consumers extend validates when it is built, so a bad entry
 fails at server init and not at request time (fuz_app's
@@ -231,10 +231,10 @@ built in. A consumer adds a key by declaration merging:<!--]--><!--]--><!----></
 <span class="token_punctuation">}</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A key holds JSON and isn't named like a JSON Schema assertion or
 applicator keyword<!--]--><!--]--><!----></strong><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>type</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>pattern</code><!--]--><!--]--><!--[2-->). <!--]--><!--[3--><!--[-1--><code>to_json_schema</code><!--]--><!--]--><!--[2--> copies every key
 into its output and refuses both. Annotation names (<!--]--><!--[3--><!--[-1--><code>title</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>examples</code><!--]--><!--]--><!--[2-->)
-are fine.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Read security-relevant metadata with <!--]--><!--[3--><!--[-1--><code>find_schema_meta</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2-->, which reaches
+are fine.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Read security-relevant metadata with <!--]--><!--[3--><!--[-1--><code>collect_schema_meta</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2-->, which reaches
 every schema a value can pass through (pipe steps, union options, and with
 <!--]--><!--[3--><!--[-1--><code>{structural: true}</code><!--]--><!--]--><!--[2--> object entries). <!--]--><!--[3--><!--[-1--><code>get_meta</code><!--]--><!--]--><!--[2--> reads only the schema it is
-given, and <!--]--><!--[3--><!--[-1--><code>get_schema_meta</code><!--]--><!--]--><!--[2--> only the outer wrappers, so either can miss a
+given, and <!--]--><!--[3--><!--[-1--><code>resolve_schema_meta</code><!--]--><!--]--><!--[2--> only the outer wrappers, so either can miss a
 mark.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->fuz_app's <!--]--><!--[3--><!--[-1--><code>sensitivity</code><!--]--><!--]--><!--[2--> key is the worked case: <!--]--><!--[3--><!--[-1--><code>'secret'</code><!--]--><!--]--><!--[2--> masks a value in
 logs and surface snapshots, and either <!--]--><!--[3--><!--[-1--><code>'secret'</code><!--]--><!--]--><!--[2--> or <!--]--><!--[3--><!--[-1--><code>'personal'</code><!--]--><!--]--><!--[2--> keeps an
 action input off the URL. It is read through <!--]--><!--[3--><!--[-1--><code>find_schema_sensitivity</code><!--]--><!--]--><!--[2-->. A
@@ -259,7 +259,8 @@ treat them as untrusted text. Print one with <!--]--><!--[3--><!--[-1--><code>fo
 and <!--]--><!--[3--><!--[-1--><code>error.issues</code><!--]--><!--]--><!--[2-->, since <!--]--><!--[3--><!--[-1--><code>instanceof</code><!--]--><!--]--><!--[2--> is per copy.<!--]--><!--]--><!----></p><!--]--><!--]--><!--]--><!----></div><!----><!----><!----> <footer class="mt_xl5"><small>source: <a href="https://github.com/fuzdev/docs.fuz.dev/blob/main/skills/fuz-stack/references/fuz-schema.md">skills/fuz-stack/references/fuz-schema.md</a></small></footer><!--]--><!--]--><!--]--><!----></div><!--]--><!--]--><!--]--><!----></main><!----></div> <div class="app-shell-scrim svelte-1p7q6x9" aria-hidden="true"></div> <!--[-1--><!--]-->  <div class="app-shell-sidebar svelte-1p7q6x9" id="site-nav"><nav aria-label="site" class="p_md"><ul class="unstyled"><!--[--><li><a class="menuitem" href="/skills"><!---->🧙
 					skills<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack"><!---->fuz-stack<!----></a><!----> <!--[0--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/skills/fuz-stack/references/code-generation"><!---->Code Generation<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/css-patterns"><!---->CSS Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/db-patterns"><!---->Database Query Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/dependency-injection"><!---->Dependency Injection<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/documentation-system"><!---->Documentation System<!----></a><!----></li><li><a class="menuitem selected" href="/skills/fuz-stack/references/fuz-schema" aria-current="page"><!---->fuz_schema Schemas<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/fuz-util"><!---->fuz_util<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/mdz"><!---->mdz — Small and Strict Markdown Dialect<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/npm-dependencies"><!---->Approved npm Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/path-references"><!---->Path References<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-dependencies"><!---->Approved Rust Dependencies<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-patterns"><!---->Rust Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-perf"><!---->Rust Performance<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/rust-spine"><!---->Rust Spine and Consumer Servers<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/svelte-patterns"><!---->Svelte 5 Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/task-patterns"><!---->Task Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/testing-patterns"><!---->Testing Patterns<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/tsdoc-comments"><!---->TSDoc Comments<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/twin-impl"><!---->Twin Implementations (TS ↔ Rust)<!----></a><!----></li><li><a class="menuitem" href="/skills/fuz-stack/references/wasm-patterns"><!---->WASM and Native Bindings<!----></a><!----></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/skills/grimoire"><!---->grimoire<!----></a><!----> <!--[-1--><!--]--></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/coherence"><!---->🪜
 					coherence<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/values"><!---->⚖️
-					values<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/projects"><!---->📦
+					values<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/verify"><!---->🔏
+					verify<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/projects"><!---->📦
 					projects<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/glossary"><!---->📖
 					glossary<!----></a><!----> <!--[-1--><!--]--></li><li><a class="menuitem" href="/tools"><!---->🪄
 					tools<!----></a><!----> <!--[1--><ul class="unstyled sub svelte-1m2mpce"><!--[--><li><a class="menuitem" href="/tools/hash"><!---->hash<!----></a><!----></li><!--]--></ul><!--]--></li><li><a class="menuitem" href="/about"><!---->🔮
@@ -267,16 +268,16 @@ and <!--]--><!--[3--><!--[-1--><code>error.issues</code><!--]--><!--]--><!--[2--
 			
 			<script>
 				{
-					__sveltekit_ieclva = {
+					__sveltekit_1lhkkz1 = {
 						base: "",
-						version: "38ee69bb61992cfbcde8007cae8b83f0352582fe"
+						version: "6c48091bd7b5253d488d7e9fcf16febf377fba3b"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DUOMWNPK.js").then(async (kit) => {
-						kit.init(__sveltekit_ieclva);
-						const app = await import("/_app/immutable/entry/app.CVLwVkqM.js");
+						kit.init(__sveltekit_1lhkkz1);
+						const app = await import("/_app/immutable/entry/app.fV6fGjq0.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 31],
 							data: [null,null,null],

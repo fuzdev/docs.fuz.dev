@@ -77,7 +77,14 @@ gro gen        # regenerate the skill routes from skills/, and the sidebar manif
 gro build      # build for production (static adapter)
 gro deploy     # build, commit, and push to the deploy branch (the maintainer's)
 gro task --allow-read=.. src/routes/evidence_check.task.ts # resolve the claims' links and file probes against sibling checkouts
-gro task src/routes/projects/stack_snapshot.task.ts  # reread the stack repos into the committed files (--check to compare)
+```
+
+The snapshot task rereads the stack repos into the committed files (`--check`
+compares and writes nothing). On gro's binary it runs `git` and a rustup
+`cargo`, which read their own files under the home directory:
+
+```bash
+gro task --allow-read=..,$HOME/.rustup --allow-run=git,cargo '--allow-run-env=RUSTUP_*,CARGO_HOME' --allow-run-in=$HOME/.rustup/toolchains --allow-write=src/routes/projects src/routes/projects/stack_snapshot.task.ts
 ```
 
 The two tasks are the commands that need the sibling repos.

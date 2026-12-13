@@ -27,16 +27,19 @@ export const Args = s.object({
 });
 export type Args = s.Infer<typeof Args>;
 
-/** Where the snapshot of the stack repos' own files is committed, in this repo. */
-const SNAPSHOT_PATH = 'src/routes/projects/stack_snapshot.json';
+/** The directory in this repo the two files are committed in, and the one the task writes. */
+const PROJECTS_DIR = 'src/routes/projects';
 
-/** Where what the stack page says of each project is committed, in this repo. */
-const FACETS_PATH = 'src/routes/projects/stack_facets.json';
+/** The snapshot of the stack repos' own files, in `PROJECTS_DIR`. */
+const SNAPSHOT_FILE = 'stack_snapshot.json';
+
+/** What the stack page says of each project, in `PROJECTS_DIR`. */
+const FACETS_FILE = 'stack_facets.json';
 
 // what a committed file holds, or `null` for one that is missing or no longer parses,
 // which is then a file to rewrite
-const read_committed = async <T>(path: string, schema: s.Schema<T>): Promise<T | null> => {
-	const text = await fs.project.read_text_if_exists(path);
+const read_committed = async <T>(file: string, schema: s.Schema<T>): Promise<T | null> => {
+	const text = await fs.project.read_text_if_exists(`${PROJECTS_DIR}/${file}`);
 	if (text === null) return null;
 	const parsed = s.parse(schema, JSON.parse(text));
 	return parsed.ok ? parsed.value : null;
@@ -53,14 +56,15 @@ const facets_content = ({ checked: _, commit: __, ...facets }: StackFacets): str
 	JSON.stringify(facets);
 
 /**
- * Run as `gro task src/routes/projects/stack_snapshot.task.ts`, with every stack repo
- * and the stack page's repo checked out beside this one, and `cargo` installed. Writes
- * the two files the project pages read; with `--check`, writes nothing and fails when
- * the repos have moved on.
+ * Run with every stack repo and the stack page's repo checked out beside this one, and
+ * `cargo` installed, with the grants its repo's `CLAUDE.md` gives. Writes the two files
+ * the project pages read; with `--check`, writes nothing and fails when the repos have
+ * moved on.
  *
  * It reads each repo at the main branch its checkout last fetched, so a sibling may be
- * mid-work. It refuses only where it must read the working tree: a repo whose
- * `Cargo.toml` files, or a stack page whose data, are not what the main branch has.
+ * mid-work, and reads the stack page's data as the JSON its repo generates. It refuses
+ * only where it must read the working tree: a repo whose `Cargo.toml` files are not what
+ * the main branch has.
  *
  * @nodocs
  */
@@ -113,7 +117,7 @@ export const task: Task<Args> = {
 
 			const page = await stack_page_read(deps);
 			const built = build_stack_facets(
-				page.module,
+				page.data,
 				projects.map((p) => p.name)
 			);
 			if (built.problems.length > 0) {
@@ -125,11 +129,11 @@ export const task: Task<Args> = {
 			throw error;
 		}
 
-		const committed_snapshot = await read_committed(SNAPSHOT_PATH, StackSnapshot);
-		const committed_facets = await read_committed(FACETS_PATH, StackFacets);
+		const committed_snapshot = await read_committed(SNAPSHOT_FILE, StackSnapshot);
+		const committed_facets = await read_committed(FACETS_FILE, StackFacets);
 		const outputs = [
 			{
-				path: SNAPSHOT_PATH,
+				file: SNAPSHOT_FILE,
 				value: snapshot,
 				read: committed_snapshot?.checked,
 				unchanged:
@@ -137,7 +141,7 @@ export const task: Task<Args> = {
 					snapshot_content(committed_snapshot) === snapshot_content(snapshot)
 			},
 			{
-				path: FACETS_PATH,
+				file: FACETS_FILE,
 				value: facets,
 				read: committed_facets?.checked,
 				unchanged:
@@ -149,18 +153,20 @@ export const task: Task<Args> = {
 			const moved = outputs.filter((output) => !output.unchanged);
 			if (moved.length > 0) {
 				throw new TaskError(
-					`${moved.map((output) => output.path).join(' and ')} no longer ` +
+					`${moved.map((output) => `${PROJECTS_DIR}/${output.file}`).join(' and ')} no longer ` +
 						`${moved.length === 1 ? 'matches' : 'match'} the repos; run the task to rewrite`
 				);
 			}
 			for (const output of outputs) {
-				log.info(`${output.path} matches the repos (read ${output.read})`);
+				log.info(`${PROJECTS_DIR}/${output.file} matches the repos (read ${output.read})`);
 			}
 			return;
 		}
+		// opened by path, the directory `--allow-write=src/routes/projects` grants on gro's binary
+		const projects_dir = await fs.open_dir(`${fs.project.path}/${PROJECTS_DIR}`);
 		for (const output of outputs) {
-			await fs.project.write(output.path, JSON.stringify(output.value, null, '\t') + '\n');
-			log.info(`${output.unchanged ? 'unchanged' : 'rewrote'} ${output.path}`);
+			await projects_dir.write(output.file, JSON.stringify(output.value, null, '\t') + '\n');
+			log.info(`${output.unchanged ? 'unchanged' : 'rewrote'} ${PROJECTS_DIR}/${output.file}`);
 		}
 		log.info(`${snapshot.repos.length} repos, ${snapshot.edges.length} edges`);
 	}

@@ -3,10 +3,10 @@
  * from git at the main branch as the checkout last fetched it, so what a
  * session has not committed or pushed is never published as the repo's.
  *
- * Two things cannot be read from git and are read from the working tree,
- * each only when the files behind it are the main branch's: `cargo metadata`,
- * which needs the workspace on disk, and the stack page's data, which is
- * imported as a module.
+ * One thing cannot be read from git and is read from the working tree, only
+ * when the files behind it are the main branch's: `cargo metadata`, which
+ * needs the workspace on disk. The stack page's data is read from git too,
+ * as the JSON its repo generates, and never imported.
  *
  * @module
  */
@@ -15,11 +15,10 @@ import type { FsReadDir } from '@fuzdev/gro/fs.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 import * as s from '@fuzdev/fuz_schema/schema.ts';
 import { to_error_message } from '@fuzdev/fuz_util/error.ts';
-import { to_file_url } from '@fuzdev/fuz_util/path.ts';
 
 import { claude_check_lines } from './check_lines.ts';
 import { CargoMetadata, PackageJson, type RepoManifests } from './stack_edges.ts';
-import { StackPageModule } from './stack_facets.ts';
+import { StackPageData } from './stack_facets.ts';
 import type { StackCheckLine, StackWorkflow } from './stack_snapshot.ts';
 import { workflow_read } from './workflow_read.ts';
 
@@ -177,17 +176,39 @@ export const stack_repo_read = async (
 	};
 };
 
-/** The repo and file the Fuz stack page keeps its data in. */
+/** The repo the Fuz stack page is in. */
 export const STACK_PAGE_REPO = 'fuz.dev';
-export const STACK_PAGE_DATA = 'src/routes/stack/stack.ts';
 
-/** Reads the stack page's data module, with the commit of its repo's main branch. */
+/** The stack page's data module, whose source the evidence task scans. */
+export const STACK_PAGE_MODULE = 'src/routes/stack/stack.ts';
+
+/** The stack page's data as JSON, which its repo generates from `STACK_PAGE_MODULE`. */
+export const STACK_PAGE_DATA = 'src/routes/stack/stack.json';
+
+/** Reads the stack page's data at its repo's main branch, with that branch's commit. */
 export const stack_page_read = async (
 	deps: StackReadDeps
-): Promise<{ commit: string; module: StackPageModule }> => {
+): Promise<{ commit: string; data: StackPageData }> => {
 	const commit = await stack_repo_commit(deps, STACK_PAGE_REPO);
-	await stack_repo_require_main(deps, STACK_PAGE_REPO, STACK_PAGE_DATA);
-	const path = `${deps.repos_dir.path}/${STACK_PAGE_REPO}/${STACK_PAGE_DATA}`;
-	const module: unknown = await import(/* @vite-ignore */ to_file_url(path));
-	return { commit, module: s.parse_or_throw(StackPageModule, { ...(module as object) }) };
+	const listed = await git_out(deps, STACK_PAGE_REPO, [
+		'ls-tree',
+		'--name-only',
+		commit,
+		'--',
+		STACK_PAGE_DATA
+	]);
+	if (listed!.trim() === '') {
+		throw new StackReadError(
+			`${STACK_PAGE_REPO}: ${STACK_REF} has no ${STACK_PAGE_DATA}; ` +
+				'generate it there with gro gen, then commit and push it'
+		);
+	}
+	const text = await git_out(deps, STACK_PAGE_REPO, ['show', `${commit}:${STACK_PAGE_DATA}`]);
+	let data: unknown;
+	try {
+		data = JSON.parse(text!);
+	} catch (error) {
+		throw new StackReadError(`${STACK_PAGE_REPO}/${STACK_PAGE_DATA}: ${to_error_message(error)}`);
+	}
+	return { commit, data: s.parse_or_throw(StackPageData, data) };
 };

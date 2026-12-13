@@ -1,8 +1,8 @@
 import { describe, test, assert } from 'vitest';
 
-import { build_stack_facets, type StackPageModule } from '#routes/projects/stack_facets.ts';
+import { build_stack_facets, type StackPageData } from '#routes/projects/stack_facets.ts';
 
-const module: StackPageModule = {
+const data: StackPageData = {
 	stack_layers: [
 		{
 			name: 'apps',
@@ -21,7 +21,7 @@ const module: StackPageModule = {
 
 describe('build_stack_facets', () => {
 	test("files each project under its layer, with the page's own statuses and languages", () => {
-		const { facets, problems } = build_stack_facets(module, ['alpha', 'beta']);
+		const { facets, problems } = build_stack_facets(data, ['alpha', 'beta']);
 		assert.deepEqual(problems, []);
 		assert.deepEqual(facets, {
 			layers: ['apps', 'tools'],
@@ -47,14 +47,14 @@ describe('build_stack_facets', () => {
 	});
 
 	test("reports a list that is not this site's, in names or in order", () => {
-		assert.strictEqual(build_stack_facets(module, ['beta', 'alpha']).problems.length, 1);
-		assert.strictEqual(build_stack_facets(module, ['alpha']).problems.length, 1);
+		assert.strictEqual(build_stack_facets(data, ['beta', 'alpha']).problems.length, 1);
+		assert.strictEqual(build_stack_facets(data, ['alpha']).problems.length, 1);
 	});
 
 	test('reports a status or a language the page does not define', () => {
 		const { problems } = build_stack_facets(
 			{
-				...module,
+				...data,
 				stack_layers: [
 					{ name: 'apps', pieces: [{ name: 'alpha', languages: ['go'], status: 'done' }] }
 				]

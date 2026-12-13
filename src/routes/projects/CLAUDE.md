@@ -54,13 +54,13 @@ It does not fetch: run it after the siblings are pulled.
 
 ### What it refuses
 
-It reads through git, so a sibling may have uncommitted work. It refuses
-only where it must read a working tree:
-
-- a repo whose `Cargo.toml` files differ from the main branch, or whose
-  workspace takes in a crate the main branch does not have, since
-  `cargo metadata` reads the working tree
-- a stack page whose data file differs, since that is imported as a module
+It reads through git, so a sibling may have uncommitted work. The stack
+page's data is read the same way, from `src/routes/stack/stack.json`, the
+JSON fuz.dev generates from its data module, so an edit to the stack page
+reaches the facets once fuz.dev regenerates, commits, and pushes that file.
+It refuses only where it must read a working tree: a repo whose `Cargo.toml`
+files differ from the main branch, or whose workspace takes in a crate the
+main branch does not have, since `cargo metadata` reads the working tree.
 
 It fails and writes nothing when it cannot place a name it should know: an
 `@fuzdev` package that maps to no project, a crate path that leads off the

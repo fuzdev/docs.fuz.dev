@@ -1,17 +1,17 @@
 {
-	"checked": "2026-12-10",
+	"checked": "2026-12-13",
 	"repos": [
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "6e053d6fabf1e8c9f12a3e7943d10a930242db79",
+			"commit": "ac212fe345722cbd924371783f45f7fc0fb3d857",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 948,
+					"line": 1412,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check",
 					"before_committing": false
@@ -25,6 +25,11 @@
 				},
 				{
 					"name": "deadpool-postgres",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
+					"name": "futures",
 					"manifest": "cargo",
 					"kind": "runtime"
 				},
@@ -45,6 +50,11 @@
 				},
 				{
 					"name": "tokio",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
+					"name": "tokio-util",
 					"manifest": "cargo",
 					"kind": "runtime"
 				},
@@ -226,7 +236,7 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "bfa8490ba60c18e8a243d1bdbd0ec625298df18d",
+			"commit": "f04f97da8c9c10c93ac6869d4fb19ce49f4e80e8",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -481,7 +491,7 @@
 		{
 			"repo": "zervo",
 			"project": "zervo",
-			"commit": "27525bca673294a08cb924924358f864e1ffdf4c",
+			"commit": "1bdbd737da278ff2f7190948d60b4e9088a2bca9",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -564,7 +574,7 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "946e73857711f0fcd30e998789967ccad2615d9e",
+			"commit": "a55808bc32fcefcaa3afc88aaf9106d05036050f",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -836,7 +846,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "3fc00a8a68dc853ff0afd288a6ef6eda65e4fd1e",
+			"commit": "d664f19b822479b5bcee96a55530b219782e4f54",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -1309,7 +1319,7 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "c2654e7f4c83fd86e4ce133fa2cda809d2769554",
+			"commit": "1d689212e08f7c21448bc032882966e2bc8a92a6",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1499,7 +1509,7 @@
 		{
 			"repo": "fuz_template",
 			"project": "fuz_template",
-			"commit": "64ef68accd259b1012607d0100dee20515922d96",
+			"commit": "ac908a6cf90d2b2b451baef0805a93ff06ce3f81",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -1599,7 +1609,7 @@
 		{
 			"repo": "fuz_css",
 			"project": "fuz_css",
-			"commit": "2ac47b8b38cb5d7fe265beb3f1ed68234fd28004",
+			"commit": "95e7302f3be9cf5d6c7fda996fc3662f23bf821a",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1693,7 +1703,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "32ab69bf54a2b99b18e544e8a3d9734a4fa4f050",
+			"commit": "45c18786abdb18f36fb8518d1e2b92866d357000",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1772,7 +1782,7 @@
 		{
 			"repo": "fuz_code",
 			"project": "fuz_code",
-			"commit": "89f7812848cb141df561c5d122c97fca5cbd4e52",
+			"commit": "072d7b594530b5e5474a08e083a498c9876eb23a",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1856,7 +1866,7 @@
 		{
 			"repo": "mdz",
 			"project": "mdz",
-			"commit": "8cdff5bdbd8877c7a5ad65174722f803825402b2",
+			"commit": "3758defd72143a1d67dc18658d1b78747f1daa17",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1950,7 +1960,7 @@
 		{
 			"repo": "fuz_blog",
 			"project": "fuz_blog",
-			"commit": "5ee15ed91d788e05bc5678dc84f19195850ffb16",
+			"commit": "ed81eb14b726aafe19a32e720338d31b2bad8d0a",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2024,7 +2034,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "03041aafec4d343169aaf353f63b910b75def390",
+			"commit": "ba1c087b2483b13386bc78eb4cea663117184eb5",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -2221,10 +2231,6 @@
 									"pin": "commit"
 								},
 								{
-									"uses": "actions/cache",
-									"pin": "commit"
-								},
-								{
 									"name": "Use Node.js 24.14",
 									"uses": "actions/setup-node",
 									"pin": "commit"
@@ -2400,7 +2406,7 @@
 		{
 			"repo": "tsv",
 			"project": "tsv",
-			"commit": "a8f6ac28668b8b1351241c396eaaa60b10bbc80b",
+			"commit": "fbced0d0f208af797e69f69144dcc7a8c98cb477",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -2848,6 +2854,62 @@
 							]
 						},
 						{
+							"id": "wasm",
+							"runs_on": "ubuntu-24.04",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Rust",
+									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain"
+								},
+								{
+									"name": "Install wasm-pack",
+									"uses": "taiki-e/install-action",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Node",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"name": "Install npm dependencies",
+									"run": "npm ci"
+								},
+								{
+									"name": "Build packages",
+									"run": "npm run build:packages"
+								},
+								{
+									"name": "Validate artifacts",
+									"run": "npm run validate:artifacts"
+								},
+								{
+									"name": "Node package tests",
+									"run": "npm run test:npm:run\nnpm run test:npm:parse:run\nnpm run test:npm:all:run"
+								},
+								{
+									"name": "Depth contract (WASM)",
+									"run": "npm run test:depth:wasm"
+								},
+								{
+									"uses": "actions/upload-artifact",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/upload-artifact",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/upload-artifact",
+									"pin": "commit"
+								}
+							]
+						},
+						{
 							"id": "publish",
 							"runs_on": "ubuntu-24.04",
 							"steps": [
@@ -2861,6 +2923,10 @@
 									"pin": "commit"
 								},
 								{
+									"name": "Require an npm that does trusted publishing",
+									"run": "npm_version=$(npm --version)\nnode -e '\n  const [a, b, c] = process.argv[1].split(\".\").map(Number);\n  if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) {\n    console.error(`::error::npm ${process.argv[1]} predates trusted publishing (11.5.1)`);\n    process.exit(1);\n  }\n' \"$npm_version\""
+								},
+								{
 									"uses": "actions/download-artifact",
 									"pin": "commit"
 								},
@@ -2869,12 +2935,20 @@
 									"run": "for d in crates/tsv_napi/pkg/napi-*; do\n  mv \"$d\" \"crates/tsv_napi/pkg/${d##*/napi-}\"\ndone\nls crates/tsv_napi/pkg"
 								},
 								{
+									"uses": "actions/download-artifact",
+									"pin": "commit"
+								},
+								{
+									"name": "Arrange WASM packages",
+									"run": "for d in crates/tsv_wasm/pkg/wasm-*; do\n  variant=\"${d##*/wasm-}\"\n  mkdir -p \"crates/tsv_wasm/pkg/$variant\"\n  mv \"$d\" \"crates/tsv_wasm/pkg/$variant/npm\"\ndone\nls crates/tsv_wasm/pkg/*/npm"
+								},
+								{
 									"name": "Stage loader package",
 									"run": "node scripts/roots/build_napi_packages.ts --loader-only"
 								},
 								{
 									"name": "Publish",
-									"run": "flags=()\nif [ \"$GITHUB_REF_TYPE\" = \"tag\" ]; then\n  flags+=(--expect-tag \"$GITHUB_REF_NAME\")\nfi\n# The script is a dry run unless `--wetrun`, so a rehearsal passes no flag of its own.\nif [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ] || [ \"$DRY_RUN\" = \"true\" ]; then\n  # schedule is ALWAYS dry-run — see the trigger comment.\n  :\nelif [ \"$GITHUB_REF_TYPE\" != \"tag\" ]; then\n  echo \"::error::refusing a real publish off the non-tag ref '$GITHUB_REF_NAME' — dispatch it on the release tag\"\n  exit 1\nelse\n  flags+=(--wetrun --provenance)\nfi\nnode scripts/roots/publish_napi.ts \"${flags[@]}\""
+									"run": "flags=()\nif [ \"$GITHUB_REF_TYPE\" = \"tag\" ]; then\n  flags+=(--expect-tag \"$GITHUB_REF_NAME\")\nfi\n# The script is a dry run unless `--wetrun`, so a rehearsal passes no flag of its own.\nif [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ] || [ \"$DRY_RUN\" = \"true\" ]; then\n  # schedule is ALWAYS dry-run — see the trigger comment.\n  :\nelif [ \"$GITHUB_REF_TYPE\" != \"tag\" ]; then\n  echo \"::error::refusing a real publish off the non-tag ref '$GITHUB_REF_NAME' — dispatch it on the release tag\"\n  exit 1\nelse\n  flags+=(--wetrun --provenance)\nfi\nnode scripts/roots/publish_npm.ts \"${flags[@]}\""
 								}
 							]
 						},
@@ -2943,6 +3017,35 @@
 								}
 							],
 							"if": "always() && needs.publish.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'skipped')"
+						},
+						{
+							"id": "publish_crates",
+							"runs_on": "ubuntu-24.04",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Rust",
+									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain"
+								},
+								{
+									"name": "Install Node",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"name": "Authenticate to crates.io",
+									"uses": "rust-lang/crates-io-auth-action",
+									"pin": "commit"
+								},
+								{
+									"name": "Publish crates",
+									"run": "node scripts/roots/publish_crates_ci.ts --wetrun --expect-tag \"$GITHUB_REF_NAME\""
+								}
+							],
+							"if": "github.ref_type == 'tag' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run))"
 						}
 					]
 				}
@@ -2951,7 +3054,7 @@
 		{
 			"repo": "tsv.fuz.dev",
 			"project": "tsv",
-			"commit": "91e6f39139ad9326029fce603a71b52bc9a9d48a",
+			"commit": "e154adf3eb69eb5a15a3f375d05ce779c196a872",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3014,7 +3117,7 @@
 		{
 			"repo": "vscode-extension-tsv-format",
 			"project": "tsv-format",
-			"commit": "eaa6148d6bcaf72a8459c484571d70c21041fee0",
+			"commit": "b6e8ce2057c1fda3a4b82bcd947000397162c3ca",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3026,7 +3129,7 @@
 		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
-			"commit": "43ae380df7fb5c0f33b17709dec33464fee32ffb",
+			"commit": "3ec1fe42142f459f3c173a4332c425548450e745",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -3133,7 +3236,7 @@
 		{
 			"repo": "fuz_repos",
 			"project": "fuz_repos",
-			"commit": "1ce5243160cd165b970d32b58f4728b655dc2221",
+			"commit": "19bdb80c3ecd75856ca97c4d56d3c0fe3bc6856e",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3259,14 +3362,14 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "ddaf695354cf3390aef2286d7c0b36f15e9c8809",
+			"commit": "addb16d78e5dac093beb5f69d001a317dfab8dea",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 70,
+					"line": 73,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check (run before committing)",
 					"before_committing": true
@@ -3322,7 +3425,7 @@
 		{
 			"repo": "corpora",
 			"project": "corpora",
-			"commit": "ca1da3d629e14d555d0de4ebb624dddb64264699",
+			"commit": "6400a41c71973f5fef0056e417c3390a20f9a5f6",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3388,7 +3491,7 @@
 		{
 			"repo": "zap",
 			"project": "zap",
-			"commit": "7fbe1fa6f26316ce1f106c14079e191dc0749b5b",
+			"commit": "ba82aa2dac3fa8ef2a75227b0524da6a8c137a69",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3562,7 +3665,7 @@
 		{
 			"repo": "pglet",
 			"project": "pglet",
-			"commit": "5f412873d43ee44a567c7dc1977f042aeed0556a",
+			"commit": "51586cb78b8b363876bd7d1ff36fe8e4c26dc791",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -3839,7 +3942,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "9cc78ccd155f6c0ebba644a632a949cdf2cf93ba",
+			"commit": "e98a473f9b8d4bbe786b48c1d22035c02d513288",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -3923,7 +4026,7 @@
 		{
 			"repo": "fuz_schema",
 			"project": "fuz_schema",
-			"commit": "cd2cbdc9c2da9848853108d8c438e3ea8b93185e",
+			"commit": "3dc03b544da1b300e14fcfdedd774085f4528e84",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4032,7 +4135,7 @@
 		{
 			"repo": "blake3",
 			"project": "blake3",
-			"commit": "565e227155c951be348a8ff9db3cec034f32405c",
+			"commit": "04c68e8a2a57408a0c684d2f9e3e60c7f10b9943",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -4303,7 +4406,10 @@
 				"fuz_actions",
 				"fuz_auth",
 				"fuz_cell",
+				"fuz_crypto",
 				"fuz_db",
+				"fuz_fact",
+				"fuz_fact_serving",
 				"fuz_http",
 				"fuz_realtime",
 				"fuz_sys"

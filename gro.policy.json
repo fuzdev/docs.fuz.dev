@@ -1,5 +1,6 @@
 {
 	"tasks": {
-		"src/routes/evidence_check.task.ts": {}
+		"src/routes/evidence_check.task.ts": {},
+		"src/routes/projects/stack_snapshot.task.ts": {}
 	}
 }

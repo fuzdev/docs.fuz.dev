@@ -57,8 +57,8 @@ export const StackFacets = s.object({
 });
 export type StackFacets = s.Infer<typeof StackFacets>;
 
-/** The exports of the stack page's data module that the facets are read from. */
-export const StackPageModule = s.loose_object({
+/** The stack page's data the facets are read from, keyed by the names its module exports. */
+export const StackPageData = s.loose_object({
 	stack_layers: s.array(
 		s.loose_object({
 			name: s.string,
@@ -75,7 +75,7 @@ export const StackPageModule = s.loose_object({
 	STACK_STATUSES: s.record(s.loose_object({ label: s.string, description: s.string })),
 	STACK_LANGUAGES: s.record(s.loose_object({ label: s.string }))
 });
-export type StackPageModule = s.Infer<typeof StackPageModule>;
+export type StackPageData = s.Infer<typeof StackPageData>;
 
 export interface StackFacetsResult {
 	facets: Omit<StackFacets, 'checked' | 'commit'>;
@@ -89,20 +89,20 @@ export interface StackFacetsResult {
  * @param names - this site's list of the stack's projects, which the stack page's must equal
  */
 export const build_stack_facets = (
-	module: StackPageModule,
+	data: StackPageData,
 	names: ReadonlyArray<string>
 ): StackFacetsResult => {
 	const problems: Array<string> = [];
-	const statuses = Object.entries(module.STACK_STATUSES).map(([id, status]) => ({
+	const statuses = Object.entries(data.STACK_STATUSES).map(([id, status]) => ({
 		id,
 		label: status.label,
 		description: status.description
 	}));
-	const languages = Object.entries(module.STACK_LANGUAGES).map(([id, language]) => ({
+	const languages = Object.entries(data.STACK_LANGUAGES).map(([id, language]) => ({
 		id,
 		label: language.label
 	}));
-	const projects = module.stack_layers.flatMap((layer) =>
+	const projects = data.stack_layers.flatMap((layer) =>
 		layer.pieces.map((piece) => {
 			if (!statuses.some((status) => status.id === piece.status)) {
 				problems.push(`${piece.name} has a status the stack page does not define: ${piece.status}`);
@@ -129,7 +129,7 @@ export const build_stack_facets = (
 	}
 	return {
 		facets: {
-			layers: module.stack_layers.map((layer) => layer.name),
+			layers: data.stack_layers.map((layer) => layer.name),
 			statuses,
 			languages,
 			projects

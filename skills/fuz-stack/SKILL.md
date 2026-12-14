@@ -43,6 +43,13 @@ patterns are what let an agent learn a rule once and apply it in every repo.
   a dependency nothing uses is pre-authorized.
 - **Versions, publishing, and deploys are the maintainer's.** Don't run
   `gro publish`, `gro deploy`, or `gro release`.
+- **Access starts closed and is opened on purpose.** The rule for new code in
+  servers and their UX. The app's code offers what can be opened, an admin
+  opens it in the app, and environment config only describes and protects the
+  host. A new account gets no role. Write the open case out: a missing field,
+  an empty list, or `None` never means open. Record who opened what, and have a
+  closed page say who can open it, unless that tells a stranger something. Add
+  a control when a use asks for it.
 - **`// TODO` comments are welcome**, not debt to hide. `// TODO @many` marks
   one that applies in several places. A planning doc that spans sessions
   lives outside the repo, in whatever planning layer the workspace has:

@@ -49,7 +49,8 @@ Prefer a web standard, then a `node:` built-in, then this list. gro's host
 modules replace the `node:` built-ins one at a time, with a Node
 implementation and the gro runtime's behind one import; code that fetches
 takes `fetch` as a dep, since on the gro runtime it is `net.fetch` and not a
-global. New scripts and tasks run on Node through gro, never on Deno.
+global. New scripts and tasks run through gro (its binary or Node,
+./task-patterns.md §Names and paths), never on Deno.
 
 A new package needs explicit approval: its name, its purpose, what it
 replaces or enables, and its transitive footprint. Upgrades are the

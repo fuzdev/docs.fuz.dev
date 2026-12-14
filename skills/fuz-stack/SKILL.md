@@ -17,17 +17,12 @@ metadata:
 > **Skip for**: planning/lore-only edits, third-party code review, simple git
 > or shell operations.
 
-**Read by language.** §Shared rules applies to everything. A TS or Svelte
-task reads §TypeScript and Svelte; a Rust task skips to §Rust Crates. Each
-part is the rules that most often go wrong, then a list of references to read
-by task. The references own conventions, patterns, and traps; each repo's
+**Read by language**: §Shared rules, then §TypeScript and Svelte or §Rust
+Crates. Each part is the rules that most often go wrong, then references to
+read by task. The references own conventions, patterns, and traps; each repo's
 `CLAUDE.md` owns its inventory (modules, commands, options).
 
 ## Shared rules
-
-The stack is built so that producing, deploying, and operating software is
-within reach of one person and an AI partner. Consistent, self-describing
-patterns are what let an agent learn a rule once and apply it in every repo.
 
 - **snake_case across TS, Rust, and SQL**, so one identifier names the same
   thing in every layer (`query_session_get_valid`, `keyed_hash`) with no
@@ -165,23 +160,21 @@ conflict. Resolve one by renaming the side that isn't the primary API:
 ### The gate
 
 ```bash
-gro check       # everything below, the command to run before calling work done
+gro check       # typecheck, test, gen --check, format --check; run it before calling work done
 gro typecheck   # svelte-check or tsc
 gro test        # vitest; `gro test foo` filters
 gro gen         # run *.gen.ts files; `gro gen --check` fails on drift
 gro format      # tsv; `gro format --check` verifies
-gro lint        # eslint; CI's job, not an agent's (see below)
+gro lint        # eslint; CI's job
 gro sync        # svelte-kit sync + package.json exports; run when check says they drifted
 ```
 
 - **Run `gro` directly**, never through `npx`.
-- **`gro check` writes no source**: it runs typecheck, tests, `gen --check`,
-  a `package.json` drift check, and `format --check`, its typecheck syncing
-  SvelteKit's generated files first; `gro check --install` also installs
-  and runs `gro sync`.
-- **Linting is opt-in and CI's job.** `gro check --lint` adds it, as CI
-  (`gro check --workspace --build --lint`) and `gro publish` run it. Don't
-  run `gro lint` or `--lint` unless asked; fix what CI's lint reports.
+- **`gro check` writes no source**, though its typecheck syncs SvelteKit's
+  generated files. It also checks `package.json` for drift.
+  `gro check --install` installs and runs `gro sync` first.
+- **Don't lint unless asked.** CI and `gro publish` run it; fix what CI's
+  lint reports.
 - **The test step runs when vitest is a declared dependency**, or when args
   are forwarded to the tests. Without either, `gro check` skips tests when
   there are no test files and fails naming them when there are.
@@ -303,7 +296,6 @@ The essentials, each expanded in ./references/rust-patterns.md:
 - **Don't re-roll** a file, process, or home-directory primitive. `fuz_sys`
   has it, hardened; a workspace that doesn't depend on `fuz_sys` mirrors its
   shape without adding the dep.
-- **A new dependency or a new crate needs approval.**
 
 Read by task:
 

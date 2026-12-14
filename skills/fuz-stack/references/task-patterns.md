@@ -71,9 +71,15 @@ unlisted one runs on the Node gro.
   ```
 
   `gro check` still runs the builtin `test`, not the wrapper.
-- **To run a task a package ships, re-export it at a project path**:
-  `export * from '@fuzdev/fuz_repos/gitops_plan.task.ts';` in
-  `src/lib/gitops_plan.task.ts`. Nothing looks in `node_modules`.
+- **To run a task a package ships, call its factory in a task file of your
+  own.** Nothing looks in `node_modules`. fuz_repos exports
+  `create_gitops_plan_task(get_deps)`, and the project's
+  `src/tasks/gitops_plan.task.ts` passes the config and the handles it opens,
+  so the project picks what each program may see (./dependency-injection.md
+  §Roots).
+- **To ship a task, export a `create_*_task` factory** from a module not named
+  `*.task.ts`, with its schema named for the task (`GitopsPlanTaskArgs`), since
+  a library's exports share one namespace.
 
 ## Args
 
@@ -129,14 +135,12 @@ anything else a builtin.
   the registry, keyed by each task's root-relative path:
 
   ```typescript
-  // svelte-docinfo src/gro_tasks.gen.ts
+  // src/gro_tasks.gen.ts
   import { gen_task_registry } from '@fuzdev/gro/task_registry.ts';
   import { fs } from '@fuzdev/gro/fs.ts';
   import { create_fs_paths } from '@fuzdev/gro/fs_paths.ts';
-  import { cwd } from '@fuzdev/gro/cwd.ts';
-  import { env } from '@fuzdev/gro/env.ts';
 
-  export const gen = gen_task_registry(create_fs_paths(fs, { cwd: cwd(), home: env.get('HOME') }));
+  export const gen = gen_task_registry(create_fs_paths(fs));
   ```
 
   A task without an exported `Args` accepts anything, so export the schema.

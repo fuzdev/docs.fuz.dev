@@ -25,14 +25,13 @@ it.
 `@fuzdev/gro/gen.ts`; this one is gro's own, so its imports are relative.
 
 ```typescript
-// gro src/lib/gro_builtin_tasks.gen.ts
-import { dirname } from 'node:path';
+// gro src/lib/gro_builtin_tasks.gen.ts (trimmed to its first output)
+import { posix_dirname } from '@fuzdev/fuz_util/path.ts';
 
 import type { Gen } from './gen.ts';
 import { fs } from './fs.ts';
 import { create_fs_paths } from './fs_paths.ts';
-import { cwd } from './cwd.ts';
-import { env } from './env.ts';
+import { import_module_node } from './internal/node_import_module.ts';
 import { task_registry_find_builtins, task_registry_render_builtins } from './task_registry.ts';
 
 /**
@@ -42,14 +41,17 @@ import { task_registry_find_builtins, task_registry_render_builtins } from './ta
  */
 export const gen: Gen = {
 	generate: async ({ origin_id, origin_path }) => {
+		const fs_paths = create_fs_paths(fs);
 		// Gro's `src/lib/`, this genfile's own directory
-		const opened = await create_fs_paths(fs, { cwd: cwd(), home: env.get('HOME') }).open_dir_path(
-			dirname(origin_id)
+		const dir = posix_dirname(origin_id);
+		const opened = await fs_paths.open_dir_path(dir);
+		if (!opened) throw Error(`no directory at ${dir}`);
+		const entries = await task_registry_find_builtins(
+			opened.readonly(),
+			import_module_node,
+			fs_paths.project.path
 		);
-		if (!opened) throw Error(`no directory at ${dirname(origin_id)}`);
-		const src_lib = opened.dir.dir(opened.path).readonly();
-		const entries = await task_registry_find_builtins(src_lib);
-		return task_registry_render_builtins(entries, dirname(origin_id), origin_path);
+		return task_registry_render_builtins(entries, cli_grants, dir, origin_path);
 	},
 	inputs: { patterns: ['*.task.ts'] }
 };

@@ -164,26 +164,28 @@ the platform and builds the bundle once.
   modules it imports. fuz_repos's tasks are the shape:
 
   ```typescript
-  // fuz_repos gitops_run.task.ts
-  export const task: Task<Args> = {
-  	Args,
-  	summary: 'run a shell command across all repos in parallel',
-  	run: async ({ task_args, log }) => {
-  		await run_gitops_run(task_args, log);
-  	}
-  };
+  // fuz_repos src/tasks/gitops_run.task.ts, the root
+  export const task = create_gitops_run_task(() => ({
+  	config,
+  	fs_paths: create_fs_paths(fs),
+  	repos: spawn.find('repos', REPOS_PROGRAM_OPTIONS),
+  	// the command is the user's own, run as their shell would
+  	sh: spawn.program('sh', { pass_env: 'all' })
+  }));
 
+  // fuz_repos src/lib/gitops_run_task.ts, the body
   export const run_gitops_run = async (
-  	args: Args,
+  	args: GitopsRunTaskArgs,
   	log: Logger,
-  	deps: Partial<GitopsRunDeps> = {}
+  	deps: GitopsRunDeps
   ): Promise<void> => {
-  	const { repos_ops, run_command } = { ...default_gitops_run_deps, ...deps };
   ```
 
-  The body takes `deps` last, as a `Partial` merged over the root's
-  defaults, so a test overrides one member. That is the exception to
-  required-first (§Shapes), and it belongs to roots.
+  The factory between them turns the handles into the body's deps. It takes
+  a function, called when the task runs, so `--help` opens nothing. Every dep
+  is required: a default would have the library choosing a program or its
+  environment, which is the root's to choose. A test builds the whole
+  bundle in one helper and varies it there.
 - **A server assembles in two steps**: fuz_app's `create_app_backend`
   builds `AppDeps`, and `create_app_server` consumes it.
 - **Extend a built bundle through a method on the capability, not by

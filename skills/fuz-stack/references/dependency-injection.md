@@ -136,7 +136,7 @@ export interface PostgresProgramDeps {
 	dropdb: ProgramFactory;
 }
 export interface ResetDatabaseDeps extends PostgresProgramDeps {
-	pglite_data_dir: DirPath<Pick<DirRead, 'path' | 'stat'> & DirRemove> | null;
+	remove_pglite_data_dir: (() => Promise<void>) | null;
 }
 export const reset_database = async (
 	deps: ResetDatabaseDeps,
@@ -173,7 +173,12 @@ await setup_bootstrap_token(await create_fs_paths(fs).open_path(`${home}/.my_app
 ```
 
 The root opens each directory, so it decides what a helper reaches, and a
-path from input, like `HOME`, is read there rather than in the helper. fuz_app's
+path from input, like `HOME`, is read there rather than in the helper. A
+recursive removal of a directory the root names is the exception: a handle's
+`remove` refuses only paths that leave it, so the helper takes the removal as
+a function the root writes over gro's `fs_paths.remove_path`, which also
+refuses the project, the working directory, and `$HOME`
+(`reset_database`'s `remove_pglite_data_dir`). fuz_app's
 setup helpers take handles; its servers' file users still take the path-based
 `FsReadDeps` family until gro's fs has an open-file handle (fsync, streams).
 

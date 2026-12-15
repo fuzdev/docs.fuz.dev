@@ -29,7 +29,9 @@ export interface EnvDeps {
 
 // fuz_app dev/setup.ts: a function declares exactly what it uses
 export const setup_env_file = async (
-	deps: FsReadDeps & FsWriteDeps,
+	dir: Pick<DirRead, 'read_text' | 'read_text_if_exists'> &
+		Pick<DirWrite, 'write' | 'rename'> &
+		DirRemove,
 	env_path: string,
 	example_path: string,
 	options?: SetupEnvOptions
@@ -133,8 +135,11 @@ export interface PostgresProgramDeps {
 	createdb: ProgramFactory;
 	dropdb: ProgramFactory;
 }
+export interface ResetDatabaseDeps extends PostgresProgramDeps {
+	pglite_data_dir: DirPath<Pick<DirRead, 'path' | 'stat'> & DirRemove> | null;
+}
 export const reset_database = async (
-	deps: PostgresProgramDeps & Pick<FsReadDeps, 'stat'> & FsRemoveDeps,
+	deps: ResetDatabaseDeps,
 	database_url: string,
 	options?: ResetDatabaseOptions
 ): Promise<ResetDbResult> => { /* ... */ };
@@ -149,6 +154,28 @@ from a URL:
 `{createdb: (env) => spawn.find('createdb', {pass_env: ['PG*'], env})}`. Build
 it on the unnarrowed `spawn`, since a narrowed one refuses `env`. Process
 liveness is `probe_process` (signal 0), not a spawned `kill -0`.
+
+## Directories
+
+**A function that works in one directory takes a handle on it, not a
+path-wide file capability.** Every path it passes is relative to the handle,
+which refuses one that leaves it, a symlink's target included. fuz_app's
+`runtime/dir.ts` declares `DirRead`, `DirWrite`, and `DirRemove`, and
+`DirPath<T>` (a handle and a path beneath it that needn't exist yet). A gro
+`FsDir` satisfies the first three, and the `FsOpenedPath` that
+`fs_paths.open_path` returns satisfies `DirPath`, with no import of gro, as
+with `Program`:
+
+```typescript
+// a gro task root
+await setup_env_file(fs.project, '.env.development', '.env.development.example');
+await setup_bootstrap_token(await create_fs_paths(fs).open_path(`${home}/.my_app`));
+```
+
+The root opens each directory, so it decides what a helper reaches, and a
+path from input, like `HOME`, is read there rather than in the helper. fuz_app's
+setup helpers take handles; its servers' file users still take the path-based
+`FsReadDeps` family until gro's fs has an open-file handle (fsync, streams).
 
 ## Roots
 

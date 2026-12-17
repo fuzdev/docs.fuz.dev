@@ -61,7 +61,7 @@ Stop at the first rung that suffices:
    `.palette_j`, `.inline`, `.unstyled`, and the ARIA states.
 3. **Composite classes**: `row`, `column`, `box`, `panel`, `chip`, `plain`,
    `ellipsis`.
-4. **Token and keyword classes**: `p_md`, `gap_lg`, `color_a_50`, `flex`.
+4. **Token and keyword classes**: `p_md`, `gap_lg`, `color_a_60`, `flex`.
 5. **Literal classes**: `justify-content:space-between`, `width:100%`.
 6. **A `<style>` block** with design tokens.
 
@@ -162,13 +162,18 @@ declare module 'virtual:fuz.css' {
   scales for text and surfaces. `ink_*` and `paper_*` are alpha overlays that
   accumulate when nested; they are variables only, reached through a literal
   (`background-color:var(--ink_10)`). `bg_*` classes are always opaque.
-- **An intent token when the color carries meaning**: `positive_50`,
+- **An intent token when the color carries meaning**: `positive_60`,
   `bg_caution_10`, `border_negative_50` over the palette letters. Buttons and
   chips stay on `.palette_a` to `.palette_j`: there is no `.negative` class.
 - **Scales run from the background outward**: stop `00` is nearest the
   ground, `50` the base, `100` the highest contrast, in both color schemes.
+- **Colored text takes stop 60; 50 is for marks.** A palette or intent color
+  at 50 falls under AA (4.5:1) against the page in light themes, and 60
+  passes, so an error message is `negative_60`, not `color_c_50`: the intent
+  also follows a theme that moves the negative hue off red. Icons, status
+  dots, borders, and fills need only 3:1 and can stay at 50.
 - **Many token classes also set a custom property that descendants read**:
-  `font_size_lg` sets `--font_size`, `color_a_50` sets `--text_color`,
+  `font_size_lg` sets `--font_size`, `color_a_60` sets `--text_color`,
   `border_color_30` sets `--border_color`, `outline_a_50` sets
   `--outline_color` (focus rings follow it).
 - **Never hand-write a `rem` font size.** fuz_css sets a 62.5% root, so
@@ -186,7 +191,7 @@ Four kinds, found by scanning source (§Extraction):
 
 | Kind      | Example                              | What it is                          |
 | --------- | ------------------------------------ | ----------------------------------- |
-| Token     | `p_md`, `color_a_50`, `gap_lg`       | maps to a style variable            |
+| Token     | `p_md`, `color_a_60`, `gap_lg`       | maps to a style variable            |
 | Keyword   | `flex`, `sticky`, `uppercase`        | a CSS keyword that names its property |
 | Composite | `row`, `box`, `ellipsis`             | several declarations                |
 | Literal   | `align-items:center`, `opacity:80%`  | any `property:value`                |

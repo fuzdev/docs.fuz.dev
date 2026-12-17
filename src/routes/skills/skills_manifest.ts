@@ -156,6 +156,13 @@ export const skills = [
 				title: 'WASM and Native Bindings',
 				description:
 					'Rust binding crates — WASM (wasm-bindgen, component model), N-API, C FFI, npm packaging'
+			},
+			{
+				slug: 'web-specs',
+				path: '/skills/fuz-stack/references/web-specs',
+				title: 'Web Specs',
+				description:
+					'The language and web specs the stack checks itself against (ECMAScript, test262, HTML, DOM, CSS drafts, webref, wpt), which one answers which question, how fresh to trust it, and the stable anchors to search each by'
 			}
 		]
 	},

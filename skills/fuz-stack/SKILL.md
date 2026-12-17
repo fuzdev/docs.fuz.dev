@@ -49,6 +49,10 @@ read by task. The references own conventions, patterns, and traps; each repo's
   one that applies in several places. A planning doc that spans sessions
   lives outside the repo, in whatever planning layer the workspace has:
   `gro check` refuses a `TODO*.md` at a repo's root on CI.
+- **A claim about what JavaScript, HTML, or CSS does cites the spec**, read
+  from an upstream clone whose age you checked, and says whether it follows
+  an editor's draft or a published version. Which spec answers what, and how
+  to search each: ./references/web-specs.md.
 
 ## Packages
 

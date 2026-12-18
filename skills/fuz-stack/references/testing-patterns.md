@@ -297,6 +297,18 @@ to add one:
   middleware calls by name.
 - Some UI tests mock `svelte` or `$app/navigation`.
 
+**A module mock is the better pattern as a tripwire**, for a module the test
+must never reach. A test that drives a root whose imports are its wiring by
+design (a CLI's main loading its commands) mocks a module that must not load
+to throw when it does, so a setup that silently fails fails the test instead
+of running the real thing. gro's closure differential runs its CLI over every
+enumerated command line with each command's body replaced by a recorder, and
+mocks the bodies of the commands holding no grants (`publish`, `deploy`, and
+the rest) to throw on load, since for those the replacement is otherwise the
+only barrier. A mock that
+supplies behavior the code under test relies on is still the missing seam
+above.
+
 Helpers local to a repo go in `src/test/test_helpers.ts`; a library whose
 consumers need its fakes exports them from `src/lib` (fuz_app's `testing/`,
 `runtime/mock.ts`). A frontend state class gets fuz_app's `create_stub_api`,

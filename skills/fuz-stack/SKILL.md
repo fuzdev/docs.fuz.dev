@@ -205,7 +205,8 @@ gro sync        # svelte-kit sync + package.json exports; run when check says th
   as parameters and composed bottom-up; data is `*Options`. A function that
   spawns takes each program as a handle. A root (a server entry, a task) is
   thin, with its body in a function that takes deps. Tests pass plain
-  objects, not module mocks. In the browser, DI is Svelte context.
+  objects; a module mock is a tripwire for a module the test must never
+  reach, never a seam. In the browser, DI is Svelte context.
 - **Results and errors** — `Result` from `@fuzdev/fuz_util/result.ts` for a
   failure the caller handles, an exception for a bug. `to_error_message(e)`
   for a caught `unknown`.

@@ -6,7 +6,8 @@ description: Injectable *Deps interfaces, composition roots, layer contracts, te
 
 Side effects are typed interfaces that functions take as parameters. A test
 passes plain objects, a different runtime passes a different implementation,
-and nothing reaches for an ambient singleton or a module mock.
+and nothing reaches for an ambient singleton or a module mock in place of a
+seam.
 
 The gro runtime builds on the same discipline: there a host module import is
 a capability declaration, a run's authority is designed to be read from its

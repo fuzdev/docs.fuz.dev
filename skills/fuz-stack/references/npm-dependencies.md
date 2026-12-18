@@ -28,9 +28,9 @@ and not listed.
   `acorn`, `acorn-jsx`, `@sveltejs/acorn-typescript`, `@webref/css` (CSS
   reference data), `@jridgewell/trace-mapping`
 - **Server** (fuz_app's optional peers): `hono`, `@hono/node-server`,
-  `@hono/node-ws`, `@hono/bun`, `pg`, `@electric-sql/pglite`,
+  `@hono/bun`, `pg`, `@electric-sql/pglite`,
   `@node-rs/argon2`, `ws`
-- **Tooling internals**: `chokidar` and `dotenv` (gro); `picomatch`,
+- **Tooling internals**: `chokidar` (gro); `picomatch`,
   `tinyglobby`, and `commander` (svelte-docinfo)
 
 **Not for app code**:

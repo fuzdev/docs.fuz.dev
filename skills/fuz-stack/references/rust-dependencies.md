@@ -63,6 +63,8 @@ A crate with no note does the obvious thing. A note is a rule for using it.
 **Crypto** — `blake3`, `argon2`, `ed25519-dalek`, `hmac` / `sha2`, `subtle`
 (constant-time compare), `zeroize`
 
+- `sha1` — only where a protocol or web API mandates it: TURN credentials
+  (HMAC-SHA1), Web Crypto's `SHA-1` digest
 - `getrandom` — the source for new randomness
 - `rand` — pinned to the line `ed25519-dalek` requires, for key generation
   only; new code uses `getrandom`
@@ -101,8 +103,9 @@ consumed through `fuz_sys::logging`, not per consumer (a test may take
 - `wit-bindgen`; `wasmtime` / `wasmtime-wasi` (host side, tests and benches)
 - `deno_core` / `deno_web` / `deno_webidl`, `v8` — gro's runtime. `v8` is
   pinned to the exact version `deno_core` re-exports, so V8 builds once.
-- `tsv_ts` — tsv's TypeScript parser as a published crate, for an in-process
-  type strip
+- `tsv_ts`, `tsv_css`, `tsv_svelte`, `tsv_ignore` — tsv's parsers and its
+  ignore-file reader as published crates, for an in-process type strip and
+  format (gro)
 
 **Images** — `libvips`, bindings to the system library (the engine `sharp`
 wraps), for a server's upload pipeline; approved, and in no public workspace

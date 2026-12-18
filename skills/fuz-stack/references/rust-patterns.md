@@ -663,7 +663,9 @@ client and `gro eval` the runtime; don't re-roll either half.
 
 A process whose job is to run untrusted code confines itself on Linux before
 that code runs. gro's `confine` module is the reference, and its rustdoc
-carries the rules.
+carries the rules. The rules below are those of its eval box, a read-only
+process; its `run` module is the reference for a box whose process spawns and
+writes.
 
 - **Install while the process has one thread**, checking the count and
   refusing otherwise, so every later thread inherits the box.

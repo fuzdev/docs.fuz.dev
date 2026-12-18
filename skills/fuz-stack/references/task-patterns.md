@@ -165,7 +165,9 @@ depth. The first word after each `--` names the tool:
   and `gro publish -- --dry` is refused, so write `gro publish --dry`.
 - **`gro run <path> …rest`** runs a TS file like `node` does. Everything after
   the path reaches the script, a `--` included, and gro exits with the
-  script's code. A flag before the path, other than `--help`, is an error.
+  script's code. A flag before the path is an error, other than `--help` and
+  the grant flags (`-A` and the `--allow-*` flags gro's `run.md` lists), which gro's binary reads as the script's
+  grants and the Node gro takes with a warning that they confine nothing there.
 
 ## Errors
 
@@ -180,8 +182,10 @@ invoked (`new TaskError(message, {exit_code})`, 1 to 255).
 
 ## The config and genfiles
 
-`gro.config.ts` loads for every command, the bare listing included, and a
-genfile runs under `gro gen` and `gro check`. On gro's binary both run inside
+`gro.config.ts` loads for every command of Gro's, on the Node gro the bare
+listing included (gro's binary answers a bare `gro` and `gro -v` natively,
+loading none), but never for `gro run`, and a genfile runs under `gro gen`
+and `gro check`. On gro's binary both run inside
 the run's box, where a `node:` import fails to load, so the whole command
 fails; a `.json` module loads when imported `with { type: 'json' }`. Reach
 the filesystem and environment through gro's host modules, which behave the

@@ -225,7 +225,7 @@ export const values: Array<Value> = [
 			"At run time: zap's rule that [a real run executes only a plan it has already previewed](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed)"
 		],
 		shortfall:
-			"That library code takes its effects as parameters is a written rule, tested only over a named list of gro's own modules, and gro's policy file, the reviewable record of what a project may reach, is designed and not built."
+			"That library code takes its effects as parameters is a written rule, tested only over a named list of gro's own modules, and gro's policy file, the reviewable record of what a project may reach, is built so far only for a project's tasks and for packages' `args`, `exit`, `stdout`, `stderr`, and `fs`, not yet `env` or `spawn`."
 	},
 	{
 		id: 'simplicity',

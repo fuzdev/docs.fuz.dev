@@ -524,7 +524,7 @@ export const failures: Array<Failure> = [
 			shape: {
 				status: 'in_places',
 				label: 'No quiet path to take',
-				does: 'Where a read names its columns, a dropped column is an error at first read, where a wildcard would hydrate it as undefined. Rate limiters built through the one mode cannot disagree about whether they enforce, and the kernel box of gro has no flag to opt out.',
+				does: 'Where a read names its columns, a dropped column is an error at first read, where a wildcard would hydrate it as undefined. Rate limiters built through the one mode cannot disagree about whether they enforce, and the kernel box under gro eval has no flag to opt out.',
 				gap: 'The first two hold only where code follows the rule that asks for them, and code outside all three can still catch an error and carry on.',
 				evidence: [
 					'The database reference on [named-column projections](/skills/fuz-stack/references/db-patterns#named-column-projections), where a dropped column fails loud',

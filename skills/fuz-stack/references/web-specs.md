@@ -9,7 +9,7 @@ about what JavaScript, HTML, or CSS does cites the spec text, not memory.
 This is the index: which spec answers which question, how far to trust a
 copy, and how to find a definition by its anchors rather than line numbers.
 
-In the fuz workspace each is a shallow clone at `~/dev/<dir>`, listed in the
+In the fuz workspace each is a shallow clone beside the repos, listed in the
 workspace's repo registry; elsewhere, clone the upstream. They're upstream
 clones, not forks: notes about a spec belong here, not in a commit on a copy
 of it.
@@ -17,7 +17,7 @@ of it.
 ## Freshness
 
 - **Check a clone's age before resting a claim on it**:
-  `git -C ~/dev/<dir> log -1 --format=%cd`. A copy months behind can predate
+  `git -C ../<dir> log -1 --format=%cd`. A copy months behind can predate
   the change that settles the question.
 - **Editor's drafts lead; published versions lag.** CSS and Houdini editor's
   drafts can reverse what the published level says (the `@property`

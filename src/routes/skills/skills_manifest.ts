@@ -172,7 +172,7 @@ export const skills = [
 		references_path: null,
 		title: 'Grimoire',
 		description:
-			'Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (cross-repo goals), and arcs (long-running implementation efforts). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO, a quest, and an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.',
+			"Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO and a quest, opening or picking up an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.",
 		references: []
 	}
 ] as const satisfies ReadonlyArray<SkillMeta>;

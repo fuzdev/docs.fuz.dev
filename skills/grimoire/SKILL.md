@@ -1,6 +1,6 @@
 ---
 name: grimoire
-description: Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (cross-repo goals), and arcs (long-running implementation efforts). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO, a quest, and an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.
+description: Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO and a quest, opening or picking up an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.
 license: 0BSD
 metadata:
   author: ryanatkn
@@ -120,12 +120,14 @@ become just how things are.
 
 ### Quests (`quests/`)
 
-Cross-repo goals with a lifecycle. A quest is warranted when work spans 2+
-repos or a significant goal has multiple phases; single-repo work stays in
-lore TODOs.
+Tracked goals with a lifecycle. A quest is any goal worth carrying across
+sessions, in one repo or many; a repo's standing list of work items stays in
+its lore TODO.
 
 ```md
-- **Status**: open | active | blocked | done (freeform annotations welcome)
+- **Quest**: the quest's id, only on a quest that lives outside `quests/`
+- **Status**: open | active | checkpoint | blocked | done (freeform annotations welcome)
+- **Arc**: the open job, `repo @ branch`, only while one is open
 - **Repos**: which repos this touches
 - **Depends**: quest IDs that must complete first
 - **Blocks**: quest IDs waiting on this one
@@ -138,24 +140,38 @@ lore TODOs.
 
 What success looks like.
 
+## Status
+
+The resume state, once the quest has had a job.
+
 ## Tasks
 
-- [ ] Concrete work items as checkboxes
+- [ ] Concrete work items as checkboxes, or a ladder of rungs
 
 ## Notes
 
 Decision log, observations, blockers.
 ```
 
-**Naming**: standalone quests are `quests/{slug}.md`; a group gets a short
-prefix dir with a `CLAUDE.md` overview and numbered files
-`{prefix}/{prefix}-{n}_{slug}.md`. `quests/CLAUDE.md` holds the conventions
-and the index — the only discovery mechanism, so every quest is listed there.
+**Where a quest lives**: a cross-repo quest is `quests/{slug}.md`; a group
+gets a short prefix dir with a `CLAUDE.md` overview and numbered files
+`{prefix}/{prefix}-{n}_{slug}.md`. A quest in one repo lives with that repo's
+lore (`lore/{project}/TODO_{topic}.md`) and declares its id with the `Quest`
+field. `quests/CLAUDE.md` holds the conventions and the index — the only
+discovery mechanism, so every quest is listed there, wherever its doc lives.
+An index row is a pointer: the quest's state stays in its frontmatter.
 
-**Quests vs lore TODOs**: quests own cross-repo coordination, lore owns
-repo-local understanding. They link and never duplicate — a lore item links
-its quest, a quest links lore for design context. A TODO that grows cross-repo
-becomes a quest, and the lore item becomes a link to it.
+**Status**: `open` is a quest with no job on it, and one with a Status section
+is parked and can resume. `active` carries an `Arc`. `checkpoint` is a quest
+stopped on something only the operator can do (a manual check, a deploy, a
+pick among options, a ruling), and the annotation says what. `blocked` waits
+on a dependency.
+
+**Quests vs lore TODOs**: a quest is one goal with an end; a lore TODO is a
+repo's standing list, or a topic's backlog or design notes. They link and
+never duplicate — a lore item links its quest, a quest links lore for design
+context. A TODO item that grows into a goal of its own becomes a quest, and
+the item becomes a link to it.
 
 **Done**: synthesize what was learned into lore — update how the lore models
 the domain, don't just append a summary. Add a short `quests/HISTORY.md` entry
@@ -167,9 +183,11 @@ they were never copied into the quest; git holds the rest.
 
 ### Arcs
 
-A quest is a goal; an **arc** is sustained execution — a long-running,
-gate-driven implementation effort across many sessions. An arc may serve any
-number of quests or lore TODOs, or none.
+A quest is a goal; an **arc** is its open job — sustained execution, a
+long-running, gate-driven implementation effort across many sessions. A quest
+has at most one arc, written as its `Arc` field while the job is open. The
+method below also runs on nothing durable, with no quest and no doc, when a
+task wants the loop and not the record.
 
 - **One arc ↔ one checkout ↔ at most one live session** — the repo's main
   checkout by default; a worktree or branch only when the operator chooses
@@ -179,11 +197,12 @@ number of quests or lore TODOs, or none.
   (see the work loop).
 - **The checkout stays public-repo clean** — no grimoire references or arc
   narration in the implementation repo.
-- **Lore is the arc's memory** — an index doc in `lore/{project}/` holds the
-  resume state (status, milestone ladder, open items, landed log). Sessions
-  update it as they go; a fresh session needs nothing else to continue.
-- **A board doc lists active arcs** — one pointer row each, never a second
-  source of truth. A closed arc's row is deleted; git keeps the history.
+- **Lore is the arc's memory** — the quest's doc holds the resume state
+  (status, milestone ladder, open items, landed log). Sessions update it as
+  they go; a fresh session needs nothing else to continue.
+- **The board is derived** — the open arcs are the quests that carry an `Arc`
+  field, so no list of them is kept by hand. Closing an arc removes the field
+  and sets the quest's status to what is true.
 - **The session orchestrates** — it delegates code edits to writer subagents,
   one alive at a time, alternating with read-only reviewers; it keeps lore
   current between them and asks the human its fork questions early and in
@@ -198,7 +217,7 @@ number of quests or lore TODOs, or none.
   code) applied verbatim with the gates rerun. Any other change resets the
   loop. Treat a clean first round with suspicion.
 - **Hand off through lore** — when context runs out, write the precise state,
-  findings verbatim, the next action, and what sits unstaged into the index
+  findings verbatim, the next action, and what sits unstaged into the quest's
   doc, commit the lore, and stop. Unreviewed work stays unstaged for the next
   session.
 

@@ -325,7 +325,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'quest',
 		group: 'planning',
 		definition:
-			"A goal that spans two or more repos or has several phases, kept as one file with its tasks and deleted when the goal is met. Work within one repo stays in that repo's lore.",
+			"A goal worth carrying across sessions, in one repo or many, kept as one file with its status and resume state and deleted when the goal is met. A repo's standing list of work items stays in that repo's lore.",
 		source: 'The grimoire skill on [quests](/skills/grimoire#quests-quests)'
 	},
 	{
@@ -351,7 +351,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'arc',
 		group: 'planning',
 		definition:
-			'A long-running implementation effort across many sessions, kept to one checkout with at most one live session.',
+			"A quest's open job: a long-running implementation effort across many sessions, kept to one checkout with at most one live session, and written as a field on the quest while it is open.",
 		source: 'The grimoire skill on [arcs](/skills/grimoire#arcs)'
 	},
 	{

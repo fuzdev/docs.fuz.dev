@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Ca92e7Wu.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.DVQNgYCJ.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.DspUq4Np.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.CJ3KrpKC.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.Cv7VZalY.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BHxjmzFX.js" rel="modulepreload">
@@ -37,14 +37,14 @@
 		<link href="/_app/immutable/chunks/Cs8us9i6.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BNQrbBnx.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BhHpD4O9.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CU_leZ-B.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CB1xG5fE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/B8-97J5J.js" rel="modulepreload">
 		<link href="/_app/immutable/nodes/2.D3d_i9nN.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/24.B2J4nomC.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/24.BL0uyANg.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DllIFx5c.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CliV22xC.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CiiQMiXf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CztQV9pd.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -188,7 +188,8 @@ invariant, <!--]--><!--[3--><!--[-1--><code>s.with_default_fn</code><!--]--><!--
 as parameters and composed bottom-up; data is <!--]--><!--[3--><!--[-1--><code>*Options</code><!--]--><!--]--><!--[2-->. A function that
 spawns takes each program as a handle. A root (a server entry, a task) is
 thin, with its body in a function that takes deps. Tests pass plain
-objects, not module mocks. In the browser, DI is Svelte context.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Results and errors<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>Result</code><!--]--><!--]--><!--[2--> from <!--]--><!--[3--><!--[-1--><code>@fuzdev/fuz_util/result.ts</code><!--]--><!--]--><!--[2--> for a
+objects; a module mock is a tripwire for a module the test must never
+reach, never a seam. In the browser, DI is Svelte context.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Results and errors<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>Result</code><!--]--><!--]--><!--[2--> from <!--]--><!--[3--><!--[-1--><code>@fuzdev/fuz_util/result.ts</code><!--]--><!--]--><!--[2--> for a
 failure the caller handles, an exception for a bug. <!--]--><!--[3--><!--[-1--><code>to_error_message(e)</code><!--]--><!--]--><!--[2-->
 for a caught <!--]--><!--[3--><!--[-1--><code>unknown</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Tests<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>assert</code><!--]--><!--]--><!--[2--> from vitest (it narrows), <!--]--><!--[3--><!--[-1--><code>test()</code><!--]--><!--]--><!--[2--> not <!--]--><!--[3--><!--[-1--><code>it()</code><!--]--><!--]--><!--[2-->, files
 split by aspect (<!--]--><!--[3--><!--[-1--><code>module.aspect.test.ts</code><!--]--><!--]--><!--[2-->), any test with a database named
@@ -267,16 +268,16 @@ allowlist, manifest conventions, isolate-by-crate<!--]--><!--]--><!----></li><!-
 			
 			<script>
 				{
-					__sveltekit_130xemr = {
+					__sveltekit_12xowuz = {
 						base: "",
-						version: "948593e742a057d8c53e1c4fca4b52e4887e4e06"
+						version: "360aa033b90aad068f6971bdccb526778d08fa30"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DUOMWNPK.js").then(async (kit) => {
-						kit.init(__sveltekit_130xemr);
-						const app = await import("/_app/immutable/entry/app.DVQNgYCJ.js");
+						kit.init(__sveltekit_12xowuz);
+						const app = await import("/_app/immutable/entry/app.CJ3KrpKC.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 24],
 							data: [null,null,null],

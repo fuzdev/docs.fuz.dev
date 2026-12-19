@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Ca92e7Wu.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.DVQNgYCJ.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.DspUq4Np.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.CJ3KrpKC.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.Cv7VZalY.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BHxjmzFX.js" rel="modulepreload">
@@ -37,14 +37,14 @@
 		<link href="/_app/immutable/chunks/Cs8us9i6.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BNQrbBnx.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BhHpD4O9.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CU_leZ-B.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CB1xG5fE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/B8-97J5J.js" rel="modulepreload">
 		<link href="/_app/immutable/nodes/2.D3d_i9nN.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/37.DOunK7p8.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/37.BFCQ5S28.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DllIFx5c.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CliV22xC.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CiiQMiXf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CztQV9pd.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -541,7 +541,9 @@ as one strict envelope; a timeout kills the process group.<!--]--><!--]--><!----
 input<!--]--><!--]--><!----></strong><!--]--><!--[2--> the trusted parent resolves and records. An injected live
 capability is an input no cache key can capture.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h3 id="kernel-box"><!--[--><!--[2-->Kernel box<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->A process whose job is to run untrusted code confines itself on Linux before
 that code runs. gro's <!--]--><!--[3--><!--[-1--><code>confine</code><!--]--><!--]--><!--[2--> module is the reference, and its rustdoc
-carries the rules.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Install while the process has one thread<!--]--><!--]--><!----></strong><!--]--><!--[2-->, checking the count and
+carries the rules. The rules below are those of its eval box, a read-only
+process; its <!--]--><!--[3--><!--[-1--><code>run</code><!--]--><!--]--><!--[2--> module is the reference for a box whose process spawns and
+writes.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Install while the process has one thread<!--]--><!--]--><!----></strong><!--]--><!--[2-->, checking the count and
 refusing otherwise, so every later thread inherits the box.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Order<!--]--><!--]--><!----></strong><!--]--><!--[2-->: <!--]--><!--[3--><!--[-1--><code>no_new_privs</code><!--]--><!--]--><!--[2-->, then Landlock (read-only roots named by handles
 opened when found, not by paths; no write, no execute, no TCP), then
 seccomp.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->seccomp is two filters<!--]--><!--]--><!----></strong><!--]--><!--[2-->: a tripwire that kills the process on calls
@@ -567,16 +569,16 @@ alone.<!--]--><!--]--><!----></p><!--]--><!--]--><!--]--><!----></div><!----><!-
 			
 			<script>
 				{
-					__sveltekit_130xemr = {
+					__sveltekit_12xowuz = {
 						base: "",
-						version: "948593e742a057d8c53e1c4fca4b52e4887e4e06"
+						version: "360aa033b90aad068f6971bdccb526778d08fa30"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DUOMWNPK.js").then(async (kit) => {
-						kit.init(__sveltekit_130xemr);
-						const app = await import("/_app/immutable/entry/app.DVQNgYCJ.js");
+						kit.init(__sveltekit_12xowuz);
+						const app = await import("/_app/immutable/entry/app.CJ3KrpKC.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 37],
 							data: [null,null,null],

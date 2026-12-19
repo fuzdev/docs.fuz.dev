@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Ca92e7Wu.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.DVQNgYCJ.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.DspUq4Np.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.CJ3KrpKC.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.Cv7VZalY.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BHxjmzFX.js" rel="modulepreload">
@@ -37,14 +37,14 @@
 		<link href="/_app/immutable/chunks/Cs8us9i6.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BNQrbBnx.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BhHpD4O9.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CU_leZ-B.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CB1xG5fE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/B8-97J5J.js" rel="modulepreload">
 		<link href="/_app/immutable/nodes/2.D3d_i9nN.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/42.fStIWiJW.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/42.DGjGcucZ.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DllIFx5c.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CliV22xC.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CiiQMiXf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CztQV9pd.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -257,7 +257,17 @@ to add one:<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!-
 imports those modules directly, and many of its internal modules too. A new
 root avoids this by keeping its body in an exported function that takes
 deps (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/dependency-injection"><!--[--><!--[2-->./dependency-injection<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Roots).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->fuz_app's middleware tests mock the auth <!--]--><!--[3--><!--[-1--><code>query_*</code><!--]--><!--]--><!--[2--> modules<!--]--><!--]--><!----></strong><!--]--><!--[2-->, which the
-middleware calls by name.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Some UI tests mock <!--]--><!--[3--><!--[-1--><code>svelte</code><!--]--><!--]--><!--[2--> or <!--]--><!--[3--><!--[-1--><code>$app/navigation</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[2-->Helpers local to a repo go in <!--]--><!--[3--><!--[-1--><code>src/test/test_helpers.ts</code><!--]--><!--]--><!--[2-->; a library whose
+middleware calls by name.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Some UI tests mock <!--]--><!--[3--><!--[-1--><code>svelte</code><!--]--><!--]--><!--[2--> or <!--]--><!--[3--><!--[-1--><code>$app/navigation</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->A module mock is the better pattern as a tripwire<!--]--><!--]--><!----></strong><!--]--><!--[2-->, for a module the test
+must never reach. A test that drives a root whose imports are its wiring by
+design (a CLI's main loading its commands) mocks a module that must not load
+to throw when it does, so a setup that silently fails fails the test instead
+of running the real thing. gro's closure differential runs its CLI over every
+enumerated command line with each command's body replaced by a recorder, and
+mocks the bodies of the commands holding no grants (<!--]--><!--[3--><!--[-1--><code>publish</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>deploy</code><!--]--><!--]--><!--[2-->, and
+the rest) to throw on load, since for those the replacement is otherwise the
+only barrier. A mock that
+supplies behavior the code under test relies on is still the missing seam
+above.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[2-->Helpers local to a repo go in <!--]--><!--[3--><!--[-1--><code>src/test/test_helpers.ts</code><!--]--><!--]--><!--[2-->; a library whose
 consumers need its fakes exports them from <!--]--><!--[3--><!--[-1--><code>src/lib</code><!--]--><!--]--><!--[2--> (fuz_app's <!--]--><!--[3--><!--[-1--><code>testing/</code><!--]--><!--]--><!--[2-->,
 <!--]--><!--[3--><!--[-1--><code>runtime/mock.ts</code><!--]--><!--]--><!--[2-->). A frontend state class gets fuz_app's <!--]--><!--[3--><!--[-1--><code>create_stub_api</code><!--]--><!--]--><!--[2-->,
 which throws naming any method the test didn't stub, rejecting with
@@ -274,16 +284,16 @@ which throws naming any method the test didn't stub, rejecting with
 			
 			<script>
 				{
-					__sveltekit_130xemr = {
+					__sveltekit_12xowuz = {
 						base: "",
-						version: "948593e742a057d8c53e1c4fca4b52e4887e4e06"
+						version: "360aa033b90aad068f6971bdccb526778d08fa30"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DUOMWNPK.js").then(async (kit) => {
-						kit.init(__sveltekit_130xemr);
-						const app = await import("/_app/immutable/entry/app.DVQNgYCJ.js");
+						kit.init(__sveltekit_12xowuz);
+						const app = await import("/_app/immutable/entry/app.CJ3KrpKC.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 42],
 							data: [null,null,null],

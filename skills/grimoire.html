@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Ca92e7Wu.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.DVQNgYCJ.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.DspUq4Np.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.CJ3KrpKC.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.Cv7VZalY.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BHxjmzFX.js" rel="modulepreload">
@@ -37,11 +37,11 @@
 		<link href="/_app/immutable/chunks/Cs8us9i6.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BNQrbBnx.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BhHpD4O9.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CU_leZ-B.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CB1xG5fE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/B8-97J5J.js" rel="modulepreload">
 		<link href="/_app/immutable/nodes/2.D3d_i9nN.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/47.DwO094ui.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/47.D3GsgjCl.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DllIFx5c.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CliV22xC.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
@@ -158,9 +158,11 @@ outgrows a few entries:<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!-
 
 Brief reasoning. What made X better, what was wrong with Y.<!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[2-->Name the rejected option only when non-obvious. Decisions are scaffolding,
 not records — delete one when the reasoning is obvious from the code or it has
-become just how things are.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h3 id="quests-quests"><!--[--><!--[2-->Quests (<!--]--><!--[3--><!--[-1--><code>quests/</code><!--]--><!--]--><!--[2-->)<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->Cross-repo goals with a lifecycle. A quest is warranted when work spans 2+
-repos or a significant goal has multiple phases; single-repo work stays in
-lore TODOs.<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!--[--><code data-lang="md" class="svelte-jqsy8a"><!--[-1--><!----><span class="token_list"><span class="token_punctuation">-</span> <span class="token_bold"><span class="token_punctuation">**</span>Status<span class="token_punctuation">**</span></span>: open | active | blocked | done (freeform annotations welcome)</span>
+become just how things are.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h3 id="quests-quests"><!--[--><!--[2-->Quests (<!--]--><!--[3--><!--[-1--><code>quests/</code><!--]--><!--]--><!--[2-->)<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->Tracked goals with a lifecycle. A quest is any goal worth carrying across
+sessions, in one repo or many; a repo's standing list of work items stays in
+its lore TODO.<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!--[--><code data-lang="md" class="svelte-jqsy8a"><!--[-1--><!----><span class="token_list"><span class="token_punctuation">-</span> <span class="token_bold"><span class="token_punctuation">**</span>Quest<span class="token_punctuation">**</span></span>: the quest's id, only on a quest that lives outside <span class="token_inline_code token_code"><span class="token_punctuation token_code_punctuation">`</span><span class="token_content">quests/</span><span class="token_punctuation token_code_punctuation">`</span></span></span>
+<span class="token_list"><span class="token_punctuation">-</span> <span class="token_bold"><span class="token_punctuation">**</span>Status<span class="token_punctuation">**</span></span>: open | active | checkpoint | blocked | done (freeform annotations welcome)</span>
+<span class="token_list"><span class="token_punctuation">-</span> <span class="token_bold"><span class="token_punctuation">**</span>Arc<span class="token_punctuation">**</span></span>: the open job, <span class="token_inline_code token_code"><span class="token_punctuation token_code_punctuation">`</span><span class="token_content">repo @ branch</span><span class="token_punctuation token_code_punctuation">`</span></span>, only while one is open</span>
 <span class="token_list"><span class="token_punctuation">-</span> <span class="token_bold"><span class="token_punctuation">**</span>Repos<span class="token_punctuation">**</span></span>: which repos this touches</span>
 <span class="token_list"><span class="token_punctuation">-</span> <span class="token_bold"><span class="token_punctuation">**</span>Depends<span class="token_punctuation">**</span></span>: quest IDs that must complete first</span>
 <span class="token_list"><span class="token_punctuation">-</span> <span class="token_bold"><span class="token_punctuation">**</span>Blocks<span class="token_punctuation">**</span></span>: quest IDs waiting on this one</span>
@@ -173,33 +175,48 @@ lore TODOs.<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!--[--><code d
 
 What success looks like.
 
+<span class="token_heading"><span class="token_punctuation token_heading_punctuation">##</span> Status</span>
+
+The resume state, once the quest has had a job.
+
 <span class="token_heading"><span class="token_punctuation token_heading_punctuation">##</span> Tasks</span>
 
-<span class="token_list"><span class="token_punctuation">-</span> [ ] Concrete work items as checkboxes</span>
+<span class="token_list"><span class="token_punctuation">-</span> [ ] Concrete work items as checkboxes, or a ladder of rungs</span>
 
 <span class="token_heading"><span class="token_punctuation token_heading_punctuation">##</span> Notes</span>
 
-Decision log, observations, blockers.<!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Naming<!--]--><!--]--><!----></strong><!--]--><!--[2-->: standalone quests are <!--]--><!--[3--><!--[-1--><code>quests/{slug}.md</code><!--]--><!--]--><!--[2-->; a group gets a short
-prefix dir with a <!--]--><!--[3--><!--[-1--><code>CLAUDE.md</code><!--]--><!--]--><!--[2--> overview and numbered files
-<!--]--><!--[3--><!--[-1--><code>{prefix}/{prefix}-{n}_{slug}.md</code><!--]--><!--]--><!--[2-->. <!--]--><!--[3--><!--[-1--><code>quests/CLAUDE.md</code><!--]--><!--]--><!--[2--> holds the conventions
-and the index — the only discovery mechanism, so every quest is listed there.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Quests vs lore TODOs<!--]--><!--]--><!----></strong><!--]--><!--[2-->: quests own cross-repo coordination, lore owns
-repo-local understanding. They link and never duplicate — a lore item links
-its quest, a quest links lore for design context. A TODO that grows cross-repo
-becomes a quest, and the lore item becomes a link to it.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Done<!--]--><!--]--><!----></strong><!--]--><!--[2-->: synthesize what was learned into lore — update how the lore models
+Decision log, observations, blockers.<!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Where a quest lives<!--]--><!--]--><!----></strong><!--]--><!--[2-->: a cross-repo quest is <!--]--><!--[3--><!--[-1--><code>quests/{slug}.md</code><!--]--><!--]--><!--[2-->; a group
+gets a short prefix dir with a <!--]--><!--[3--><!--[-1--><code>CLAUDE.md</code><!--]--><!--]--><!--[2--> overview and numbered files
+<!--]--><!--[3--><!--[-1--><code>{prefix}/{prefix}-{n}_{slug}.md</code><!--]--><!--]--><!--[2-->. A quest in one repo lives with that repo's
+lore (<!--]--><!--[3--><!--[-1--><code>lore/{project}/TODO_{topic}.md</code><!--]--><!--]--><!--[2-->) and declares its id with the <!--]--><!--[3--><!--[-1--><code>Quest</code><!--]--><!--]--><!--[2-->
+field. <!--]--><!--[3--><!--[-1--><code>quests/CLAUDE.md</code><!--]--><!--]--><!--[2--> holds the conventions and the index — the only
+discovery mechanism, so every quest is listed there, wherever its doc lives.
+An index row is a pointer: the quest's state stays in its frontmatter.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Status<!--]--><!--]--><!----></strong><!--]--><!--[2-->: <!--]--><!--[3--><!--[-1--><code>open</code><!--]--><!--]--><!--[2--> is a quest with no job on it, and one with a Status section
+is parked and can resume. <!--]--><!--[3--><!--[-1--><code>active</code><!--]--><!--]--><!--[2--> carries an <!--]--><!--[3--><!--[-1--><code>Arc</code><!--]--><!--]--><!--[2-->. <!--]--><!--[3--><!--[-1--><code>checkpoint</code><!--]--><!--]--><!--[2--> is a quest
+stopped on something only the operator can do (a manual check, a deploy, a
+pick among options, a ruling), and the annotation says what. <!--]--><!--[3--><!--[-1--><code>blocked</code><!--]--><!--]--><!--[2--> waits
+on a dependency.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Quests vs lore TODOs<!--]--><!--]--><!----></strong><!--]--><!--[2-->: a quest is one goal with an end; a lore TODO is a
+repo's standing list, or a topic's backlog or design notes. They link and
+never duplicate — a lore item links its quest, a quest links lore for design
+context. A TODO item that grows into a goal of its own becomes a quest, and
+the item becomes a link to it.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Done<!--]--><!--]--><!----></strong><!--]--><!--[2-->: synthesize what was learned into lore — update how the lore models
 the domain, don't just append a summary. Add a short <!--]--><!--[3--><!--[-1--><code>quests/HISTORY.md</code><!--]--><!--]--><!--[2--> entry
 (repos, what was done, key choices), delete the quest file, and fix
 cross-references and the index. Repo-local leftovers stay in lore TODOs, since
-they were never copied into the quest; git holds the rest.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Blocked<!--]--><!--]--><!----></strong><!--]--><!--[2--> for over a month: update its dependencies, split it, or close it.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h3 id="arcs"><!--[--><!--[2-->Arcs<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->A quest is a goal; an <!--]--><!--[4--><strong><!--[--><!--[2-->arc<!--]--><!--]--><!----></strong><!--]--><!--[2--> is sustained execution — a long-running,
-gate-driven implementation effort across many sessions. An arc may serve any
-number of quests or lore TODOs, or none.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->One arc ↔ one checkout ↔ at most one live session<!--]--><!--]--><!----></strong><!--]--><!--[2--> — the repo's main
+they were never copied into the quest; git holds the rest.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Blocked<!--]--><!--]--><!----></strong><!--]--><!--[2--> for over a month: update its dependencies, split it, or close it.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h3 id="arcs"><!--[--><!--[2-->Arcs<!--]--><!--]--><!----></h3><!----><!--]--><!--[8--><p><!--[--><!--[2-->A quest is a goal; an <!--]--><!--[4--><strong><!--[--><!--[2-->arc<!--]--><!--]--><!----></strong><!--]--><!--[2--> is its open job — sustained execution, a
+long-running, gate-driven implementation effort across many sessions. A quest
+has at most one arc, written as its <!--]--><!--[3--><!--[-1--><code>Arc</code><!--]--><!--]--><!--[2--> field while the job is open. The
+method below also runs on nothing durable, with no quest and no doc, when a
+task wants the loop and not the record.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->One arc ↔ one checkout ↔ at most one live session<!--]--><!--]--><!----></strong><!--]--><!--[2--> — the repo's main
 checkout by default; a worktree or branch only when the operator chooses
 one. Single-threaded by convention, no locks; the operator owns isolation.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->One reviewed commit per slice<!--]--><!--]--><!----></strong><!--]--><!--[2--> — the work stays unstaged through review
 and is committed once review closes it. Review continues after the commit
 (see the work loop).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The checkout stays public-repo clean<!--]--><!--]--><!----></strong><!--]--><!--[2--> — no grimoire references or arc
-narration in the implementation repo.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Lore is the arc's memory<!--]--><!--]--><!----></strong><!--]--><!--[2--> — an index doc in <!--]--><!--[3--><!--[-1--><code>lore/{project}/</code><!--]--><!--]--><!--[2--> holds the
-resume state (status, milestone ladder, open items, landed log). Sessions
-update it as they go; a fresh session needs nothing else to continue.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A board doc lists active arcs<!--]--><!--]--><!----></strong><!--]--><!--[2--> — one pointer row each, never a second
-source of truth. A closed arc's row is deleted; git keeps the history.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The session orchestrates<!--]--><!--]--><!----></strong><!--]--><!--[2--> — it delegates code edits to writer subagents,
+narration in the implementation repo.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Lore is the arc's memory<!--]--><!--]--><!----></strong><!--]--><!--[2--> — the quest's doc holds the resume state
+(status, milestone ladder, open items, landed log). Sessions update it as
+they go; a fresh session needs nothing else to continue.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The board is derived<!--]--><!--]--><!----></strong><!--]--><!--[2--> — the open arcs are the quests that carry an <!--]--><!--[3--><!--[-1--><code>Arc</code><!--]--><!--]--><!--[2-->
+field, so no list of them is kept by hand. Closing an arc removes the field
+and sets the quest's status to what is true.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The session orchestrates<!--]--><!--]--><!----></strong><!--]--><!--[2--> — it delegates code edits to writer subagents,
 one alive at a time, alternating with read-only reviewers; it keeps lore
 current between them and asks the human its fork questions early and in
 batches, so no step waits on an answer. When a slice is tightly coupled
@@ -211,7 +228,7 @@ declined <!--]--><!--[5--><em><!--[--><!--[2-->and logged as tracked work<!--]--
 declinable); or on exact, behavior-free fixes (comments, docs, test-only
 code) applied verbatim with the gates rerun. Any other change resets the
 loop. Treat a clean first round with suspicion.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Hand off through lore<!--]--><!--]--><!----></strong><!--]--><!--[2--> — when context runs out, write the precise state,
-findings verbatim, the next action, and what sits unstaged into the index
+findings verbatim, the next action, and what sits unstaged into the quest's
 doc, commit the lore, and stop. Unreviewed work stays unstaged for the next
 session.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[2-->Worktrees are opt-in isolation — for an arc, or for small parallel work
 without the arc apparatus.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="supporting-layers"><!--[--><!--[2-->Supporting Layers<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Each appears when a need does.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Skills<!--]--><!--]--><!----></strong><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>skills/</code><!--]--><!--]--><!--[2-->) — <!--]--><!--[7--><!--[2--><a href="https://agentskills.io/" target="_blank" rel="noopener"><!--[--><!--[2-->Agent skills<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->: a <!--]--><!--[3--><!--[-1--><code>SKILL.md</code><!--]--><!--]--><!--[2-->
@@ -326,16 +343,16 @@ participant keeps their own grimoire and negotiates vocabulary at the boundary.<
 			
 			<script>
 				{
-					__sveltekit_130xemr = {
+					__sveltekit_12xowuz = {
 						base: "",
-						version: "948593e742a057d8c53e1c4fca4b52e4887e4e06"
+						version: "360aa033b90aad068f6971bdccb526778d08fa30"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DUOMWNPK.js").then(async (kit) => {
-						kit.init(__sveltekit_130xemr);
-						const app = await import("/_app/immutable/entry/app.DVQNgYCJ.js");
+						kit.init(__sveltekit_12xowuz);
+						const app = await import("/_app/immutable/entry/app.CJ3KrpKC.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 47],
 							data: [null,null,null],

@@ -53,11 +53,28 @@ export const nav_coherence_tables = [
 			claims: 'The claims go unverified',
 			sessions: 'The sessions overstep',
 			actions: 'Actions nothing refuses',
-			ci: 'Where CI runs less'
+			ci: 'CI gaps'
 		}
 	},
 	{ title: 'Rules that moved down', path: '/coherence/moved', sections: {} },
-	{ title: 'Oracles in use', path: '/coherence/oracles', sections: {} },
+	{
+		title: 'Oracles in use',
+		path: '/coherence/oracles',
+		sections: {
+			cord: 'cord',
+			zzz: 'zzz',
+			fuz_forge: 'fuz_forge',
+			fuz: 'fuz',
+			fuz_app: 'fuz_app',
+			mdz: 'mdz',
+			gro: 'gro',
+			tsv: 'tsv',
+			zap: 'zap',
+			pglet: 'pglet',
+			fuz_schema: 'fuz_schema',
+			blake3: 'blake3'
+		}
+	},
 	{ title: 'Actions kept with a person', path: '/coherence/actions', sections: {} },
 	{ title: 'Gates', path: '/coherence/gates', sections: {} }
 ] as const;

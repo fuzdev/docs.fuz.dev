@@ -16,7 +16,9 @@
 
 import type { EvidenceEntry } from '#routes/evidence.ts';
 import type { Probe, ProbeEntry } from '#routes/probe.ts';
+import { text_mentions_project } from '#routes/projects/project_mention.ts';
 import type { RepoClassId } from '#routes/projects/repo_classes.ts';
+import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 
 /** What does the work of holding a failure, from a person's judgment to the system's shape. */
 export type RungId = 'person' | 'session' | 'written' | 'tool' | 'shape';
@@ -230,7 +232,7 @@ export const passages = {
 	moved:
 		'Each row is a rule that once depended on being remembered, the lower form it gained, and the rungs that hold it now: a check that holds the rule, or a structure that replaces it.',
 	oracles:
-		'Each row is a project checked against an oracle, something its output must agree with: what it is compared against, how, and when each part of the comparison runs. The rows are sorted by how soon a comparison first reports, not by how much it catches.',
+		"Each row is a project checked against an oracle, something its output must agree with: what it is compared against, how, and when each part of the comparison runs. The rows are grouped by project, in the stack page's order, and within a project sorted by how soon a comparison first reports, not by how much it catches.",
 	disciplines:
 		"Where a project's docs say what keeps a comparison's result meaning what it says, the row lists it by discipline. A discipline a row does not list is not stated either way.",
 	actions:
@@ -238,6 +240,8 @@ export const passages = {
 	gates:
 		'A gate is a check that gives a verdict on a change. These are the kinds the stack runs, sorted by how soon each reports, as the oracles are.',
 	gate_gaps: 'Where CI runs less than the local gate, or does not run:',
+	probes_short:
+		'A row may carry probes: a string that a check script or CI step of a repo must have or must not have, or a file that must exist.',
 	probes:
 		"A row may carry probes: a string that a check script or CI step of a repo must have or must not have, or a named file that must exist and, where the probe gives a string, have it. This site's tests check the first two against its snapshot of the repos, and the evidence task checks the files. A probe that passes says the text the row depends on is still there, not that the check is sound. A probe reads only the text it names: one that says a step is absent does not see the same thing reached through another script or switched on by an environment variable, and one of a CI step does not read what starts its workflow.",
 	where_class:
@@ -2718,6 +2722,24 @@ export const gate_gaps: Array<string> = [
 	"pglet's CI runs the tasks of [its gate set](https://github.com/fuzdev/pglet/blob/main/CLAUDE.md#the-gate-runner) less two, the WebAssembly integration suite and the concurrency suite",
 	"[zap's CI](https://github.com/fuzdev/zap/blob/main/.github/workflows/check.yml) has no build of gro's runtime, so the tests that evaluate config through it are skipped there, by an explicit allowance"
 ];
+
+/**
+ * The project a comparison checks: the one stack project its `project` text names. The
+ * oracles page groups its rows by it, under an anchor that is the project's name.
+ *
+ * @throws Error when the text names no project or more than one, so a row is never left out of every group
+ */
+export const oracle_comparison_owner = (comparison: OracleComparison): StackProject => {
+	const owners = stack_projects.filter((project) =>
+		text_mentions_project(comparison.project, project)
+	);
+	if (owners.length !== 1) {
+		throw new Error(
+			`the comparison "${comparison.project}" names ${owners.length} stack projects, and a group needs one`
+		);
+	}
+	return owners[0]!;
+};
 
 /** Every mdz string in this data that carries a link, with its record. */
 export const coherence_entries = (): Array<EvidenceEntry> => [

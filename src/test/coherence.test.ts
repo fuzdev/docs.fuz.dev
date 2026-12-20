@@ -27,7 +27,8 @@ import {
 	run_when_ids,
 	written_by,
 	type InventoryId,
-	type RunWhenId
+	type RunWhenId,
+	oracle_comparison_owner
 } from '#routes/coherence/coherence.ts';
 import {
 	coherence_family_paths,
@@ -35,6 +36,7 @@ import {
 	coherence_inventory_ids,
 	coherence_inventory_pages
 } from '#routes/coherence/coherence_pages.ts';
+import { oracle_groups, oracle_sections } from '#routes/coherence/oracle_groups.ts';
 import type { Probe } from '#routes/probe.ts';
 import {
 	workflow_runs_on_change,
@@ -43,6 +45,7 @@ import {
 import { stack_snapshot } from '#routes/projects/stack_data.ts';
 import type { StackWorkflow } from '#routes/projects/stack_snapshot.ts';
 import { workflow_commands } from '#routes/projects/workflow_read.ts';
+import { stack_project_names } from '#routes/stack_projects.ts';
 
 const assert_sorted = (indexes: Array<number>, message: string) => {
 	assert.deepEqual(
@@ -412,6 +415,47 @@ describe('oracle_comparisons', () => {
 			}
 		}
 		assert.deepEqual([...used].toSorted(), oracle_discipline_ids.toSorted());
+	});
+});
+
+describe('oracle_groups', () => {
+	test('every comparison is in the group of the one project it names', () => {
+		const grouped = new Set(oracle_groups.flatMap((group) => group.comparisons));
+		for (const c of oracle_comparisons) assert.ok(grouped.has(c), c.project);
+		assert.strictEqual(
+			oracle_groups.reduce((sum, group) => sum + group.comparisons.length, 0),
+			oracle_comparisons.length
+		);
+		for (const group of oracle_groups) {
+			for (const c of group.comparisons)
+				assert.strictEqual(oracle_comparison_owner(c), group.project);
+		}
+	});
+
+	// the page's passage says so
+	test("groups are in the stack page's order, and a group's rows soonest first", () => {
+		const order = oracle_groups.map((group) => stack_project_names.indexOf(group.project.name));
+		assert_sorted(order, 'oracle_groups');
+		assert.strictEqual(new Set(order).size, order.length);
+		for (const group of oracle_groups) {
+			assert_sorted(
+				group.comparisons.map((c) => run_when_ids.indexOf(c.runs[0]!.when)),
+				group.project.name
+			);
+		}
+		assert.deepEqual(
+			Object.keys(oracle_sections),
+			oracle_groups.map((group) => group.project.name)
+		);
+	});
+
+	test('a comparison that names no project, or two, is refused', () => {
+		const comparison = oracle_comparisons[0]!;
+		assert.throws(() => oracle_comparison_owner({ ...comparison, project: 'a parser' }), /0 stack/);
+		assert.throws(
+			() => oracle_comparison_owner({ ...comparison, project: 'tsv and gro' }),
+			/2 stack/
+		);
 	});
 });
 

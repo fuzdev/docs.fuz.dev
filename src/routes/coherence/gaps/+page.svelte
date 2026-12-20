@@ -11,10 +11,8 @@
 		families,
 		family_failures,
 		family_ids,
-		gate_gaps,
 		hold_id,
 		kept_actions,
-		mechanisms,
 		passages,
 		rungs
 	} from '#routes/coherence/coherence.ts';
@@ -109,41 +107,24 @@
 	<section>
 		<h2 id="actions">{sections.actions}</h2>
 		<p class="width_atmost_md">{passages.gaps_actions}</p>
-		<ul class="unstyled">
+		<ul>
 			{#each unrefused_actions as kept (kept.action)}
-				<li class="mb_sm">
-					<strong>{kept.action}</strong>
-					<span class="text_70">
-						({kept.held_by.map((id) => mechanisms[id].label.toLowerCase()).join(', ')})
-					</span>: {kept.how}.
-				</li>
+				<li>{kept.action}</li>
 			{/each}
 		</ul>
-		<p>
-			<small>
-				From
-				<a href={resolve(coherence_inventory_pages.actions.path)}>
-					{coherence_inventory_pages.actions.title}
-				</a>.
-			</small>
+		<p class="width_atmost_md">
+			What holds each, and which part:
+			<a href={resolve(coherence_inventory_pages.actions.path)}>
+				{coherence_inventory_pages.actions.title}
+			</a>.
 		</p>
 	</section>
 
 	<section>
 		<h2 id="ci">{sections.ci}</h2>
-		<p class="width_atmost_md">{passages.gate_gaps}</p>
-		<ul>
-			{#each gate_gaps as gap (gap)}
-				<li><Mdz content={gap} inline /></li>
-			{/each}
-		</ul>
-		<p>
-			<small>
-				From
-				<a href={resolve(coherence_inventory_pages.gates.path)}>
-					{coherence_inventory_pages.gates.title}
-				</a>.
-			</small>
+		<p class="width_atmost_md">
+			Listed under
+			<a href="{resolve(coherence_inventory_pages.gates.path)}#gaps">the gates table</a>.
 		</p>
 	</section>
 </PageSections>

@@ -8,6 +8,7 @@ import {
 	coherence_inventory_pages
 } from '#routes/coherence/coherence_pages.ts';
 import { gaps_sections } from '#routes/coherence/gaps_sections.ts';
+import { oracle_sections } from '#routes/coherence/oracle_groups.ts';
 import { glossary_groups } from '#routes/glossary/glossary.ts';
 import { project_pages } from '#routes/projects/project_page.ts';
 import { verify_sections } from '#routes/verify/verify.ts';
@@ -29,7 +30,7 @@ export const gen: Gen = ({ origin_path }) => {
 		...coherence_inventory_ids.map((id) => ({
 			title: coherence_inventory_pages[id].title,
 			path: coherence_inventory_pages[id].path,
-			sections: {}
+			sections: id === 'oracles' ? oracle_sections : {}
 		}))
 	];
 	const projects = project_pages.map((page) => ({

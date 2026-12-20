@@ -26,11 +26,15 @@ not a longer one.
   (`design`, `checks`, `claims`, `sessions`): `FamilyPage.svelte`, behind a
   thin route per family
 - `/coherence/{table}` - a table some holds point at (`moved`, `oracles`,
-  `actions`, `gates`)
+  `actions`, `gates`). The oracles page groups its rows by the project each
+  checks, in the stack page's order (`oracle_groups.ts`). The project is
+  the one a row's `project` text names: `oracle_comparison_owner` refuses a
+  row that names no stack project or more than one.
 - `/coherence/gaps` - every `gap`, blank rung, out-of-reach rung and `wanted`
-  line by failure, the kept actions with no part that a tool refuses or a
-  permission rule denies, and the CI gaps. It is computed, so a gap is
-  corrected on the hold that states it.
+  line by failure, then the names of the kept actions with no part that a
+  tool refuses or a permission rule denies, and a link to the CI gaps. The
+  rows themselves stay on the actions and gates pages. It is computed, so a
+  gap is corrected on the hold that states it.
 
 ## Holds
 
@@ -96,6 +100,9 @@ carry probes the same way (`ClaimLine` in `probe.ts`).
   hand to no CI step, and a gate to a probe or a class.
 - **A probe that passes** says a command is still wired where the row says,
   not that the check is sound.
+- **The full account of a probe is on the gates page** (`passages.probes`).
+  The oracles page says it in a sentence (`passages.probes_short`) and links
+  there, as the legend of `/about/claims` does.
 - **A probe reads only the text it names.** A `lacks` does not see the same
   thing reached through another script or switched on by an environment
   variable, so prefer the string of the call itself over a name that also

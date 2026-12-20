@@ -17,7 +17,7 @@
 		Read from the repos on <time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
 	</small>
 </p>
-<p class="width_atmost_md">{passages.probes}</p>
+<p id="probes" class="width_atmost_md">{passages.probes}</p>
 <RunLegend />
 <div class="overflow-x:auto">
 	<table>

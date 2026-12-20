@@ -11,5 +11,5 @@ import { families, family_ids } from './coherence.ts';
 export const gaps_sections: Record<string, string> = {
 	...Object.fromEntries(family_ids.map((id) => [id, families[id].label])),
 	actions: 'Actions nothing refuses',
-	ci: 'Where CI runs less'
+	ci: 'CI gaps'
 };

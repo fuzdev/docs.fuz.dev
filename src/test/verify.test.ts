@@ -1,6 +1,6 @@
 import { describe, test, assert } from 'vitest';
 
-import { text_mentions_project } from '#routes/projects/project_lens.ts';
+import { text_mentions_project } from '#routes/projects/project_mention.ts';
 import { stack_projects } from '#routes/stack_projects.ts';
 import { checks, claims_checked, intro, verify_sections } from '#routes/verify/verify.ts';
 

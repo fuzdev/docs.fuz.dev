@@ -12,10 +12,10 @@ import {
 	project_lens_size,
 	record_mentions_project,
 	record_strings,
-	text_mentions_project,
 	type LensRecordKey,
 	type ProjectLens
 } from '#routes/projects/project_lens.ts';
+import { text_mentions_project } from '#routes/projects/project_mention.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 import { efficiency, method } from '#routes/values/values.ts';
 

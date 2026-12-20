@@ -117,7 +117,6 @@
 </script>
 
 <!-- the whole input takes a dropped file, text mode or not -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div {...rest} class={['data-input', { dragging }, rest.class]} {ondrop} {ondragover} {ondragleave}>
 	{#if file}
 		<div class="file-card panel p_md row gap_md">

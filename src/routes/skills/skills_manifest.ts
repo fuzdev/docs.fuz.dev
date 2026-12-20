@@ -40,7 +40,7 @@ export const skills = [
 				path: '/skills/fuz-stack/references/db-patterns',
 				title: 'Database Query Patterns',
 				description:
-					'Query modules, named-column projections, and the schema drift guard — TS + Rust'
+					'Query modules, named-column projections, the schema drift guard, and lock order — TS + Rust'
 			},
 			{
 				slug: 'dependency-injection',

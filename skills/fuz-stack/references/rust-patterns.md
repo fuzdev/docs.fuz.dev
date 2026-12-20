@@ -16,11 +16,6 @@ engine is the worked precedent).
 Companions: ./rust-spine.md (servers on the spine), ./rust-perf.md,
 ./rust-dependencies.md, ./twin-impl.md, ./db-patterns.md, ./wasm-patterns.md.
 
-Values: no backwards compatibility (delete, don't shim); `unsafe` only inside
-a dedicated boundary crate; every production panic point is explicit and
-justified; slow is a bug, so measure; copious `// TODO:`; `///` for API, `//`
-for implementation notes.
-
 ## Workspace setup
 
 1. `[workspace.package]`: `edition = "2024"`, `license = "0BSD"`,
@@ -29,7 +24,8 @@ for implementation notes.
    `clippy` components. Nursery lints at warn plus a gate that denies warnings
    means a floating toolchain breaks the build on a new lint. CI installs from
    the file (`rustup toolchain install --no-self-update`) and names no second
-   version.
+   version. A workspace that states `rust-version` writes the pin's
+   major.minor and moves the two together.
 3. The `[workspace.lints.*]` block (§Lints), `[lints] workspace = true` in
    every crate, and a root `clippy.toml` with
    `allow-{unwrap,expect,panic}-in-tests = true`.
@@ -130,12 +126,19 @@ unwrap_used = "warn"
   the test build; in some of the test binaries that compile a shared
   `tests/common` module (`dead_code` there goes on each helper, not on the
   module); or inside macro output (an `expect` on a `#[wasm_bindgen]` item
-  never registers as fulfilled). It carries a lead comment saying which:
-  ``// `allow`, not `expect`: …``.
+  never registers as fulfilled). It carries a lead comment saying which,
+  opening "`allow`, not `expect`:".
 - **The `clippy.toml` test carve-out covers `#[test]` fns and `#[cfg(test)]`
   modules**, so a suppression of `unwrap_used`, `expect_used`, or `panic`
-  there is dead. A helper outside a `#[test]` fn in `tests/*.rs` isn't test
-  code to clippy and still takes one.
+  there is dead. A helper outside a `#[test]` fn in `tests/*.rs`, and a
+  module of a test-support library crate (`fuz_testing`), isn't test code to
+  clippy and still takes one.
+- **A `clippy.toml` `disallowed-*` list fails open.** A path naming a crate
+  the linted crate doesn't link is skipped silently, and a misspelled item
+  is a warning `-D warnings` doesn't promote, so fuz pins each spelling of
+  its request-read entries with a test (`fuz_testing`'s
+  `request_reads_census`). A crate-level `clippy.toml` replaces the root
+  one, so it repeats the root's settings.
 - **A workspace may diverge on purpose** (tsv's parser-shaped block, the
   cast-lint allows of numeric code). Compare a crate against its own
   workspace's block, not this one.
@@ -180,7 +183,8 @@ Carried unchanged across workspaces, with three deliberate departures:
   `catch_unwind` must work: an N-API addon (a panic would kill the host
   process), a corpus run that records panics as data.
 - **A WASM-first workspace sets `opt-level = "s"` or `"z"`**, and raises it
-  per build through `RUSTFLAGS`.
+  for a build that wants speed, through `RUSTFLAGS` (blake3's component) or
+  a derived profile (pglet's native bench).
 - **A derived profile needs a driving need and a comment saying what it's
   for.** Each inherits `release`: `profiling` (`debug` on, `strip = false`),
   and a non-LTO, parallel-codegen profile where rebuild time matters more
@@ -203,11 +207,8 @@ pub enum CliError {
 
 fn main() -> ExitCode {
     let Err(e) = run() else { return ExitCode::SUCCESS };
-    eprintln!("error: {}", format_error_chain(&e)); // fuz_sys::cli
-    if let Some(hint) = e.hint() {
-        eprintln!("hint: {hint}"); // the print site owns the label
-    }
-    ExitCode::from(e.exit_code())
+    // prints `error: <chain>` and `hint: <hint>`; the print site owns both labels
+    fuz_sys::cli::report_failure(&e, e.hint(), e.exit_code())
 }
 ```
 
@@ -215,10 +216,11 @@ fn main() -> ExitCode {
   print site prints the whole chain. `{e}` alone drops the reason (the errno,
   the refused connection). `fuz_sys::cli::format_error_chain` joins the
   causes with `: `, skips one the text so far already ends with, and bounds
-  and escapes each; `report_failure(&e, hint, code)` prints both lines and
-  returns the `ExitCode`. A workspace without `fuz_sys` writes the same walk
-  once. The skip matches a trailing repeat only: a message that carries its
-  cause first or mid-sentence (`"{source}: {path}"`) prints it twice.
+  and escapes each; `report_failure(&e, hint, code)` prints it after `error:`,
+  the hint after `hint:`, and returns the `ExitCode`. A workspace without
+  `fuz_sys` writes the same walk once. The skip matches a trailing repeat
+  only: a message that carries its cause first or mid-sentence
+  (`"{source}: {path}"`) prints it twice.
 - **Log the chain too.** In `tracing`, record the error as a value
   (`let error: &(dyn Error + 'static) = &e; warn!(error, "…")`) or as
   `error = %format_error_chain(&e)`. `error = %e` logs the top message alone,
@@ -226,7 +228,10 @@ fn main() -> ExitCode {
   plain error response routes through `fuz_http`'s `*_with_source` forms,
   which log the chain (see ./rust-spine.md).
 - **A cause that must not be printed stays out of `source()`**: a URL that
-  can carry a credential, text the error's own message already shows bounded.
+  can carry a credential, text the error's own message already shows
+  bounded, a third-party error whose message already holds its own causes
+  (written into the variant's message, so a chain walk doesn't print them
+  again).
 - **Untrusted text is escaped in the `Display` of the type that holds it**
   (`fuz_sys::text::{escape_untrusted, quoted, truncate}`): a remote stderr, a
   response body, a field read before its signature was checked. The struct
@@ -263,9 +268,8 @@ without it hand-rolls one task selecting ctrl-c and SIGTERM.
   (see ./rust-spine.md). The rest applies to daemons and tools that own their
   loop.
 - **Every long-running task selects on `shutdown.cancelled()`**, and that arm
-  flushes what the task holds.
-- **Every drain is bounded by a timeout.** A hung handler otherwise keeps the
-  process alive forever.
+  flushes what the task holds. **Every drain is bounded by a timeout**, or a
+  hung handler keeps the process alive.
 - **A periodic sweep runs on `spawn_periodic(name, interval, shutdown, pass)`**
   (`fuz_sys::periodic`, re-exported by `fuz_http`), not a hand-rolled
   `interval` loop. It fixes what each sweep would otherwise re-decide: a pass
@@ -353,12 +357,13 @@ like any other.
   output).
 - **Type state for a phase that must not be skipped.** The shape in use is
   the consuming transition, not `PhantomData<S>`: gro's
-  `Prepared::confine(self, …) -> Result<Confined, _>`, with the engine
-  constructor requiring a `Confined` or an explicitly named
-  `Confinement::Unconfined`, so the unconfined choice is written down at the
-  call site; zap's `SecretRegistry::freeze(self) -> Result<SecretMasker>`.
-  In both, the fallible transition doubles as validation. Skip it when the
-  states are data-driven or the API serves casual callers.
+  `EvalPrepared::confine(self, …) -> Result<EvalConfined, _>`, with the
+  engine constructor taking a `Confinement` that holds a confined state or
+  is the explicitly named `Confinement::Unconfined`, so the unconfined
+  choice is written down at the call site; zap's
+  `SecretRegistry::freeze(self) -> Result<SecretMasker>`. In both, the
+  fallible transition doubles as validation. Skip it when the states are
+  data-driven or the API serves casual callers.
 - **A failure is an enum, never parsed from a message**: the step that failed
   builds the kind a caller branches on.
 
@@ -446,7 +451,7 @@ Rules along the way:
   code that never ships.
 - `std::env::set_var` is `unsafe` in edition 2024, so
   `unsafe_code = "forbid"` rules it out. Read through an injected getter
-  (`from_vars(get, …)`), or overlay a process-wide `OnceLock<HashMap>`
+  (`from_vars(get)`), or overlay a process-wide `OnceLock<HashMap>`
   consulted before `std::env` (zap's `--env-file`).
 
 ## Testing
@@ -464,18 +469,22 @@ Rules along the way:
   copy-on-write from a base the process migrated once for that migration
   set, so they run in plain `cargo test`, in parallel; with
   `FUZ_TEST_POSTGRES_URL` set, each creates and drops a PostgreSQL database
-  of its own. A test of what only PostgreSQL has takes
-  `TestEngine::Postgres` and `#[ignore = "postgres-only: <why>"]` (one
-  waiting on pglet, `#[ignore = "pglet: <feature>"]`), and the Postgres leg
-  is `cargo test -p <db crates> -- --include-ignored` with the variable set.
-  Run it locally. A crate that gains DB tests joins the CI job's `-p` list
-  by hand, and a missing entry leaves the job green with the suite never
-  run, so a test holds that list to the tree (fuz's
-  `db_suite_lists.rs`). A workspace with such a job has one. A race is made
-  exact, not hammered (./testing-patterns.md §Tests that pin a change): a
-  lock wait is observed with `fuz_testing`'s `until_lock_waiters` or
-  `until_blocked_by` (PostgreSQL only; pglet has no `pg_stat_activity`),
-  never inferred from a sleep, and `in_tx!` / `race!` play the transactions.
+  of its own.
+- **A green `cargo test` hasn't run the Postgres-only tests.** A test of
+  what only PostgreSQL has takes `TestEngine::Postgres` and
+  `#[ignore = "postgres-only: <why>"]` (one waiting on pglet,
+  `#[ignore = "pglet: <feature>"]`), and the Postgres leg is
+  `cargo test -p <db crates> -- --include-ignored` with the variable set.
+  Run it locally.
+- **A test holds a CI job's package list to the tree.** A crate that gains
+  DB tests joins the Postgres job's `-p` list by hand, and a missing entry
+  leaves the job green with the suite never run (fuz's `db_suite_lists.rs`).
+  A workspace with such a job has one.
+- **A race is made exact, not hammered**
+  (./testing-patterns.md §Tests that pin a change): a lock wait is observed
+  with `fuz_testing`'s `until_lock_waiters` or `until_blocked_by`
+  (PostgreSQL only; pglet has no `pg_stat_activity`), never inferred from a
+  sleep, and `in_tx!` / `race!` play the transactions.
 - **Shared spine doubles are `fuz_testing`'s**: `unreachable_pool`,
   `RecordingConnectionCloser`, the seeding and credential mints, and the
   dispatcher harness (`dispatch_options`, `perform_as`, `assert_rpc_ok`,
@@ -517,9 +526,12 @@ subcommands. Where a CLI exists in TS and Rust, flag names and aliases match.
   (`EXIT_USAGE`, `2`, in the default dialect; `64` in the sysexits one). A
   workspace without `fuz_sys` writes the same `from_args` + `EarlyExit`
   mapping once.
-- **`fn main() -> ExitCode`**, returning through `run() -> Result`. The two
-  honest uses of `std::process::exit` are a sync CLI leaving on EPIPE and a
-  signal thread exiting `128 + signum` after its cleanup.
+- **`fn main() -> ExitCode`**, returning through `run() -> Result`. The
+  honest uses of `std::process::exit` are each one function: a sync CLI
+  leaving on EPIPE, a signal thread exiting `128 + signum` after its
+  cleanup, and a runtime that leaves its engine for the OS to reclaim
+  because teardown costs more (gro's `end(code) -> !`, the one step every
+  command exits by).
 - **Dry-run posture is per command, and stated.** A command whose effect is
   hard to undo is a dry run by default and executes on `--wetrun`, the flag
   the TS tools use too (zap's convergence, the prune and release-log
@@ -588,9 +600,8 @@ wrong.
   joined onto, it names a directory under the cwd. A `~` path the process
   will read or create goes through `expand_tilde_checked`; `collapse_tilde`
   is the display inverse. Guard it with a `clippy.toml` `disallowed-methods`
-  entry for `std::env::home_dir` (it doesn't catch a direct `HOME` read). A
-  crate-level `clippy.toml` replaces the root one, so it repeats the root's
-  settings.
+  entry for `std::env::home_dir` (it doesn't catch a direct `HOME` read;
+  §Lints has the traps of such a list).
 - **State files are written atomically**: `fuz_sys::fs::write_atomic` (temp
   file, `sync_all`, rename, fsync of the parent directory), and
   `secure_file::write_secure_file` for a key or credential. Calibrate
@@ -680,7 +691,7 @@ writes.
 - **Fail closed**: a kernel without the required Landlock ABI refuses the
   confined mode, naming what's missing. There is no opt-out flag.
 - **Gate it in the types** (§Type modeling): no engine starts before the
-  process is `Confined` or explicitly named unconfined.
+  process is confined or explicitly named unconfined.
 - The allowlist comes from a census of what the runtime calls on a real
   kernel, and a change to it reruns the census.
 

@@ -5,7 +5,7 @@ description: The language and web specs the stack checks itself against (ECMAScr
 # Web Specs
 
 tsv and svelte-docinfo check their behavior against the specs, so a claim
-about what JavaScript, HTML, or CSS does cites the spec text, not memory.
+about what JS, HTML, or CSS does cites the spec text, not memory.
 This is the index: which spec answers which question, how far to trust a
 copy, and how to find a definition by its anchors rather than line numbers.
 
@@ -19,11 +19,11 @@ of it.
 - **Check a clone's age before resting a claim on it**:
   `git -C ../<dir> log -1 --format=%cd`. A copy months behind can predate
   the change that settles the question.
-- **Editor's drafts lead; published versions lag.** CSS and Houdini editor's
-  drafts can reverse what the published level says (the `@property`
-  descriptors went from required to optional). When the two disagree, say
-  which one a claim follows. What browsers ship is a third answer no spec
-  gives alone; wpt is the nearest evidence, and an unverified claim says so.
+- **Editor's drafts lead; published versions lag.** A CSS or Houdini
+  editor's draft can reverse what the published level says. When the two
+  disagree, say which one a claim follows. What browsers ship is a third
+  answer no spec gives alone; wpt is the nearest evidence, and an unverified
+  claim says so.
 - **webref is a crawl**, as of its clone's last update: `ed/` from editor's
   drafts, `tr/` from published versions. It's best for structured lookups
   (every descriptor of an at-rule, every member of an interface) and weaker
@@ -37,8 +37,8 @@ of it.
 
 | Question | Clone | Upstream |
 | --- | --- | --- |
-| JavaScript semantics, grammar, early errors | ecma262 | tc39/ecma262 |
-| Must a JavaScript parser accept or reject this | test262 | tc39/test262 |
+| JS semantics, grammar, early errors | ecma262 | tc39/ecma262 |
+| Must a JS parser accept or reject this | test262 | tc39/test262 |
 | HTML elements, attributes, parsing, content models | html | whatwg/html |
 | DOM trees, nodes, events | dom | whatwg/dom |
 | CSS properties, at-rules, values, selectors | csswg-drafts | w3c/csswg-drafts |
@@ -50,9 +50,10 @@ of it.
 
 - The whole spec is one ecmarkup file, `spec.html`.
 - Sections are `<emu-clause id="sec-…">`: search the id
-  (`sec-function-definitions`) or the heading text. An abstract operation's
-  clause carries `type="abstract operation"`
-  (`<emu-clause id="sec-toprimitive" type="abstract operation">`), and call
+  (`sec-function-definitions`) or the heading text, not the whole tag,
+  which can carry more attributes (`oldids`). An abstract operation's clause
+  carries `type="abstract operation"`
+  (`<emu-clause id="sec-stringindexof" type="abstract operation">`), and call
   sites write its name.
 - Algorithms are `<emu-alg>` blocks and grammar is `<emu-grammar>`; a
   construct's early errors sit in a clause titled

@@ -53,11 +53,8 @@ if invocation == ServerInvocation::DbStatus {
 match run_app(RunAppOptions {
     spine: SpineRunOptions::production(
         Arc::new(Argon2idHasher::new()),
-        // required: there is no default schedule
-        AuthCleanupSchedule::Every {
-            interval: DEFAULT_AUTH_CLEANUP_INTERVAL,
-            audit_retention: DEFAULT_AUDIT_RETENTION,
-        },
+        // a parameter with no implicit default: every server names its schedule
+        AuthCleanupSchedule::DEFAULT,
         DEFAULT_ADDR,
     ),
     extra_action_specs_factory: None,
@@ -71,7 +68,7 @@ match run_app(RunAppOptions {
 pub async fn run_app(options: RunAppOptions) -> Result<(), StartupError> {
     let RunAppOptions { spine, extra_action_specs_factory, final_action_specs_factory } = options;
     let SpineRunOptions { backend, default_addr, drain_timeout } = spine;
-    let env = BaseServerEnv::from_process(ENV_OPTIONS)?;
+    let env = BaseServerEnv::from_process()?;
     let addr = env.bind_addr(default_addr)?;
     let shutdown = fuz_http::shutdown_token();
     let router = match build_router(&env, backend, extra_action_specs_factory, final_action_specs_factory).await? {
@@ -84,7 +81,8 @@ pub async fn run_app(options: RunAppOptions) -> Result<(), StartupError> {
     serve_until_shutdown(router, options).await
 }
 
-// router.rs, the body of build_router(env, backend_options, extra_action_specs_factory)
+// router.rs, the body of
+// build_router(env, backend_options, extra_action_specs_factory, final_action_specs_factory)
 if env.database_url.is_none() {
     return Ok(BuiltRouter::BootOnly(boot_only(env, &APP_BACKEND_SPEC, SERVER_NAME)?));
 }
@@ -102,7 +100,8 @@ let registry = assemble_action_registry(
     specs, backend, || Arc::new(app.clone()),
     extra_action_specs_factory, final_action_specs_factory,
 )?;
-let dispatch = backend.action_dispatch(gate.clone(), registry, &limits);
+// refuses a per-method budget the registry can't charge
+let dispatch = backend.action_dispatch(gate.clone(), registry, &limits)?;
 let group = RouteGroup::new(
     "api",
     probe_router(SERVER_NAME) // `/health` and `/`; `health_router()` when `/` is the app's
@@ -137,19 +136,16 @@ Ok(BuiltRouter::Live { router, app })
   own seams
 - its `App`, its action specs, and its `BuiltRouter` (an enum: the boot-only
   router alone, or the full router with its app)
-- its `AuthCleanupSchedule`, written out in `main` (and in its `testing_*`
-  binary's `testing_backend_options`) — there is no default
+- its `AuthCleanupSchedule`, named in `main` (below, under Upkeep)
 
 **The toolkit owns, and a consumer never re-implements**: the boot
 (`create_app_backend`; its rustdoc has the order), every route state
-(`AppBackend`'s builders), serving and shutdown (`serve_until_shutdown`:
-bind, start upkeep, serve, then within one timeout close live connections,
-drain requests, join upkeep, drain detached writes; a shutdown that ran out
-of time is `StartupError::ShutdownGivenUp`, exit `1`), the standard command
-line (`start`, `db-status`, `--help`; a server with commands of its own
-extends it over `parse_server_invocation`), and the error policy
-(`StartupError`, whose `exit_code()` is `2` for what the operator must fix
-locally and `1` otherwise).
+(`AppBackend`'s builders), serving and shutdown (`serve_until_shutdown`;
+its order is below, under Upkeep), the standard command line (`start`,
+`db-status`, `--help`; a server with commands of its own extends it over
+`parse_server_invocation`), and the error policy (`StartupError`, whose
+`exit_code()` is `2` for what the operator must fix locally and `1`
+otherwise).
 
 The workspace's release profile sets `panic = "unwind"`, so the stack can
 answer a request panic with a 500 (see ./rust-patterns.md §Release profile).
@@ -173,12 +169,14 @@ The production binary and a `testing_<name>` sibling call the same `run_app`
 and differ only in injected options. The sibling is what the TS cross-backend
 suite launches.
 
-- It boots on `fuz_testing::testing_backend_options` (a fast test hasher,
-  limiters disabled, a daemon token) and passes an
-  `extra_action_specs_factory` that mounts its `_testing_*` actions. In
-  forge's shape those include `testing_reset_specs`, whose reset truncates
-  with `truncate_reset_state` over the spine's exported table lists plus the
-  server's own tables.
+- It boots on `fuz_testing::testing_spine_run_options` (a fast test hasher,
+  limiters disabled, a daemon token, the production cleanup schedule),
+  setting what differs with struct-update syntax, and passes an
+  `extra_action_specs_factory` that mounts its `_testing_*` actions:
+  `testing_standard_specs(&runtime, reset_state)` first, the backdoors every
+  testing server shares, then its own. The reset truncates the server's
+  state with `truncate_reset_state` over the spine's exported table lists
+  plus the server's own tables.
 - `fuz_testing` never enters the production graph: the factory type is
   generic over the consumer's `App` and lives in `fuz_actions`, each consumer
   instantiating it with a one-line alias
@@ -187,32 +185,35 @@ suite launches.
 - The factory returns `Result<Vec<ActionSpec>, StartupError>`, so a test seam
   can refuse the boot.
 - `fuz_actions::FinalActionSpecsFactory` is optional, applied last by the
-  toolkit's `assemble_action_registry` over the assembled spec list. The testing sibling
-  uses it to mount
-  `fuz_testing::create_testing_action_manifest_action_spec(mounted)`, which
-  feeds the rate census and the frontend action-manifest parity test. It is
-  the second `RunAppOptions` field, `final_action_specs_factory`, beside
-  `extra_action_specs_factory`.
+  toolkit's `assemble_action_registry` over the assembled spec list. The
+  testing sibling passes `fuz_testing::testing_action_manifest_factory()`,
+  which mounts `_testing_action_manifest` over every method mounted before
+  it and feeds the rate census and the frontend action-manifest parity
+  test.
 - In-process router tests build the core with `fuz_testing::test_app_backend`
   (`inert_app_backend` without a database); the censuses over a consumer's
-  mounted specs build theirs with `fuz_testing::census_app_backend`, and a
-  test-only action declares `fuz_testing::TESTING_ACTION_AUTH`. They send through
-  `GatedRouter::send_for_testing` from `fuz_http::TEST_PEER` (`fuz_http`'s
-  `test_router_access` feature, dev-deps only, which also has
+  mounted specs build theirs with `fuz_testing::census_app_backend`. They
+  send through `GatedRouter::send_for_testing` from `fuz_http::TEST_PEER`
+  (`fuz_http`'s `test_router_access` feature, dev-deps only, which also has
   `into_router_for_testing`). `fuz_testing::assert_strict_server_argv` pins
   the sibling binary's command line.
+- A `_testing_*` action declares `fuz_testing::TESTING_ACTION_AUTH` (the
+  daemon-token credential only) and never re-declares it: that const is the
+  one fence on the backdoor surface, whose actions write what the production
+  wire never exposes.
 
 ## Rules
 
 **Env**
 
-- Read the shared vars through `BaseServerEnv::from_vars(get, options)`
-  (`from_process` in `run_app`), so tests inject a map. A consumer's own
-  `from_process` is `fuz_http::EnvLookup::read_process(|get|
-  Self::from_vars(&get))`, which refuses a non-UTF-8 value where
-  `std::env::var(k).ok()` would read it as unset, and reports it ahead of any
-  other refusal. No stray `std::env::var` in router code. Test that retired
-  var names are no longer read.
+- Read the shared vars through `BaseServerEnv::from_vars(get)`
+  (`from_process()` in `run_app`), so tests inject a map. A consumer with
+  vars of its own keeps them in its own struct beside the base, and its
+  `from_process` is
+  `fuz_http::EnvLookup::read_process(|get| Self::from_vars(&get))`, which
+  refuses a non-UTF-8 value where `std::env::var(k).ok()` would read it as
+  unset, and reports it ahead of any other refusal. No stray `std::env::var`
+  in router code. Test that retired var names are no longer read.
 - A hand-parsed command line reads `fuz_sys::cli::env_args_utf8()`, never
   `std::env::args`, which panics (exit `101`) on an argument that isn't
   UTF-8.
@@ -227,9 +228,12 @@ suite launches.
   consumer's booleans parse through `fuz_sys::env::parse_stringbool` (a
   closed set; unknown values error); the spine's wildcard opt-in takes
   exactly `true` or `false`.
-- `FUZ_TRUSTED_PROXIES` is required on every spine server, one name like
-  `FUZ_ALLOWED_ORIGINS`: `127.0.0.1,::1` is a local reverse proxy, and `,`
-  trusts none, the setting for a server with no reverse proxy.
+- `FUZ_TRUSTED_PROXIES` is required on every spine server, like
+  `FUZ_ALLOWED_ORIGINS`, because a default would be wrong silently: too few
+  proxies and every client shares the proxy's address in the rate limits
+  and the audit log, too many and a client picks its own. `127.0.0.1,::1`
+  is a local reverse proxy, and `,` trusts none, the setting for a server
+  with no reverse proxy.
 
 **Browser gates**
 
@@ -254,7 +258,8 @@ suite launches.
   workspace enforces it with clippy's `disallowed-types` and
   `disallowed-methods` (axum's `Path`, `RawPathParams`, `Query` and `Form`,
   `form_urlencoded::parse`, `Url::query_pairs`); a consumer workspace copies
-  those entries into its own `clippy.toml`.
+  those entries into its own `clippy.toml` and holds the copy and its
+  suppressions with a `fuz_testing::request_reads_census!` test.
 - Route each path in one `RouteGroup`: each group's method router carries
   the 405 fallback, and `compose_stack` panics at boot on a path split
   across two. A server with a static or SPA fallback of its own answers an
@@ -276,13 +281,14 @@ suite launches.
 **Upkeep**
 
 - The spine's auth cleanup rides on the router. `SpineBackendOptions`
-  carries an `AuthCleanupSchedule` with no default (`Every { interval,
-  audit_retention }` in production, `Off` for a server held to a twin that
-  sweeps nothing, or a test that must not sweep), and for `Every` the
-  backend's serve duties carry `fuz_auth::AuthCleanup`, a `fuz_http::Upkeep`
-  that also deletes audit rows past `audit_retention`
-  (`DEFAULT_AUDIT_RETENTION`; each outcome within 1 through
-  `AUDIT_RETENTION_MAX_DAYS` days, else the boot refuses).
+  carries an `AuthCleanupSchedule` with no implicit default
+  (`AuthCleanupSchedule::DEFAULT` in production, `Every` with its own
+  `interval` and `audit_retention` for a server with a reason to differ,
+  `Off` for a server held to a twin that sweeps nothing, or a test that
+  must not sweep), and for `Every` the backend's serve duties carry
+  `fuz_auth::AuthCleanup`, a `fuz_http::Upkeep` that also deletes audit
+  rows past `audit_retention` (`DEFAULT_AUDIT_RETENTION`; each outcome
+  within 1 through `AUDIT_RETENTION_MAX_DAYS` days, else the boot refuses).
 - A server's own periodic work goes in `ServeOptions::extra_upkeep`: each a
   boxed closure taking the shutdown token and calling
   `fuz_http::spawn_periodic` or a spine sweeper
@@ -293,11 +299,13 @@ suite launches.
 - The router carries what serving it owes: `AppBackend::stack_options`
   sets the backend's `ServeDuties` (the auth cleanup, the connection closer
   and the `BackgroundWrites` tracker), the composed `GatedRouter` keeps them,
-  and `fuz_http::serve_with_shutdown` — which takes no closer — spawns the
-  upkeep, then at shutdown closes, drains the requests, joins the upkeep,
-  and drains the writes, all within one drain timeout. Compose a live router
-  only over the backend's options: one over `StackOptions::without_backend`
-  carries no duties, and is served with no cleanup, no close and no drain.
+  and `serve_until_shutdown` binds and hands the listener to
+  `fuz_http::serve_with_shutdown`, which spawns the upkeep and serves; then,
+  within one drain timeout counted from the token, it closes live
+  connections and drains the requests, joins the upkeep, and drains the
+  detached writes. Compose a live router only over the backend's options:
+  one over `StackOptions::without_backend` carries no duties, and is served
+  with no cleanup, no close and no drain.
 - A shutdown that gives up on anything is a failed exit:
   `serve_until_shutdown` returns `StartupError::ShutdownGivenUp` with the
   counts (exit `1`), and prints no `shutdown complete` line.
@@ -469,16 +477,16 @@ and never hand-rolls it:
   and per-binary forbids, for a workspace with its own trust boundaries (fuz
   forbids `fuz_sign` everywhere and the installer crates in `fuz` / `fuzd`)
 
-It refuses a forbidden crate (`fuz_testing`, `fuz_audit`) on a normal or
-build edge of any local package outside `testing_*` and `dev_only`, a
-violation of the built-in library layering rules (which crates a storage or
-OS leaf must never reach), a `test_*` feature enabled on a release edge, and
-a crate whose re-declared `[lints]` tables have drifted from the workspace's
-(a dropped lint, a changed level, `unsafe_code` below `deny`, or a
-crate-root lift of it). Exit `0` clean, `65` a
-policy violation, `69` / `70` a tooling failure. The output lists the
-subjects it checked, so a renamed crate shows up instead of passing
-silently.
+It refuses a forbidden crate (`fuz_testing`, `fuz_audit`) declared on a
+normal or build edge of any local package outside `testing_*` and
+`dev_only`, or reached by a shipped binary's runtime graph walked with every
+feature on; a violation of the built-in library layering rules (which crates
+a storage or OS leaf must never reach); a `test_*` feature enabled on a
+release edge; and a crate whose re-declared `[lints]` tables have drifted
+from the workspace's (a dropped lint, a changed level, `unsafe_code` below
+`deny`, or a crate-root lift of it). Exit `0` clean, `65` a policy
+violation, `69` / `70` a tooling failure. The output lists the subjects it
+checked, so a renamed crate shows up instead of passing silently.
 
 - The xtask crate carries `[package.metadata.fuz_audit] dev_only = true`,
   the one setting that can't be inherited from the workspace.

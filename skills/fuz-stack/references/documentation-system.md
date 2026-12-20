@@ -145,7 +145,9 @@ entry has a `slug` (the URL-safe route segment and lookup key), an optional
 
 **5. API routes.** `docs/api/+page.svelte` renders `<ApiIndex />`, and
 `docs/api/[...module_path]/+page.svelte` renders
-`<ApiModule {module_path} />` from `params.module_path ?? ''`.
+`<ApiModule {module_path} />` from `params.module_path ?? ''`. The index is
+itself a tome (`slug: 'api'`, its `Component` the page), which is what lists
+it in the docs menu.
 
 ## Traps
 
@@ -163,7 +165,8 @@ entry has a `slug` (the URL-safe route segment and lookup key), an optional
   library without touching the site's context.
 - **Widening the exposed `package.json` fields takes the same `keys` in two
   places**: `vite_plugin_pkg_json` and `library_json_from_modules`. A
-  mismatch drops fields silently. Share one const between the call sites.
+  mismatch drops fields silently. Share one const between the call sites,
+  and widen the `virtual:pkg.json` ambient type to match.
 - **A library that one of its own dependencies imports needs a Vite
   alias.** fuz_ui's `dist` imports `@fuzdev/fuz_code/Code.svelte`, so on
   fuz_code's own docs site that name resolves through `node_modules`, to

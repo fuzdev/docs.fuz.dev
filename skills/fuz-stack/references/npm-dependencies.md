@@ -37,21 +37,27 @@ and not listed.
 
 - `prettier` and `prettier-plugin-svelte` are retired. tsv formats every repo
   through `gro format`.
-- Other schema libraries (`zod`, `valibot`, `arktype`, `typebox`) and
-  equality helpers (`dequal`, `fast-deep-equal`) appear only as benchmark
-  baselines in fuz_schema and fuz_util.
+- Other schema libraries (`zod`, `valibot`, `arktype`, `typebox`, and the
+  rest of fuz_schema's baselines) and equality helpers (`dequal`,
+  `fast-deep-equal`) appear only as benchmark baselines in fuz_schema and
+  fuz_util.
 - A new CLI in TS parses with fuz_util's `args_parse`, not a parser package
   (see ./task-patterns.md §Args). `commander` stays where it is.
 
 ## Adding a dependency
 
-Prefer a web standard, then a `node:` built-in, then this list. gro's host
-modules replace the `node:` built-ins one at a time, with a Node
-implementation and the gro runtime's behind one import; code that fetches
-takes `fetch` as a dep, since the gro runtime has no `fetch` global: it's
-`net.fetch`, an import of the `net` host module, built on Node and not yet
-on gro's binary. New scripts and tasks run through gro (its binary or Node,
-./task-patterns.md §Names and paths), never on Deno.
+Prefer a web standard, then the platform's own module, then this list. In
+code gro runs (a task, a genfile, `gro.config.ts`) the platform module is a
+gro host module (`@fuzdev/gro/fs.ts`, `spawn.ts`, `env.ts`), since a `node:`
+import fails on gro's binary, which runs the config, the genfiles, and each
+task the policy file lists; in code only Node runs (a server, a Vite plugin)
+it is the `node:` built-in. The host modules replace the `node:`
+built-ins one at a time, with a Node implementation and the gro runtime's
+behind one import; code that fetches takes `fetch` as a dep, since the gro
+runtime has no `fetch` global: it's `net.fetch`, an import of the `net` host
+module, built on Node and not yet on gro's binary. New scripts and tasks run
+through gro (its binary or Node, ./task-patterns.md §On gro's binary), never
+on Deno.
 
 A new package needs explicit approval: its name, its purpose, what it
 replaces or enables, and its transitive footprint. Upgrades are the

@@ -133,9 +133,10 @@ selected_thread_id: s.with_default(s.nullable(Uuid), null), // an optional refer
   Cell field is always present, and `null` means none. An input field a
   caller may omit is `optional(X)`.
 - A key may be missing only under `optional`, `with_default`,
-  `with_default_fn`, a `union` holding one, or a bare `check`. `s.unknown`
-  and `s.void` entries still need their key: write `s.optional(s.unknown)`
-  for an unknown value that may be absent.
+  `with_default_fn`, a `nullable`, `lazy`, or `union` that reaches one of
+  them, or a bare `check`, which is handed `undefined`. `s.unknown` and
+  `s.void` entries still need their key: write `s.optional(s.unknown)` for
+  an unknown value that may be absent.
 - There is no `nullish` (write `s.optional(s.nullable(X))`, sparingly) and no
   `.catch()` (degrade an older stored shape with a `union` of the shapes, or
   parse and fall back in code).
@@ -194,20 +195,26 @@ install `skipLibCheck` reads the missing name as `any`, with no error. Before
 - **An unbounded integer is `s.pipe(s.number, s.safe_integer)`**, as Zod's
   `int()`. `s.integer` accepts integers past the safe range, so use it with
   `min_value` and `max_value` that keep it inside. `s.number` refuses `NaN`
-  and the infinities.
+  and the infinities. An integer read from a string (an environment
+  variable, a query parameter) is `s.pipe(s.string, s.to_integer(), …)`,
+  which reads Rust's integer grammar, not `Number`'s.
 - **`s.check(fn)` doesn't narrow.** A check keeps the type of the step before
   it, even when `fn` is a type guard. A type with no schema of its own is
   `s.pipe(s.unknown, s.check(is_my_type)) as s.Schema<MyType>`, sparingly.
+  Its second argument is the `expected` text of its issue, not a message:
+  `s.message(step, text)` sets the message.
 - **String lengths count UTF-16 units.** A wire string shared with a Rust
   twin uses fuz_app's `bounded_string`, which the Rust spine counts the same
   way.
 - **A `transform` doesn't serialize**, to output-side JSON Schema or to the
   Rust side, and one at the root of an action or route output fails server
   assembly. Keep transforms off outputs.
-- **Key order**: `object` returns the input itself when no entry changed
-  anything, so the input's order is kept. Once an entry changes a value (a
-  default filled in, a `transform`), the output is rebuilt in the schema's
-  order.
+- **Output is copy-on-write.** A valid value that needs no change comes
+  back as itself, and a change copies only the path to it, so a parsed value
+  can alias its input: mutating one mutates the other. For a snapshot, parse
+  `structuredClone(input)`. Key order follows: an `object` nothing changed
+  keeps the input's order, and once an entry changes a value (a default
+  filled in, a `transform`) the output is rebuilt in the schema's order.
 - `s.record(value)` doesn't check its keys; `s.keyed_record(key, value)`
   does, and needs a fuz_schema 0.6 range.
 
@@ -223,8 +230,10 @@ install `skipLibCheck` reads the missing name as `any`, with no error. Before
 ## Unions
 
 **`s.tagged_union(key, options)` when one field decides the shape**; `s.union`
-when none does, or when shapes mix with literals. A failed `union` reports one
-issue naming its options. On untrusted recursive input a `union` whose options
+when none does, or when shapes mix with literals. Each option's discriminator
+is a single `s.literal`: an option whose discriminator is a `literals` or an
+`optional` is never picked, and the types don't refuse it. A failed `union`
+reports one issue naming its options. On untrusted recursive input a `union` whose options
 walk their children before telling themselves apart costs time exponential in
 the depth: use `tagged_union`, or `s.memo_union` where there is no discriminant.
 Recursion is `s.lazy(() => schema)`, with the schema typed `s.Schema<T>`, or
@@ -272,7 +281,9 @@ before hand-writing a walk. `message`, `brand`, `flavor`, and `meta` add no
 
 - **`s.parse` for input that can be wrong**:
   `const result = s.parse(Schema, data); if (!result.ok) …result.issues`.
-  Route and action specs validate input this way.
+  Route and action specs validate input this way. It returns a result for
+  invalid input and never throws for it, so code ported from Zod or Valibot
+  that expects `parse` to throw accepts everything.
 - **`s.parse_or_throw` where invalid data is a bug** or a fatal
   misconfiguration: internal assertions, factories. It throws a `SchemaError`
   carrying the issues.
@@ -286,8 +297,8 @@ before hand-writing a walk. `message`, `brand`, `flavor`, and `meta` add no
   your own `check` or `transform` throws. On untrusted JSON that can nest
   without bound, catch it or bound the depth first.
 
-Issues are `{kind, expected, received, path, message}`. They never hold the
-failed value, so they are safe to log, but `path` keys come from the input:
-treat them as untrusted text. Print one with `format_issue`. Recognize a
+Issues are `{kind, expected, received, path, message}`, the first hundred of
+a failing parse. They never hold the failed value, so they are safe to log,
+but `path` keys come from the input: treat them as untrusted text. Print one with `format_issue`. Recognize a
 `SchemaError` from another installed copy by `error.name === 'SchemaError'`
 and `error.issues`, since `instanceof` is per copy.

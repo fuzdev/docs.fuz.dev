@@ -180,8 +180,9 @@ recursive removal of a directory the root names is the exception: a handle's
 a function the root writes over gro's `fs_paths.remove_path`, which also
 refuses the project, the working directory, and `$HOME`
 (`reset_database`'s `remove_pglite_data_dir`). fuz_app's
-setup helpers take handles; its servers' file users still take the path-based
-`FsReadDeps` family until gro's fs has an open-file handle (fsync, streams).
+setup helpers take handles; its servers' file users (the fact store's disk
+storage, the bootstrap token store, `load_env_file`) still take the
+path-based `FsReadDeps` family. New code takes a handle.
 
 ## Roots
 
@@ -192,6 +193,13 @@ the platform and builds the bundle once.
 - **Platform factories build the composite**: fuz_app's
   `create_node_runtime(args)` (Node, and Bun runs it too) and
   `create_mock_runtime(args)`.
+- **Only a root imports the value of a granted host module** (gro's `fs.ts`,
+  `spawn.ts`, `env.ts`). **Library code names a handle's type with
+  `import type`**, never `import {type FsDir}`: under `verbatimModuleSyntax`
+  the second form keeps the import, so the library still links the host
+  module, reads as reaching the filesystem, and loads only where that
+  specifier resolves. A module that grants nothing (`fs_error.ts`,
+  `error_detail.ts`) is an ordinary import.
 - **Keep a root thin, with its body in an exported function that takes
   deps.** A task that does its work inline can only be tested by mocking the
   modules it imports. fuz_repos's tasks are the shape:
@@ -238,7 +246,7 @@ the platform and builds the bundle once.
   ```typescript
   // fuz_app auth/bootstrap_account.ts (comments trimmed)
   export interface BootstrapAccountDeps {
-  	db: Db;
+  	audit: Pick<AuditEmitter, 'emit'>;
   	token_store: BootstrapTokenStore;
   	password: Pick<PasswordHashDeps, 'hash_password'>;
   	keyring: Keyring;

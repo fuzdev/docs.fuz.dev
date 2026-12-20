@@ -31,8 +31,9 @@ measured, on what, against what.
   stalls, and to code layout. A change that removes instructions can still
   lose wall time.
 - **Every comparison states its noise floor**: the same build measured
-  against itself (gro's A/A row, a same-ref run in tsv), a fresh process per
-  sample, medians. A difference inside that spread isn't a result.
+  against itself (gro's A/A noise row, a same-ref run in tsv), a fresh
+  process per sample, medians. A difference inside that spread isn't a
+  result.
 - **A wall-clock reference run needs a quiet machine.** Say so when a number
   came from a loaded one, and ask before recording a baseline on a shared
   workstation.
@@ -84,10 +85,10 @@ allocates per node, and both are rewound between documents instead of freed.
   rewind drops nothing and a list is copied into its store as a block. A
   by-value copy of a row has its own address: a memo keyed by a row's
   address takes a reference into the store, never a copy.
-- `bumpalo` is for the bump arenas that remain (dev tooling), safe API only.
-  Its collections don't run `Drop` for their contents, so an arena holds
-  only plain data. Never move a global-heap `String` or `Vec` into one; it
-  leaks.
+- `bumpalo` is for the bump arena that remains (a dev-tooling census),
+  `Bump` alone through its safe API. A bump arena never runs `Drop` for what
+  it holds, so it holds only plain data: a global-heap `String` or `Vec`
+  moved into one leaks.
 
 ## Hot-path idioms
 

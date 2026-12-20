@@ -55,17 +55,26 @@ Level, colors, and console are instance state: a child inherits from its
 parent until it sets its own, and `root` reaches the top of the chain.
 
 - **A shared library module takes its logger from its caller**; the label
-  belongs to the consumer (see ./dependency-injection.md). fuz_app's server
-  modules accept an optional `log` and fall back to one they label.
-- **The default level is decided once, when the module loads**:
-  `PUBLIC_LOG_LEVEL` from `process.env`, else `'off'` under Vitest, else
-  `'debug'` in dev (`DEV` from `esm-env`) and `'info'` in production. An
-  invalid `PUBLIC_LOG_LEVEL` throws at import. Levels run `off`, `error`,
-  `warn`, `info`, `debug`.
-- Colors default on only when writing to the global `console` with stdout
-  and stderr both terminals (and in a browser), and off under `NO_COLOR`,
-  `NODE_DISABLE_COLORS`, `CLAUDECODE`, or `TERM=dumb`; `FORCE_COLOR`
-  overrides.
+  belongs to the consumer (see ./dependency-injection.md). fuz_app's
+  `create_app_backend` accepts an optional `log` and falls back to one it
+  labels.
+- **`log.ts` reads no environment and no stream: a root sets the
+  process-wide defaults once.** `configure_log_from_env(env, terminals)`
+  reads `PUBLIC_LOG_LEVEL` and decides colors, throwing on a level it
+  doesn't know; `configure_log_level` and `configure_log_colors` set each
+  alone. Every logger follows the call, those made before it included. gro
+  makes it for its commands and tasks; a server's entry makes its own
+  (fuz_forge's `server_main.ts`).
+- **Without that call `PUBLIC_LOG_LEVEL` does nothing**: the level is
+  `'debug'` in dev (`DEV` from `esm-env`) and `'info'` otherwise, and output
+  is plain. Levels run `off`, `error`, `warn`, `info`, `debug`.
+- **Tests are quiet only when a Vitest `setupFiles` entry calls
+  `configure_log_level('off')`** (./testing-patterns.md §Structure).
+- `log_colors_detect` is the color rule: `FORCE_COLOR` decides when set,
+  then `NO_COLOR`, `NODE_DISABLE_COLORS`, `CLAUDECODE`, or `TERM=dumb` turn
+  color off, and otherwise it is on only when stdout and stderr are both
+  terminals. `print.ts`'s `st` is configured apart, with
+  `configure_print_colors`.
 
 ## Timings (`timings.ts`)
 

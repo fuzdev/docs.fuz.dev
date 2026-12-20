@@ -24,7 +24,9 @@ conceptual location (`./build/`), an example, an import quoted in prose.
   of the path, so a possessive links to a file ending in `'s`, and a closing
   `**` or `_` directly after a path joins the link. Reword or backtick.
   Sentence punctuation after a path is fine.
-- **A path directly after `(` doesn't link.** Write `(see ./x.md)`.
+- **A path links at the start of a line, after whitespace, or after a
+  `(`.** Glued to a word (`foo(./x)`), after `=`, or inside quotes it stays
+  text.
 - **Don't backtick a navigable target.** A backticked workspace path reads as
   an identifier and links nothing.
 - **Link syntax is for text that isn't the path**:
@@ -78,9 +80,9 @@ editor only displays:
   beside the doc.** Bare relative `.md` links are rewritten to routes; any
   other bare relative path becomes a broken link.
 - `~/dev/foo` is safe bare: mdz doesn't link that prefix.
-- **A `_` at a word boundary opens italic**, and can run to the next one
-  across code spans. Backtick identifiers that begin or end with an
-  underscore, and split a sentence that holds several.
+- The rest of the authoring traps (a `_` at a word boundary, a wrapped line
+  that starts with a block marker, a code span across a line break) are in
+  ./mdz.md §Authoring traps.
 
 ## Import specifiers
 
@@ -88,10 +90,9 @@ In source, an import names the real file and picks its form by whether the
 module ships.
 
 - **The real source extension**: `./foo.ts`, `./Foo.svelte`,
-  `./state.svelte.ts`. Never `./foo` or `./foo.js` for a `.ts` file. gro's
-  loader resolves exactly the file named, with no extension probing, and
-  refuses a `.js` specifier that names a `.ts` file. The build rewrites
-  relative `.ts` to `.js` in `dist`.
+  `./state.svelte.ts`. Never `./foo` or `./foo.js` for a `.ts` file. gro
+  resolves exactly the file named: nothing is probed, and `.js` never maps
+  to `.ts`. The build rewrites relative `.ts` to `.js` in `dist`.
 - **`src/lib` imports relatively, always.** `#lib` resolves against whichever
   package imports it, so library code that is generated or injected into a
   consumer would point at the consumer's `src/lib`. Code a preprocessor or

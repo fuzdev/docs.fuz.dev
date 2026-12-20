@@ -70,12 +70,17 @@ thing exists, what depends on it, and what a caller would get wrong.
 `@example`, `@deprecated`, `@see`, `@since`, `@default`, `@internal`,
 `@nodocs`.
 
-- **A destructured parameter can't be documented**, since tags match by
-  parameter name and TS names it `__0`. Name the parameter.
+- **A destructured parameter takes the `@param` in its position.** TS names
+  it `__0`, so the tag matches by position among the comment's `@param` tags
+  and its name is free: `@param options - …`, then `@param options.field - …`
+  for a property. The docs show the tag's name. Dotted tags count as
+  positions, so tags out of parameter order, or a dotted tag for an earlier
+  parameter, give it the wrong tag or none.
 - **`@throws` reads its first word as the type**, bare or backticked, and
   needs a description after it. `@throws if the file is missing` records `if`
   as the type, and a lone `@throws Error` records no type. A hyphen after
-  the type is fine (`@throws Error - if …`, gro's form).
+  the type is fine (`@throws Error - if …`, gro's form). A type that isn't
+  one word takes braces: `@throws {Failure<Reason>} when …`.
 - **`@mutates` names what a reader wouldn't guess**: the columns, the
   cascade, the side channel.
 
@@ -103,8 +108,9 @@ thing exists, what depends on it, and what a caller would get wrong.
 ## Links
 
 **Backtick every identifier, module path, and type name.** On an API docs
-page a backticked name that matches a declaration or module becomes a link;
-anything else stays code (see ./mdz.md).
+page a backticked name that matches a declaration, a module, or a
+declaration's field (`Name.field`, `Name.method()`) becomes a link; anything
+else stays code (see ./mdz.md).
 
 - **No `{@link}`.** An identifier is backticked. A URL is written bare, or
   as a markdown link when it needs text:
@@ -115,7 +121,9 @@ anything else stays code (see ./mdz.md).
   `src/lib/` prefix, or the bare filename of a nested module all miss
   silently. A top-level module is its filename.
 - **A `@see` opens with its reference**, backticked like any other
-  identifier, then prose. A URL or a markdown link can open one too.
+  identifier, then prose. A URL or a markdown link can open one too. The
+  renderer backticks the first word of any other `@see`, so one that opens
+  with prose shows that word as code.
 
   ```typescript
   /**
@@ -125,9 +133,10 @@ anything else stays code (see ./mdz.md).
    * @see [svelte-docinfo](https://github.com/fuzdev/svelte-docinfo) for the analysis library
    */
   ```
-- **An `@` after whitespace starts a tag, even mid-sentence.** Backtick a
-  tag name wherever it appears in prose or in link text: a markdown link
-  whose text holds a bare `@module` is cut in two at it.
+- **An `@` after whitespace starts a tag, even mid-sentence**, in a
+  declaration's comment (in a module comment only a line-leading `@` does).
+  Backtick a tag name wherever it appears in prose or in link text: a
+  markdown link whose text holds a bare `@module` is cut in two at it.
 - **Backtick an HTTP route**: `POST /login`. It's code, not prose.
 - **Links work in descriptions, `@param`, `@returns`, `@example`, `@see`,
   and the descriptions of `@throws` and `@mutates`.** A `@throws` type links
@@ -150,6 +159,9 @@ svelte-docinfo's `CLAUDE.md` has the full rules. The ones that bite:
 - **A module comment keeps prose, `@example`, `@see`, `@deprecated`,
   `@since`, and `@internal`.** Declaration tags in it are dropped, `@nodocs`
   included: leave a module out with the analyzer's `exclude` patterns.
+- **The analyzer records a diagnostic for those two** (`misplaced_tag`,
+  `implementation_doc_hidden`), which `virtual:svelte-docinfo` exports as
+  `diagnostics`.
 - **`@nodocs` works on top-level declarations and export statements**, not on
   a member or a prop.
 - **`@default` is dropped on a top-level function.**
@@ -201,7 +213,9 @@ a public signature changes, reread the TSDoc of every symbol touched.
 
 - **`@throws` against the return shape**: the tag says it throws and the body
   returns `null` on that path, or the reverse. Callers branch on this.
-- **Parameters renamed or reordered**, with `@param` left behind.
+- **Parameters renamed or reordered**, with `@param` left behind. The
+  analyzer records `unknown_param` for a tag that names no parameter; a
+  reorder it can't see.
 - **A returned type that grew fields** nobody documented.
 - **A thrown class that was replaced** while `@throws` names the old one.
 - **A `@see` to a module that moved.**

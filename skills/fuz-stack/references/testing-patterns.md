@@ -45,6 +45,10 @@ describe the file.
 ## Structure
 
 - `describe` blocks and `test()`, not `it()`.
+- **A `setupFiles` entry turns logging off.** fuz_util's `Logger` is not
+  quiet under Vitest by itself: a module such as `src/test/log_off.ts` calls
+  `configure_log_level('off')` from `@fuzdev/fuz_util/log.ts`, and the
+  vitest projects list it (fuz_app, fuz_forge, cord).
 - **Table tests use labeled tuples**, with `null` for a missing input. A case
   with its own extra assertions stays a standalone test.
 
@@ -71,8 +75,8 @@ describe the file.
   value is known, say so: `assert.strictEqual`, `assert.deepEqual`,
   `assert.include`.
 - **A spy's calls are asserted on `spy.mock.calls`**, with `assert.deepEqual`
-  or `assert.strictEqual`. gro's tests use `expect` throughout; that is
-  gro's local style, not the model.
+  or `assert.strictEqual`. Many of gro's tests use `expect` and its
+  `toHaveBeenCalledWith`; that is gro's local style, not the model.
 - **Custom helpers are `assert_*`.**
 - **`assert.throws` takes a constructor, a string, or a RegExp, never a
   predicate.** An arrow function fails with "errorLike is not a constructor".
@@ -257,12 +261,18 @@ what changed:
 
 ```typescript
 // mdz src/test/fixtures/mdz/update.task.ts
+import type { Task } from '@fuzdev/gro';
+import { fs } from '@fuzdev/gro/fs.ts';
+
+import { mdz_parse } from '#lib/mdz.ts';
+import { run_update_task } from '../../test_helpers.ts';
+
 export const task: Task = {
 	summary: 'generate expected.json files for mdz fixtures',
 	run: async ({ log }) => {
 		await run_update_task(
 			{
-				fixtures_dir: join(import.meta.dirname),
+				fixtures_dir: await fs.open_dir(import.meta.dirname),
 				input_extension: '.mdz',
 				process: (input) => mdz_parse(input)
 			},
@@ -272,12 +282,15 @@ export const task: Task = {
 };
 ```
 
-`gro task src/test/fixtures/mdz/update.task.ts` runs it. Review the diff of
-the expected files as you would review code: it is the assertion. The test
-loads every fixture and asserts each in one loop, with the fixture's name in
-the failure message. `run_update_task` and the loader are the repo's own, in
-its `test_helpers.ts`; helpers for one fixture category live inside that
-fixture's directory.
+`gro task --allow-write=src/test/fixtures/mdz src/test/fixtures/mdz/update.task.ts`
+runs it: the task is listed in `gro.policy.json`, so gro's binary runs it
+with a write on that one directory, through the handle the task opens on it
+(./task-patterns.md §On gro's binary). Review the diff of the expected files
+as you would review code: it is the assertion. The test loads every fixture
+and asserts each in one loop, with the fixture's name in the failure
+message. `run_update_task` and the loader are the repo's own, in its
+`test_helpers.ts`, and take the directory as a handle; helpers for one
+fixture category live inside that fixture's directory.
 
 ## Test doubles
 
@@ -289,13 +302,20 @@ fakes are in ./dependency-injection.md §Testing.
 to add one:
 
 - **gro's task and plugin tests mock gro's own host modules**
-  (`#lib/spawn.ts`, `#lib/fs.ts`) through shared mock modules, because a task
-  imports those modules directly, and many of its internal modules too. A new
-  root avoids this by keeping its body in an exported function that takes
-  deps (see ./dependency-injection.md §Roots).
-- **fuz_app's middleware tests mock the auth `query_*` modules**, which the
-  middleware calls by name.
-- Some UI tests mock `svelte` or `$app/navigation`.
+  (`#lib/spawn.ts`, `#lib/fs.ts`) through shared mock modules, because the
+  builtins that declare no grants (`build`, `deploy`, `publish`) import those
+  modules directly, and many of gro's internal modules too. A new root avoids
+  this by keeping its body in an exported function that takes deps (see
+  ./dependency-injection.md §Roots), as gro's `check` does: its `run` is one
+  call to `run_check` over deps picked from its `host`.
+- **fuz_app's bearer-auth test helpers mock the auth query modules**, which
+  the middleware calls by name. The `vi.mock` calls sit in the shipped
+  `testing/middleware.ts` and are hoisted, so a test file that imports it,
+  directly or through `testing/adversarial_headers.ts`, gets those modules
+  mocked for the whole file: keep such a suite in a file of its own.
+- Some UI tests mock `svelte`, `$app/state`, or `$app/navigation`, and a
+  test of a `DEV`-only branch mocks `esm-env`: a framework module and a
+  build-time flag have no parameter to pass.
 
 **A module mock is the better pattern as a tripwire**, for a module the test
 must never reach. A test that drives a root whose imports are its wiring by

@@ -28,9 +28,11 @@ rune fields, provided through context.
 
 - **`JSON.stringify` and `toJSON()` walk a `$state()` proxy. `structuredClone`,
   `postMessage`, and IndexedDB throw on one**: pass `$state.snapshot(value)`.
-- **`const r = $state.snapshot(x)` loses the clone in server output** (seen on
-  Svelte 5.57): the compiler emits `const r = x` there. Client output and
-  expression positions (`return $state.snapshot(x)`) are fine.
+- **A declaration initialized with `$state.snapshot(x)` loses the clone in
+  server output** (seen through Svelte 5.58): `const r = $state.snapshot(x)`
+  compiles to `const r = x` there, and `let` likewise, so a write to `r`
+  writes `x`. Client output and expression positions
+  (`return $state.snapshot(x)`) are fine.
 
 ## Deriveds
 
@@ -47,8 +49,8 @@ rune fields, provided through context.
   ```
 
 - **A `$derived` field that reads a field declared without an initializer
-  uses `$derived.by(() => …)`.** A field assigned only in the constructor, or
-  a parameter property, trips TS2729 "used before initialization" in a direct
+  uses `$derived.by(() => …)`.** A field assigned only in the constructor
+  trips TS2729 "used before its initialization" in a direct
   `$derived(this.app.lookup(this.name))`. A field declared `= $state.raw()!`
   counts as initialized. Both forms read lazily at runtime; only the
   typecheck differs.
@@ -94,14 +96,18 @@ rune fields, provided through context.
   `Partial<FooJson>`), with `toJSON(): FooJson`. fuz_ui's `ThemeState` is the
   small exemplar. zzz's Cells make `FooJson` a fuz_schema schema and hydrate
   from it in a base class (see ./fuz-schema.md).
-- **Collections that change are `SvelteMap` and `SvelteSet`** from
-  `svelte/reactivity`. A collection read by several lookups keeps secondary
-  indexes beside the primary map, so a derived does a `.get()` and not an
-  array scan (zzz's `IndexedCollection`).
+- **A `Map` or `Set` mutated in place is a `SvelteMap` or `SvelteSet`** from
+  `svelte/reactivity`: `$state()` proxies neither, so `.set()` on a plain one
+  updates nothing. One that is replaced whole on each change is a
+  `ReadonlyMap` or `ReadonlySet` in `$state.raw()` (cord's
+  `CordSpaceAudienceState`). A collection read by several lookups keeps
+  secondary indexes beside the primary map, so a derived does a `.get()` and
+  not an array scan (zzz's `IndexedCollection`).
 - **An imperative loop is a plain class with no runes**, mounted by a thin
   component: a canvas renderer, a `requestAnimationFrame` loop, a long-lived
   pointer tracker. Its fields stay non-reactive so per-frame writes schedule
-  nothing, and the wrapper calls its `destroy()` on unmount.
+  nothing, and the component calls its `destroy()` on unmount (zzz's
+  `MarkdownScrollSync`).
 - **Role-gated UI reads global grants**: `auth.is_admin` or
   `auth.has_global_role(role)` on fuz_app's `AuthState`, the rule the
   server's role gates apply. Never scan grant role names, which reads a
@@ -157,17 +163,27 @@ An effect is the last resort. Compute with `$derived`, sync an element with
 - No `if (browser)` inside an effect: effects don't run on the server.
 - `<svelte:window>` and `<svelte:document>` for global listeners, not an
   effect around `addEventListener`.
-- `$effect.pre` for DEV-only prop validation (`GithubLink.svelte`).
 - `effect_with_count(fn)` from `@fuzdev/fuz_ui/rune_helpers.svelte.ts` passes
-  a run count, so a handler can skip the first run
-  (`if (count === 1) return;`) before persisting a change.
+  a run count, so an effect that persists a change can skip the first run.
+  Read the state before the early return, or the first run tracks nothing
+  and the effect never reruns:
+
+  ```typescript
+  // fuz_ui ThemeRoot.svelte
+  effect_with_count((count) => {
+  	const v = theme_state.color_scheme;
+  	if (count === 1) return;
+  	save_color_scheme(v);
+  });
+  ```
+
 - **Measure with a binding**: `bind:clientWidth`, `bind:clientHeight`, or
   `bind:contentRect`, not `bind:this` plus a `ResizeObserver` in an effect.
 
 ## Attachments
 
-`{@attach}` replaces `use:`. An attachment lives in a `*.svelte.ts` module and
-is exported as a factory that takes its config:
+`{@attach}` replaces `use:`. A standalone attachment is exported as a factory
+that takes its config:
 
 ```typescript
 // fuz_ui autofocus.svelte.ts
@@ -221,8 +237,10 @@ export const autofocus =
   once at init.
 - **Rest props are typed from `SvelteHTMLElements['div']`** (`svelte/elements`),
   intersected with the component's own props, spread as `{...rest}`, with the
-  class merged as an array (`class={['card', rest.class]}`), since a caller
-  may pass an array or object.
+  class merged as an array after the spread (`class={['card', rest.class]}`),
+  since a caller may pass an array or object. This is the form for new code:
+  many fuz_ui and zzz components still interpolate
+  (`class="card {rest.class}"`), which stringifies an array or object.
 - **When the root tag varies**, don't intersect both element types. Type the
   shared rest as `HTMLAttributes<HTMLElement>` and take each branch's own
   attributes as an `*_attrs` prop: `Card`'s `a_attrs?: SvelteHTMLElements['a']`,

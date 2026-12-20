@@ -15,9 +15,9 @@ site.
 
 **The most common mistake is styling what fuz_css already styles.** Headings
 are tiered, form controls share sizing and states, `<aside>` is a callout,
-and **block elements space themselves**: `p`, `ul`, `ol`, `menu`, `form`,
-`fieldset`, `table`, `details`, `textarea`, `select`, `label`, `pre`,
-`blockquote`, `aside`, `nav`, and `legend` each get
+and **block elements space themselves**: `p`, the lists, `table`, `form`,
+`fieldset`, `label`, `details`, `figure`, `pre`, `blockquote`, `aside`, and
+the other flow blocks each get
 `margin-bottom: var(--flow_margin, var(--space_lg))` unless `:last-child` or
 `.unstyled`, and headings and `section` take multiples of it. A heading over
 prose over a list has correct rhythm with no classes.
@@ -31,8 +31,8 @@ prose over a list has correct rhythm with no classes.
 
 Before adding a class or a `<style>` block, name the gap in the defaults it
 closes. Reach past the defaults for layout (flex rows and columns, grids),
-intent color (`palette_c` on a destructive button), and behavior specific to
-the component.
+intent color (`intent_negative` on a destructive button), and behavior
+specific to the component.
 
 - **`row`, `row_wrap`, and `column` zero their direct children's margins**,
   so a `gap_*` class is their whole spacing. A margin class on a child
@@ -47,8 +47,9 @@ the component.
   indent, and item margins: `<ul class="unstyled column gap_xs">`. Resetting
   the list's own `list-style`, `padding`, and `margin` leaves the item
   margins in place.
-- **A heading that opens a padded box** (`.panel`, `.pane`, `aside`, `li`,
-  `blockquote`, `fieldset`, `dialog`, a table cell) drops its top margin.
+- **A heading that is the first child of a padded box** (`.panel`, `.pane`,
+  `aside`, `li`, `blockquote`, `fieldset`, `dialog`, a table cell) drops its
+  top margin.
 - **Density is one class**: a size composite on a container (§Composites)
   rescales the controls and the rhythm together.
 
@@ -57,8 +58,9 @@ the component.
 Stop at the first rung that suffices:
 
 1. **Semantic HTML**: the right element, no class.
-2. **Built-in conventions**: `.selected`, `.disabled`, `.palette_a` to
-   `.palette_j`, `.inline`, `.unstyled`, and the ARIA states.
+2. **Built-in conventions**: `.selected`, `.disabled`, the tone classes
+   (`.intent_negative`, `.palette_a`), `.inline`, `.unstyled`, and the ARIA
+   states.
 3. **Composite classes**: `row`, `column`, `box`, `panel`, `chip`, `plain`,
    `ellipsis`.
 4. **Token and keyword classes**: `p_md`, `gap_lg`, `color_a_60`, `flex`.
@@ -101,7 +103,8 @@ All of it sits in low-specificity `:where()` selectors in the lowest cascade
 layer, so a utility class or any unlayered style overrides it regardless of
 import order. Two `!important` declarations hold against everything:
 `[hidden]`'s `display: none`, and the `prefers-reduced-motion` reset of the
-`duration_*` tokens (set a duration on the element that needs one).
+`duration_*` tokens on `:root` (an element that still needs motion sets the
+token on itself).
 
 **State and variant classes the semantic styles recognize**:
 
@@ -110,7 +113,8 @@ import order. Two `!important` declarations hold against everything:
 | `.selected`                | `button`, `a`, `label`, `.menuitem`, `.selectable` | selected look; `button` and `label` also go `cursor: default` |
 | `.deselectable`            | a selected `button`, `.selectable`, `.menuitem`  | keeps the selected element interactive                         |
 | `.disabled`                | `label`                                          | muted, default cursor                                          |
-| `.palette_a` to `.palette_j` | `button`, `.chip`                              | hue variants (`a` accent, `b` positive, `c` negative)          |
+| `.intent_accent`, `_positive`, `_negative`, `_caution`, `_info` | `button`, `.chip`, any other element's text | the color of a meaning, which follows the theme |
+| `.palette_a` to `.palette_j` | `button`, `.chip`                              | a hue that carries no meaning                                  |
 | `.inline`                  | `button`, `input`, `select`, `textarea`, `code`  | inline-block inside text                                       |
 | `.unstyled`                | most elements                                    | drops the opinionated styling, keeps the normalization         |
 
@@ -147,10 +151,12 @@ declare module 'virtual:fuz.css' {
 - The declaration needs a script file: an `app.d.ts` with a top-level
   `import` or `export` turns `declare module` into an augmentation. Keep
   `app.d.ts` free of them or use a separate `.d.ts`.
-- **Markup that arrives at runtime isn't seen by extraction.** A site that
-  renders markdown or other generated HTML passes
-  `additional_elements: 'all'` (mdz's docs site does) and declares any classes
-  that markup needs (§Extraction).
+- **A tag chosen at runtime isn't seen by extraction**: `{@html}` content
+  and a `<svelte:element>`, which is how mdz renders headings, table cells,
+  and registered elements. A site that renders such markup passes
+  `additional_elements: 'all'` (mdz's docs site does) or names the elements
+  with `@fuz-elements`, and declares any classes the markup needs
+  (§Extraction).
 - **`src/routes/style.css` stays near-empty**: element overrides, app layout
   variables (sidebar widths), and patterns that recur across the app's
   components but aren't general enough for fuz_css. Mark a candidate
@@ -162,25 +168,30 @@ declare module 'virtual:fuz.css' {
   scales for text and surfaces. `ink_*` and `paper_*` are alpha overlays that
   accumulate when nested; they are variables only, reached through a literal
   (`background-color:var(--ink_10)`). `bg_*` classes are always opaque.
-- **An intent token when the color carries meaning**: `positive_60`,
-  `bg_caution_10`, `border_negative_50` over the palette letters. Buttons and
-  chips stay on `.palette_a` to `.palette_j`: there is no `.negative` class.
+- **An intent when the color carries meaning, a palette letter when it is
+  only a color.** As tokens: `positive_60`, `bg_caution_10`,
+  `border_negative_50`. On a button or chip: `intent_negative`, not
+  `palette_c`, so a theme that moves the negative hue moves the control too.
+  The `intent_*` classes need fuz_css 0.87.0: an older install has only the
+  `palette_*` classes, and an `intent_*` class there matches nothing,
+  silently.
 - **Scales run from the background outward**: stop `00` is nearest the
   ground, `50` the base, `100` the highest contrast, in both color schemes.
 - **Colored text takes stop 60; 50 is for marks.** A palette or intent color
   at 50 falls under AA (4.5:1) against the page in light themes, and 60
-  passes, so an error message is `negative_60`, not `color_c_50`: the intent
-  also follows a theme that moves the negative hue off red. Icons, status
-  dots, borders, and fills need only 3:1 and can stay at 50.
+  passes, so an error message is `negative_60` (the color `intent_negative`
+  gives an element's text), not `color_c_50`. Icons, status dots, borders,
+  and fills need only 3:1 and can stay at 50.
 - **Many token classes also set a custom property that descendants read**:
   `font_size_lg` sets `--font_size`, `color_a_60` sets `--text_color`,
   `border_color_30` sets `--border_color`, `outline_a_50` sets
   `--outline_color` (focus rings follow it).
 - **Never hand-write a `rem` font size.** fuz_css sets a 62.5% root, so
   `0.85rem` is 8.5px. Every `rem` in a rule scales that way (`16rem` is
-  160px), but a `@media` query's `rem` is the browser's 16px. Use tokens, and
-  when a hand-written length is unavoidable pick the unit knowing which it
-  gets.
+  160px), but a `@media` query's `rem` is the browser's 16px, since units
+  there resolve against initial values (mediaqueries-4 `#units`, editor's
+  draft). Use tokens, and when a hand-written length is unavoidable pick the
+  unit knowing which it gets.
 - **A width cap is a distance class**: `width_atmost_md` is `width: 100%`
   with a `max-width` from the distance scale. Space-scale sizes and offsets
   are literals (`width:var(--space_md)`).
@@ -293,27 +304,32 @@ parent-child selectors, with every value a token.
 	<h2>{title}</h2>
 	<p>{description}</p>
 	<div class="row gap_sm">
-		<button type="button" class="palette_a">Confirm</button>
-		<button type="button" class="palette_c">Delete</button>
+		<button type="button">Cancel</button>
+		<button type="button" class="intent_negative">Delete</button>
 	</div>
 </section>
 ```
 
 - **Local classes are `kebab-case`** (`site-header`); fuz_css's own names are
-  `snake_case`. fuz_css's and docs.fuz.dev's sites still have `snake_case`
-  local classes; new code uses kebab.
+  `snake_case`. fuz_css's docs site still has `snake_case` local classes; new
+  code uses kebab.
 - **A local class never takes a fuz_css class name.** Extraction finds
   classes by name, so a local `.row`, `.panel`, `.chip`, `.block`, `.grid`,
   `.fixed`, `.bold`, or `.hidden` in markup also gets fuz_css's rule, and
-  `.title`, `.selected`, and `.inline` meet the base styles. Kebab case
-  doesn't save `inline-flex` or `line-through`, which are keyword classes.
+  `.title`, `.heading`, `.selected`, `.inline`, `.dark`, and `.light` meet
+  the base styles. Kebab case doesn't save `inline-flex` or `line-through`,
+  which are keyword classes.
 - **Conditional classes**: `class:name={cond}` for one toggle, which the
   shared lint config prefers to a ternary in the class string; an array or
   object (`class={['card', size, {active}]}`) when composing several.
 - **A component's theming API is its CSS variables.** Set one on an element
   with `style:--name={value}` and on a component with the shorthand
   `<PendingAnimation --font_size="var(--font_size_xl5)" />`, since `style:` is
-  invalid on a component tag. Document them with `@cssprop`, as fuz_ui's
+  invalid on a component tag. The shorthand wraps the component in a
+  `display: contents` element, so its root is that wrapper's only child: it
+  reads as `:last-child` and loses its flow margin, and a parent's `>`
+  selector (the `row` and `column` margin reset) no longer reaches it.
+  Document the variables with `@cssprop`, as fuz_ui's
   `PendingAnimation.svelte` does.
 - **A scoped selector doesn't reach a child component's root.** A parent's
   `.list > *` or `.list > .item` matches nothing a child component renders.
@@ -322,16 +338,27 @@ parent-child selectors, with every value a token.
   a class or a variable, or write `.list > :global(*)`.
 - **A default a class should override goes in `@layer fuz.components`.**
   fuz_css's utility classes live in `fuz.utilities`, and an unlayered rule
-  beats every layer whatever its specificity, so a component's own
-  `:where(.popover-button) { display: inline-flex; }` would still win over a
-  caller's `display:flex`. fuz_css orders `fuz.components` above the reset
-  and below the preference mappings and utilities, and ships nothing in it.
+  beats every layer whatever its specificity (css-cascade-5
+  `#layer-ordering`, editor's draft), so a component's own unlayered
+  `display: inline-flex` would still win over a caller's `display:flex`.
+  fuz_css orders `fuz.components` above the reset and below the preference
+  mappings and utilities, and ships nothing in it.
   A layer's place is fixed where its name first appears, so start the
-  `<style>` with fuz's full statement, `@layer fuz.base, fuz.components,
-  fuz.preferences, fuz.theme, fuz.utilities;`: loaded before fuz_css, a bare
+  `<style>` with fuz_css's full statement: loaded before fuz_css, a bare
   `fuz.components` block would land below the reset. Not `fuz.base`: there
   a default ties with the reset's zero-specificity rules, and sheet load
   order decides.
+
+  ```css
+  /* fuz_ui PopoverButton.svelte */
+  @layer fuz.base, fuz.components, fuz.preferences, fuz.theme, fuz.utilities;
+  @layer fuz.components {
+  	:where(.popover-button) {
+  		display: inline-flex;
+  	}
+  }
+  ```
+
 - **Reveal-on-hover and other parent-driven states** are the standard reason
   for a `<style>` block. Across a component boundary the parent sets a
   variable the child reads, not `:global`: fuz_ui's
@@ -351,7 +378,7 @@ parent-child selectors, with every value a token.
 
 <!-- BAD: a hand-rolled destructive button -->
 <button class="delete-btn" class:active>Delete</button>
-<!-- GOOD: <button class="palette_c" class:selected={pending}>Delete</button> -->
+<!-- GOOD: <button class="intent_negative" class:selected={pending}>Delete</button> -->
 
 <!-- BAD: hardcoded pixels -->
 <style>.sidebar { width: 220px; padding-top: 40px; }</style>
@@ -362,8 +389,8 @@ parent-child selectors, with every value a token.
 
 The color scheme follows the OS in plain CSS, and a `dark` or `light` class on
 the root overrides it. fuz_ui's `ThemeRoot` renders the selected theme and
-persists the theme and scheme; a bare `<ThemeRoot>` in the root layout is the
-whole setup for most apps. An app that ships a single-scheme theme passes
-`resolve_theme={resolve_theme_stance}`. Authoring themes, the contrast knob,
+persists the theme, scheme, and contrast; a bare `<ThemeRoot>` in the root
+layout is the whole setup for most apps. An app that ships a single-scheme
+theme passes `resolve_theme={resolve_theme_stance}`. Authoring themes, the contrast knob,
 the build-time `theme` option, and the theme checks are fuz_css's
 `CLAUDE.md` and `ThemeRoot`'s prop docs.

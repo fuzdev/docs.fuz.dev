@@ -38,12 +38,13 @@ numbers. This reference owns what the binding crates have in common.
   bare wasm-bindgen `Result<T, JsError>` is fine for a library whose only
   failure is misuse (blake3's wrong key length).
 - **Cross the boundary few times, with flat data.** An AST crosses as one
-  binary buffer (tsv's tape, written in the same walk as its JSON wire) that a
-  generated JS decoder turns into the tree; a JSON string through the engine's
-  `JSON.parse` measured slower, and building the object graph node by node
-  through `serde-wasm-bindgen` slower still. Bytes cross as views. A hot validator lends a buffer in module
-  memory that the caller writes into (`fuz_schema_wasm`'s `input_ptr`), so
-  nothing is copied. Stream helpers batch chunks before crossing.
+  binary buffer (tsv's tape, written in the same walk as its JSON wire) that
+  a generated JS decoder turns into the tree; a JSON string through the
+  engine's `JSON.parse` measured slower, and building the object graph node
+  by node through `serde-wasm-bindgen` slower still. Bytes cross as views. A
+  hot validator lends a buffer in module memory that the caller writes into
+  (`fuz_schema_wasm`'s `input_ptr`), so nothing is copied. Stream helpers
+  batch chunks before crossing.
 - **Reuse allocations across calls** with per-thread parked stores and
   arenas (see ./rust-perf.md §Stores and arenas). Under WASM the
   thread-local is a module static.
@@ -87,18 +88,18 @@ numbers. This reference owns what the binding crates have in common.
 - **wasm-opt must be told every feature the module uses**, or it rejects the
   instructions. Set them in `[package.metadata.wasm-pack.profile.release]`:
   `--enable-bulk-memory` and `--enable-nontrapping-float-to-int` for what
-  the current toolchain emits by default, the target baseline's `--enable-sign-ext` and
-  `--enable-mutable-globals` where wasm-opt asks for them, and one
-  `--enable-*` per `-Ctarget-feature` the build sets (`+simd128` →
-  `--enable-simd`).
+  the current toolchain emits by default, the target baseline's
+  `--enable-sign-ext` and `--enable-mutable-globals` where wasm-opt asks for
+  them, and one `--enable-*` per `-Ctarget-feature` the build sets
+  (`+simd128` → `--enable-simd`).
 - **Two packages, not two profiles.** Builds that differ by a target
   feature and the cargo feature it needs are two thin `cdylib` crates over
   one core, each with its own `RUSTFLAGS` and package (blake3's SIMD and
   no-SIMD builds). A feature subset of one crate is a
   `--no-default-features --features …` build published under its own name
   (tsv's format-only and parse-only packages).
-- **Pick the variant by measurement, per runtime.** WASM SIMD is about twice
-  as fast on large inputs in Deno and Node and slower in Bun, so the small
+- **Pick the variant by measurement, per runtime.** blake3's SIMD build is
+  faster on large inputs in Deno and Node and slower in Bun, so the small
   build is right there and wherever bundle size matters.
 - **Gate the artifact's size** with a committed band or ceiling checked by
   script. An unexplained jump means the build reached code it didn't before;

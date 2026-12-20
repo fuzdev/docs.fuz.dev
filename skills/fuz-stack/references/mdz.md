@@ -46,25 +46,32 @@ for what parses.
   literal.
 - **A boundary `_` can run across a code span** to the next boundary `_`:
   backtick identifiers that begin or end with an underscore.
-- **`*` and `+` are not bullets**, and there are no task lists, setext
-  headings, or reference links.
-- **A blockquote has no lazy continuation.** A line without `>` ends it.
-- **A table row needs both outer pipes.** A header and delimiter that
-  disagree on column count stay a paragraph. Inside a cell, inline code
-  protects a pipe, and backslash-pipe is the one escape.
-- **A bare path is a link** (see ./path-references.md): `./x` and `../x`
-  after whitespace or a `(`. Backtick a path that is only an example.
+- **A code span can't cross a line break**, and there are no double-backtick
+  spans. Keep a span on one line.
+- **A wrapped line that starts with a block marker becomes a block.** When
+  hard-wrapping prose, don't let a line begin with `- `, `1. `, `# `, `> `,
+  or `---`.
+- **A list item's wrapped line is indented.** An unindented line after an
+  item ends the list and starts a paragraph.
+- **A bare path is a link** (see ./path-references.md): `./x` and `../x` at
+  the start of a line, after whitespace, or after a `(`. Backtick a path
+  that is only an example.
 - **A path keeps a `'`, `*`, `_`, or `~` that follows it.** `./foo.md's`
   links to a file ending in `'s`, and a closing `**` or `_` directly after a
   path joins the link (`**see ./foo.md**` leaves the bold open). Put a space
   or a word after the path, or reword. Sentence punctuation after a path is
   trimmed and is fine.
-- **A wrapped line that starts with a block marker becomes a block.** When
-  hard-wrapping prose, don't let a line begin with `- `, `1. `, `#`, or `>`.
-- **A code span can't cross a line break**, and there are no double-backtick
-  spans. Keep a span on one line.
-- **A path glued to a word doesn't link.** `(./x.md)` links the path and
-  leaves the parens as text, but `foo(./x)` stays literal.
+- **A path glued to a word, an `=`, or a quote doesn't link.** `(./x.md)`
+  links the path and leaves the parens as text, but `foo(./x)`, `x=./y`, and
+  a quoted path stay literal.
+- **`*` and `+` are not bullets**, and there are no task lists, setext
+  headings, reference links, images, or link titles.
+- **A backslash escapes nothing** outside a table cell, and an HTML entity
+  stays as written. A literal delimiter goes in a code span.
+- **A blockquote has no lazy continuation.** A line without `>` ends it.
+- **A table row needs both outer pipes.** A header and delimiter that
+  disagree on column count stay a paragraph. Inside a cell, inline code
+  protects a pipe, and backslash-pipe is the one escape.
 - **A tag that fails to parse stays literal, whole.** Attribute values are
   quoted strings or absent (`<input disabled />`). An unquoted value,
   `a={5}`, spaces around `=`, a duplicate name, or a newline inside the open
@@ -108,8 +115,9 @@ newline breaks, for chat input) or `pre-wrap`.
 
 mdz has no syntax for this. On an API docs page fuz_ui injects `DocsLink` as
 the inline-code renderer, and `DocsLink` looks the span's text up in the
-`Library` in context: a declaration name or a module path renders a link, and
-anything else stays `<code>`. So backticking an identifier in TSDoc links it
+`Library` in context: a declaration name, a module path, or a declaration's
+field (`Name.field`, `Name.method()`) renders a link, and anything else stays
+`<code>`. So backticking an identifier in TSDoc links it
 on the API pages and is inert everywhere else, a tome page included, unless
 the page injects `DocsLink` as `mdz_code_context` itself.
 

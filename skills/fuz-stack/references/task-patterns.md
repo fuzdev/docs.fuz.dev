@@ -29,10 +29,12 @@ export const task: Task<Args> = {
 };
 ```
 
-- **Import from the module**: `@fuzdev/gro/task.ts` has `Task`, `TaskContext`,
-  and `InvokeTask`; `@fuzdev/gro/task_error.ts` has `TaskError` and
-  `ReportedError`. The bare `@fuzdev/gro` entry re-exports a few of them and
-  older files use it.
+- **Imports**: `@fuzdev/gro/task.ts` has `Task`, `TaskContext`, and
+  `InvokeTask`; `@fuzdev/gro/task_error.ts` has `TaskError`, `ReportedError`,
+  and their guards. The bare `@fuzdev/gro` entry re-exports the `Task`,
+  `TaskContext`, `Gen`, `GenContext`, `Plugin`, and config types and
+  `TaskError`, and nothing else. Both spellings are in use: follow the files
+  beside the one you are in.
 - **A `@nodocs` doc comment on `Args` and `task`.** Every task module exports
   those two names, so in a library's `src/lib` they would collide under the
   flat-namespace check.
@@ -43,11 +45,8 @@ export const task: Task<Args> = {
 gro's `check`; `gro task src/lib/db/migrate.task.ts` runs yours, relative to
 the project root, the `.task.ts` suffix required. Nothing is searched, and a
 project task never shadows a builtin. `gro` alone lists the builtins,
-`gro task` the project's tasks under `src/`. Flags go after the path. A
-project task runs on gro's binary, in the run's box, when `gro.policy.json`
-lists it under `tasks` with the builtins it invokes
-(`{"tasks": {"src/routes/post.task.ts": {"invokes": {"gen": {}}}}}`); an
-unlisted one runs on the Node gro.
+`gro task` the project's tasks under `src/`. A task's own flags go after the
+path.
 
 - **To change what a builtin does, wrap it.** Write a task that invokes the
   builtin by name, reuse its `Args` so the pass-through type-checks, and
@@ -62,15 +61,18 @@ unlisted one runs on the Node gro.
   export const task: Task<Args> = {
   	summary: 'run tests with custom setup',
   	Args,
-  	run: async ({ invoke_task, task_args }) => {
+  	run: async ({ invoke_task, task_args, implicit_rest_args }) => {
   		// setup
-  		await invoke_task('test', task_args); // always the builtin
+  		await invoke_task('test', task_args, { implicit_rest_args }); // always the builtin
   		// teardown
   	}
   };
   ```
 
-  `gro check` still runs the builtin `test`, not the wrapper.
+  `gro check` still runs the builtin `test`, not the wrapper. An invoked
+  task gets no `implicit_rest_args` unless its invoker passes them, so
+  without that option the `--watch` of
+  `gro task src/lib/test.task.ts -- --watch` is dropped silently.
 - **To run a task a package ships, call its factory in a task file of your
   own.** Nothing looks in `node_modules`. fuz_repos exports
   `create_gitops_plan_task(get_deps)`, and the project's
@@ -80,6 +82,53 @@ unlisted one runs on the Node gro.
 - **To ship a task, export a `create_*_task` factory** from a module not named
   `*.task.ts`, with its schema named for the task (`GitopsPlanTaskArgs`), since
   a library's exports share one namespace.
+
+## On gro's binary
+
+`gro` on `PATH` is gro's binary. It runs a project task itself, in a kernel
+box, only when the project's `gro.policy.json` lists the task. An unlisted
+task goes to the Node gro the project installed, which confines nothing.
+
+```json
+{
+	"tasks": {
+		"src/routes/post.task.ts": { "invokes": { "gen": {} } },
+		"src/test/fixtures/mdz/update.task.ts": {}
+	}
+}
+```
+
+- **A key is the task's path from the project root, and `invokes` names the
+  builtins it may invoke**, of `format`, `gen`, `lint`, `test`, and
+  `typecheck`. Invoking one the entry doesn't name fails the run.
+- **A listed task reads the project and nothing more until a grant says
+  so.** Its run holds the grants of the builtins its entry names, so listing
+  `gen` or `format` hands it their write on the project, and the grant flags
+  of the command line: `--allow-read=`, `--allow-write=`, `--allow-env=`,
+  `--allow-run=` and the rest, which gro's `src/docs/run.md` defines.
+- **Grant flags go right after `task`, before the path**:
+  `gro task --allow-read=.. src/routes/evidence_check.task.ts`. After the
+  path they are a usage error, and no flag of a task's own may start
+  `--allow-`. `-A` is refused for a task in the box. Name the home directory
+  `$HOME`, never `~`. The Node gro takes
+  the same flags with a warning that they confine nothing, so one command
+  line serves both, and a repo's `CLAUDE.md` records the line each task
+  needs.
+- **Write a directory a flag grants through a handle opened on it**,
+  `await fs.open_dir(import.meta.dirname)`. `fs.project` and the handles
+  made from it don't carry a narrower directory's grant: they write under a
+  grant on the project's root, `--allow-write=.` or the write a listed `gen`
+  or `format` brings.
+- **A refusal fails the run even when the code catches it**: a read, write,
+  environment variable, or program the run wasn't granted. A `try`/`catch`
+  probe is not a fallback there.
+- **What only the Node gro has also fails the run**: a `node:` import, a host
+  module the binary doesn't have (`net.ts` and `watch.ts` among them; the
+  table is in gro's `src/docs/host_modules.md`), and the context's
+  `svelte_config` and `graph`. A task that needs one stays unlisted.
+- **List a task once it runs green on the binary.** Code that tests
+  `typeof process` or `typeof fetch` takes its other branch there without
+  failing, so a task written for Node can do less and still exit `0`.
 
 ## Args
 
@@ -108,19 +157,20 @@ name. `--help` is generated from it.
 
 ## Context
 
-`run` receives
-`{task_args, config, svelte_config, graph, log, timings, invoke_task}`.
-`svelte_config` and `graph` load on first use, so a task that doesn't touch
-them pays nothing. A task reaches the filesystem and child processes by
-importing gro's host modules itself (see ./dependency-injection.md §Roots for
-keeping that testable). A host module's error says only `kind: target` in its
-`message`, with the OS's detail in its `cause`: to show one to a person, print
-it with `format_error_detail` from `@fuzdev/gro/error_detail.ts`, not
+`run` receives `task_args`, `config`, `log`, `timings`, `invoke_task`, `gro`
+(the running Gro's version and directory), the forwarded sections as
+`implicit_rest_args` and `raw_rest_args` (§Forwarding args), and
+`svelte_config` and `graph`, which load on first use and only on the Node
+gro. A task reaches the filesystem and child processes by importing gro's
+host modules itself (see ./dependency-injection.md §Roots for keeping that
+testable). A host module's error says only `kind: target` in its `message`,
+with the OS's detail in its `cause`: to show one to a person, print it with
+`format_error_detail` from `@fuzdev/gro/error_detail.ts`, not
 `to_error_message`.
 
-**`invoke_task(name_or_path, args?, {config?})`** follows the CLI's rule: an
-input with a `/` or a `.task.ts` suffix is a path from the project root,
-anything else a builtin.
+**`invoke_task(name_or_path, args?, {config?, implicit_rest_args?})`**
+follows the CLI's rule: an input with a `/` or a `.task.ts` suffix is a path
+from the project root, anything else a builtin.
 
 - **Invoke, don't import and call.** `other_task.run(ctx)` skips the logging,
   the forwarded args, and the error handling.
@@ -162,12 +212,13 @@ depth. The first word after each `--` names the tool:
   other builtin but `gro run` refuses a section starting with a flag, which
   it would drop:
   `gro check -- --watch` is refused, so write `gro check -- vitest --watch`,
-  and `gro publish -- --dry` is refused, so write `gro publish --dry`.
+  and `gro publish -- --dry` is refused, so write `gro publish --dry`. A
+  project task's sections are never refused: it reads what it likes.
 - **`gro run <path> …rest`** runs a TS file like `node` does. Everything after
   the path reaches the script, a `--` included, and gro exits with the
   script's code. A flag before the path is an error, other than `--help` and
-  the grant flags (`-A` and the `--allow-*` flags gro's `run.md` lists), which gro's binary reads as the script's
-  grants and the Node gro takes with a warning that they confine nothing there.
+  the grant flags, which on the binary are the script's grants as they are a
+  listed task's (§On gro's binary).
 
 ## Errors
 
@@ -180,22 +231,26 @@ depth. The first word after each `--` names the tool:
 The CLI exits `1`, or the `exit_code` of a `TaskError` thrown by the task it
 invoked (`new TaskError(message, {exit_code})`, 1 to 255).
 
+**Match a caught one with `is_task_error` and `is_reported_error`**, from
+`@fuzdev/gro/task_error.ts`, never `instanceof`, which misses an error from
+another copy of Gro, such as a project's install beside the binary's.
+
 ## The config and genfiles
 
-`gro.config.ts` loads for every command of Gro's, on the Node gro the bare
-listing included (gro's binary answers a bare `gro` and `gro -v` natively,
-loading none), but never for `gro run`, and a genfile runs under `gro gen`
-and `gro check`. On gro's binary both run inside
-the run's box, where a `node:` import fails to load, so the whole command
-fails; a `.json` module loads when imported `with { type: 'json' }`. Reach
-the filesystem and environment through gro's host modules, which behave the
-same on the Node gro:
+`gro.config.ts` loads for every command of Gro's but `gro run` (and the bare
+`gro` and `gro -v`, which the binary answers natively), and a genfile runs
+under `gro gen` and `gro check`. On gro's binary both run inside the run's
+box, under the same refusals as a listed task (§On gro's binary): a `node:`
+import fails to load, so the whole command fails. A `.json` module loads
+when imported `with { type: 'json' }`. Reach the filesystem and environment
+through gro's host modules, which behave the same on the Node gro:
 
 - **Files**: `import { fs } from '@fuzdev/gro/fs.ts'`. Paths in the project go
   through `fs.project`: `mkdir(path, {recursive: true})`, `copy`,
   `remove(path, {recursive: true, missing_ok: true})`, `read`,
   `read_text_if_exists`, `write`, and `read_text_sync` in a genfile that reads
-  synchronously. Build paths with template strings, not `join`.
+  synchronously. Build paths with template strings or the `posix_*` helpers
+  of `@fuzdev/fuz_util/path.ts`, not `node:path`.
 - **A sibling checkout** (`../fuz`) is outside the project: test for it with
   `fs.real_path`, which follows a symlink anywhere, and treat `not_found` as
   absent:
@@ -215,15 +270,18 @@ same on the Node gro:
   ```
 
 - **Environment**: `env.get(name)` from `@fuzdev/gro/env.ts`, not
-  `process.env`.
-- **Read outside the project only inside a plugin hook or a
-  `build_cache_config` function**, never in code that runs at load time: the
-  config's top level (an object-form `build_cache_config` included) runs on
-  every command, and the box refuses a read it wasn't granted even when the
-  code catches the error. A `build_cache_config` function runs only in a build,
-  once per build.
-- **Hashes**: `@fuzdev/gro/blake3.ts` for a new digest; `crypto.subtle` in a
-  plugin hook for a format a consumer fixes (SHA-512 sums).
+  `process.env`. On the binary only a granted name reads, where an unset one
+  is `undefined`; any other name throws `not_granted`.
+- **Read the environment, and anything outside the project, only inside a
+  plugin hook or a `build_cache_config` function**, never in code that runs
+  at load time: the config's top level (an object-form `build_cache_config`
+  included) runs on every command, and the box refuses what it wasn't
+  granted even when the code catches the error. Plugins run under `gro dev`
+  and `gro build`, which the binary leaves to the Node gro, and a
+  `build_cache_config` function runs only in a build, once per build.
+- **Hashes**: `@fuzdev/gro/blake3.ts` for a new digest; `hash_sha512` from
+  `@fuzdev/fuz_util/hash.ts` (Web Crypto) in a plugin hook for a format a
+  consumer fixes, such as a `sha512sum` file.
 - **Float output a check compares**: the binary's `Math.tan`, `log`, `exp`
   and the like are correctly rounded and Node's can differ in the last bit,
   so a genfile shouldn't round a computed value near a boundary

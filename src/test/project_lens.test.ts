@@ -163,7 +163,8 @@ const data_modules: Record<string, DataModule> = {
 			'value_kind_ids',
 			'terms',
 			'term_ids',
-			'headword'
+			'headword',
+			'passages'
 		]
 	},
 	verify: {

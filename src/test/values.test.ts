@@ -7,10 +7,12 @@ import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 import {
 	claims_checked,
 	contexts,
+	decision_pairs,
 	decisions,
 	efficiency,
 	headword,
 	method,
+	passages,
 	stated_orders,
 	term_ids,
 	terms,
@@ -108,7 +110,7 @@ describe('terms and kinds', () => {
 		assert.deepEqual([...used].toSorted(), value_kind_ids.toSorted());
 	});
 
-	// the legend and the matrix follow `terms`, the cards follow `values`: one order for both
+	// the legend and a decided pair follow `terms`, the cards follow `values`: one order for both
 	test('every term belongs to exactly one value, in the order of the values', () => {
 		const owned = values.flatMap((v) => v.terms);
 		assert.deepEqual(owned, term_ids);
@@ -227,5 +229,67 @@ describe('decisions', () => {
 		for (const d of decisions) {
 			assert.ok(cites_own_project(d.project, d.source), `${d.project}: ${d.won} over ${d.lost}`);
 		}
+	});
+});
+
+describe('decisions as rows', () => {
+	// the page keys a pair's rows by these
+	test('no two decisions of a project chose the same thing', () => {
+		const keys = decisions.map((d) => `${d.project}|${d.chose}`);
+		assert.strictEqual(new Set(keys).size, keys.length);
+	});
+});
+
+describe('passages', () => {
+	test('every section of the page has one, and each is filled', () => {
+		for (const id of Object.keys(values_sections)) {
+			assert.ok(passages[id as keyof typeof passages].trim(), id);
+		}
+		for (const [id, text] of Object.entries(passages)) assert.ok(text.trim(), id);
+	});
+});
+
+describe('decision_pairs', () => {
+	const pairs = decision_pairs();
+
+	test('every decision is in the one pair of its two terms', () => {
+		assert.deepEqual(
+			pairs.flatMap((pair) => pair.decisions).toSorted((a, b) => a.chose.localeCompare(b.chose)),
+			decisions.toSorted((a, b) => a.chose.localeCompare(b.chose))
+		);
+		const keys = pairs.map((pair) => pair.terms.join('|'));
+		assert.strictEqual(new Set(keys).size, keys.length);
+		for (const pair of pairs) {
+			assert.ok(term_ids.indexOf(pair.terms[0]) < term_ids.indexOf(pair.terms[1]), keys.join());
+			for (const d of pair.decisions) {
+				assert.deepEqual(new Set([d.won, d.lost]), new Set(pair.terms), d.chose);
+			}
+		}
+	});
+
+	// the page says a pair decided both ways comes first
+	test('a pair is decided both ways when each term won, and those pairs come first', () => {
+		for (const pair of pairs) {
+			const winners = new Set(pair.decisions.map((d) => d.won));
+			assert.strictEqual(pair.both_ways, winners.size === 2, pair.terms.join('|'));
+		}
+		const flags = pairs.map((pair) => pair.both_ways);
+		assert.deepEqual(
+			flags,
+			flags.toSorted((a, b) => Number(b) - Number(a))
+		);
+		assert.ok(flags.includes(true), 'no pair is decided both ways, so the order was not checked');
+		assert.ok(flags.includes(false));
+	});
+
+	test('a list of its own is grouped the same way', () => {
+		const [speed_first, size_first] = [
+			{ ...decisions[0]!, won: 'speed' as const, lost: 'size' as const },
+			{ ...decisions[0]!, won: 'size' as const, lost: 'speed' as const }
+		];
+		assert.deepEqual(decision_pairs([speed_first, size_first]), [
+			{ terms: ['speed', 'size'], both_ways: true, decisions: [speed_first, size_first] }
+		]);
+		assert.deepEqual(decision_pairs([]), []);
 	});
 });

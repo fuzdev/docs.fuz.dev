@@ -29,7 +29,7 @@ export const site_sections = [
 	{
 		name: 'values',
 		icon: '⚖️',
-		summary: "what the stack's design is measured against (a sketch)"
+		summary: "what the stack's design is measured against"
 	},
 	{
 		name: 'verify',

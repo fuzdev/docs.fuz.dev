@@ -7,10 +7,11 @@
 	import {
 		claims_checked,
 		contexts,
-		decisions,
+		decision_pairs,
 		efficiency,
 		headword,
 		method,
+		passages,
 		reviewed,
 		stated_orders,
 		term_ids,
@@ -25,11 +26,7 @@
 
 	const site = site_context.get();
 
-	// the terms that appear in a decision, in the terms' own order, as the matrix's rows and columns
-	const decided_terms = term_ids.filter((id) =>
-		decisions.some((d) => d.won === id || d.lost === id)
-	);
-	const decision_id = (index: number): string => `decision-${index + 1}`;
+	const pairs = decision_pairs();
 
 	// the term under the pointer, which every other chip of that term lights up with
 	let hovered: TermId | null = $state.raw(null);
@@ -68,9 +65,14 @@
 	<header>
 		<h1>The values the Fuz stack is measured against</h1>
 		<p class="width_atmost_md">{headword.text} {@render source(headword.source)}.</p>
+		<p class="width_atmost_md">{method.text}</p>
+		<ul class="unstyled">
+			{#each method.evidence as evidence (evidence)}
+				<li>{@render source(evidence)}</li>
+			{/each}
+		</ul>
 		<p class="width_atmost_md">
-			<strong>This page is a sketch.</strong> It draws one data set several ways, so the views worth
-			keeping can be chosen. Of Fuz's projects it names only those on the
+			Of Fuz's projects this page names only those on the
 			<a href="https://www.fuz.dev/stack">Fuz stack page</a>. How agent-written work goes wrong, and
 			what holds each failure, is on the <a href={resolve('/coherence')}>coherence</a> page.
 		</p>
@@ -88,11 +90,9 @@
 	<section>
 		{@render section_heading('values')}
 		<p class="width_atmost_md">
-			Each value has a question to ask of a design, the decisions that pass it, and where the stack
-			falls short of it. A falls-short line may carry
+			{passages.values} A falls-short line may carry
 			<a href="{resolve('/glossary')}#probe">probes</a>: what a file or a CI step of a repo must
-			show for the line to still stand. The values are of different kinds, so no one ranked list
-			holds them:
+			show for the line to still stand. {passages.kinds}
 		</p>
 		<ul class="unstyled column gap_xs mb_lg">
 			{#each value_kind_ids as kind_id (kind_id)}
@@ -144,24 +144,11 @@
 				</dl>
 			</article>
 		{/each}
-		<article class="py_md">
-			<h3>Method</h3>
-			<p class="width_atmost_md">{method.text}</p>
-			<ul class="unstyled">
-				{#each method.evidence as evidence (evidence)}
-					<li>{@render source(evidence)}</li>
-				{/each}
-			</ul>
-		</article>
 	</section>
 
 	<section>
 		{@render section_heading('orders')}
-		<p class="width_atmost_md">
-			Each column is the order one project states, highest first, in its own words. Items side by
-			side share a rank, and a grey item is one this page does not track. Point at an item to find
-			it in the other columns.
-		</p>
+		<p class="width_atmost_md">{passages.orders}</p>
 		<div class="orders">
 			{#each stated_orders as order (order.project)}
 				<section class="order">
@@ -192,10 +179,7 @@
 
 	<section>
 		{@render section_heading('contexts')}
-		<p class="width_atmost_md">
-			Each row is an order among the axes of performance: where it holds, why, and the document that
-			states it.
-		</p>
+		<p class="width_atmost_md">{passages.contexts}</p>
 		<div class="overflow-x:auto">
 			<table>
 				<thead>
@@ -237,40 +221,7 @@
 
 	<section>
 		{@render section_heading('decisions')}
-		<p class="width_atmost_md">
-			These are recorded decisions where one value, or one axis of performance, won over another. In
-			the matrix a row is what won and a column is what it won over. Where both cells of a pair are
-			filled, the rows under the matrix show what the answer turned on: the context, which cost was
-			meant, or a default.
-		</p>
-		<div class="overflow-x:auto">
-			<table>
-				<thead>
-					<tr>
-						<th scope="col"><small class="text_70">won, over</small></th>
-						{#each decided_terms as id (id)}
-							<th scope="col">{@render term_chip(id)}</th>
-						{/each}
-					</tr>
-				</thead>
-				<tbody>
-					{#each decided_terms as winner (winner)}
-						<tr>
-							<th scope="row" class="text-align:left">{@render term_chip(winner)}</th>
-							{#each decided_terms as loser (loser)}
-								<td>
-									{#each decisions as decision, index (index)}
-										{#if decision.won === winner && decision.lost === loser}
-											<div><a href="#{decision_id(index)}">{decision.project}</a></div>
-										{/if}
-									{/each}
-								</td>
-							{/each}
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<p class="width_atmost_md">{passages.decisions}</p>
 		<div class="overflow-x:auto">
 			<table>
 				<thead>
@@ -283,18 +234,30 @@
 						<th scope="col">Source</th>
 					</tr>
 				</thead>
-				<tbody>
-					{#each decisions as decision, index (index)}
-						<tr id={decision_id(index)}>
-							<th scope="row" class="text-align:left">{decision.project}</th>
-							<td>{@render term_chip(decision.won)}</td>
-							<td>{@render term_chip(decision.lost)}</td>
-							<td>{decision.chose}</td>
-							<td>{decision.cost}</td>
-							<td>{@render source(decision.source)}</td>
+				{#each pairs as pair (pair.terms.join('|'))}
+					<tbody>
+						<tr>
+							<th scope="rowgroup" colspan="6" class="text-align:left">
+								{@render term_chip(pair.terms[0])}
+								<span class="text_70">and</span>
+								{@render term_chip(pair.terms[1])}
+								<small class="text_70">
+									{pair.both_ways ? 'decided both ways' : 'decided one way'}
+								</small>
+							</th>
 						</tr>
-					{/each}
-				</tbody>
+						{#each pair.decisions as decision (`${decision.project}|${decision.chose}`)}
+							<tr>
+								<th scope="row" class="text-align:left">{decision.project}</th>
+								<td>{@render term_chip(decision.won)}</td>
+								<td>{@render term_chip(decision.lost)}</td>
+								<td>{decision.chose}</td>
+								<td>{decision.cost}</td>
+								<td>{@render source(decision.source)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				{/each}
 			</table>
 		</div>
 	</section>

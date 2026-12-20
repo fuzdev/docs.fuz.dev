@@ -21,7 +21,7 @@ Each section is a route and a directory of `src/routes/` by the same name:
   failure: a grid, a page per family of failures, a page per table, and the
   gaps gathered, all from `coherence/coherence.ts`. Rules:
   `src/routes/coherence/CLAUDE.md`
-- **`/values`** - the values the Fuz stack is measured against (a sketch),
+- **`/values`** - the values the Fuz stack is measured against,
   from `values/values.ts`. Rules: § Values
 - **`/verify`** - what a reader can check of what the stack publishes,
   without taking the publisher's word, from `verify/verify.ts`. Rules:
@@ -213,9 +213,10 @@ pages of claims should follow it:
 (gate, default, objective, budget, overarching), the orders that projects
 state them in, how the order among the performance axes changes by context,
 and recorded decisions where one value or performance axis beat another. The
-page is a sketch: it draws the same data several ways so the views worth
-keeping can be chosen, and its section intros still carry sentences of their
-own, to move into the data file when the views settle.
+page's views are the values with their kinds, the stated orders, performance
+by context with efficiency under it, and the decisions grouped by the pair
+they weigh (`decision_pairs`), the pairs decided both ways first. Each
+section's intro is in `passages`.
 
 A value's `shortfalls` are evidence lines: each links the public place that
 shows the shortfall (a project's own statement that something is unfinished,

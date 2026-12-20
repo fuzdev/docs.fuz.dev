@@ -12,6 +12,6 @@ export type ValuesSectionId = 'values' | 'orders' | 'contexts' | 'decisions';
 export const values_sections: Record<ValuesSectionId, string> = {
 	values: 'The values',
 	orders: 'Stated orders',
-	contexts: 'By context',
+	contexts: 'Performance by context',
 	decisions: 'Decisions'
 };

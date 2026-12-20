@@ -137,7 +137,7 @@ export const value_kinds: Record<ValueKindId, ValueKind> = {
 
 export const value_kind_ids = Object.keys(value_kinds) as Array<ValueKindId>;
 
-/** In the order the page shows them, which is also the decision matrix's. */
+/** In the order the page shows them, which is also the order a pair of decided terms is named in. */
 export const terms: Record<TermId, Term> = {
 	correctness: { label: 'correctness', kind: 'gate', palette: 'a' },
 	security: { label: 'security', kind: 'gate', palette: 'c' },
@@ -176,6 +176,19 @@ export const efficiency: Passage = {
 		"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a feature not everyone needs is a separate export that bundles to nothing unused",
 		"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where the wins are startup, loading, caching and work avoided"
 	]
+};
+
+/** What each section of the page opens with: what its records are and how to read them. */
+export const passages = {
+	values:
+		'Each value has a question to ask of a design, the decisions that pass it, and where the stack falls short of it.',
+	kinds: 'The values are of different kinds, so no one ranked list holds them:',
+	orders:
+		'Each column is the order one project states, highest first, in its own words. Items side by side share a rank, and a grey item is one this page does not track. Point at an item to find it in the other columns.',
+	contexts:
+		'Each row is an order among the axes of performance: where it holds, why, and the document that states it.',
+	decisions:
+		'These are recorded decisions where one value, or one axis of performance, won over another, grouped by the pair. A pair decided both ways comes first, and its rows show what the answer turned on: the context, which cost was meant, or a default.'
 };
 
 /** In rough order of priority, which is the order the page shows them. */
@@ -588,6 +601,39 @@ export const decisions: Array<Decision> = [
 			'[performance method](https://github.com/fuzdev/tsv/blob/main/docs/performance_method.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask)'
 	}
 ];
+
+/** The decisions that weigh one pair of terms, whichever of the two won. */
+export interface DecisionPair {
+	/** The pair, in the terms' own order. */
+	terms: [TermId, TermId];
+	/** Whether each term won at least once, so the answer turned on something other than the pair. */
+	both_ways: boolean;
+	/** In the data's order. */
+	decisions: Array<Decision>;
+}
+
+/**
+ * The decisions grouped by the pair of terms each weighs: the pairs decided both ways
+ * first, then the rest, each group in the order the data first names its pair.
+ */
+export const decision_pairs = (list: Array<Decision> = decisions): Array<DecisionPair> => {
+	const by_pair: Map<string, { terms: [TermId, TermId]; decisions: Array<Decision> }> = new Map();
+	for (const decision of list) {
+		const pair_terms: [TermId, TermId] =
+			term_ids.indexOf(decision.won) < term_ids.indexOf(decision.lost)
+				? [decision.won, decision.lost]
+				: [decision.lost, decision.won];
+		const key = pair_terms.join('|');
+		let pair = by_pair.get(key);
+		if (!pair) by_pair.set(key, (pair = { terms: pair_terms, decisions: [] }));
+		pair.decisions.push(decision);
+	}
+	const pairs = Array.from(by_pair.values(), (pair) => ({
+		...pair,
+		both_ways: new Set(pair.decisions.map((decision) => decision.won)).size > 1
+	}));
+	return [...pairs.filter((pair) => pair.both_ways), ...pairs.filter((pair) => !pair.both_ways)];
+};
 
 /** Every mdz string in this page's data that carries a link, with its record, in page order. */
 export const values_entries = (): Array<EvidenceEntry> => [

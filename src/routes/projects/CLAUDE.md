@@ -86,14 +86,18 @@ whole, or a stack page whose projects are not this site's list.
 A page quotes what the snapshot holds and does not say which command is the
 gate. That is a claim, and belongs on a data page. The sentences a page
 shows about the snapshot's limits are `snapshot_notes`, in
-`stack_snapshot.ts`.
+`stack_snapshot.ts`. The stack-wide pages show them in full; a project's
+page says when its repos were read and links the stack-wide page.
 
 ## The stack-wide pages
 
 `project_views.ts` lists them, each a view of the snapshot across every
 repo:
 
-- `/projects/dependencies` - every dependency between the stack's projects
+- `/projects/dependencies` - every dependency between the stack's projects:
+  a drawing of the ones declared outside the dev tables (`dep_graph.ts`
+  lays it out, each project below what it depends on, and `DepGraph.svelte`
+  draws it), then every edge as a table
 - `/projects/checks` - every repo's check script, how its `CLAUDE.md`
   comments it, the classes of repos with their members, its CI workflows,
   and the actions they use
@@ -120,9 +124,9 @@ lives. The glossary is not read.
   takes. The lens's size and sections are computed from it.
 - **A record's probes are the exception**: a probe counts by the repo it is
   of, since its strings are commands, where `gro check` names no project.
-- **A name is matched as a whole lowercase word**, or as a package under the
-  stack's npm scope, so `fuz` is not found in `fuz_schema`, `fuz-stack` or
-  `Fuz`, and never inside a link's URL.
+- **A name is matched as a whole lowercase word** (`project_mention.ts`),
+  or as a package under the stack's npm scope, so `fuz` is not found in
+  `fuz_schema`, `fuz-stack` or `Fuz`, and never inside a link's URL.
 - **A record about a class of repos** is in the lens only of a project its
   text names, as "the repos whose check script runs gro's check" names gro.
   A gate row of that kind reaches a member's page through `project_page.ts`,
@@ -132,6 +136,7 @@ lives. The glossary is not read.
 
 `/projects` shows a line of counts under each project. `project_counts` in
 `project_page.ts` computes it from what the project's page lists: the
-projects on each side of its dependencies, and every record the lens and the
-class gates bring, by kind. Third-party code and the check script and CI are
-not counted. A test holds each count to the page's sections.
+projects on each side of its dependencies, with those declared only for
+development or a build said apart, and every record the lens and the class
+gates bring, by kind. Third-party code and the check script and CI are not
+counted. A test holds each count to the page's sections.

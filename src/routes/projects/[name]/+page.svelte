@@ -26,7 +26,7 @@
 	import RepoChecks from '#routes/projects/RepoChecks.svelte';
 	import { repo_classes } from '#routes/projects/repo_classes.ts';
 	import { stack_snapshot } from '#routes/projects/stack_data.ts';
-	import { dep_kind_labels, dep_kinds, snapshot_notes } from '#routes/projects/stack_snapshot.ts';
+	import { dep_kind_labels, dep_kinds } from '#routes/projects/stack_snapshot.ts';
 	import { STACK_OWNER } from '#routes/stack_projects.ts';
 	import { terms } from '#routes/values/values.ts';
 
@@ -94,7 +94,6 @@
 		{#if project_page.used_by.length > 0}
 			<section>
 				<h2 id="used_by">{sections.used_by}</h2>
-				<p class="width_atmost_md">{snapshot_notes.consumers} {snapshot_notes.stack_only}</p>
 				<DepEdges edges={project_page.used_by} side="from" />
 			</section>
 		{/if}
@@ -110,8 +109,8 @@
 			<p class="width_atmost_md">
 				<small>
 					Read from the repos' manifests on
-					<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
-					{snapshot_notes.declares} {snapshot_notes.tables} See
+					<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What is read, and
+					what a kind means:
 					<a href={resolve('/projects/dependencies')}>every dependency in the stack</a>.
 				</small>
 			</p>
@@ -149,9 +148,9 @@
 				<p class="width_atmost_md">
 					<small>
 						Read from the repo on
-						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
-						{snapshot_notes.third_party} See
-						<a href={resolve('/projects/third-party')}>everything the stack declares</a>.
+						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What the list
+						leaves out:
+						<a href={resolve('/projects/third-party')}>what the stack declares from outside it</a>.
 					</small>
 				</p>
 			</section>
@@ -167,15 +166,8 @@
 				<p class="width_atmost_md">
 					<small>
 						Read from the repo on
-						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
-						{#if project_page.repos.some((repo) => repo.workflows.length > 0)}
-							{snapshot_notes.commands}
-						{/if}
-						{#if project_page.repos.some((repo) => (repo.check_lines?.length ?? 0) > 0)}
-							{snapshot_notes.check_lines}
-						{/if}
-						{snapshot_notes.main} See
-						<a href={resolve('/projects/checks')}>every repo's checks</a>.
+						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What is quoted,
+						and what is left out: <a href={resolve('/projects/checks')}>every repo's checks</a>.
 					</small>
 				</p>
 			</section>
@@ -274,8 +266,7 @@
 							<li class="mb_sm">
 								<strong>{gate.gate}</strong>
 								<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>:
-								{gate.catches}. <span class="text_70">Where:</span>
-								{gate.where}.
+								{gate.catches}.
 								<span class="text_70">
 									{repos.map((repo) => repo.repo).join(', ')} {repos.length === 1 ? 'is' : 'are'}
 									among the repos {gate.where_class ? repo_classes[gate.where_class].label : ''}.
@@ -309,9 +300,7 @@
 						From
 						<a href={resolve(coherence_inventory_pages.gates.path)}>
 							{coherence_inventory_pages.gates.title}
-						</a>. A gate is listed here when its row names the project, links its repo or carries a
-						probe of its repo, or speaks of a class of repos that the snapshot puts this one in, and
-						a CI gap when it names the project or links its repo.
+						</a>.
 					</small>
 				</p>
 			</section>

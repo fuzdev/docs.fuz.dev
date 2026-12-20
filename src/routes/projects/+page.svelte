@@ -34,6 +34,15 @@
 			<a href="https://www.fuz.dev/stack">Fuz stack page</a>, whose layers, statuses and languages
 			these are, read on <time datetime={stack_facets.checked}>{stack_facets.checked}</time>.
 		</p>
+		<p class="width_atmost_md">
+			<small>
+				Under each project, its consumers and dependencies count projects, those declared only for
+				development or a build apart, and the rest count the records its page lists. A gate is on a
+				project's page when its row names the project, links one of its repos or carries a probe of
+				one, or speaks of a class of repos that the snapshot puts one of them in, and a CI gap when
+				it names the project or links one of its repos.
+			</small>
+		</p>
 		<p class="width_atmost_md">Across the whole stack:</p>
 		<ul>
 			{#each project_views as view (view.path)}

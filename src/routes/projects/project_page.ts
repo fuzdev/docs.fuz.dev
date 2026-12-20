@@ -19,7 +19,12 @@ import {
 import { repo_classes } from './repo_classes.ts';
 import { project_facets, project_repos, project_used_by, project_uses } from './stack_data.ts';
 import type { StackProjectFacets } from './stack_facets.ts';
-import { dep_edge_projects, type StackDepEdge, type StackRepo } from './stack_snapshot.ts';
+import {
+	dep_edge_is_dev,
+	dep_edge_projects,
+	type StackDepEdge,
+	type StackRepo
+} from './stack_snapshot.ts';
 
 /** How many of one kind of thing a section of a project's page lists. */
 export interface ProjectCount {
@@ -29,6 +34,11 @@ export interface ProjectCount {
 	/** The noun for one, and for several. */
 	one: string;
 	many: string;
+	/**
+	 * For a side of the dependencies: how many of the count are declared only for
+	 * development or a build, which the index says apart from the rest.
+	 */
+	dev?: number;
 }
 
 /** Everything one project's page renders. */
@@ -78,9 +88,24 @@ const PROJECT_SECTIONS = [
 export type ProjectSectionId = (typeof PROJECT_SECTIONS)[number];
 
 /**
+ * How many of the projects at the other end of a list of edges are declared only for
+ * development or a build: a project that any edge declares more strongly is not one.
+ */
+const dev_only_projects = (edges: Array<StackDepEdge>, side: 'from' | 'to'): number => {
+	const declared = new Set(
+		dep_edge_projects(
+			edges.filter((e) => !dep_edge_is_dev(e)),
+			side
+		)
+	);
+	return dep_edge_projects(edges, side).filter((project) => !declared.has(project)).length;
+};
+
+/**
  * What a project's page lists, counted. A dependency side counts projects, so a project
- * that two manifests declare is one. A gate that reaches the page by a class of repos
- * counts with the gates that name the project.
+ * that two manifests declare is one, and says how many of them are declared only for
+ * development or a build. A gate that reaches the page by a class of repos counts with
+ * the gates that name the project.
  */
 export const project_counts = (
 	page: Pick<ProjectPage, 'used_by' | 'uses' | 'class_gates' | 'lens'>
@@ -90,13 +115,15 @@ export const project_counts = (
 			section: 'used_by',
 			count: dep_edge_projects(page.used_by, 'from').length,
 			one: 'consumer',
-			many: 'consumers'
+			many: 'consumers',
+			dev: dev_only_projects(page.used_by, 'from')
 		},
 		{
 			section: 'uses',
 			count: dep_edge_projects(page.uses, 'to').length,
 			one: 'dependency',
-			many: 'dependencies'
+			many: 'dependencies',
+			dev: dev_only_projects(page.uses, 'to')
 		}
 	];
 	// kinds that share a noun are one count
@@ -110,9 +137,20 @@ export const project_counts = (
 	return counts.filter((c) => c.count > 0);
 };
 
-/** Counts as a few words, each with its noun: "2 consumers, 1 hold". */
+/**
+ * Counts as a few words, each with its noun: "2 consumers, 1 hold". A side of the
+ * dependencies says its dev ones apart: "5 consumers, 12 more for development", or
+ * "3 consumers for development" where every one is.
+ */
 export const project_counts_text = (counts: Array<ProjectCount>): string =>
-	counts.map(({ count, one, many }) => `${count} ${count === 1 ? one : many}`).join(', ');
+	counts
+		.map(({ count, one, many, dev = 0 }) => {
+			const noun = (n: number): string => `${n} ${n === 1 ? one : many}`;
+			if (dev === 0) return noun(count);
+			if (dev === count) return `${noun(count)} for development`;
+			return `${noun(count - dev)}, ${dev} more for development`;
+		})
+		.join(', ');
 
 /**
  * A legend's label as it reads inside a sentence: its first letter lowercased,

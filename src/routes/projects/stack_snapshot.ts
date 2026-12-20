@@ -189,6 +189,11 @@ export const snapshot_notes = {
 /** Whether an edge is declared for development or a build, and so in a manifest's dev tables. */
 export const dep_edge_is_dev = (edge: StackDepEdge): boolean => dev_kinds.has(edge.kind);
 
+/** The kinds a manifest declares for use and not for development or a build, strongest first. */
+export const dep_kinds_declared: ReadonlyArray<DepKind> = dep_kinds.filter(
+	(kind) => !dev_kinds.has(kind)
+);
+
 /** The projects at the other end of a list of edges, each once, in the edges' order. */
 export const dep_edge_projects = (
 	edges: Array<StackDepEdge>,

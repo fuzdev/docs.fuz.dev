@@ -18,8 +18,8 @@ export const project_views = [
 	{
 		title: 'Dependencies',
 		path: '/projects/dependencies',
-		summary: 'each project with its consumers',
-		sections: {}
+		summary: 'each project with its consumers, drawn and listed',
+		sections: { graph: 'Runtime, peer and optional', table: 'Every declared dependency' }
 	},
 	{
 		title: 'Checks',

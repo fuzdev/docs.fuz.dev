@@ -386,6 +386,17 @@ describe('project dependencies', () => {
 					.sort(),
 				name
 			);
+			// the dev part of a dependency side: the projects no edge declares more strongly
+			const sides = [
+				['used_by', page.used_by, 'from'],
+				['uses', page.uses, 'to']
+			] as const;
+			for (const [section, edges, side] of sides) {
+				const strong = new Set(edges.filter((e) => !dep_edge_is_dev(e)).map((e) => e[side]));
+				const dev_only = new Set(edges.map((e) => e[side]).filter((p) => !strong.has(p)));
+				const counted_dev = page.counts.find((c) => c.section === section)?.dev ?? 0;
+				assert.strictEqual(counted_dev, dev_only.size, `${name}: ${section}`);
+			}
 			// every record the lens holds is counted once, whatever kinds the lens gains
 			const records = page.counts
 				.filter(({ section }) => section !== 'used_by' && section !== 'uses')
@@ -416,6 +427,23 @@ describe('project dependencies', () => {
 			'1 consumer, 2 gate entries'
 		);
 		assert.strictEqual(project_counts_text([]), '');
+	});
+
+	test('a side of the dependencies says its dev ones apart', () => {
+		const side = { section: 'used_by', one: 'consumer', many: 'consumers' } as const;
+		assert.strictEqual(
+			project_counts_text([{ ...side, count: 17, dev: 12 }]),
+			'5 consumers, 12 more for development'
+		);
+		assert.strictEqual(
+			project_counts_text([{ ...side, count: 2, dev: 1 }]),
+			'1 consumer, 1 more for development'
+		);
+		assert.strictEqual(
+			project_counts_text([{ ...side, count: 3, dev: 3 }]),
+			'3 consumers for development'
+		);
+		assert.strictEqual(project_counts_text([{ ...side, count: 4, dev: 0 }]), '4 consumers');
 	});
 
 	test('no stack-wide page takes a route a project would', () => {

@@ -27,14 +27,16 @@
 	<div class="page">
 		{@render children()}
 	</div>
-	<nav aria-label="on this page" class="sections-column">
-		<h4 class="mb_sm">on this page</h4>
-		<ul class="unstyled">
-			{#each Object.entries(sections) as [id, title] (id)}
-				<li><a class={['menuitem', { selected: id === hash }]} href="#{id}">{title}</a></li>
-			{/each}
-		</ul>
-	</nav>
+	{#if Object.keys(sections).length > 0}
+		<nav aria-label="on this page" class="sections-column">
+			<h4 class="mb_sm">on this page</h4>
+			<ul class="unstyled">
+				{#each Object.entries(sections) as [id, title] (id)}
+					<li><a class={['menuitem', { selected: id === hash }]} href="#{id}">{title}</a></li>
+				{/each}
+			</ul>
+		</nav>
+	{/if}
 </div>
 
 <style>

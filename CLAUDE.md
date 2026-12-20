@@ -15,8 +15,9 @@ For coding conventions, see Skill(fuz-stack).
 Each section is a route and a directory of `src/routes/` by the same name:
 
 - **`/skills`** - the `fuz-stack` and `grimoire` skills and their references,
-  rendered with mdz from `skills/` through generated routes. Rules:
-  `src/routes/skills/CLAUDE.md`
+  rendered with mdz from `skills/` through generated routes, each also
+  served as the Markdown file it is, with `/llms.txt` as the index of those
+  files. Rules: `src/routes/skills/CLAUDE.md`
 - **`/coherence`** - how agent-written work goes wrong and what holds each
   failure: a grid, a page per family of failures, a page per table, and the
   gaps gathered, all from `coherence/coherence.ts`. Rules:
@@ -75,7 +76,7 @@ out:
 gro check      # typecheck, test, gen --check, format --check (run before committing)
 gro typecheck  # typecheck only (faster iteration)
 gro test       # run tests with vitest
-gro gen        # regenerate the skill routes from skills/, and the sidebar manifest
+gro gen        # regenerate the skill routes from skills/, what cites each skill doc, and the sidebar manifest
 gro build      # build for production (static adapter)
 gro deploy     # build, commit, and push to the deploy branch (the maintainer's)
 gro task --allow-read=.. src/routes/evidence_check.task.ts # resolve the claims' links and file probes against sibling checkouts
@@ -128,6 +129,7 @@ src/
 │   ├── +layout.ts        # prerenders every page
 │   ├── +layout.svelte    # the shell every page sits in
 │   ├── +page.svelte      # landing page
+│   ├── llms.txt/         # the index of the skills' Markdown files, for agents
 │   ├── site_sections.ts  # the site's sections: name, emoji, one-line summary
 │   ├── SiteNav.svelte    # the sidebar, built from site_sections
 │   ├── site_nav_manifest.gen.ts  # what the sidebar lists under /coherence, /projects, /glossary and /verify
@@ -182,6 +184,8 @@ pages of claims should follow it:
 - **Each claim links a public artifact**, as mdz, landing on the section
   that shows it. Each data file lists its links for the checker
   (`coherence_entries`, `values_entries`, `verify_entries`, `glossary_entries`).
+  An entry also names its record for a reader and the page and anchor that
+  show it, which is how a skill page links back to what cites it.
 - **A claim a file or a CI step can show carries a probe**, on the record or
   the line it holds (`ClaimLine` in `probe.ts` is a sentence with its
   probes). A data file lists its probes for the checkers (`coherence_probes`,

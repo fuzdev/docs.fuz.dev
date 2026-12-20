@@ -288,7 +288,13 @@ export const verify_sections: Record<string, string> = Object.fromEntries(
 /** Every mdz string in this page's data that carries a link, with its record, in page order. */
 export const verify_entries = (): Array<EvidenceEntry> =>
 	checks.flatMap((c) =>
-		[...c.built, ...c.limits].map((line) => ({ record: `verify: ${c.id}`, content: line.text }))
+		[...c.built, ...c.limits].map((line) => ({
+			record: `verify: ${c.id}`,
+			content: line.text,
+			label: `What a reader can verify: ${c.name}`,
+			path: '/verify',
+			anchor: c.id
+		}))
 	);
 
 /** Every probe in this page's data, with its record. */

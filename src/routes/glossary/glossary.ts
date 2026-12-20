@@ -392,5 +392,15 @@ export const glossary_group_terms = (group: GlossaryGroupId): Array<GlossaryTerm
 /** Every source in this data, with its term, in page order. */
 export const glossary_entries = (): Array<EvidenceEntry> =>
 	glossary_terms.flatMap((t) =>
-		t.source === undefined ? [] : [{ record: `glossary: ${t.term}`, content: t.source }]
+		t.source === undefined
+			? []
+			: [
+					{
+						record: `glossary: ${t.term}`,
+						content: t.source,
+						label: `Glossary: ${t.term}`,
+						path: '/glossary',
+						anchor: t.id
+					}
+				]
 	);

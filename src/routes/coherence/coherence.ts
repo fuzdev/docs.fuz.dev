@@ -20,6 +20,12 @@ import { text_mentions_project } from '#routes/projects/project_mention.ts';
 import type { RepoClassId } from '#routes/projects/repo_classes.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 
+import {
+	coherence_family_paths,
+	coherence_index_path,
+	coherence_inventory_pages
+} from './coherence_pages.ts';
+
 /** What does the work of holding a failure, from a person's judgment to the system's shape. */
 export type RungId = 'person' | 'session' | 'written' | 'tool' | 'shape';
 
@@ -2746,30 +2752,69 @@ export const coherence_entries = (): Array<EvidenceEntry> => [
 	// a paragraph of the opening is an entry when it cites something
 	...intro
 		.filter((paragraph) => paragraph.includes(']('))
-		.map((content) => ({ record: 'the opening', content })),
+		.map((content) => ({
+			record: 'the opening',
+			content,
+			label: 'The opening of the coherence section',
+			path: coherence_index_path
+		})),
 	...failures.flatMap((failure) =>
 		failure_reached_holds(failure).flatMap(({ rung, hold }) => {
 			const record = hold_id(failure, rung);
+			const place = {
+				label: `${failure.name}, ${rungs[rung].label}: ${hold.label}`,
+				path: coherence_family_paths[failure.family],
+				anchor: record
+			};
 			return [
-				...hold.evidence.map((content) => ({ record, content })),
-				...(hold.wanted ? [{ record: `${record}, wanted`, content: hold.wanted.source }] : [])
+				...hold.evidence.map((content) => ({ record, content, ...place })),
+				...(hold.wanted
+					? [{ record: `${record}, wanted`, content: hold.wanted.source, ...place }]
+					: [])
 			];
 		})
 	),
-	...moved_rules.map((m) => ({ record: `moved: ${m.was}`, content: m.source })),
+	...moved_rules.map((m) => ({
+		record: `moved: ${m.was}`,
+		content: m.source,
+		label: `${coherence_inventory_pages.moved.title}: ${m.was}`,
+		path: coherence_inventory_pages.moved.path
+	})),
 	...oracle_comparisons.flatMap((c) => {
 		const record = `oracle: ${c.project} against ${c.against}`;
+		const place = {
+			label: `${coherence_inventory_pages.oracles.title}: ${c.project} against ${c.against}`,
+			path: coherence_inventory_pages.oracles.path,
+			anchor: oracle_comparison_owner(c).name
+		};
 		return [
-			{ record, content: c.source },
+			{ record, content: c.source, ...place },
 			...(c.disciplines ?? []).map((d) => ({
 				record: `${record}, ${d.discipline}`,
-				content: d.source
+				content: d.source,
+				...place
 			}))
 		];
 	}),
-	...kept_actions.map((a) => ({ record: `action: ${a.action}`, content: a.source })),
-	...gates.map((g) => ({ record: `gate: ${g.gate}`, content: g.source })),
-	...gate_gaps.map((content) => ({ record: 'gate gap', content }))
+	...kept_actions.map((a) => ({
+		record: `action: ${a.action}`,
+		content: a.source,
+		label: `${coherence_inventory_pages.actions.title}: ${a.action}`,
+		path: coherence_inventory_pages.actions.path
+	})),
+	...gates.map((g) => ({
+		record: `gate: ${g.gate}`,
+		content: g.source,
+		label: `${coherence_inventory_pages.gates.title}: ${g.gate}`,
+		path: coherence_inventory_pages.gates.path
+	})),
+	...gate_gaps.map((content) => ({
+		record: 'gate gap',
+		content,
+		label: `${coherence_inventory_pages.gates.title}: CI gaps`,
+		path: coherence_inventory_pages.gates.path,
+		anchor: 'gaps'
+	}))
 ];
 
 /** Every probe in this data, with its record. */

@@ -26,6 +26,7 @@
 	} from './site_nav_manifest.ts';
 	import { project_views } from './projects/project_views.ts';
 	import { site_sections, type SiteSectionName } from './site_sections.ts';
+	import { skill_page_sections } from './skills/skill_cited.ts';
 	import { skills } from './skills/skills_manifest.ts';
 	import { tools } from './tools/tools_manifest.ts';
 	import { values_sections } from './values/values_sections.ts';
@@ -37,6 +38,21 @@
 		glossary: nav_glossary_sections
 	};
 </script>
+
+<!-- a skill document's sections, which wide screens show in the page's own column -->
+{#snippet doc_sections(href: string, sections: Record<string, string>)}
+	<ul class="unstyled sub narrow-only">
+		{#each Object.entries(sections) as [id, title] (id)}
+			<li>
+				<!-- the caller passes a path it has resolved -->
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a class={['menuitem', { selected: id === page.url.hash.slice(1) }]} href="{href}#{id}">
+					{title}
+				</a>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
 <nav aria-label="site" class="p_md">
 	<ul class="unstyled">
@@ -62,15 +78,28 @@
 							{@const skill_href = resolve(`/skills/${skill.name}`)}
 							<li>
 								<MenuLink class="menuitem" href={skill_href} exact>{skill.name}</MenuLink>
+								{#if page.url.pathname === skill_href}
+									{@render doc_sections(
+										skill_href,
+										skill_page_sections(skill.path, skill.sections)
+									)}
+								{/if}
 								{#if skill.references.length > 0 &&
 									href_contains_current_page(skill_href, page.url)
 								}
 									<ul class="unstyled sub">
 										{#each skill.references as ref (ref.slug)}
+											{@const ref_href = resolve(ref.path)}
 											<li>
-												<MenuLink class="menuitem" href={resolve(ref.path)}>
+												<MenuLink class="menuitem" href={ref_href}>
 													{ref.title}
 												</MenuLink>
+												{#if page.url.pathname === ref_href}
+													{@render doc_sections(
+														ref_href,
+														skill_page_sections(ref.path, ref.sections)
+													)}
+												{/if}
 											</li>
 										{/each}
 									</ul>
@@ -203,6 +232,9 @@
 	}
 	.sub .sub :global(.menuitem) {
 		padding-left: calc(var(--space_xs) + 2 * var(--space_xl4));
+	}
+	.sub .sub .sub :global(.menuitem) {
+		padding-left: calc(var(--space_xs) + 3 * var(--space_xl4));
 	}
 	.narrow-only {
 		display: none;

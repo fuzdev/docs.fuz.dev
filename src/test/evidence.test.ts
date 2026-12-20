@@ -2,8 +2,20 @@ import { describe, test, assert } from 'vitest';
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { coherence_entries, intro as coherence_intro } from '#routes/coherence/coherence.ts';
-import { glossary_entries } from '#routes/glossary/glossary.ts';
+import {
+	coherence_entries,
+	failure_reached_holds,
+	family_failures,
+	family_ids,
+	hold_id,
+	intro as coherence_intro
+} from '#routes/coherence/coherence.ts';
+import {
+	coherence_family_paths,
+	coherence_inventory_pages
+} from '#routes/coherence/coherence_pages.ts';
+import { oracle_sections } from '#routes/coherence/oracle_groups.ts';
+import { glossary_entries, glossary_terms } from '#routes/glossary/glossary.ts';
 import {
 	entries_to_links,
 	evidence_check,
@@ -22,8 +34,9 @@ import {
 	type EvidenceLink
 } from '#routes/evidence.ts';
 import { STACK_OWNER, stack_repos } from '#routes/stack_projects.ts';
-import { values_entries } from '#routes/values/values.ts';
-import { verify_entries } from '#routes/verify/verify.ts';
+import { values, values_entries } from '#routes/values/values.ts';
+import { values_sections } from '#routes/values/values_sections.ts';
+import { checks, verify_entries } from '#routes/verify/verify.ts';
 
 // a `repos_dir` over an in-memory tree of `repo/path` to file text
 const fake_repos_dir = (files: Record<string, string>): EvidenceCheckOptions['repos_dir'] => ({
@@ -448,6 +461,54 @@ describe("the pages' data", () => {
 				}
 			}
 		}
+	});
+
+	// a skill page links back to the records that cite it, by these
+	test('every entry names its record for a reader, and a page of this site that shows it', async () => {
+		const pages: Set<string> = new Set();
+		for (const { record, label, path, anchor } of entries) {
+			assert.ok(label.trim(), record);
+			assert.match(path, /^\/[a-z/]+$/, record);
+			if (anchor !== undefined) assert.match(anchor, /^[\w-]+$/, record);
+			pages.add(path);
+		}
+		for (const path of pages) {
+			await access(join(process.cwd(), route_to_page_file(path)));
+		}
+	});
+
+	// a skill page links a record by its anchor, so a renamed id would break the link unseen
+	test("every entry's anchor is an id its page renders", async () => {
+		// the ids a page renders from its data, by the page's route
+		const data_ids: Record<string, Array<string>> = {
+			...Object.fromEntries(
+				family_ids.map((family) => [
+					coherence_family_paths[family],
+					family_failures(family).flatMap((failure) =>
+						failure_reached_holds(failure).map(({ rung }) => hold_id(failure, rung))
+					)
+				])
+			),
+			[coherence_inventory_pages.oracles.path]: Object.keys(oracle_sections),
+			'/values': [...Object.keys(values_sections), ...values.map((value) => value.id)],
+			'/verify': checks.map((check) => check.id),
+			'/glossary': glossary_terms.map((term) => term.id)
+		};
+		// and the ids written in its markup
+		const markup_ids: Map<string, Array<string>> = new Map();
+		let anchored = 0;
+		for (const { record, path, anchor } of entries) {
+			if (anchor === undefined) continue;
+			anchored++;
+			let literal = markup_ids.get(path);
+			if (!literal) {
+				const source = await readFile(join(process.cwd(), route_to_page_file(path)), 'utf8');
+				literal = Array.from(source.matchAll(/\bid="([\w-]+)"/g), (match) => match[1]!);
+				markup_ids.set(path, literal);
+			}
+			assert.include([...(data_ids[path] ?? []), ...literal], anchor, `${record}: ${path}`);
+		}
+		assert.ok(anchored > 0);
 	});
 
 	// counted a second way, from the text, so a link the parser drops is a failure here

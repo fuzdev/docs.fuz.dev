@@ -22,6 +22,12 @@ export interface EvidenceEntry {
 	/** The record the entry belongs to, for a failure message. */
 	record: string;
 	content: string;
+	/** The record as a reader would name it, for a link back to it from what it cites. */
+	label: string;
+	/** The route of this site that shows the record. */
+	path: string;
+	/** The record's anchor on that page, when it has one. */
+	anchor?: string;
 }
 
 /** Where an evidence link leads. */

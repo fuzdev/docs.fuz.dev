@@ -635,20 +635,66 @@ export const decision_pairs = (list: Array<Decision> = decisions): Array<Decisio
 	return [...pairs.filter((pair) => pair.both_ways), ...pairs.filter((pair) => !pair.both_ways)];
 };
 
+// the page's route, which every entry of this data is shown on
+const VALUES_PATH = '/values';
+
 /** Every mdz string in this page's data that carries a link, with its record, in page order. */
 export const values_entries = (): Array<EvidenceEntry> => [
-	{ record: 'headword', content: headword.source },
-	...method.evidence.map((content) => ({ record: 'method', content })),
-	...efficiency.evidence.map((content) => ({ record: 'efficiency', content })),
+	{
+		record: 'headword',
+		content: headword.source,
+		label: 'The values, on their purpose',
+		path: VALUES_PATH
+	},
+	...method.evidence.map((content) => ({
+		record: 'method',
+		content,
+		label: 'The values, on how a claim is made',
+		path: VALUES_PATH
+	})),
+	...efficiency.evidence.map((content) => ({
+		record: 'efficiency',
+		content,
+		label: 'The values, on efficiency',
+		path: VALUES_PATH,
+		anchor: 'contexts'
+	})),
 	...values.flatMap((v) => [
-		...v.passes.map((content) => ({ record: `value: ${v.id}`, content })),
-		...v.shortfalls.map((line) => ({ record: `shortfall: ${v.id}`, content: line.text }))
+		...v.passes.map((content) => ({
+			record: `value: ${v.id}`,
+			content,
+			label: `${v.name}, a decision that passes it`,
+			path: VALUES_PATH,
+			anchor: v.id
+		})),
+		...v.shortfalls.map((line) => ({
+			record: `shortfall: ${v.id}`,
+			content: line.text,
+			label: `${v.name}, where the stack falls short`,
+			path: VALUES_PATH,
+			anchor: v.id
+		}))
 	]),
-	...stated_orders.map((o) => ({ record: `order: ${o.project}`, content: o.source })),
-	...contexts.map((c) => ({ record: `context: ${c.id}`, content: c.source })),
+	...stated_orders.map((o) => ({
+		record: `order: ${o.project}`,
+		content: o.source,
+		label: `The order ${o.project} states`,
+		path: VALUES_PATH,
+		anchor: 'orders'
+	})),
+	...contexts.map((c) => ({
+		record: `context: ${c.id}`,
+		content: c.source,
+		label: `Performance by context: ${c.name}`,
+		path: VALUES_PATH,
+		anchor: 'contexts'
+	})),
 	...decisions.map((d) => ({
 		record: `decision: ${d.project}, ${d.won} over ${d.lost}`,
-		content: d.source
+		content: d.source,
+		label: `A decision of ${d.project}: ${terms[d.won].label} over ${terms[d.lost].label}`,
+		path: VALUES_PATH,
+		anchor: 'decisions'
 	}))
 ];
 

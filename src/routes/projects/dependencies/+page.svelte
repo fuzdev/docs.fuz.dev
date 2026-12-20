@@ -50,7 +50,8 @@
 	<header>
 		<h1>Dependencies between the stack's projects</h1>
 		<p class="width_atmost_md">
-			Each project with its consumers. {snapshot_notes.consumers} {snapshot_notes.stack_only}
+			Each project of the stack with its consumers. {snapshot_notes.consumers}
+			{snapshot_notes.stack_only}
 		</p>
 		<p class="width_atmost_md">{snapshot_notes.declares} {snapshot_notes.tables}</p>
 		<p class="width_atmost_md">

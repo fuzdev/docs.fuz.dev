@@ -3,14 +3,22 @@ import { describe, test, assert } from 'vitest';
 import {
 	failure_holds,
 	failures,
+	families,
 	gate_gaps,
 	gates,
 	hold_id,
+	hold_statuses,
 	intro,
 	kept_actions,
+	mechanisms,
 	moved_rules,
 	oracle_comparisons,
-	passages
+	oracle_disciplines,
+	oracle_kinds,
+	passages,
+	rungs,
+	run_whens,
+	wanted_legend
 } from '#routes/coherence/coherence.ts';
 import {
 	project_lens,
@@ -29,6 +37,8 @@ import {
 	headword,
 	method,
 	stated_orders,
+	terms,
+	value_kinds,
 	values
 } from '#routes/values/values.ts';
 import { checks, intro as verify_intro } from '#routes/verify/verify.ts';
@@ -116,7 +126,8 @@ describe('text_mentions_project', () => {
 	});
 });
 
-// every string of every record on the two data pages, with nothing left out by hand
+// every string of every record array the lens reads, in the coherence, values and verify
+// data, with no field left out by hand
 const data_strings = record_strings([
 	intro,
 	failures,
@@ -173,12 +184,22 @@ describe('project_lenses', () => {
 	});
 
 	// prose that is outside every record must name no project, or a lens would miss it
-	test('the prose outside the records names no project', () => {
+	test('the prose and legends outside the records name no project', () => {
 		const outside = [
 			passages,
+			families,
+			rungs,
+			hold_statuses,
+			wanted_legend,
+			run_whens,
+			oracle_kinds,
+			oracle_disciplines,
+			mechanisms,
 			headword,
 			method.text,
 			efficiency.text,
+			value_kinds,
+			terms,
 			verify_intro,
 			checks.map((c) => [c.name, c.shows])
 		];
@@ -203,8 +224,20 @@ describe('project_lenses', () => {
 		}
 	});
 
+	test("a passage's evidence is labelled with the passage that cites it", () => {
+		let seen = 0;
+		for (const lens of project_lenses) {
+			for (const { passage, evidence } of lens.passage_evidence) {
+				seen++;
+				const cited = passage === 'method' ? method.evidence : efficiency.evidence;
+				assert.include(cited, evidence, lens.project.name);
+			}
+		}
+		assert.ok(seen > 0, 'no passage evidence named any project, so nothing was checked');
+	});
+
 	// a control on the matcher itself, with data whose answer is known
-	test('tsv is named by its own comparisons and gro by none of them alone', () => {
+	test('tsv is named by its own comparison and by some holds, and not by every hold', () => {
 		const tsv = project_lens(project('tsv'));
 		assert.ok(tsv.comparisons.some((c) => c.project === 'tsv formatter'));
 		assert.ok(tsv.holds.length > 0);

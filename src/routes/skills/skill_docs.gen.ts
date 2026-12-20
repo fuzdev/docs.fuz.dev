@@ -127,7 +127,8 @@ export const gen: Gen = async ({ origin_path }) => {
 				const raw = await project.read_text(`${refs_dir}/${filename}`);
 				const { content: ref_content, frontmatter: ref_frontmatter } = parse_frontmatter(raw);
 				const description = ref_frontmatter.description;
-				if (!description) {
+				// a block scalar (`>` or `|`) puts the text on the lines after, which are skipped
+				if (!description || /^[>|][+-]?$/.test(description)) {
 					throw new Error(
 						`missing \`description\` frontmatter in ${refs_dir}/${filename} - every skill reference needs a one-line description`
 					);

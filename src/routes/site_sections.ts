@@ -50,7 +50,7 @@ export const site_sections = [
 	{
 		name: 'tools',
 		icon: '🪄',
-		summary: 'small tools that run in the browser'
+		summary: 'tools that run in the browser'
 	},
 	{
 		name: 'about',

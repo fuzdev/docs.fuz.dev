@@ -31,8 +31,9 @@ src/routes/skills/
 `skill_docs.gen.ts`:
 
 1. Scans `skills/` for subdirectories containing `SKILL.md`
-2. Reads each `SKILL.md`, strips the YAML frontmatter (top-level keys only;
-   a nested map like `metadata` is skipped), and extracts the title
+2. Reads each `SKILL.md`, strips the YAML frontmatter, keeping its top-level
+   keys (a nested map like `metadata` is skipped, and a value is one line),
+   and takes the first `#` heading as the title
 3. Reads `references/*.md` where the directory exists. Each reference
    **must** have a one-line `description` in its frontmatter: the gen throws
    otherwise, so a description can't silently go missing when a reference is

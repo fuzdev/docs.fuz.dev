@@ -30,9 +30,11 @@ const STACK_PAGE_PATH = `${STACK_PAGE_REPO}/${STACK_PAGE_MODULE}`;
 
 /**
  * Run as `gro task --allow-read=.. src/routes/evidence_check.task.ts`, with the repos the pages cite
- * checked out beside this one. Covers the links of the `/coherence`, `/values` and
- * `/glossary` pages, and the probes of a file that the coherence data carries. A probe
+ * checked out beside this one. Covers the links of the `/coherence`, `/values`, `/verify`
+ * and `/glossary` data, and the probes of a file that the coherence data carries. A probe
  * of a check script or a workflow is held by this repo's tests, against the snapshot.
+ * It also holds `stack_projects.ts`, and the repos the links name, to the Fuz stack page.
+ * It reads working trees and writes nothing.
  *
  * @nodocs
  */
@@ -76,7 +78,7 @@ export const task: Task<Args> = {
 			`${probes_checked - probes_failed.length} file probes hold, ${probes_failed.length} fail`
 		);
 
-		// both pages may cite only what the stack page announces: every link names one of
+		// the data may cite only what the stack page announces: every link names one of
 		// its repos, and this site's list of projects is the stack page's
 		const stack_page = await repos_dir.read_text_if_exists(STACK_PAGE_PATH);
 		if (stack_page === null) throw new TaskError(`cannot read ${STACK_PAGE_PATH}`);

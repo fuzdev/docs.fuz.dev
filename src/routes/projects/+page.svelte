@@ -34,13 +34,13 @@
 	<header>
 		<h1>Projects</h1>
 		<p class="width_atmost_md">
-			Each project of the stack as this site sees it: what its repo's own files declare (what it
-			depends on, what depends on it, its check script and CI), and every record on the
-			<a href={resolve('/coherence')}>coherence</a> and <a href={resolve('/values')}>values</a>
-			pages that names it. Each page is computed and adds nothing of its own. For what each project
-			is, see the <a href="https://www.fuz.dev/stack">Fuz stack page</a>, whose layers, statuses and
-			languages these are, read on
-			<time datetime={stack_facets.checked}>{stack_facets.checked}</time>.
+			Each project of the stack as this site sees it: what the stack repos' own files declare (what
+			it depends on, what depends on it, its check script and CI), and every record on the
+			<a href={resolve('/coherence')}>coherence</a>, <a href={resolve('/values')}>values</a> and
+			<a href={resolve('/verify')}>verify</a> pages that names it or links it. Each page is computed
+			and adds nothing of its own. For what each project is, see the
+			<a href="https://www.fuz.dev/stack">Fuz stack page</a>, whose layers, statuses and languages
+			these are, read on <time datetime={stack_facets.checked}>{stack_facets.checked}</time>.
 		</p>
 		<p class="width_atmost_md">Across the whole stack:</p>
 		<ul>

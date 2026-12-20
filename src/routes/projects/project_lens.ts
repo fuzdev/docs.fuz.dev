@@ -1,7 +1,8 @@
 /**
- * A project seen through the site's data: every record on the `/coherence`
- * and `/values` pages that names the project or links it. Computed, so a
- * project's page makes no claim the data pages do not.
+ * A project seen through the site's data: every record of the `/coherence`,
+ * `/values` and `/verify` data that names the project or links it. Computed,
+ * so a project's page makes no claim the data pages do not. The glossary is
+ * not read.
  *
  * A record is searched whole, every string in it, so no field can be left
  * out. A record that speaks of a class of repos ("the TypeScript repos")
@@ -47,6 +48,9 @@ import {
 } from '#routes/values/values.ts';
 import { checks, type VerificationCheck } from '#routes/verify/verify.ts';
 
+/** The values page's passages that cite evidence: how a claim is made, what efficiency means. */
+export type ValuesPassageId = 'method' | 'efficiency';
+
 /** What the site's data says of one project. */
 export interface ProjectLens {
 	project: StackProject;
@@ -70,8 +74,8 @@ export interface ProjectLens {
 	/** The values whose shortfall names it. */
 	shortfalls: Array<Value>;
 	contexts: Array<Context>;
-	/** mdz evidence for the values page's two passages that names it. */
-	passage_evidence: Array<string>;
+	/** Evidence of the values page's two passages that names it, as mdz, with its passage. */
+	passage_evidence: Array<{ passage: ValuesPassageId; evidence: string }>;
 	/** What a check of the verify page says of it, as mdz: where the check is built, or a limit of it. */
 	verifications: Array<{ check: VerificationCheck; entry: string; limit: boolean }>;
 }
@@ -187,7 +191,10 @@ export const project_lens = (project: StackProject): ProjectLens => {
 		passes: values.flatMap((value) => value.passes.filter(names).map((pass) => ({ value, pass }))),
 		shortfalls: values.filter((value) => names(value.shortfall)),
 		contexts: contexts.filter(names),
-		passage_evidence: [...method.evidence, ...efficiency.evidence].filter(names),
+		passage_evidence: [
+			...method.evidence.map((evidence) => ({ passage: 'method' as const, evidence })),
+			...efficiency.evidence.map((evidence) => ({ passage: 'efficiency' as const, evidence }))
+		].filter(({ evidence }) => names(evidence)),
 		verifications: checks.flatMap((check) => [
 			...check.built.filter(names).map((entry) => ({ check, entry, limit: false })),
 			...check.limits.filter(names).map((entry) => ({ check, entry, limit: true }))

@@ -170,15 +170,15 @@ export type StackSnapshot = s.Infer<typeof StackSnapshot>;
 /** What a reader needs to know before trusting a list drawn from the snapshot. */
 export const snapshot_notes = {
 	consumers:
-		'The stack repos that declare a dependency on it. A breaking change has to be carried through each of them, and through any consumer that no manifest declares.',
+		'A consumer is a stack repo whose manifest declares a dependency on the project. A breaking change has to be carried through each one, and through any consumer that no manifest declares.',
 	declares:
-		"Only each repo's root manifests are read. A manifest shows what a repo declares, which is not always what its code imports, and a dependency that no manifest states, such as a sibling checkout a test reads, is not here.",
+		"What is read is each repo's root package.json and the crates of its root Cargo workspace; a package.json below the root is not read. A manifest shows what a repo declares, which is not always what its code imports, and a dependency that no manifest states, such as a sibling checkout a test reads, is not here.",
 	stack_only:
 		"Only the stack's own projects are listed, so a consumer outside the stack is not here.",
 	tables:
-		'The kind is the manifest table a dependency is declared in, not how much it matters: an app that bundles what it builds declares everything as dev.',
+		'The kind is the strongest manifest table a repo declares the dependency in, not how much its code depends on it: a site that bundles what it imports can declare all of it as dev, as this site does.',
 	third_party:
-		"What a repo's manifests declare from outside the stack, by name and without versions. The dev tables are left out, so what an app bundles from its dev table is not here. For a Cargo workspace the list is every crate's together, and it is what is declared, not what a release build links. A crate is left out as tooling only when it is named xtask or testing_*, or the release audit marks it dev-only, so what a bench, debug or test-support crate under another name uses is listed with the rest.",
+		"Names only, without versions. The dev tables are left out, so what a site bundles from its dev table is not here. For a Cargo workspace the list is every crate's together, and it is what is declared, not what a release build links. A crate's dependencies are left out as tooling only when the crate is named xtask or testing_*, or its Cargo.toml sets dev_only under package.metadata.fuz_audit, so what a bench, debug or test-support crate under another name uses is listed with the rest.",
 	commands:
 		"A workflow's jobs and steps are as the file writes them: a step's command, or the action it uses without its version. An action's inputs, a matrix's values, permissions, environment and working directories are left out, and nothing here says which command is the gate.",
 	check_lines:

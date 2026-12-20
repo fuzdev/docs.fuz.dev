@@ -2,11 +2,12 @@
 	/**
 	 * The site's sidebar nav: each section of `site_sections` with its emoji,
 	 * the skills and tools always listed under theirs, and, under the current
-	 * section, a skill's references, the coherence section's pages, or the
-	 * projects the data names, the last two from a generated manifest so the
-	 * layout does not load the data files. A page's
-	 * own sections are listed too, which wide screens show in the page's own
-	 * column instead.
+	 * section, the current skill's references, the coherence section's pages,
+	 * or the stack-wide project pages and the projects. The coherence pages,
+	 * the projects, and the sections of the verify and glossary pages come
+	 * from a generated manifest, so the layout does not load the data files.
+	 * A page's own sections are listed too, which wide screens show in the
+	 * page's own column instead.
 	 *
 	 * @module
 	 */

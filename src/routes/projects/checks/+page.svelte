@@ -50,8 +50,8 @@
 			Every repo of the stack with its check command, what its own docs say of that command, and
 			what its CI runs. Each command and comment is the repo's own text, read on
 			<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. This page is computed
-			and makes no claim of its own: which command is a repo's gate is said, where it is said, on
-			the <a href={resolve('/coherence/gates')}>gates</a> page.
+			and makes no claim of its own. It does not say which command is a repo's gate: where this site
+			says that, it is on the <a href={resolve('/coherence/gates')}>gates</a> page.
 		</p>
 		<p class="width_atmost_md"><small>{snapshot_notes.main}</small></p>
 	</header>

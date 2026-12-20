@@ -28,12 +28,13 @@ Each section is a route and a directory of `src/routes/` by the same name:
   § Verify
 - **`/projects`** - a page per project of the stack and pages across it
   (dependencies, checks, third-party code), all computed from the coherence,
-  values and verify data and a committed snapshot of the stack repos' own files.
-  Rules: `src/routes/projects/CLAUDE.md`
+  values and verify data, a committed snapshot of the stack repos' own files,
+  and how the stack page files each project. Rules:
+  `src/routes/projects/CLAUDE.md`
 - **`/glossary`** - the words the site and the stack use in a sense of their
   own, from `glossary/glossary.ts`. Rules: § Glossary
 - **`/tools`** - browser tools, listed in `tools/tools_manifest.ts`;
-  `/tools/hash` is BLAKE3 hashing
+  `/tools/hash` is BLAKE3 and SHA hashing
 - **`/about`** - this repo's summary and ecosystem links
 
 **A section's `CLAUDE.md` holds its rules.** Read it before changing the
@@ -96,8 +97,9 @@ Data derived from another repo of the stack follows these rules:
 - **A gen reads only this repo**, committed files included. So `gro check`
   and CI check generated files for drift with nothing checked out beside it.
 - **A task may read any stack repo at `../name`**, and the stack page's repo.
-  It writes a committed, dated file that pages and gens then read, and takes
-  `--check` to compare without writing. It never runs in the gate.
+  One that derives data writes a committed, dated file that pages and gens
+  then read, and takes `--check` to compare without writing. No task runs in
+  the gate.
 - **A task that writes a file reads a sibling at its main branch**
   (`origin/main` as the checkout last fetched it), through git, so a sibling
   may be mid-work and nothing uncommitted or unpushed is published as the
@@ -122,13 +124,14 @@ skills/                   # the skill sources (see "Skills" below)
 src/
 ├── lib/                  # DataInput.svelte, the input the hash tool reads
 ├── routes/
+│   ├── +layout.ts        # prerenders every page
 │   ├── +layout.svelte    # the shell every page sits in
 │   ├── +page.svelte      # landing page
 │   ├── site_sections.ts  # the site's sections: name, emoji, one-line summary
 │   ├── SiteNav.svelte    # the sidebar, built from site_sections
 │   ├── site_nav_manifest.gen.ts  # what the sidebar lists under /coherence, /projects, /glossary and /verify
 │   ├── PageSections.svelte  # a page with a column listing its sections
-│   ├── style.css         # the styles the coherence and values pages share
+│   ├── style.css         # the styles the coherence, values and projects pages share
 │   ├── stack_projects.ts # the projects the data pages may name, with their repos
 │   ├── evidence.ts       # the evidence link checker
 │   ├── evidence_check.task.ts
@@ -152,9 +155,10 @@ target clear of the header.
   the skills and their references (`skills/skills_manifest.ts`), the tools
   (`tools/tools_manifest.ts`), the coherence pages, the stack-wide project
   pages and the projects, and for `/values`, `/verify` and `/glossary` the page's
-  sections. What it lists under `/coherence`, `/projects`, `/glossary` and `/verify`
-  comes from `site_nav_manifest.ts`, generated from the data, so the layout
-  every page shares loads a few names and not the data files.
+  sections. The coherence pages, the projects, and the sections of `/glossary`
+  and `/verify` come from `site_nav_manifest.ts`, generated from the data, so
+  the layout every page shares loads a few names and not the data files. The
+  stack-wide project pages come from `projects/project_views.ts`.
 - **`PageSections.svelte` gives a page a column of its sections** on wide
   screens; at or below 1000px the sidebar lists them instead.
 - **Routes are typed.** The manifests are literal (`as const`), so
@@ -167,8 +171,8 @@ target clear of the header.
 
 ## The data pages
 
-`/coherence` and `/values` share one pattern, and new pages of claims should
-follow it:
+`/coherence`, `/values`, `/verify` and `/glossary` share one pattern, and new
+pages of claims should follow it:
 
 - **One typed data file is the page.** Every sentence in it is a claim about
   the stack, so a claim is corrected there and nowhere else. The renderer
@@ -182,7 +186,8 @@ follow it:
   only after re-checking; leave the review flags to the maintainer.
 - **A small module names the page's sections or the section's pages**
   (`values_sections.ts`, `coherence_pages.ts`) for headings, the column, the
-  sidebar, and the links between pages.
+  sidebar, and the links between pages. `/verify` and `/glossary` name theirs
+  in the data file (`verify_sections`, `glossary_groups`).
 - **Its prose is claims, not an essay.** An intro or a passage says what
   the data shows and how to read it, as short as lets the page be read, and
   is evidence-linked like any other record.
@@ -230,8 +235,9 @@ list, read from the fuz.dev checkout. The checker is
 `src/routes/evidence.ts`.
 
 Run it after changing a data file, and when a cited repo renames a doc.
-`gro check` covers only the links to this site's own skill pages, since the
-siblings aren't in CI.
+Of the links, `gro check` resolves only the ones to this site's own pages,
+since the siblings aren't in CI; it also holds every repo a link names to
+`stack_projects.ts`.
 
 A link that resolves says the document exists, not that the sentence beside
 it is true. A probe says more, and only for the part of a sentence a file
@@ -266,6 +272,7 @@ skill Markdown, are in `src/routes/skills/CLAUDE.md`.
 - mdz (@fuzdev/mdz) - renders the skill docs and the evidence links
 - fuz_code (@fuzdev/fuz_code) - syntax highlighting in the skill docs
 - fuz_schema (@fuzdev/fuz_schema) - the tasks' `Args`, and the schema the snapshot is parsed with
+- fuz_util (@fuzdev/fuz_util) - the SHA hashes and byte helpers of `/tools/hash`, path helpers, and the about page's library metadata
 - blake3 (@fuzdev/blake3-wasm) - hashing for `/tools/hash`
 - svelte-docinfo - analyzes this repo for the about page's summary
 - Gro (@fuzdev/gro) - task runner and toolchain

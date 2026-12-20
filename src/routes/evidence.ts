@@ -1,7 +1,7 @@
 /**
- * Checks that the evidence links on the `/coherence` and `/values` pages point at
- * something that exists: a file in a sibling checkout, or a skill doc or page on this
- * site, and for Markdown the heading the link's fragment names.
+ * Checks that the evidence links in the site's data (`/coherence`, `/values`, `/verify`
+ * and `/glossary`) point at something that exists: a file in a sibling checkout, or a
+ * skill doc or page on this site, and for Markdown the heading the link's fragment names.
  *
  * The pages' claims are about other repos, so this repo's own gate cannot see them go
  * stale. This is the instrument for that, run where the sibling checkouts are.

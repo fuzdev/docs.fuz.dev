@@ -1,6 +1,6 @@
 /* global stylesheet imported by src/routes/+layout.svelte */
 
-/* a record's fields, each label beside its value, as the coherence and values pages show them */
+/* a record's fields, each label beside its value, as the coherence, values and projects pages show them */
 .record-fields {
 	display: grid;
 	grid-template-columns: max-content minmax(0, 1fr);

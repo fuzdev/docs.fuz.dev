@@ -97,6 +97,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			third_party: 'What it declares from outside the stack',
 			commands: 'Its check script and CI',
 			opening: 'In the opening of the coherence section',
+			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates'
 		}
@@ -148,6 +149,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			commands: 'Its check script and CI',
+			opening: 'In the opening of the coherence section',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
@@ -298,6 +300,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			commands: 'Its check script and CI',
+			opening: 'In the opening of the coherence section',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',

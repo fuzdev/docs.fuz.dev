@@ -1,8 +1,9 @@
 /**
- * A probe is the part of a claim a machine can hold: a string that a named
- * file, check script or CI step of a stack repo must have, or must not have.
- * A row of a data page carries the probes that would fail if the row stopped
- * being true in the way a file can show.
+ * A probe is the part of a claim a machine can hold: a string that a check
+ * script or the CI steps of a stack repo must have or must not have, or a
+ * file that must exist and, when the probe names a string, have it. A row of
+ * a data page carries the probes that would fail if the row stopped being
+ * true in the way a file can show.
  *
  * Two things check them. A probe of a check script or a workflow is checked
  * against the committed snapshot of the stack's repos by this repo's tests,

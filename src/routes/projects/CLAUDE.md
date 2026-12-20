@@ -1,10 +1,11 @@
 # Projects section
 
 Every project in `stack_projects.ts` has a page at `/projects/{name}`, built
-by `project_page.ts` from two sources: a committed snapshot of the stack
-repos' own files, and the lens over the coherence and values data. Neither
-adds a claim. A sentence about a project is written on a data page, and a
-project the data never names has a page that says so.
+by `project_page.ts` from three sources: a committed snapshot of the stack
+repos' own files, how the stack page files the project, and the lens over
+the coherence, values and verify data. None adds a claim. A sentence about a
+project is written on a data page, and a project the data never names has a
+page that says so.
 
 The rules for reading another repo are in the root `CLAUDE.md` § Reading
 other repos; this file says how the snapshot task applies them.
@@ -18,11 +19,11 @@ other repos; this file says how the snapshot task applies them.
   the repo declares, from its root `package.json` and its `cargo metadata`.
 - **What it declares from outside the stack**, by name, outside the dev
   tables.
-- **Its `check` script**, whether its `package.json` has an exports map, and
-  the lines of its `CLAUDE.md` that comment its check command
-  (`check_lines.ts`): a line in a code block that is `gro check` or
-  `npm run check` with a `#` comment, or whose comment says to run it before
-  committing.
+- **Whether it has a root `package.json` and a root `Cargo.toml`**, its
+  `check` script, whether its `package.json` has an exports map, and the
+  lines of its `CLAUDE.md` that comment its check command (`check_lines.ts`):
+  a line in a code block that is `gro check` or `npm run check` with a `#`
+  comment, or whose comment says to run it before committing.
 - **Its workflows**: what triggers each, and each job's steps in file order,
   a step being a command or an action with how it is pinned, and whether it
   may fail without failing its job (`workflow_read.ts`, over
@@ -103,16 +104,19 @@ repo:
 ## The lens
 
 `project_lens.ts` computes, for each entry of `stack_projects.ts`, every
-record of the coherence and values data that names the project or links it:
-one of its repos, or for the project this site is, a skill route.
+record of the coherence, values and verify data that names the project or
+links it: one of its repos, or for the project this site is, a skill route.
 `/projects/{name}` renders the lens and links each record back to where it
-lives.
+lives. The glossary is not read.
 
-- **A record is searched whole**, every string in it, and a test walks both
-  data files to hold that.
+- **A record is searched whole**, every string in it. A test walks every
+  string of the record arrays the lens reads to hold that, and holds the
+  prose and legends outside them to naming no project. A new record array in
+  a data file is added to the lens and to that test by hand.
 - **A record's probes are the exception**: a probe counts by the repo it is
   of, since its strings are commands, where `gro check` names no project.
-- **A name is matched as a whole lowercase word**, so `fuz` is not found in
-  `fuz_schema`, `fuz-stack` or `Fuz`, and never inside a link's URL.
+- **A name is matched as a whole lowercase word**, or as a package under the
+  stack's npm scope, so `fuz` is not found in `fuz_schema`, `fuz-stack` or
+  `Fuz`, and never inside a link's URL.
 - **A record about a class of repos** ("the repos whose check script runs
   gro's check") names no project and is in no lens.

@@ -9,7 +9,7 @@
 </svelte:head>
 
 <h1>Tools</h1>
-<p>Small tools that run in the browser.</p>
+<p>Tools that run in the browser.</p>
 <ul>
 	{#each tools as tool (tool.name)}
 		<li>

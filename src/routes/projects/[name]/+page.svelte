@@ -18,14 +18,15 @@
 	import HoldMark from '#routes/coherence/HoldMark.svelte';
 	import PageSections from '#routes/PageSections.svelte';
 	import DepEdges from '#routes/projects/DepEdges.svelte';
-	import { project_pages } from '#routes/projects/project_page.ts';
-	import { project_lens_size } from '#routes/projects/project_lens.ts';
+	import { label_in_sentence, project_pages } from '#routes/projects/project_page.ts';
+	import { project_lens_size, type ValuesPassageId } from '#routes/projects/project_lens.ts';
 	import ProjectFacets from '#routes/projects/ProjectFacets.svelte';
 	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
 	import RepoChecks from '#routes/projects/RepoChecks.svelte';
 	import { repo_classes } from '#routes/projects/repo_classes.ts';
 	import { stack_snapshot } from '#routes/projects/stack_data.ts';
 	import { dep_kind_labels, dep_kinds, snapshot_notes } from '#routes/projects/stack_snapshot.ts';
+	import { STACK_OWNER } from '#routes/stack_projects.ts';
 	import { terms } from '#routes/values/values.ts';
 
 	const { data }: { data: { name: string } } = $props();
@@ -34,6 +35,12 @@
 	const project_page = $derived(project_pages.find((p) => p.project.name === data.name));
 	const lens = $derived(project_page?.lens);
 	const sections = $derived(project_page?.sections ?? {});
+
+	// what each of the values page's passages cites its evidence for
+	const passage_labels: Record<ValuesPassageId, string> = {
+		method: 'Cited for how a claim is made',
+		efficiency: 'Cited for what efficiency means'
+	};
 </script>
 
 <svelte:head>
@@ -60,16 +67,16 @@
 			{/if}
 			<p class="width_atmost_md">
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="https://github.com/fuzdev/{project.repos[0]}">{project.name}</a> as this site sees
-				it: what its repo's own files declare, and every record on the
-				<a href={resolve('/coherence')}>coherence</a>, <a href={resolve('/values')}>values</a>, and
+				<a href="https://github.com/{STACK_OWNER}/{project.repos[0]}">{project.name}</a> as this
+				site sees it: what the stack repos' own files declare, and every record on the
+				<a href={resolve('/coherence')}>coherence</a>, <a href={resolve('/values')}>values</a> and
 				<a href={resolve('/verify')}>verify</a> pages that names it or links it. This page is
 				computed and adds nothing of its own. For what the project is, see the
 				<a href="https://www.fuz.dev/stack">Fuz stack page</a>.
 			</p>
 			{#if project_lens_size(lens) === 0}
 				<p class="width_atmost_md">
-					<small>The coherence, values, and verify pages do not yet name this project.</small>
+					<small>The coherence, values and verify pages do not name this project.</small>
 				</p>
 			{/if}
 		</header>
@@ -151,7 +158,13 @@
 					<small>
 						Read from the repo on
 						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
-						{snapshot_notes.commands} {snapshot_notes.check_lines} {snapshot_notes.main} See
+						{#if project_page.repos.some((repo) => repo.workflows.length > 0)}
+							{snapshot_notes.commands}
+						{/if}
+						{#if project_page.repos.some((repo) => (repo.check_lines?.length ?? 0) > 0)}
+							{snapshot_notes.check_lines}
+						{/if}
+						{snapshot_notes.main} See
 						<a href={resolve('/projects/checks')}>every repo's checks</a>.
 					</small>
 				</p>
@@ -250,7 +263,7 @@
 						{#each project_page.class_gates as { gate, repos } (gate.gate)}
 							<li class="mb_sm">
 								<strong>{gate.gate}</strong>
-								<span class="text_70">({run_whens[gate.runs].label.toLowerCase()})</span>:
+								<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>:
 								{gate.catches}.
 								<span class="text_70">
 									{repos.map((repo) => repo.repo).join(', ')} {repos.length === 1 ? 'is' : 'are'}
@@ -265,7 +278,7 @@
 						{#each lens.gates as gate (gate.gate)}
 							<li class="mb_sm">
 								<strong>{gate.gate}</strong>
-								<span class="text_70">({run_whens[gate.runs].label.toLowerCase()})</span>:
+								<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>:
 								{gate.catches}. <span class="text_70">Where:</span>
 								{gate.where}.
 							</li>
@@ -284,8 +297,8 @@
 						From
 						<a href={resolve(coherence_inventory_pages.gates.path)}>
 							{coherence_inventory_pages.gates.title}
-						</a>. A gate is listed here when its row names the project or links its repo, or speaks
-						of a class of repos that the snapshot puts this one in.
+						</a>. A gate is listed here when its row names the project, links its repo or carries a
+						probe of its repo, or speaks of a class of repos that the snapshot puts this one in.
 					</small>
 				</p>
 			</section>
@@ -299,7 +312,7 @@
 						<li class="mb_sm">
 							<strong>{kept.action}</strong>
 							<span class="text_70">
-								({kept.held_by.map((id) => mechanisms[id].label.toLowerCase()).join(', ')})
+								({kept.held_by.map((id) => label_in_sentence(mechanisms[id].label)).join(', ')})
 							</span>: {kept.how}.
 						</li>
 					{/each}
@@ -370,13 +383,13 @@
 					{#each lens.passes as { value, pass } (`${value.id}|${pass}`)}
 						<li class="mb_sm">
 							<span class="text_70">Passes the question of</span>
-							<strong>{value.name.toLowerCase()}</strong>: <Mdz content={pass} inline />
+							<strong>{label_in_sentence(value.name)}</strong>: <Mdz content={pass} inline />
 						</li>
 					{/each}
 					{#each lens.shortfalls as value (value.id)}
 						<li class="mb_sm">
 							<span class="text_70">Where the stack falls short of</span>
-							<strong>{value.name.toLowerCase()}</strong>: {value.shortfall}
+							<strong>{label_in_sentence(value.name)}</strong>: {value.shortfall}
 						</li>
 					{/each}
 					{#each lens.contexts as context (context.id)}
@@ -386,9 +399,9 @@
 							<Mdz content={context.source} inline />
 						</li>
 					{/each}
-					{#each lens.passage_evidence as evidence (evidence)}
+					{#each lens.passage_evidence as { passage, evidence } (`${passage}|${evidence}`)}
 						<li class="mb_sm">
-							<span class="text_70">Cited for how claims are made:</span>
+							<span class="text_70">{passage_labels[passage]}:</span>
 							<Mdz content={evidence} inline />
 						</li>
 					{/each}
@@ -406,7 +419,7 @@
 					{#each lens.verifications as { check, entry, limit } (`${check.id}|${entry}`)}
 						<li class="mb_sm">
 							<span class="text_70">{limit ? 'What it leaves out' : 'Where it is built'},</span>
-							<strong>{check.name.toLowerCase()}</strong>: <Mdz content={entry} inline />
+							<strong>{label_in_sentence(check.name)}</strong>: <Mdz content={entry} inline />
 						</li>
 					{/each}
 				</ul>

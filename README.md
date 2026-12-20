@@ -18,7 +18,7 @@ them. The site also has:
   stack publishes, without taking the publisher's word
 - [projects](https://docs.fuz.dev/projects): a page per project, computed
   from those claims and from what each repo's own files declare
-- a [glossary](https://docs.fuz.dev/glossary) and a few
+- a [glossary](https://docs.fuz.dev/glossary) and
   [browser tools](https://docs.fuz.dev/tools)
 
 It is written by agents and inconsistently reviewed; where it and the code
@@ -58,10 +58,12 @@ and arcs (long-running implementation efforts).
 
 **Claude Code:**
 
-Copy a skill folder to `~/.claude/skills/`, e.g.
-`~/.claude/skills/fuz-stack/`.
+Copy a skill folder into `~/.claude/skills/`, so that
+`~/.claude/skills/fuz-stack/SKILL.md` exists.
 
-You may also try pointing your agent to:
+**Any agent:**
+
+Point it at a skill's `SKILL.md`:
 
 - [github.com/fuzdev/docs.fuz.dev/blob/main/skills/fuz-stack/SKILL.md](https://github.com/fuzdev/docs.fuz.dev/blob/main/skills/fuz-stack/SKILL.md)
 - [github.com/fuzdev/docs.fuz.dev/blob/main/skills/grimoire/SKILL.md](https://github.com/fuzdev/docs.fuz.dev/blob/main/skills/grimoire/SKILL.md)

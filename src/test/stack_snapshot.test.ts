@@ -1,8 +1,11 @@
 import { describe, test, assert } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { gates } from '#routes/coherence/coherence.ts';
+import { CHECK_COMMANDS } from '#routes/projects/check_lines.ts';
 import { project_lens_sections } from '#routes/projects/project_lens.ts';
-import { project_pages } from '#routes/projects/project_page.ts';
+import { label_in_sentence, project_pages } from '#routes/projects/project_page.ts';
 import { project_views } from '#routes/projects/project_views.ts';
 import { repo_class_ids, repo_classes } from '#routes/projects/repo_classes.ts';
 import {
@@ -15,7 +18,13 @@ import {
 	stack_snapshot,
 	stack_third_party
 } from '#routes/projects/stack_data.ts';
-import { dep_edge_is_dev, dep_kinds, type StackRepo } from '#routes/projects/stack_snapshot.ts';
+import { crate_is_dev_only } from '#routes/projects/stack_edges.ts';
+import {
+	dep_edge_is_dev,
+	dep_kinds,
+	snapshot_notes,
+	type StackRepo
+} from '#routes/projects/stack_snapshot.ts';
 import { stack_projects, stack_repos, type StackProject } from '#routes/stack_projects.ts';
 
 const projects: ReadonlyArray<StackProject> = stack_projects;
@@ -294,5 +303,58 @@ describe('project dependencies', () => {
 		for (const view of project_views) {
 			assert.ok(!names.has(view.path.slice('/projects/'.length)), view.path);
 		}
+	});
+
+	// the sidebar and a page's own column link these anchors, so each must be in the markup
+	test('a page has a heading for every section it lists', () => {
+		const page_source = (route: string): string =>
+			readFileSync(join(process.cwd(), 'src/routes', route, '+page.svelte'), 'utf8');
+		for (const view of project_views) {
+			const source = page_source(view.path);
+			for (const id of Object.keys(view.sections)) {
+				assert.include(source, `id="${id}"`, `${view.path}#${id}`);
+			}
+		}
+		const project_source = page_source('/projects/[name]');
+		const ids = new Set(project_pages.flatMap((page) => Object.keys(page.sections)));
+		assert.ok(ids.size > 0);
+		for (const id of ids) assert.include(project_source, `id="${id}"`, id);
+	});
+});
+
+describe('label_in_sentence', () => {
+	test('lowercases the first letter, and leaves an initialism as written', () => {
+		assert.strictEqual(label_in_sentence('Every change'), 'every change');
+		assert.strictEqual(label_in_sentence('Release log'), 'release log');
+		assert.strictEqual(label_in_sentence('CI'), 'CI');
+		assert.strictEqual(label_in_sentence('WASM loaded by a page'), 'WASM loaded by a page');
+		assert.strictEqual(label_in_sentence(''), '');
+	});
+});
+
+// a note is a sentence a page shows about how the snapshot is read, so the parts of it
+// that name a rule are held to the code that applies the rule
+describe('snapshot_notes', () => {
+	test('the check lines note names every command the rule takes', () => {
+		for (const command of CHECK_COMMANDS) assert.include(snapshot_notes.check_lines, command);
+	});
+
+	test('the third-party note names what marks a crate as tooling', () => {
+		for (const mark of ['xtask', 'testing_*', 'dev_only', 'package.metadata.fuz_audit']) {
+			assert.include(snapshot_notes.third_party, mark);
+		}
+		assert.ok(crate_is_dev_only({ name: 'xtask' }));
+		assert.ok(crate_is_dev_only({ name: 'testing_server' }));
+		assert.ok(crate_is_dev_only({ name: 'bench', metadata: { fuz_audit: { dev_only: true } } }));
+		assert.ok(!crate_is_dev_only({ name: 'bench' }));
+	});
+
+	test('the tables note is true of this site: it declares every stack project as dev', () => {
+		assert.include(snapshot_notes.tables, 'as this site does');
+		const declared = stack_snapshot.edges.filter((e) => e.from_repo === 'docs.fuz.dev');
+		assert.ok(declared.length > 0);
+		for (const e of declared) assert.ok(dep_edge_is_dev(e), e.to);
+		const site = stack_snapshot.repos.find((r) => r.repo === 'docs.fuz.dev')!;
+		assert.deepEqual(site.third_party, []);
 	});
 });

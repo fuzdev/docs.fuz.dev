@@ -30,14 +30,15 @@
 
 <h2>Using a skill</h2>
 <p>
-	Each skill is a folder in this site's
+	Each skill is a folder under
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a href="{site.repo_url}/tree/main/skills">repo</a>, with a <code>SKILL.md</code> and, for
-	fuz-stack, references it reads by task.
+	<a href="{site.repo_url}/tree/main/skills"><code>skills/</code></a> in this site's repo: a
+	<code>SKILL.md</code> and, where the skill has them, a <code>references/</code> folder of
+	documents it reads by task.
 </p>
 <ul>
 	<li>
-		<strong>Claude Code:</strong> copy the folder into <code>~/.claude/skills/</code>, so
+		<strong>Claude Code:</strong> copy the folder into <code>~/.claude/skills/</code>, so that
 		<code>~/.claude/skills/fuz-stack/SKILL.md</code> exists.
 	</li>
 	<li>
@@ -45,6 +46,11 @@
 		<a href="https://claude.ai/customize/skills">claude.ai/customize/skills</a>.
 	</li>
 	<li>
-		<strong>Any agent:</strong> point it at a skill's <code>SKILL.md</code> in the repo.
+		<strong>Any agent:</strong> point it at a skill's <code>SKILL.md</code>:
+		{#each skills as skill, index (skill.name)}
+			{#if index > 0},{' '}{/if}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href="{site.repo_url}/blob/main/skills/{skill.name}/SKILL.md">{skill.name}</a>
+		{/each}.
 	</li>
 </ul>

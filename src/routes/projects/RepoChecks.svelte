@@ -15,7 +15,8 @@
 
 	const { repo }: { repo: StackRepo } = $props();
 
-	const class_ids = $derived(repo_class_ids_of(repo));
+	// a repo with no workflow says so below, in place of its workflows
+	const class_ids = $derived(repo_class_ids_of(repo).filter((id) => id !== 'no_ci'));
 </script>
 
 {#if repo.check_script !== null}
@@ -26,7 +27,6 @@
 {:else}
 	<p class="width_atmost_md">
 		{repo.npm ? 'Its package.json has no check script.' : 'It has no package.json.'}
-		{repo.cargo ? 'It has a Cargo workspace at its root.' : ''}
 	</p>
 {/if}
 

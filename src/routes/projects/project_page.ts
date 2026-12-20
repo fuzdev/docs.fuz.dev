@@ -51,6 +51,13 @@ const PROJECT_SECTIONS = [
 	'verify'
 ] as const;
 
+/**
+ * A legend's label as it reads inside a sentence: its first letter lowercased,
+ * unless it opens with an initialism (`CI`), which stays as written.
+ */
+export const label_in_sentence = (label: string): string =>
+	/^[A-Z]{2}/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
+
 /** Builds a project's page from the snapshot and the data pages. */
 export const project_page = (project: StackProject): ProjectPage => {
 	const used_by = project_used_by(project);

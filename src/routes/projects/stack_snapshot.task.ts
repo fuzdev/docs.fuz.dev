@@ -57,7 +57,7 @@ const facets_content = ({ checked: _, commit: __, ...facets }: StackFacets): str
 
 /**
  * Run with every stack repo and the stack page's repo checked out beside this one, and
- * `cargo` installed, with the grants its repo's `CLAUDE.md` gives. Writes the two files
+ * `cargo` installed, with the grants this repo's `CLAUDE.md` lists. Writes the two files
  * the project pages read; with `--check`, writes nothing and fails when the repos have
  * moved on.
  *

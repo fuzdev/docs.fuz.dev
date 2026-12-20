@@ -83,8 +83,7 @@ layer: short reference pages that say what is (the mechanism, the commands,
 the rules, how to read the output). Lore has wider scope and more noise:
 reasoning at length, dated decisions, explorations, open questions,
 measurement logs. As understanding settles it graduates from lore into the
-repo's docs, and lore keeps the reasoning and history. Repo docs are
-public-repo content, so they never point back into the grimoire.
+repo's docs, and lore keeps the reasoning and history.
 
 **Growth**: start with `TODO.md` alone. Add `CLAUDE.md` when context or
 decisions accumulate. Most active entries settle on the pair, `CLAUDE.md` for
@@ -226,8 +225,7 @@ the domain; don't just append a summary. Add a short `quests/HISTORY.md` entry
 cross-references and the index. Repo-local leftovers stay in lore TODOs, since
 they were never copied into the quest; git holds the rest.
 
-An **arc** is a quest's open job, written as its `Arc` field; the method for
-running one is under Arcs, below.
+An **arc** is a quest's open job, written as its `Arc` field; see Arcs, below.
 
 ## Supporting Layers
 
@@ -362,23 +360,20 @@ is forward-only: a commit that captured the wrong thing gets a new commit,
 not a rewrite.
 
 **Asking**: ask the operator when the answer is theirs to give and would
-change what you do: taste and priorities (names, public shapes, scope, what
-to build next), anything hard to reverse, a landed decision the work now
-argues against (surface it; neither follow nor deviate silently), and a
-surprise (a premise fails, scope outgrows the brief, a finding contradicts
-lore: stop the affected work and report). Don't ask what code, lore, or the
-machine can answer. Give each option your reason, its tradeoff, and how
-strongly you lean toward it, instead of marking one as recommended. An
-answer that is standing context goes into memory or lore, so it isn't asked
-again.
+change what you do: taste and priorities (names, public shapes, scope),
+anything hard to reverse, a landed decision the work now argues against, and
+a surprise (a premise fails, scope outgrows the brief: stop the affected
+work and report). Don't ask what code, lore, or the machine can answer. Give
+each option its reason, its tradeoff, and how strongly you lean toward it,
+instead of marking one as recommended. An answer that is standing context
+goes into memory or lore, so it isn't asked again.
 
 ## Arcs
 
 A quest is a goal; an **arc** is its open job: a long-running, gate-driven
 implementation effort across many sessions. A quest has at most one arc,
 written as its `Arc` field while the job is open, so an arc is never a second
-source of truth. The method below also runs on nothing durable, with no quest
-and no doc, when a task wants the loop and not the record.
+source of truth.
 
 - **One arc ↔ one checkout ↔ at most one live session.** The checkout is
   the repo's main checkout by default, and a worktree or branch only when
@@ -408,114 +403,31 @@ without the arc apparatus.
 
 ### The method
 
-These are defaults; the quest's doc records an arc's deviations. A **slice**
-is the unit of work that lands as one commit.
+Read ./references/arc-method.md before opening or picking up an arc. It has
+the rules below in full, and with them the gates, control cases, the handoff,
+and a session prompt. In summary, where a **slice** is the unit of work that
+lands as one commit:
 
 - **The session orchestrates.** It delegates code edits to writer
   subagents, keeps lore current between them, and owns every question to
-  the operator. It edits code itself only when the edit is fully known and
-  mechanical and briefing a writer would cost more than making it, and it
-  says so. One writer is alive at a time, unless the work definitely cannot
-  overlap: disjoint files, normally separate checkouts, as when a mechanical
-  migration with a complete spec runs one writer per consuming repo.
-  Reviewers and researchers are read-only, and research can fan out in
-  parallel.
-- **The orchestrator may write instead.** When the slices are tightly
-  coupled code the session already holds in context, the operator may have
-  the session write while read-only reviewers judge each slice's saved diff.
-  The review loop is unchanged; only the author moves.
-- **The review loop.** A writer implements the slice, a read-only reviewer
-  reports findings with their tradeoffs, the orchestrator weighs them, one
-  writer applies what it accepts, and a review follows every writer pass. A
-  reviewer looks at correctness first and adversarially (inputs beyond the
-  fixtures, malformed input, input wrongly accepted), then the design, then
-  whether the docs still match. The slice is not done until one of these
-  holds:
-  - **An empty round**: a review round surfaces no real finding.
-  - **Every finding declined**: each is out of the slice's scope, already
-    tracked, owed to other work, or refuted by the source, and each is
-    _logged as tracked work_, never dropped. A finding that is real and in
-    scope is not declinable, whatever severity its reviewer gave it.
-  - **Exact fixes**: every finding comes with the exact change, confined to
-    comments, docs, wording, or test-only code, with no change in behavior.
-    The orchestrator applies them verbatim, reruns the gates, and records
-    the slice as closed on exact fixes and not re-reviewed.
-- **Any other applied change resets the loop**, the orchestrator's own
-  direct edit included, and so does anything touching control flow,
-  concurrency, auth, or a schema. A reviewer's proposed patch is a lead like
-  a writer's work, so the gate rerun is not optional. Treat a clean first
-  round with suspicion.
-- **A fix round is reviewed as a delta.** Snapshot the reviewed state before
-  the fix writer starts; the next round reviews what moved against it, in
-  the context of the whole.
+  the operator. One writer is alive at a time unless the work definitely
+  cannot overlap, and reviewers and researchers are read-only.
+- **The review loop.** A writer implements a slice, a read-only reviewer
+  reports findings, the orchestrator weighs them, and a review follows
+  every writer pass until a round surfaces no real finding in the slice's
+  scope. A finding outside it is logged as tracked work, never dropped. The
+  reference has the stopping rule in full.
 - **One reviewed commit per slice.** The work stays unstaged through its
-  review rounds and is committed once review closes it. Writers never stage
-  or commit; the orchestrator does. A writer may take several related slices
-  in one pass when each still lands as its own commit: it leaves a patch per
-  part and the orchestrator commits from the patches, so an intermediate
-  commit is never a guess. Review continues after the commit (see Work
-  Loop).
-- **Gates.** Every slice and every review round runs the arc's pinned gates,
-  and baselines only move forward. A gate measures the tip of the tree: an
-  intermediate commit is checked only by building its tree in isolation. A
-  skip that reports success is a gate that has stopped gating, so a capped
-  or partial run fails or says so. A test of one part says nothing about the
-  layers the app puts around it: one case through the assembled app pins the
-  composition.
-- **A check needs a control case.** Before trusting a test, a harness, or a
-  gate, show that it can give the other answer: break the behavior on
-  purpose (a mutant), in a copy and not the shared checkout, and watch the
-  named test fail for the expected reason. A mutant that didn't build, a run
-  that died at startup, and a failure for some other reason are no evidence.
-- **Observables.** For a cleanup or refactor slice the reviewer's first
-  question is whether it moved an observable (a status code, a wire body, a
-  stored shape, an exit code, a printed string) and whether anyone noticed.
-  A change that moves one is a fix or a feature with a test of its own,
-  never a refactor. If a test pins the current shape, someone chose it: read
-  why first.
-- **Discipline.** Where a reference implementation or a spec exists, probe
-  it before implementing, and treat a disagreement with it as a bug, never a
-  tolerance. Write the fixtures first. A slice's scope is a fence: when the
-  work reaches past it, stop and surface it.
-- **Reports and ledgers.** A subagent's report is its reply, and the
-  orchestrator saves it where the next reviewer can read it. A declined
-  finding is logged by where the work lands (a later slice, another
-  project's lore with a one-line pointer), not by the round that found it.
-- **Forks go to the operator early and in batches.** Check the plan's leads
-  first, then ask every decision that checking turned up in one batch, so
-  the operator answers while agents work and no slice waits on a question.
-  A fork is what is public or hard to reverse: a public name, a printed
-  text, a flag, a dependency, a CI change, a design's shape, a release. A
-  call that moves no public surface and is cheap to undo is the session's:
-  make it and list it in the session's report.
-- **Every stop ends on a question.** When the session would otherwise go
-  idle (the target reached, the ladder exhausted, a handoff, context running
-  out), its last act is a question to the operator: stopping here first,
-  then the continuations that fit the state, each with its lean. The
-  question is how the operator learns that the arc stopped. Ask it after the
-  stop's bookkeeping (lore committed, reviewed commits landed, the handoff
-  written), so that answering "stop" costs nothing. When the operator has
-  said to end the session, do the bookkeeping and close plainly, with no
-  question.
-- **Hand off through lore.** On a scope-fence hit, a gate failure the review
-  rounds can't close, or context running out: write the precise state,
-  findings verbatim, the next action, and what sits unstaged into the
-  quest's doc, commit the lore, and stop on the question. Unreviewed work
-  stays unstaged for the next session.
+  review rounds, each of which runs the arc's pinned gates, and the
+  orchestrator commits it once review closes the slice.
+- **Forks go to the operator early and in batches**: what is public or hard
+  to reverse is asked before a slice waits on it.
+- **Every stop ends on a question to the operator**, asked after the stop's
+  bookkeeping. The question is how the operator learns that the arc
+  stopped.
 
-A session prompt, filled from the quest's doc:
-
-```
-Pick up the {arc} arc: work through {target} in {checkout}.
-You orchestrate: delegate code edits, keep lore current, own every question.
-
-SETUP: read the checkout's docs and {quest doc} (its Status is the resume state).
-LADDER: {the slices in order, each with its scope and any decided design points}
-GATES (every slice and review round): {commands, pinned baselines, known-red exceptions}
-CHECKPOINTS: ask only at {named forks} and at every stop. Hand off on a
-  scope-fence hit, a gate failure review can't close, or context running out.
-CLOSE: full gates, lore updated, then the closing question.
-```
+The method also runs on nothing durable, with no quest and no doc, when a
+task wants the loop and not the record.
 
 ## Health
 
@@ -543,6 +455,12 @@ noise wastes context and degrades judgment.
   capture more of a body of work than any doc set can represent faithfully.
   When current state matters, read the repo. Past a threshold, stale context
   is worse than none.
+- **Mark what is built.** A doc says which of its statements describe what
+  is built, which describe a design that is not built, and which are
+  speculation. Where a part still needs design, it says so instead of
+  guessing: an unbuilt design read as built is acted on as a fact. A
+  recorded decision says who made it, the operator's ruling or a session's
+  own call, so a later reader knows which decisions are settled.
 - **Rewrite, don't just prune.** The hard staleness is conceptual: content
   written under an understanding that has since shifted, like a decision
   whose tradeoffs no longer apply or a TODO assuming yesterday's

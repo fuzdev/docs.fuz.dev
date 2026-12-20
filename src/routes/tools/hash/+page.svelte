@@ -23,6 +23,8 @@
 	let expected = $state('');
 
 	let results: Partial<Record<Algorithm, HashResult>> = $state.raw({});
+	/** The bytes `results` are the hashes of, once computed. */
+	let hashed: Uint8Array | null = $state.raw(null);
 
 	// dynamically imported to avoid SSR — blake3_wasm is a top-level import in hash_blake3.ts
 	let blake3_mod: typeof import('@fuzdev/fuz_util/hash_blake3.ts') | null = null;
@@ -52,6 +54,8 @@
 
 	// hash empty input by default so the output is never blank
 	const hash_data = $derived(data ?? new Uint8Array(0));
+	// the page says so, once the hashes it shows are the empty input's
+	const hashes_empty_input = $derived(!data && hashed === hash_data);
 
 	$effect(() => {
 		const current_data = hash_data;
@@ -67,6 +71,7 @@
 		).then((entries) => {
 			if (hash_data !== current_data) return; // stale
 			results = Object.fromEntries(entries.filter((e) => e !== null));
+			hashed = current_data;
 		});
 	});
 
@@ -119,6 +124,9 @@
 		</p>
 	{/if}
 
+	{#if hashes_empty_input}
+		<p class="text_70">No bytes to hash, so these are the hashes of empty input.</p>
+	{/if}
 	<ul class="unstyled">
 		{#each algorithms as algo (algo)}
 			{@const result = results[algo]}

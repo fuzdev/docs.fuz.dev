@@ -1,47 +1,23 @@
 import { describe, test, assert } from 'vitest';
 
+import * as coherence_data from '#routes/coherence/coherence.ts';
+import * as values_data from '#routes/values/values.ts';
+import * as verify_data from '#routes/verify/verify.ts';
+import { failure_holds, failures, hold_id } from '#routes/coherence/coherence.ts';
 import {
-	failure_holds,
-	failures,
-	families,
-	gate_gaps,
-	gates,
-	hold_id,
-	hold_statuses,
-	intro,
-	kept_actions,
-	mechanisms,
-	moved_rules,
-	oracle_comparisons,
-	oracle_disciplines,
-	oracle_kinds,
-	passages,
-	rungs,
-	run_whens,
-	wanted_legend
-} from '#routes/coherence/coherence.ts';
-import {
+	lens_record_keys,
+	lens_record_kinds,
 	project_lens,
 	project_lens_sections,
 	project_lens_size,
 	record_mentions_project,
 	record_strings,
 	text_mentions_project,
+	type LensRecordKey,
 	type ProjectLens
 } from '#routes/projects/project_lens.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
-import {
-	contexts,
-	decisions,
-	efficiency,
-	headword,
-	method,
-	stated_orders,
-	terms,
-	value_kinds,
-	values
-} from '#routes/values/values.ts';
-import { checks, intro as verify_intro } from '#routes/verify/verify.ts';
+import { efficiency, method } from '#routes/values/values.ts';
 
 const project = (name: string): StackProject => {
 	const found = stack_projects.find((p) => p.name === name);
@@ -126,31 +102,138 @@ describe('text_mentions_project', () => {
 	});
 });
 
-// every string of every record array the lens reads, in the coherence, values and verify
-// data, with no field left out by hand
-const data_strings = record_strings([
-	intro,
-	failures,
-	oracle_comparisons,
-	gates,
-	gate_gaps,
-	kept_actions,
-	moved_rules,
-	values,
-	stated_orders,
-	contexts,
-	decisions,
-	method.evidence,
-	efficiency.evidence,
-	checks
-]);
+interface DataModule {
+	exports: Record<string, unknown>;
+	/** What the lens reads of each export it reads: the export itself, or a part of it. */
+	lens: Record<string, unknown>;
+	/** The exports the lens does not read, which are held to naming no project. */
+	outside: Array<string>;
+}
+
+// every export of the data files the lens reads that is not a function is named here once,
+// as read by the lens or as outside it, so a new one fails until it is placed
+const data_modules: Record<string, DataModule> = {
+	coherence: {
+		exports: coherence_data,
+		lens: {
+			intro: coherence_data.intro,
+			failures: coherence_data.failures,
+			oracle_comparisons: coherence_data.oracle_comparisons,
+			gates: coherence_data.gates,
+			gate_gaps: coherence_data.gate_gaps,
+			kept_actions: coherence_data.kept_actions,
+			moved_rules: coherence_data.moved_rules
+		},
+		outside: [
+			'claims_checked',
+			'written_by',
+			'passages',
+			'families',
+			'family_ids',
+			'rungs',
+			'rung_ids',
+			'hold_statuses',
+			'hold_status_ids',
+			'wanted_legend',
+			'run_whens',
+			'run_when_ids',
+			'oracle_kinds',
+			'oracle_kind_ids',
+			'oracle_disciplines',
+			'oracle_discipline_ids',
+			'mechanisms',
+			'mechanism_ids'
+		]
+	},
+	values: {
+		exports: values_data,
+		lens: {
+			values: values_data.values.map((value) => [value.passes, value.shortfall]),
+			stated_orders: values_data.stated_orders,
+			contexts: values_data.contexts,
+			decisions: values_data.decisions,
+			method: values_data.method.evidence,
+			efficiency: values_data.efficiency.evidence
+		},
+		outside: [
+			'claims_checked',
+			'reviewed',
+			'written_by',
+			'value_kinds',
+			'value_kind_ids',
+			'terms',
+			'term_ids',
+			'headword'
+		]
+	},
+	verify: {
+		exports: verify_data,
+		lens: {
+			checks: verify_data.checks.map((check) => [check.built, check.limits])
+		},
+		outside: ['claims_checked', 'reviewed', 'written_by', 'intro', 'verify_sections']
+	}
+};
+
+// every string the lens reads
+const data_strings = record_strings(
+	Object.values(data_modules).flatMap(({ lens }) => Object.values(lens))
+);
+
+// every other string of the data: the exports outside the lens, and of an export the lens
+// reads in part, the rest of it
+const outside_strings = ((): Array<string> => {
+	const read = new Set(data_strings);
+	return record_strings(Object.values(data_modules).map(({ exports }) => exports)).filter(
+		(text) => !read.has(text)
+	);
+})();
 
 const project_lenses = stack_projects.map(project_lens);
 
-const lens_strings = (lens: ProjectLens): Set<string> => {
-	const { project: _, ...records } = lens;
-	return new Set(record_strings(records));
+// what of each item a lens holds is the record itself, apart from the record it is shown with
+const lens_record_of: { [K in LensRecordKey]: (item: ProjectLens[K][number]) => unknown } = {
+	intro: (paragraph) => paragraph,
+	failures: (failure) => [failure.name, failure.summary],
+	holds: ({ hold }) => hold,
+	comparisons: (comparison) => comparison,
+	gates: (gate) => gate,
+	gate_gaps: (gap) => gap,
+	kept_actions: (kept) => kept,
+	moved_rules: (moved) => moved,
+	stated_orders: (order) => order,
+	decisions: (decision) => decision,
+	passes: ({ pass }) => pass,
+	shortfalls: (value) => value.shortfall,
+	contexts: (context) => context,
+	passage_evidence: ({ evidence }) => evidence,
+	verifications: ({ entry }) => entry
 };
+
+const lens_strings = (lens: ProjectLens): Set<string> =>
+	new Set(
+		record_strings(
+			lens_record_keys.map((key) =>
+				(lens[key] as Array<unknown>).map(lens_record_of[key] as (item: unknown) => unknown)
+			)
+		)
+	);
+
+describe('data modules', () => {
+	test('every export that is not a function is read by the lens or named as outside it', () => {
+		for (const [module, { exports, lens, outside }] of Object.entries(data_modules)) {
+			const placed = [...Object.keys(lens), ...outside];
+			assert.strictEqual(new Set(placed).size, placed.length, `${module} places an export twice`);
+			assert.deepEqual(
+				Object.keys(exports)
+					.filter((name) => typeof exports[name] !== 'function')
+					.sort(),
+				placed.sort(),
+				module
+			);
+		}
+	});
+});
 
 describe('project_lenses', () => {
 	// the claim the pages make: a record that names a project is in that project's lens
@@ -183,30 +266,37 @@ describe('project_lenses', () => {
 		assert.ok(record_mentions_project(site, project('fuz-stack')));
 	});
 
-	// prose that is outside every record must name no project, or a lens would miss it
-	test('the prose and legends outside the records name no project', () => {
-		const outside = [
-			passages,
-			families,
-			rungs,
-			hold_statuses,
-			wanted_legend,
-			run_whens,
-			oracle_kinds,
-			oracle_disciplines,
-			mechanisms,
-			headword,
-			method.text,
-			efficiency.text,
-			value_kinds,
-			terms,
-			verify_intro,
-			checks.map((c) => [c.name, c.shows])
-		];
-		for (const text of record_strings(outside)) {
+	// what the lens does not read must name no project, or a lens would miss it
+	test('the data outside the lens names no project', () => {
+		assert.ok(outside_strings.length > 0);
+		for (const text of outside_strings) {
 			for (const p of stack_projects) {
 				assert.ok(!text_mentions_project(text, p), `"${text}" names ${p.name}`);
 			}
+		}
+	});
+
+	test('a lens holds an array for every kind of record, and its size is the sum of them', () => {
+		for (const lens of project_lenses) {
+			const { project: _, ...records } = lens;
+			assert.deepEqual(Object.keys(records).sort(), lens_record_keys.toSorted());
+			let size = 0;
+			for (const record of Object.values(records)) {
+				assert.ok(Array.isArray(record), lens.project.name);
+				size += record.length;
+			}
+			assert.strictEqual(project_lens_size(lens), size, lens.project.name);
+		}
+	});
+
+	// kinds that share a noun are counted together, so they must be listed together
+	test('kinds of record that share a noun share a section', () => {
+		const sections: Map<string, string> = new Map();
+		for (const key of lens_record_keys) {
+			const { section, one, many } = lens_record_kinds[key];
+			assert.strictEqual(sections.get(one) ?? section, section, key);
+			sections.set(one, section);
+			assert.notStrictEqual(one, many, key);
 		}
 	});
 

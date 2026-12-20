@@ -4,8 +4,13 @@ import { join } from 'node:path';
 
 import { gates } from '#routes/coherence/coherence.ts';
 import { CHECK_COMMANDS } from '#routes/projects/check_lines.ts';
-import { project_lens_sections } from '#routes/projects/project_lens.ts';
-import { label_in_sentence, project_pages } from '#routes/projects/project_page.ts';
+import { project_lens_sections, project_lens_size } from '#routes/projects/project_lens.ts';
+import {
+	label_in_sentence,
+	project_counts_text,
+	project_pages,
+	type ProjectPage
+} from '#routes/projects/project_page.ts';
 import { project_views } from '#routes/projects/project_views.ts';
 import { repo_class_ids, repo_classes } from '#routes/projects/repo_classes.ts';
 import {
@@ -297,6 +302,86 @@ describe('project dependencies', () => {
 				assert.notInclude(page.lens.gates, gate, page.project.name);
 			}
 		}
+	});
+
+	// what each section of a project's page lists, as the page's markup iterates it: a
+	// section the summary does not count (third-party code, the check script and CI) is absent
+	const page_lists = ({
+		used_by,
+		uses,
+		class_gates,
+		lens
+	}: ProjectPage): Record<string, number> => ({
+		used_by: new Set(used_by.map((edge) => edge.from)).size,
+		uses: new Set(uses.map((edge) => edge.to)).size,
+		opening: lens.intro.length,
+		holds: lens.failures.length + lens.holds.length,
+		oracles: lens.comparisons.length,
+		gates: class_gates.length + lens.gates.length + lens.gate_gaps.length,
+		actions: lens.kept_actions.length,
+		moved: lens.moved_rules.length,
+		values:
+			lens.stated_orders.length +
+			lens.decisions.length +
+			lens.passes.length +
+			lens.shortfalls.length +
+			lens.contexts.length +
+			lens.passage_evidence.length,
+		verify: lens.verifications.length
+	});
+
+	// the index shows these counts, so each is held to what the project's page lists
+	test("a page's counts are what its sections list, with none left out", () => {
+		const uncounted = new Set(['third_party', 'commands']);
+		for (const page of project_pages) {
+			const name = page.project.name;
+			const counted: Record<string, number> = {};
+			for (const { section, count } of page.counts) {
+				assert.ok(count > 0, `${name}: ${section}`);
+				counted[section] = (counted[section] ?? 0) + count;
+			}
+			const lists = Object.fromEntries(
+				Object.entries(page_lists(page)).filter(([, count]) => count > 0)
+			);
+			assert.deepEqual(counted, lists, name);
+			// a section of the page is counted, and a count is of a section the page has
+			assert.deepEqual(
+				Object.keys(counted).sort(),
+				Object.keys(page.sections)
+					.filter((id) => !uncounted.has(id))
+					.sort(),
+				name
+			);
+			// every record the lens holds is counted once, whatever kinds the lens gains
+			const records = page.counts
+				.filter(({ section }) => section !== 'used_by' && section !== 'uses')
+				.reduce((sum, { count }) => sum + count, 0);
+			assert.strictEqual(records, project_lens_size(page.lens) + page.class_gates.length, name);
+		}
+	});
+
+	// the case the index once left out: gates that reach a page by a class of repos alone
+	test('a page that gates reach only by a class of repos still counts them', () => {
+		const reached = project_pages.filter(
+			(p) => p.class_gates.length > 0 && p.lens.gates.length + p.lens.gate_gaps.length === 0
+		);
+		assert.ok(reached.length > 0, 'no page has only class gates, so nothing was checked');
+		for (const page of reached) {
+			const gate_entries = page.counts.find((c) => c.section === 'gates');
+			assert.strictEqual(gate_entries?.count, page.class_gates.length, page.project.name);
+			assert.match(project_counts_text(page.counts), /\d gate entr/, page.project.name);
+		}
+	});
+
+	test('counts read as a number and its noun, singular for one', () => {
+		assert.strictEqual(
+			project_counts_text([
+				{ section: 'used_by', count: 1, one: 'consumer', many: 'consumers' },
+				{ section: 'gates', count: 2, one: 'gate entry', many: 'gate entries' }
+			]),
+			'1 consumer, 2 gate entries'
+		);
+		assert.strictEqual(project_counts_text([]), '');
 	});
 
 	test('no stack-wide page takes a route a project would', () => {

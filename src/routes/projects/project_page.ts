@@ -9,11 +9,27 @@
 
 import { gates, type Gate } from '#routes/coherence/coherence.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
-import { project_lens, project_lens_sections, type ProjectLens } from './project_lens.ts';
+import {
+	lens_record_keys,
+	lens_record_kinds,
+	project_lens,
+	project_lens_sections,
+	type ProjectLens
+} from './project_lens.ts';
 import { repo_classes } from './repo_classes.ts';
 import { project_facets, project_repos, project_used_by, project_uses } from './stack_data.ts';
 import type { StackProjectFacets } from './stack_facets.ts';
-import type { StackDepEdge, StackRepo } from './stack_snapshot.ts';
+import { dep_edge_projects, type StackDepEdge, type StackRepo } from './stack_snapshot.ts';
+
+/** How many of one kind of thing a section of a project's page lists. */
+export interface ProjectCount {
+	/** The anchor of the section that lists them. */
+	section: ProjectSectionId;
+	count: number;
+	/** The noun for one, and for several. */
+	one: string;
+	many: string;
+}
 
 /** Everything one project's page renders. */
 export interface ProjectPage {
@@ -33,6 +49,13 @@ export interface ProjectPage {
 	lens: ProjectLens;
 	/** Each section's title by its anchor, in page order, leaving out an empty one. */
 	sections: Record<string, string>;
+	/**
+	 * What the page lists, as counts in page order, leaving out a kind it has none of:
+	 * the projects on each side of its dependencies, and every record the lens and the
+	 * class gates bring. What a repo declares from outside the stack and what its check
+	 * script and CI run are not counted.
+	 */
+	counts: Array<ProjectCount>;
 }
 
 /** The anchors of a project page's sections, in page order. */
@@ -50,6 +73,46 @@ const PROJECT_SECTIONS = [
 	'values',
 	'verify'
 ] as const;
+
+/** A section of a project's page, by its anchor. */
+export type ProjectSectionId = (typeof PROJECT_SECTIONS)[number];
+
+/**
+ * What a project's page lists, counted. A dependency side counts projects, so a project
+ * that two manifests declare is one. A gate that reaches the page by a class of repos
+ * counts with the gates that name the project.
+ */
+export const project_counts = (
+	page: Pick<ProjectPage, 'used_by' | 'uses' | 'class_gates' | 'lens'>
+): Array<ProjectCount> => {
+	const counts: Array<ProjectCount> = [
+		{
+			section: 'used_by',
+			count: dep_edge_projects(page.used_by, 'from').length,
+			one: 'consumer',
+			many: 'consumers'
+		},
+		{
+			section: 'uses',
+			count: dep_edge_projects(page.uses, 'to').length,
+			one: 'dependency',
+			many: 'dependencies'
+		}
+	];
+	// kinds that share a noun are one count
+	const add = (count: number, { section, one, many }: Omit<ProjectCount, 'count'>): void => {
+		const counted = counts.find((c) => c.one === one);
+		if (counted) counted.count += count;
+		else counts.push({ section, count, one, many });
+	};
+	for (const key of lens_record_keys) add(page.lens[key].length, lens_record_kinds[key]);
+	add(page.class_gates.length, lens_record_kinds.gates);
+	return counts.filter((c) => c.count > 0);
+};
+
+/** Counts as a few words, each with its noun: "2 consumers, 1 hold". */
+export const project_counts_text = (counts: Array<ProjectCount>): string =>
+	counts.map(({ count, one, many }) => `${count} ${count === 1 ? one : many}`).join(', ');
 
 /**
  * A legend's label as it reads inside a sentence: its first letter lowercased,
@@ -89,7 +152,8 @@ export const project_page = (project: StackProject): ProjectPage => {
 		repos,
 		class_gates,
 		lens,
-		sections
+		sections,
+		counts: project_counts({ used_by, uses, class_gates, lens })
 	};
 };
 

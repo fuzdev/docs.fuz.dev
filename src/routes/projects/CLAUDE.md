@@ -110,13 +110,27 @@ links it: one of its repos, or for the project this site is, a skill route.
 lives. The glossary is not read.
 
 - **A record is searched whole**, every string in it. A test walks every
-  string of the record arrays the lens reads to hold that, and holds the
-  prose and legends outside them to naming no project. A new record array in
-  a data file is added to the lens and to that test by hand.
+  string of what the lens reads to hold that, and holds every other string
+  of the three data files to naming no project. The test names each export
+  of those files as read by the lens or outside it, so a new export fails
+  until it is placed.
+- **`lens_record_kinds` places each kind of record the lens holds**: the
+  section of a project's page that lists it, and the noun a count of it
+  takes. The lens's size and sections are computed from it.
 - **A record's probes are the exception**: a probe counts by the repo it is
   of, since its strings are commands, where `gro check` names no project.
 - **A name is matched as a whole lowercase word**, or as a package under the
   stack's npm scope, so `fuz` is not found in `fuz_schema`, `fuz-stack` or
   `Fuz`, and never inside a link's URL.
 - **A record about a class of repos** ("the repos whose check script runs
-  gro's check") names no project and is in no lens.
+  gro's check") names no project and is in no lens. A gate row of that kind
+  reaches a project's page through `project_page.ts`, when the snapshot puts
+  one of the project's repos in the class.
+
+## The index's counts
+
+`/projects` shows a line of counts under each project. `project_counts` in
+`project_page.ts` computes it from what the project's page lists: the
+projects on each side of its dependencies, and every record the lens and the
+class gates bring, by kind. Third-party code and the check script and CI are
+not counted. A test holds each count to the page's sections.

@@ -202,43 +202,73 @@ export const project_lens = (project: StackProject): ProjectLens => {
 	};
 };
 
+/** A section of a project's page that the lens fills, by its anchor. */
+export type LensSectionId =
+	'opening' | 'holds' | 'oracles' | 'gates' | 'actions' | 'moved' | 'values' | 'verify';
+
+/** A kind of record a lens holds, by its key. */
+export type LensRecordKey = Exclude<keyof ProjectLens, 'project'>;
+
+/** Where a project's page lists one kind of record, and the noun a count of them takes. */
+export interface LensRecordKind {
+	section: LensSectionId;
+	one: string;
+	many: string;
+}
+
+/**
+ * Every kind of record a lens holds: the section of a project's page that lists it, and
+ * what a count of it is called. Kinds that share a noun are counted together. The type
+ * wants an entry for every kind, so one the lens gains is in its size, a page's sections
+ * and the counts from the start.
+ */
+export const lens_record_kinds: Record<LensRecordKey, LensRecordKind> = {
+	intro: { section: 'opening', one: 'opening paragraph', many: 'opening paragraphs' },
+	failures: { section: 'holds', one: 'failure', many: 'failures' },
+	holds: { section: 'holds', one: 'hold', many: 'holds' },
+	comparisons: { section: 'oracles', one: 'comparison', many: 'comparisons' },
+	gates: { section: 'gates', one: 'gate entry', many: 'gate entries' },
+	gate_gaps: { section: 'gates', one: 'gate entry', many: 'gate entries' },
+	kept_actions: { section: 'actions', one: 'kept action', many: 'kept actions' },
+	moved_rules: { section: 'moved', one: 'moved rule', many: 'moved rules' },
+	stated_orders: { section: 'values', one: 'values record', many: 'values records' },
+	decisions: { section: 'values', one: 'values record', many: 'values records' },
+	passes: { section: 'values', one: 'values record', many: 'values records' },
+	shortfalls: { section: 'values', one: 'values record', many: 'values records' },
+	contexts: { section: 'values', one: 'values record', many: 'values records' },
+	passage_evidence: { section: 'values', one: 'values record', many: 'values records' },
+	verifications: { section: 'verify', one: 'verify line', many: 'verify lines' }
+};
+
+/** The kinds of record a lens holds, in page order. */
+export const lens_record_keys = Object.keys(lens_record_kinds) as Array<LensRecordKey>;
+
+/** The title of each section the lens fills, by its anchor, in page order. */
+const LENS_SECTION_TITLES: Record<LensSectionId, string> = {
+	opening: 'In the opening of the coherence section',
+	holds: 'Holds that name it',
+	oracles: 'Comparisons that name it',
+	gates: 'Gates',
+	actions: 'Actions kept with a person',
+	moved: 'Rules that moved down',
+	values: 'Values',
+	verify: 'What a reader can verify'
+};
+
 /** How many records a lens holds, which is zero for a project the data never names. */
 export const project_lens_size = (lens: ProjectLens): number =>
-	lens.intro.length +
-	lens.failures.length +
-	lens.holds.length +
-	lens.comparisons.length +
-	lens.gates.length +
-	lens.gate_gaps.length +
-	lens.kept_actions.length +
-	lens.moved_rules.length +
-	lens.stated_orders.length +
-	lens.decisions.length +
-	lens.passes.length +
-	lens.shortfalls.length +
-	lens.contexts.length +
-	lens.passage_evidence.length +
-	lens.verifications.length;
+	lens_record_keys.reduce((size, key) => size + lens[key].length, 0);
 
 /** A project page's sections that have something in them, each title by its anchor, in page order. */
 export const project_lens_sections = (lens: ProjectLens): Record<string, string> => {
+	const filled = new Set(
+		lens_record_keys
+			.filter((key) => lens[key].length > 0)
+			.map((key) => lens_record_kinds[key].section)
+	);
 	const sections: Record<string, string> = {};
-	if (lens.intro.length > 0) sections.opening = 'In the opening of the coherence section';
-	if (lens.failures.length > 0 || lens.holds.length > 0) sections.holds = 'Holds that name it';
-	if (lens.comparisons.length > 0) sections.oracles = 'Comparisons that name it';
-	if (lens.gates.length > 0 || lens.gate_gaps.length > 0) sections.gates = 'Gates';
-	if (lens.kept_actions.length > 0) sections.actions = 'Actions kept with a person';
-	if (lens.moved_rules.length > 0) sections.moved = 'Rules that moved down';
-	if (
-		lens.stated_orders.length > 0 ||
-		lens.decisions.length > 0 ||
-		lens.passes.length > 0 ||
-		lens.shortfalls.length > 0 ||
-		lens.contexts.length > 0 ||
-		lens.passage_evidence.length > 0
-	) {
-		sections.values = 'Values';
+	for (const [id, title] of Object.entries(LENS_SECTION_TITLES)) {
+		if (filled.has(id as LensSectionId)) sections[id] = title;
 	}
-	if (lens.verifications.length > 0) sections.verify = 'What a reader can verify';
 	return sections;
 };

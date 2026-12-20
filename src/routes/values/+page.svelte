@@ -17,6 +17,7 @@
 		value_kind_ids,
 		value_kinds,
 		values,
+		written_by,
 		type TermId
 	} from './values.ts';
 	import { values_sections, type ValuesSectionId } from './values_sections.ts';
@@ -68,13 +69,13 @@
 		<p class="width_atmost_md">{headword.text} {@render source(headword.source)}.</p>
 		<p class="width_atmost_md">
 			<strong>This page is a sketch.</strong> It draws one data set several ways, so the views worth
-			keeping can be chosen. It names only projects on the
+			keeping can be chosen. Of Fuz's projects it names only those on the
 			<a href="https://www.fuz.dev/stack">Fuz stack page</a>. How agent-written work goes wrong, and
 			what holds each failure, is on the <a href={resolve('/coherence')}>coherence</a> page.
 		</p>
 		<p class="width_atmost_md">
 			<small>
-				Claude Fable 5.2 wrote this page and its
+				{written_by} wrote this page and its
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href="{site.repo_url}/blob/main/src/routes/values/values.ts">data file</a>. Its claims
 				were checked against the repos on <time datetime={claims_checked}>{claims_checked}</time>.
@@ -179,8 +180,8 @@
 	<section>
 		{@render section_heading('contexts')}
 		<p class="width_atmost_md">
-			Within performance the usual order is speed, then size and memory. The situation changes it,
-			and each row links the document that states its order.
+			Each row is an order among the axes of performance: where it holds, why, and the document that
+			states it.
 		</p>
 		<div class="overflow-x:auto">
 			<table>
@@ -224,9 +225,10 @@
 	<section>
 		{@render section_heading('decisions')}
 		<p class="width_atmost_md">
-			These are recorded decisions where one value won over another. In the matrix a row is what won
-			and a column is what it won over. Where both cells of a pair are filled, the rows under the
-			matrix show what the answer turned on: the context, which cost was meant, or a default.
+			These are recorded decisions where one value, or one axis of performance, won over another. In
+			the matrix a row is what won and a column is what it won over. Where both cells of a pair are
+			filled, the rows under the matrix show what the answer turned on: the context, which cost was
+			meant, or a default.
 		</p>
 		<div class="overflow-x:auto">
 			<table>

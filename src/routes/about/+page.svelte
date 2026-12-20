@@ -9,7 +9,7 @@
 
 	import { library_json } from '#routes/library.ts';
 
-	const library = new Library(library_json, '/docs.fuz.dev');
+	const library = new Library(library_json);
 	library_context.set(() => library);
 	const site = site_context.get();
 </script>

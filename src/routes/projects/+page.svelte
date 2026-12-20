@@ -2,12 +2,11 @@
 	import { resolve } from '$app/paths';
 	import Svg from '@fuzdev/fuz_ui/Svg.svelte';
 
-	import { project_pages } from './project_page.ts';
+	import { project_counts_text, project_pages } from './project_page.ts';
 	import { project_views } from './project_views.ts';
 	import ProjectFacets from './ProjectFacets.svelte';
 	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
 	import { stack_facets } from './stack_data.ts';
-	import { dep_edge_projects } from './stack_snapshot.ts';
 
 	// the projects of each layer, in the stack page's order, and last any it does not file
 	const groups = [
@@ -17,13 +16,6 @@
 		})),
 		{ layer: 'not on the stack page', pages: project_pages.filter((page) => !page.facets) }
 	].filter((group) => group.pages.length > 0);
-
-	// what a page holds, as a few words, leaving out what it has none of
-	const parts = (counts: Array<[number, string, string]>): string =>
-		counts
-			.filter(([count]) => count > 0)
-			.map(([count, one, many]) => `${count} ${count === 1 ? one : many}`)
-			.join(', ');
 </script>
 
 <svelte:head>
@@ -53,7 +45,7 @@
 		<section>
 			<h2>{group.layer}</h2>
 			<ul class="unstyled">
-				{#each group.pages as { project, facets, used_by, uses, lens } (project.name)}
+				{#each group.pages as { project, facets, counts } (project.name)}
 					{@const icon = stack_icons[project.name]}
 					<li class="project">
 						<div class="project-icon" aria-hidden="true">
@@ -72,15 +64,7 @@
 							</a>
 							{#if facets}<ProjectFacets {facets} />{/if}
 							<div>
-								<small class="text_70">
-									{parts([
-										[dep_edge_projects(used_by, 'from').length, 'consumer', 'consumers'],
-										[dep_edge_projects(uses, 'to').length, 'dependency', 'dependencies'],
-										[lens.failures.length + lens.holds.length, 'hold', 'holds'],
-										[lens.comparisons.length, 'comparison', 'comparisons'],
-										[lens.gates.length + lens.gate_gaps.length, 'gate entry', 'gate entries']
-									])}
-								</small>
+								<small class="text_70">{project_counts_text(counts)}</small>
 							</div>
 						</div>
 					</li>

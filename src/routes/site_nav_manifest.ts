@@ -87,6 +87,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			commands: 'Its check script and CI',
+			oracles: 'Comparisons that name it',
 			gates: 'Gates'
 		}
 	},
@@ -137,6 +138,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
+			actions: 'Actions kept with a person',
 			moved: 'Rules that moved down',
 			values: 'Values',
 			verify: 'What a reader can verify'
@@ -231,6 +233,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
+			moved: 'Rules that moved down',
 			values: 'Values',
 			verify: 'What a reader can verify'
 		}

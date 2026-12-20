@@ -182,6 +182,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'checks',
 		definition:
 			'A small break made to the code on purpose, to check that some test fails because of it.',
+		also: "gro's escape suite and fuz_app's cell suites call it a fault.",
 		source:
 			"fuz_schema's [mutants](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#mutants)"
 	},

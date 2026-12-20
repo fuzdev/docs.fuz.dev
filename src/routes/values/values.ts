@@ -114,6 +114,9 @@ export const claims_checked = '2026-12-20';
 /** Whether the maintainer has checked this page's claims. */
 export const reviewed: boolean = false;
 
+/** The model that wrote this file and the page that renders it. */
+export const written_by = 'Claude Fable 5.2';
+
 /** In the order the page shows them. */
 export const value_kinds: Record<ValueKindId, ValueKind> = {
 	gate: { label: 'Gate', meaning: 'It has to hold before anything else is weighed.' },

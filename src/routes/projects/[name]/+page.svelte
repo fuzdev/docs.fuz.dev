@@ -29,7 +29,9 @@
 	import { STACK_OWNER } from '#routes/stack_projects.ts';
 	import { terms } from '#routes/values/values.ts';
 
-	const { data }: { data: { name: string } } = $props();
+	import type { PageProps } from './$types.ts';
+
+	const { data }: PageProps = $props();
 
 	// `load` has already refused a name off the stack's list
 	const project_page = $derived(project_pages.find((p) => p.project.name === data.name));

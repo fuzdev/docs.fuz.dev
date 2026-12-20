@@ -181,8 +181,11 @@ pages of claims should follow it:
 - **Each claim links a public artifact**, as mdz, landing on the section
   that shows it. Each data file lists its links for the checker
   (`coherence_entries`, `values_entries`, `verify_entries`, `glossary_entries`).
+- **A claim whose evidence is not public stays off the page**, as does one
+  that rests on the maintainer's word.
 - **`claims_checked`** is the date the claims were last checked against the
-  repos, and **`reviewed`** records the maintainer's review. Move the date
+  repos, **`reviewed`** records the maintainer's review, and **`written_by`**
+  names the model that wrote the file, which the page shows. Move the date
   only after re-checking; leave the review flags to the maintainer.
 - **A small module names the page's sections or the section's pages**
   (`values_sections.ts`, `coherence_pages.ts`) for headings, the column, the
@@ -200,20 +203,22 @@ pages of claims should follow it:
 ### Values
 
 `src/routes/values/values.ts`: the values and the kind of thing each is
-(gate, default, objective, budget, overarching), the order each project
-states them in, how the order among the performance axes changes by context,
-and recorded decisions where one value beat another. The page is a sketch:
-it draws the same data several ways so the views worth keeping can be
-chosen, and its section intros still carry sentences of their own, to move
-into the data file when the views settle.
+(gate, default, objective, budget, overarching), the orders that projects
+state them in, how the order among the performance axes changes by context,
+and recorded decisions where one value or performance axis beat another. The
+page is a sketch: it draws the same data several ways so the views worth
+keeping can be chosen, and its section intros still carry sentences of their
+own, to move into the data file when the views settle.
 
 ### Verify
 
 `src/routes/verify/verify.ts`: the checks a reader can run on what the stack
 publishes without taking the publisher's word (content addressing, signing,
 reproducible builds, the release log), each with what passing it shows,
-where it is built, and what it leaves out. It is its own section because it
-brings its own data: it states no value and weighs none against another.
+where it is built, and what it leaves out. A project's page shows a `built`
+or `limits` line alone, so each line names its project. It is its own section
+because it brings its own data: it states no value and weighs none against
+another.
 
 ### Glossary
 

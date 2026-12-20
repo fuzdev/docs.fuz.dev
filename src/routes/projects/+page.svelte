@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Svg from '@fuzdev/fuz_ui/Svg.svelte';
 
 	import { project_pages } from './project_page.ts';
 	import { project_views } from './project_views.ts';
 	import ProjectFacets from './ProjectFacets.svelte';
+	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
 	import { stack_facets } from './stack_data.ts';
 	import { dep_edge_projects } from './stack_snapshot.ts';
 
@@ -52,19 +54,34 @@
 			<h2>{group.layer}</h2>
 			<ul class="unstyled">
 				{#each group.pages as { project, facets, used_by, uses, lens } (project.name)}
-					<li class="mb_sm">
-						<a href={resolve('/projects/[name]', { name: project.name })}>{project.name}</a>
-						{#if facets}<ProjectFacets {facets} />{/if}
+					{@const icon = stack_icons[project.name]}
+					<li class="project">
+						<div class="project-icon" aria-hidden="true">
+							{#if typeof icon === 'string'}
+								{icon}
+							{:else if icon}
+								<Svg data={icon} size="var(--icon_size_md)" />
+							{/if}
+						</div>
 						<div>
-							<small class="text_70">
-								{parts([
-									[dep_edge_projects(used_by, 'from').length, 'consumer', 'consumers'],
-									[dep_edge_projects(uses, 'to').length, 'dependency', 'dependencies'],
-									[lens.failures.length + lens.holds.length, 'hold', 'holds'],
-									[lens.comparisons.length, 'comparison', 'comparisons'],
-									[lens.gates.length + lens.gate_gaps.length, 'gate entry', 'gate entries']
-								])}
-							</small>
+							<a
+								class={to_stack_color_class(project.name)}
+								href={resolve('/projects/[name]', { name: project.name })}
+							>
+								{project.name}
+							</a>
+							{#if facets}<ProjectFacets {facets} />{/if}
+							<div>
+								<small class="text_70">
+									{parts([
+										[dep_edge_projects(used_by, 'from').length, 'consumer', 'consumers'],
+										[dep_edge_projects(uses, 'to').length, 'dependency', 'dependencies'],
+										[lens.failures.length + lens.holds.length, 'hold', 'holds'],
+										[lens.comparisons.length, 'comparison', 'comparisons'],
+										[lens.gates.length + lens.gate_gaps.length, 'gate entry', 'gate entries']
+									])}
+								</small>
+							</div>
 						</div>
 					</li>
 				{/each}
@@ -82,3 +99,21 @@
 		{/each}
 	</ul>
 </div>
+
+<style>
+	.project {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space_md);
+		margin-bottom: var(--space_md);
+	}
+	.project-icon {
+		flex-shrink: 0;
+		width: var(--icon_size_md);
+		height: var(--icon_size_md);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: var(--font_size_xl);
+	}
+</style>

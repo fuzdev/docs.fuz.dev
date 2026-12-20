@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Mdz from '@fuzdev/mdz/Mdz.svelte';
+	import Svg from '@fuzdev/fuz_ui/Svg.svelte';
 
 	import {
 		hold_id,
@@ -20,6 +21,7 @@
 	import { project_pages } from '#routes/projects/project_page.ts';
 	import { project_lens_size } from '#routes/projects/project_lens.ts';
 	import ProjectFacets from '#routes/projects/ProjectFacets.svelte';
+	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
 	import RepoChecks from '#routes/projects/RepoChecks.svelte';
 	import { repo_classes } from '#routes/projects/repo_classes.ts';
 	import { stack_snapshot } from '#routes/projects/stack_data.ts';
@@ -40,9 +42,19 @@
 
 {#if project_page && lens}
 	{@const project = project_page.project}
+	{@const icon = stack_icons[project.name]}
 	<PageSections {sections}>
 		<header>
-			<h1>{project.name}</h1>
+			<h1 class="row gap_md">
+				<span class="row" aria-hidden="true">
+					{#if typeof icon === 'string'}
+						{icon}
+					{:else if icon}
+						<Svg data={icon} size="var(--icon_size_lg)" />
+					{/if}
+				</span>
+				<span class={to_stack_color_class(project.name)}>{project.name}</span>
+			</h1>
 			{#if project_page.facets}
 				<p><ProjectFacets facets={project_page.facets} layer /></p>
 			{/if}

@@ -72,8 +72,9 @@ not a longer one.
   repo that reaches the same check through a script its check script calls
   is not a member, so the row names it in words. gro's own repo runs the
   check as `./dist/gro.js check`, which counts. A class of CI steps counts
-  a command a change is held to: in a workflow that runs on a push or a pull
-  request, in a step that fails its job, and not a shell comment.
+  a command a change is held to: in a workflow that a pull request or a push
+  of more than tags starts, in a job with no condition, in a step that fails
+  its job, and not a shell comment.
 
 ## Probes
 
@@ -90,8 +91,9 @@ carry probes the same way (`ClaimLine` in `probe.ts`).
   by the evidence task.
 - **Write one for a new row**, as short as will fail when the row stops
   being true, with no version or count in it. A test holds every run of a
-  comparison to a probe, a run in CI to a CI step it must have, a run by
-  hand to none, and a gate to a probe or a class.
+  comparison to a probe, a run in CI to a step in a workflow that runs on a
+  change, a run on a timer to a step in a workflow with a schedule, a run by
+  hand to no CI step, and a gate to a probe or a class.
 - **A probe that passes** says a command is still wired where the row says,
   not that the check is sound.
 - **A probe reads only the text it names.** A `lacks` does not see the same

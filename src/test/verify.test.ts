@@ -1,6 +1,14 @@
 import { describe, test, assert } from 'vitest';
 
-import { checks, intro, verify_sections } from '#routes/verify/verify.ts';
+import { text_mentions_project } from '#routes/projects/project_lens.ts';
+import { stack_projects } from '#routes/stack_projects.ts';
+import { checks, claims_checked, intro, verify_sections } from '#routes/verify/verify.ts';
+
+// an mdz link or code span, which a field the page prints as plain text would show raw
+const MDZ_MARKUP = /`|\]\(/;
+
+// the url of an mdz link, which is not the line's own words
+const LINK_URL = /\]\([^)\s]*\)/g;
 
 describe('checks', () => {
 	test('each check says what it shows, where it is built and what it leaves out', () => {
@@ -21,4 +29,30 @@ describe('checks', () => {
 		assert.strictEqual(new Set(ids).size, ids.length);
 		assert.deepEqual(Object.keys(verify_sections), ids);
 	});
+
+	// the page renders `built` and `limits` as mdz and the rest as text
+	test('the fields printed as plain text carry no mdz markup', () => {
+		for (const text of [intro, ...checks.flatMap((c) => [c.name, c.shows])]) {
+			assert.notMatch(text, MDZ_MARKUP, text);
+		}
+	});
+
+	// a project's page shows a line alone, under the project, so a line that leaves its
+	// subject to the line before it, or only to its link, reads there as about nothing
+	test('each line names a stack project in its own words', () => {
+		for (const c of checks) {
+			for (const line of [...c.built, ...c.limits]) {
+				const words = line.replace(LINK_URL, ']()');
+				assert.ok(
+					stack_projects.some((p) => text_mentions_project(words, p)),
+					`${c.id}: "${line}" names no project`
+				);
+			}
+		}
+	});
+});
+
+test('the checked date is an ISO date', () => {
+	assert.match(claims_checked, /^\d{4}-\d{2}-\d{2}$/);
+	assert.ok(!Number.isNaN(Date.parse(claims_checked)));
 });

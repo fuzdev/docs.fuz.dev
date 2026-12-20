@@ -22,16 +22,16 @@ export interface GlossaryTerm {
 	id: string;
 	term: string;
 	group: GlossaryGroupId;
-	/** What the word means here, as one or two sentences. */
+	/** What the word means here, as one or two sentences of plain text. */
 	definition: string;
-	/** Other senses the sources use the word in, or other words they use for this sense. */
+	/** Other senses the sources use the word in, or other words they use for this sense, as plain text. */
 	also?: string;
 	/** mdz with one link, to where the word is defined or most clearly used. Absent for this site's own usage. */
 	source?: string;
 }
 
 /** The day these definitions were last checked against their sources, as an ISO date. */
-export const claims_checked = '2026-11-19';
+export const claims_checked = '2026-12-20';
 
 /** Whether the maintainer has checked the definitions. */
 export const reviewed: boolean = false;
@@ -39,9 +39,9 @@ export const reviewed: boolean = false;
 /** The model that wrote this file and the page that renders it. */
 export const written_by = 'Claude Fable 5.2';
 
-/** The page's opening. */
+/** The page's opening, shown as plain text. */
 export const intro =
-	'The words this site and the stack use in a sense of their own. Each has one definition here, and where the stack defines the word or uses it clearly, the place it does. Where the sources use a word in more than one sense, the entry says so.';
+	'The words this site and the stack use in a sense of their own. Each has one definition and, where the stack defines the word or uses it clearly, a link to the place. Where the sources use a word in more than one sense, the entry names the others.';
 
 /** In the order the page shows them. */
 export const glossary_groups: Record<GlossaryGroupId, string> = {
@@ -76,7 +76,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'hold',
 		group: 'rungs',
 		definition: 'Whatever stops a failure or catches it. A cell of the coherence grid.',
-		also: 'The repos tool also holds a push or a sync that it will not run yet, which is a different sense.',
+		also: 'As a verb the pages say a check holds one thing to another: it fails when the two differ. The repos tool holds a push or a sync it will not run yet, which is a different sense.',
 		source: "This site's [coherence](/coherence) pages"
 	},
 	{
@@ -85,7 +85,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'rungs',
 		definition:
 			"The levels a hold can sit on, from a person's judgment down to the shape of the system, each depending less on anyone remembering than the one before.",
-		also: 'The fuz-stack skill has ladders of its own, for styling and for dependency injection, which are unrelated to this one.',
+		also: "The fuz-stack skill has ladders of its own, for styling and for dependency injection, and the grimoire skill calls a quest's milestones a ladder. None is this one.",
 		source: "This site's [coherence](/coherence) pages"
 	},
 	{
@@ -118,7 +118,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'probe',
 		group: 'checks',
 		definition:
-			'A string that a named file, check script or CI step of a repo must have, or must not have, for a row of a table on this site to still stand. A probe that passes says the text is still there, not that the check it names is sound.',
+			'A string that a check script or CI step of a repo must have or must not have, or that a named file must have, for a row of a table on this site to still stand. A probe that passes says the text is still there, not that the check it names is sound.',
 		source: "This site's table of [gates](/coherence/gates)"
 	},
 	{
@@ -126,7 +126,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'local gate',
 		group: 'checks',
 		definition:
-			'The command a session runs in a repo before work counts as done, with its exit code as the pass condition. Often just "the gate".',
+			'The command, or list of commands, that a session runs in a repo before work counts as done, with the exit code as the pass condition. Often just "the gate".',
 		source: 'The fuz-stack skill on [the gate](/skills/fuz-stack#the-gate)'
 	},
 	{
@@ -153,7 +153,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'checks',
 		definition:
 			'A test case kept as files: an input, and an expected output that a task generates and nobody edits by hand.',
-		also: 'A shared JSON table of cases that two implementations both read is called a case table.',
+		also: 'The twin reference also calls a JSON table of cases that both implementations read a shared fixture.',
 		source:
 			'The testing reference on [fixture tests](/skills/fuz-stack/references/testing-patterns#fixture-tests)'
 	},
@@ -228,6 +228,15 @@ export const glossary_terms: Array<GlossaryTerm> = [
 			"fuz_app's [cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend)"
 	},
 	{
+		id: 'corpus',
+		term: 'corpus',
+		group: 'comparisons',
+		definition:
+			'A body of real-world source files that a language tool is run across. The corpora repo vendors them, one collection per upstream project, each pinned at a commit.',
+		also: "tsv also calls the TypeScript compiler's own test files a corpus.",
+		source: 'The [corpora README](https://github.com/fuzdev/corpora/blob/main/README.md)'
+	},
+	{
 		id: 'spine',
 		term: 'spine',
 		group: 'comparisons',
@@ -251,7 +260,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'agents',
 		definition:
 			'The program that runs a coding agent, carries out its tool calls and applies its permission settings.',
-		also: 'A test harness or a measurement harness is a different thing: the code that runs a comparison.'
+		also: 'A test or measurement harness is a different thing: the code that runs a comparison.'
 	},
 	{
 		id: 'skill',
@@ -267,7 +276,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'agents',
 		definition:
 			"The person who sets a project's scope and design, and to whom versions, publishing, deploys and new dependencies are reserved.",
-		also: 'The sources also say owner, operator and the human for this person.',
+		also: 'The grimoire skill says operator for this person, and the coherence pages say owner. In zap an operator is whoever runs it, a person or an agent.',
 		source: "The fuz-stack skill's [shared rules](/skills/fuz-stack#shared-rules)"
 	},
 	{
@@ -292,7 +301,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'dry run and wetrun',
 		group: 'agents',
 		definition:
-			"A dry run shows what a command would change and changes nothing, and wetrun is the flag that makes it do the work. zap, and a new command in the stack's Rust tools whose effect is hard to undo, are dry runs by default. Not every release or deploy command in the stack is.",
+			"A dry run shows what a command would change and changes nothing, and wetrun is the flag that makes the command act. zap, and a new hard-to-undo command in the stack's Rust tools, are dry runs by default; not every release or deploy command in the stack is.",
 		source:
 			"zap's [concepts](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#dry-run-and-wetrun)"
 	},
@@ -325,7 +334,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'quest',
 		group: 'planning',
 		definition:
-			"A goal worth carrying across sessions, in one repo or many, kept as one file with its status and resume state and deleted when the goal is met. A repo's standing list of work items stays in that repo's lore.",
+			"A goal worth carrying across sessions, in one repo or many, kept as one file with its status and resume state, and deleted when the goal is met. A repo's standing list of work items is not a quest and stays in that repo's lore.",
 		source: 'The grimoire skill on [quests](/skills/grimoire#quests-quests)'
 	},
 	{
@@ -359,7 +368,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'writer and reviewer loop',
 		group: 'planning',
 		definition:
-			'Within an arc, one writer edits and a read-only reviewer reports findings, in turns, until a round of review leaves nothing worth fixing.',
+			"An arc's method: one writer edits and a read-only reviewer reports findings, in turns, until a round of review finds nothing worth fixing.",
 		also: 'The skill calls it the review loop.',
 		source: 'The grimoire skill on [arcs](/skills/grimoire#arcs)'
 	}

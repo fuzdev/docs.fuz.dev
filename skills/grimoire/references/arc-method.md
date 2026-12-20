@@ -22,8 +22,8 @@ sessions work for.
    branch is the operator's choice, never a default.
 2. Find the goal's quest, or create one. Its doc holds a Status section (the
    resume state), the ladder, the open items, and a landed log. List it in
-   the quest index, and a quest that lives in lore in that entry's file
-   table too.
+   the quest index. A quest whose doc lives in lore is also listed in that
+   lore entry's file table.
 3. Write the quest's `Arc` field and set its status to `active`.
 4. Where the harness keeps memory, leave a pointer to the quest's doc there.
 
@@ -40,7 +40,7 @@ sessions work for.
 **Close** it by removing the `Arc` field and setting the status to what is
 true: `open` when it is parked with a resume state, `checkpoint` when it
 waits on the operator (the note says for what), `done` when the goal is met,
-which starts the quest's own closing steps.
+which starts the quest's own closing steps (`SKILL.md`, under Quests).
 
 A task that wants the loop and not the record runs the method with no quest
 and no doc. Nothing is opened or closed, and there is no state to resume

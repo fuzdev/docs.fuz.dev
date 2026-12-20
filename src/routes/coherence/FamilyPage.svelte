@@ -89,7 +89,14 @@
 							{/if}
 							{#if hold.wanted}
 								<dt>Wanted</dt>
-								<dd><HoldMark status="wanted" /> {hold.wanted}</dd>
+								<dd>
+									<HoldMark status="wanted" />
+									{hold.wanted.what}
+									<div>
+										<span class="text_70">Source:</span>
+										<Mdz content={hold.wanted.source} inline />
+									</div>
+								</dd>
 							{/if}
 							<dt>Evidence</dt>
 							<dd>

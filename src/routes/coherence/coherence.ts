@@ -15,7 +15,7 @@
  */
 
 import type { EvidenceEntry } from '#routes/evidence.ts';
-import type { Probe } from '#routes/probe.ts';
+import type { Probe, ProbeEntry } from '#routes/probe.ts';
 import type { RepoClassId } from '#routes/projects/repo_classes.ts';
 
 /** What does the work of holding a failure, from a person's judgment to the system's shape. */
@@ -63,6 +63,17 @@ export interface LegendEntry {
 	meaning: string;
 }
 
+/**
+ * More that the stack intends at a hold and has not built. It is a claim about intent,
+ * so it stands only on a public place that states the intent.
+ */
+export interface Wanted {
+	/** What is intended and not built, as one sentence. */
+	what: string;
+	/** mdz with one link, to where a project's own docs state the intent. */
+	source: string;
+}
+
 /** What one rung does about one failure. */
 export interface ReachedHold {
 	status: CoverageId;
@@ -80,8 +91,8 @@ export interface ReachedHold {
 	fails?: string;
 	/** Only a cost that says something about this stack. */
 	cost?: string;
-	/** What the stack intends here and has not built. */
-	wanted?: string;
+	/** What the stack intends here and has not built, with where a project's docs say so. */
+	wanted?: Wanted;
 	/**
 	 * mdz, each entry linking one public artifact that shows the hold.
 	 * A link to this site is a root-relative path.
@@ -213,7 +224,7 @@ export const intro: Array<string> = [
 /** The prose above the grid and above each table. */
 export const passages = {
 	grid: 'Each row is a failure, each column a rung, and each cell what holds that failure at that rung. The column is how strong a hold is and the mark only how much of the stack has it, so a full mark on a written rule is still a rule someone has to follow. A blank cell means nothing at that rung is aimed at the failure. Two holds apply to every row and are listed once: review after landing, under "Green but wrong", and the gate, under "A known mistake comes back".',
-	gaps: 'Every hold that is in places says what it leaves out, and this page gathers those lines by failure. Where the gap is in a check or a structure, what holds is whatever sits on the rungs above it, where anything does. Listed with them are a rung with nothing aimed at the failure, a rung that cannot hold it, and what is wanted and not built. Review after landing and the gate apply to every row, so a blank rung means only that nothing more specific is aimed at the failure.',
+	gaps: 'Every hold that is in places says what it leaves out, and this page gathers those lines by failure. Where the gap is in a check or a structure, what holds is whatever sits on the rungs above it, where anything does. Listed with them are a rung with nothing aimed at the failure, a rung that cannot hold it, and what is wanted and not built, with the place the docs of a project state the intent. Review after landing and the gate apply to every row, so a blank rung means only that nothing more specific is aimed at the failure.',
 	gaps_actions:
 		'Of the actions kept with a person, these are the ones where no part is refused by a tool or denied by a permission rule. An action left off this list may still have a part that nothing refuses, which its row says.',
 	moved:
@@ -432,9 +443,9 @@ export const failures: Array<Failure> = [
 				gap: 'Nothing checks the naming forms, the styling ladder or whether a feature belongs. Only their mechanical edges are checked, such as the case lints of Rust and the class diagnostics of fuz_css.',
 				fails: 'When a green lint run is read as the conventions being followed.',
 				evidence: [
-					'The fuz-stack skill on the [flat namespace](/skills/fuz-stack#flat-namespace), which a build-time check enforces',
+					'The fuz-stack skill on the [flat namespace](/skills/fuz-stack#flat-namespace), which a check enforces where a project turns it on',
 					'The [release audit](/skills/fuz-stack/references/rust-spine#check-release), which holds the crate graph to its layering rules',
-					'The Rust [lint rules](/skills/fuz-stack/references/rust-patterns#lints), denied as errors in the gate',
+					'The Rust [gate](/skills/fuz-stack/references/rust-patterns#the-gate), which denies the lints as errors',
 					"fuz_css's [class diagnostics](https://github.com/fuzdev/fuz_css/blob/main/src/lib/diagnostics.ts)"
 				],
 				inventories: ['gates']
@@ -457,12 +468,13 @@ export const failures: Array<Failure> = [
 			written: {
 				status: 'throughout',
 				label: 'One name, one copy, no shims',
-				does: 'The written rules give one identifier to the same thing in TypeScript, Rust and SQL, allow no compatibility layers or re-exports, and move shared code into one place: on first use when its reuse is known, and otherwise on the third copy.',
+				does: 'The written rules give one identifier to the same thing in TypeScript, Rust and SQL, allow no compatibility layers, give a TypeScript symbol one module with no re-export outside the exceptions the rule names, and move a Rust utility into one shared crate: on first use when its reuse is known, and otherwise on the third copy.',
 				fails:
 					"When an outside consumer exists and the migration is no longer the maintainer's to finish.",
 				cost: "The naming goes against TypeScript's usual convention, and a breaking change has to be carried through every consumer at once.",
 				evidence: [
 					"The fuz-stack skill's [shared rules](/skills/fuz-stack#shared-rules)",
+					'The TypeScript rules for [files](/skills/fuz-stack#files), where a symbol has one module and callers import it from there',
 					'The twin reference on [naming parity](/skills/fuz-stack/references/twin-impl#naming-parity)',
 					'The Rust rule to [extract a shared leaf on the third copy](/skills/fuz-stack/references/rust-dependencies#extract-a-shared-leaf-on-the-third-copy)'
 				]
@@ -471,7 +483,7 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Drift checks and twin suites',
 				does: 'Each TypeScript gate fails on a drifted generated file, and shared suites hold the wire-visible names and shapes of the TypeScript and Rust twins equal. The shared case tables of fuz_forge and fuz_schema run on both sides on every change.',
-				gap: "The Rust legs of the cross-backend suites never run on a push: those of fuz_app and fuz_forge run nightly in CI, and zzz's on demand. Nothing checks internal names.",
+				gap: "The Rust legs of the cross-backend suites never run on a push. Those of fuz_app, fuz_forge and cord run nightly in CI, less fuz_forge's parity project and fuz_app's swap and both-live projects, which run on demand, as zzz's suites do. Nothing checks internal names.",
 				fails:
 					'When a path is tested on one backend only, and the twins agree on the happy path and drift at the edges.',
 				evidence: [
@@ -489,7 +501,7 @@ export const failures: Array<Failure> = [
 				gap: 'The Rust twins are written by hand beside what they mirror, and so is the schema table that tsv generates its wire types from.',
 				fails: 'When a type is written by hand beside the schema it should come from.',
 				evidence: [
-					'The [schema rules](/skills/fuz-stack/references/fuz-schema#rules)',
+					"The fuz-stack skill's [shared rules](/skills/fuz-stack#shared-rules), where a shape's type, defaults and validation come from one definition",
 					"[fuz_schema](https://github.com/fuzdev/fuz_schema), the stack's one schema library",
 					"fuz_ui's [changelog entry](https://github.com/fuzdev/fuz_ui/blob/main/CHANGELOG.md#02050) extracting mdz into its own library"
 				]
@@ -553,8 +565,11 @@ export const failures: Array<Failure> = [
 				does: 'The maintainer reviews commits after they land on the main branch.',
 				gap: 'One person reads what many sessions push, and nothing lists the commits pushed across the repos in one place.',
 				fails: 'When a defect sits on the main branch until that review reaches it.',
-				wanted:
-					'A view of the commits pushed across every repo, so the review has one place to happen.',
+				wanted: {
+					what: 'In fuz_forge, a view of what landed across every repo it hosts.',
+					source:
+						"fuz_forge's [initial focus](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#initial-focus), which names it as the goal of its second use case and as not built"
+				},
 				evidence: [
 					'The [grimoire skill](/skills/grimoire#work-loop), on review after a commit lands',
 					"fuz_forge's [list of what is not built](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#not-built), which includes the cross-repo review surface"
@@ -563,12 +578,13 @@ export const failures: Array<Failure> = [
 			session: {
 				status: 'in_places',
 				label: 'Writer and reviewer loop',
-				does: 'In long-running work, one writer changes the code and a read-only reviewer reports findings, and they alternate until a round finds nothing worth fixing.',
+				does: "In long-running work a writer implements each unit of work and a read-only reviewer reports findings, and a review follows every writer pass until a round surfaces no real finding in the unit's scope. A real finding in scope cannot be declined, whatever severity its reviewer gave it, and one outside it is logged as tracked work.",
 				gap: 'The loop is for long-running work and not for every change, and its reviewer is another agent.',
 				fails:
 					"When the reviewer's own severity grades are accepted, and a loop closes with wrong answers filed as minor.",
 				evidence: [
-					'The [grimoire skill](/skills/grimoire#arcs), which describes the loop and its stopping rule'
+					'The grimoire skill on [arcs](/skills/grimoire#arcs), the long-running jobs the loop is written for',
+					"The arc method's [review loop](/skills/grimoire/references/arc-method#the-review-loop), with its stopping rule and what may not be declined"
 				]
 			},
 			tool: {
@@ -584,7 +600,8 @@ export const failures: Array<Failure> = [
 					"fuz_schema's [mutants](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#mutants), where a survivor needs a written reason",
 					"gro's [kept faults](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#tests), its name for mutants, each planted in a CI job that fails unless its test does",
 					"fuz_app's [fault run](https://github.com/fuzdev/fuz_app/blob/main/src/test/auth/cell_faults_run.ts) over its cell suites, on demand",
-					"The tsv divergence detector's [overmatching audit](https://github.com/fuzdev/tsv/blob/main/docs/divergence_detector.md#overmatching-audit), which requires a negative case for each pattern"
+					"The tsv divergence detector's [overmatching audit](https://github.com/fuzdev/tsv/blob/main/docs/divergence_detector.md#overmatching-audit), which requires a negative case for each pattern",
+					'The arc method on [control cases](/skills/grimoire/references/arc-method#control-cases), which has a test, a harness or a gate shown to fail before it is trusted'
 				],
 				inventories: ['oracles', 'gates']
 			}
@@ -617,7 +634,8 @@ export const failures: Array<Failure> = [
 				evidence: [
 					"The fuz-stack skill's [rules by topic](/skills/fuz-stack#the-rules-by-topic), where expected files are generated and never hand-edited",
 					"tsv's [golden rules](https://github.com/fuzdev/tsv/blob/main/docs/fixture_workflow.md#golden-rules) for fixtures",
-					'The Rust [lint rules](/skills/fuz-stack/references/rust-patterns#lints), on suppressing a lint with a reason'
+					'The Rust [lint rules](/skills/fuz-stack/references/rust-patterns#lints), on suppressing a lint with a reason',
+					'The twin reference on [enforcement](/skills/fuz-stack/references/twin-impl#enforcement), where a declared difference is recorded and never skipped by hand'
 				]
 			},
 			tool: {
@@ -756,7 +774,7 @@ export const failures: Array<Failure> = [
 			written: {
 				status: 'throughout',
 				label: 'Leads, not facts',
-				does: "The written rules treat a review finding, a ledger entry, a memory and an agent's own summary as leads to verify, and call the code the ground truth where it disagrees with a rule.",
+				does: "The written rules treat a review finding, a ledger entry, a memory and a session's own brief as leads to verify, and call the code the ground truth where it disagrees with a rule.",
 				evidence: [
 					'The [grimoire skill](/skills/grimoire#health), under "Leads, not facts"',
 					'The [fuz-stack skill](/skills/fuz-stack), whose opening says the code is ground truth'
@@ -798,9 +816,10 @@ export const failures: Array<Failure> = [
 			written: {
 				status: 'in_places',
 				label: 'Mark built from designed',
-				does: 'Design docs in gro and fuz_forge mark what is built and what is only designed, and the written rules treat a wrong doc comment as worse than a missing one.',
-				gap: 'The marks are the practice of those docs. No rule in the skills asks for them.',
+				does: "The written rules have a doc say which of its statements describe what is built, which a design that is not built and which speculation, and treat a wrong doc comment as worse than a missing one. Design docs of gro's runtime, such as the one on its box, open with a status line that says what is built and what is only designed, and fuz_forge's forge doc lists what is not built.",
+				gap: "The rule to mark what is built is written for the docs of a planning layer. The fuz-stack skill, whose rules cover a repo's own docs, does not state it, so in a repo the marks are the practice of the docs that carry them.",
 				evidence: [
+					'The [grimoire skill](/skills/grimoire#health), under "Mark what is built"',
 					'A [gro design doc](https://github.com/fuzdev/gro/blob/main/src/docs/box.md) that opens with its status',
 					"fuz_forge's [list of what is not built](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#not-built)",
 					'The rule that [a wrong doc comment is worse than a missing one](/skills/fuz-stack/references/tsdoc-comments#drift)'
@@ -865,7 +884,7 @@ export const failures: Array<Failure> = [
 			tool: {
 				status: 'in_places',
 				label: 'Committed size limits',
-				does: 'Committed limits hold the WebAssembly builds of tsv, pglet, fuz_schema and blake3, the native addon of tsv, and the binary and startup snapshot of gro.',
+				does: 'Committed limits hold the WebAssembly builds of tsv, pglet, fuz_schema and blake3, the native addon and CLI of tsv, and the binary and startup snapshot of gro.',
 				gap: 'Size is the only axis a gate limits on each change. Speed is graded against a base by hand: tsv fails a row that moves past a committed percentage, before a release and on demand, and gro asks for a written reason.',
 				fails:
 					'When the gated axis holds and the regression is on another: an instruction count is blind to code size.',
@@ -941,7 +960,7 @@ export const failures: Array<Failure> = [
 			written: {
 				status: 'in_places',
 				label: 'One writer per checkout',
-				does: 'The written rules give a long-running effort one checkout with at most one live session, keep one writer alive at a time within it, and make a worktree the way to work in parallel.',
+				does: 'The written rules give a long-running effort one checkout with at most one live session, keep one writer alive at a time within it unless the work cannot overlap, and make a worktree the way to work in parallel.',
 				gap: 'The rule is written for long-running efforts, not for every session.',
 				fails:
 					'When isolation is left to convention: the rule itself says there are no locks, and the operator owns it.',
@@ -995,10 +1014,11 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Checks at the edges',
 				does: "gro's check fails in CI on a TODO Markdown file at a repo's root, and the repos tool reads each private repo anonymously on a fetch and reports one it can read as leaked.",
-				gap: 'No check in the public repos reads a commit for a private path or a secret before it is pushed.',
+				gap: 'No check in the public repos reads a commit for a private path or a secret before it is pushed. The scan of the public surface that the written pattern describes runs after a push, which on a public repo has already published.',
 				evidence: [
 					"gro's [check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts), which refuses a TODO doc at the root in CI",
-					"The repos tool's docs on [fetching](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#fetching), with its visibility check"
+					"The repos tool's docs on [fetching](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#fetching), with its visibility check",
+					'The grimoire skill on [the work loop](/skills/grimoire#work-loop), where a scan of the public surface runs after the fact'
 				],
 				inventories: ['gates']
 			},
@@ -1655,13 +1675,13 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		disciplines: [
 			{
 				discipline: 'sorted',
-				does: 'Each generated case is classified by the conformance tables, as agreeing with both or as differing in a way a rule declares, among other classes.',
+				does: "Each generated case is classified by the conformance tables and the differential's rules, as agreeing with both or as differing in a way a rule declares, among other classes.",
 				source:
 					'[the differential](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#the-differential)'
 			},
 			{
 				discipline: 'cataloged',
-				does: 'A difference from the two fails unless the conformance table declares it, and so does a declared difference that is no longer there.',
+				does: 'Where the two agree, a difference from them fails unless the conformance table declares it, and so does a declared difference that is no longer there.',
 				source:
 					'[declared differences](https://github.com/fuzdev/fuz_schema/blob/main/docs/design.md#behavior-that-differs-from-valibot-and-zod)'
 			}
@@ -1803,7 +1823,8 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						repo: 'tsv',
 						path: 'crates/tsv_ignore/tests/git_oracle.rs',
 						has: 'check-ignore'
-					}
+					},
+					{ kind: 'workflow', repo: 'tsv', file: 'check.yml', has: 'npm run check' }
 				]
 			}
 		],
@@ -2165,16 +2186,18 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		runs: [
 			{
 				when: 'release',
-				what: 'the publish steps',
+				what: 'the two published builds, in the publish steps',
 				probes: [
-					{ kind: 'file', repo: 'blake3', path: 'scripts/lib/release.ts', has: "'test:wasm'" }
+					{ kind: 'file', repo: 'blake3', path: 'scripts/lib/release.ts', has: "'test:wasm'" },
+					{ kind: 'file', repo: 'blake3', path: 'scripts/lib/release.ts', has: "'test:wasm:small'" }
 				]
 			},
 			{
 				when: 'on_demand',
-				what: 'by hand',
+				what: 'by hand, the only run of the WASI component',
 				probes: [
 					{ kind: 'file', repo: 'blake3', path: 'package.json', has: '"test:wasm"' },
+					{ kind: 'file', repo: 'blake3', path: 'package.json', has: '"test:component"' },
 					{ kind: 'check_script', repo: 'blake3', lacks: 'test:wasm' },
 					{ kind: 'check_script', repo: 'blake3', lacks: 'npm run test &&' },
 					{ kind: 'check_script', repo: 'blake3', lacks: 'test_wasm.ts' }
@@ -2348,10 +2371,9 @@ export const gates: Array<Gate> = [
 			'Type errors, regressions, style drift, and an install that no longer matches the lockfile',
 		runs: 'every_change',
 		where:
-			"The repos whose check script runs gro's check. gro's check script runs it from its own build, and pglet's reaches it through a script of its own, for its TypeScript",
+			"The repos whose check script runs gro's check. pglet's reaches it through a script of its own, for its TypeScript",
 		where_class: 'check_gro',
 		probes: [
-			{ kind: 'check_script', repo: 'gro', has: './dist/gro.js check' },
 			{ kind: 'check_script', repo: 'pglet', has: 'npm run check:ts' },
 			{ kind: 'file', repo: 'pglet', path: 'package.json', has: '"check:ts": "gro check' }
 		],
@@ -2363,10 +2385,9 @@ export const gates: Array<Gate> = [
 			'A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files',
 		runs: 'every_change',
 		where:
-			"The repos whose check script runs gro's check. gro's check script runs it from its own build, and pglet's reaches it through a script of its own, for its TypeScript",
+			"The repos whose check script runs gro's check. pglet's reaches it through a script of its own, for its TypeScript",
 		where_class: 'check_gro',
 		probes: [
-			{ kind: 'check_script', repo: 'gro', has: './dist/gro.js check' },
 			{ kind: 'check_script', repo: 'pglet', has: 'npm run check:ts' },
 			{ kind: 'file', repo: 'pglet', path: 'package.json', has: '"check:ts": "gro check' },
 			{
@@ -2486,7 +2507,8 @@ export const gates: Array<Gate> = [
 	},
 	{
 		gate: 'Size limits in the gate set',
-		catches: 'A WebAssembly build that has grown',
+		catches:
+			'A WebAssembly build, raw or gzipped, that has grown past the margin over its recorded baseline or past its hard cap',
 		runs: 'every_change',
 		where: 'pglet',
 		probes: [
@@ -2522,17 +2544,8 @@ export const gates: Array<Gate> = [
 		gate: 'Build',
 		catches: 'A broken build',
 		runs: 'ci',
-		where:
-			"The repos whose CI runs gro's check with its build flag, and gro's own CI from its build",
+		where: "The repos whose CI runs gro's check with its build flag",
 		where_class: 'ci_gro_build',
-		probes: [
-			{
-				kind: 'workflow',
-				repo: 'gro',
-				file: 'check.yml',
-				has: './dist/gro.js check --workspace --build --lint'
-			}
-		],
 		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
 	},
 	{
@@ -2540,15 +2553,9 @@ export const gates: Array<Gate> = [
 		catches: 'Lint errors',
 		runs: 'ci',
 		where:
-			"The repos whose CI runs gro's check with its lint flag, and gro's own CI from its build. The flag lints where the repo declares the linter and fails on a lint config without it. gro's publish task passes it too, and the local gate leaves lints to CI",
+			"The repos whose CI runs gro's check with its lint flag. The flag lints where the repo declares the linter and fails on a lint config without it. gro's publish task passes it too, and the local gate leaves lints to CI",
 		where_class: 'ci_gro_lint',
 		probes: [
-			{
-				kind: 'workflow',
-				repo: 'gro',
-				file: 'check.yml',
-				has: './dist/gro.js check --workspace --build --lint'
-			},
 			{
 				kind: 'file',
 				repo: 'gro',
@@ -2563,22 +2570,17 @@ export const gates: Array<Gate> = [
 		catches: 'Uncommitted output and a TODO Markdown file at the repo root',
 		runs: 'ci',
 		where:
-			"The repos whose CI runs gro's check with its workspace flag, and gro's own CI from its build. The flag checks the tree, and the TODO check runs on any CI run of the check",
+			"The repos whose CI runs gro's check with its workspace flag. The flag checks the tree, and the TODO check runs on any CI run of the check",
 		where_class: 'ci_gro_workspace',
 		probes: [
-			{
-				kind: 'workflow',
-				repo: 'gro',
-				file: 'check.yml',
-				has: './dist/gro.js check --workspace --build --lint'
-			},
 			{ kind: 'file', repo: 'gro', path: 'src/lib/check.task.ts', has: "env.get('CI') === 'true'" }
 		],
 		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
 	},
 	{
 		gate: 'Size limits in CI',
-		catches: 'A WebAssembly build or a native addon that has grown',
+		catches:
+			'A WebAssembly bundle, native addon or native CLI of tsv outside its committed size band, and a WebAssembly build of fuz_schema over its committed ceiling',
 		runs: 'ci',
 		where: 'tsv and fuz_schema',
 		probes: [
@@ -2614,10 +2616,13 @@ export const gates: Array<Gate> = [
 	{
 		gate: 'A snapshot that reproduces from its pins',
 		catches:
-			'A corpus that no longer matches its pinned upstreams, byte for byte, or whose license no longer reads as declared',
+			'A committed collection that differs by any byte from its upstream at the pinned commit, a lock entry that differs, or a license that does not read as the manifest declares it',
 		runs: 'ci',
 		where: 'corpora',
-		probes: [{ kind: 'workflow', repo: 'corpora', has: 'npm run materialize:check' }],
+		probes: [
+			{ kind: 'workflow', repo: 'corpora', has: 'npm run materialize:check' },
+			{ kind: 'check_script', repo: 'corpora', lacks: 'materialize' }
+		],
 		source: '[CI workflow](https://github.com/fuzdev/corpora/blob/main/.github/workflows/check.yml)'
 	},
 	{
@@ -2708,9 +2713,13 @@ export const coherence_entries = (): Array<EvidenceEntry> => [
 		.filter((paragraph) => paragraph.includes(']('))
 		.map((content) => ({ record: 'the opening', content })),
 	...failures.flatMap((failure) =>
-		failure_reached_holds(failure).flatMap(({ rung, hold }) =>
-			hold.evidence.map((content) => ({ record: hold_id(failure, rung), content }))
-		)
+		failure_reached_holds(failure).flatMap(({ rung, hold }) => {
+			const record = hold_id(failure, rung);
+			return [
+				...hold.evidence.map((content) => ({ record, content })),
+				...(hold.wanted ? [{ record: `${record}, wanted`, content: hold.wanted.source }] : [])
+			];
+		})
 	),
 	...moved_rules.map((m) => ({ record: `moved: ${m.was}`, content: m.source })),
 	...oracle_comparisons.flatMap((c) => {
@@ -2727,12 +2736,6 @@ export const coherence_entries = (): Array<EvidenceEntry> => [
 	...gates.map((g) => ({ record: `gate: ${g.gate}`, content: g.source })),
 	...gate_gaps.map((content) => ({ record: 'gate gap', content }))
 ];
-
-/** A probe of this data with the record it belongs to, for a failure message. */
-export interface ProbeEntry {
-	record: string;
-	probe: Probe;
-}
 
 /** Every probe in this data, with its record. */
 export const coherence_probes = (): Array<ProbeEntry> => [

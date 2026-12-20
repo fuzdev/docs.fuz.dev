@@ -6,7 +6,9 @@
  *
  * A class says what a repo's files declare and nothing more: a repo that
  * reaches the same check another way, such as through a script its check
- * script calls, is not a member.
+ * script calls, is not a member. gro's own repo runs the check as
+ * `./dist/gro.js check`, the package's bin by its path in the checkout, and
+ * is a member by that spelling.
  *
  * @module
  */
@@ -29,7 +31,8 @@ export interface RepoClass {
 	has: (repo: StackRepo) => boolean;
 }
 
-const GRO_CHECK = /\bgro check\b/;
+// `gro check`, or in gro's own repo the package's bin by its path, `./dist/gro.js check`
+const GRO_CHECK = /\bgro(?:\.js)? check\b/;
 
 /** Whether a workflow runs on a change: a push or a pull request, and not only by hand or on a schedule. */
 const runs_on_change = (workflow: StackWorkflow): boolean =>
@@ -51,24 +54,24 @@ const ci_gro_with = (repo: StackRepo, flag: string): boolean =>
 
 export const repo_classes: Record<RepoClassId, RepoClass> = {
 	check_gro: {
-		label: 'whose check script runs gro check',
+		label: "whose check script runs gro's check",
 		has: (repo) => repo.check_script !== null && GRO_CHECK.test(repo.check_script)
 	},
 	ci_gro_workspace: {
-		label: 'with a CI step, on a push or a pull request, that runs gro check with --workspace',
+		label: "with a CI step, on a push or a pull request, that runs gro's check with --workspace",
 		has: (repo) => ci_gro_with(repo, '--workspace')
 	},
 	ci_gro_exports: {
 		label:
-			'with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro check with --workspace',
+			"with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace",
 		has: (repo) => repo.exports && ci_gro_with(repo, '--workspace')
 	},
 	ci_gro_build: {
-		label: 'with a CI step, on a push or a pull request, that runs gro check with --build',
+		label: "with a CI step, on a push or a pull request, that runs gro's check with --build",
 		has: (repo) => ci_gro_with(repo, '--build')
 	},
 	ci_gro_lint: {
-		label: 'with a CI step, on a push or a pull request, that runs gro check with --lint',
+		label: "with a CI step, on a push or a pull request, that runs gro's check with --lint",
 		has: (repo) => ci_gro_with(repo, '--lint')
 	},
 	cargo: {

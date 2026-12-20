@@ -43,6 +43,9 @@ not a longer one.
 - **A blank cell** means nothing at that rung is aimed at the failure. The
   holds that apply to every row (review after landing, the gate) are listed
   once.
+- **A `wanted` line carries its source**: the public place a project's own
+  docs state the intent, which the evidence task resolves, and a line with
+  no such place is not written.
 - **The opening is mdz**, and a paragraph of it that cites something is an
   evidence entry like any other. A paragraph that names a project is in that
   project's lens.
@@ -67,7 +70,8 @@ not a longer one.
   and the page lists the class's members from the snapshot
   (`projects/repo_classes.ts`). A class says only what the snapshot shows: a
   repo that reaches the same check through a script its check script calls
-  is not a member, so the row names it in words. A class of CI steps counts
+  is not a member, so the row names it in words. gro's own repo runs the
+  check as `./dist/gro.js check`, which counts. A class of CI steps counts
   a command a change is held to: in a workflow that runs on a push or a pull
   request, in a step that fails its job, and not a shell comment.
 
@@ -78,7 +82,8 @@ A row of the gates or oracles table may carry probes (`probe.ts`, in
 or must not have, or a named file that must exist and, where the probe gives
 a string, have it. A file probe has no `lacks`. An oracle row carries them
 per run, so each says when the comparison runs, and a discipline of a row
-may carry its own.
+may carry its own. A line of `/verify` and a falls-short line of `/values`
+carry probes the same way (`ClaimLine` in `probe.ts`).
 
 - **Where each is checked**: a probe of a check script or a workflow against
   the snapshot, by `src/test/probe.test.ts`, in the gate; a probe of a file

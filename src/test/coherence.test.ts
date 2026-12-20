@@ -110,10 +110,11 @@ describe('failures', () => {
 					continue;
 				}
 				assert.ok(h.does.trim(), `${owner}: does`);
-				for (const field of ['gap', 'fails', 'cost', 'wanted'] as const) {
+				for (const field of ['gap', 'fails', 'cost'] as const) {
 					const value = h[field];
 					assert.ok(value === undefined || value.trim(), `${owner}: empty ${field}`);
 				}
+				assert.ok(h.wanted === undefined || h.wanted.what.trim(), `${owner}: empty wanted`);
 			}
 		}
 	});
@@ -166,6 +167,23 @@ describe('failures', () => {
 			}
 		}
 		assert.ok(wanted_count > 0, 'the legend teaches a wanted mark the grid never shows');
+	});
+
+	// a wanted line is a claim about intent, made on the maintainer's behalf, so it stands on
+	// a public place that states the intent: one link, which the evidence task resolves with
+	// the rest, and not a second use of a link the hold already gives as evidence
+	test("a wanted line has a source of its own, which is among the section's checked links", () => {
+		const checked = new Set(coherence_entries().map((entry) => entry.content));
+		for (const f of failures) {
+			for (const { rung, hold: h } of failure_reached_holds(f)) {
+				if (h.wanted === undefined) continue;
+				const owner = hold_id(f, rung);
+				const { source } = h.wanted;
+				assert.strictEqual(source.split('](').length - 1, 1, `${owner}: not one link`);
+				assert.ok(checked.has(source), `${owner}: a wanted source the evidence check never sees`);
+				assert.ok(!h.evidence.includes(source), `${owner}: the source repeats an evidence entry`);
+			}
+		}
 	});
 
 	// each entry's single link is checked with the rest of the evidence in `evidence.test.ts`

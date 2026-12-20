@@ -86,7 +86,9 @@
 										<div>
 											<HoldMark status="wanted" />
 											<span class="text_70">Wanted:</span>
-											{hold.wanted}
+											{hold.wanted.what}
+											<span class="text_70">Source:</span>
+											<Mdz content={hold.wanted.source} inline />
 										</div>
 									{/if}
 								</li>

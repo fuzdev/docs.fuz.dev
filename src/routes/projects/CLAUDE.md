@@ -122,10 +122,10 @@ lives. The glossary is not read.
 - **A name is matched as a whole lowercase word**, or as a package under the
   stack's npm scope, so `fuz` is not found in `fuz_schema`, `fuz-stack` or
   `Fuz`, and never inside a link's URL.
-- **A record about a class of repos** ("the repos whose check script runs
-  gro's check") names no project and is in no lens. A gate row of that kind
-  reaches a project's page through `project_page.ts`, when the snapshot puts
-  one of the project's repos in the class.
+- **A record about a class of repos** is in the lens only of a project its
+  text names, as "the repos whose check script runs gro's check" names gro.
+  A gate row of that kind reaches a member's page through `project_page.ts`,
+  when the snapshot puts one of the project's repos in the class.
 
 ## The index's counts
 

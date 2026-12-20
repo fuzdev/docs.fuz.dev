@@ -181,6 +181,10 @@ describe('repo classes', () => {
 	test('each class has the members that are known to be in it, and not the ones known to be out', () => {
 		assert.include(members('check_gro'), 'fuz_ui');
 		assert.notInclude(members('check_gro'), 'tsv');
+		// gro runs its own check through its built entry, `./dist/gro.js check`
+		for (const id of ['check_gro', 'ci_gro_workspace', 'ci_gro_build', 'ci_gro_lint'] as const) {
+			assert.include(members(id), 'gro');
+		}
 		// corpora checks the workspace in CI, without building, and has no exports map
 		assert.include(members('ci_gro_workspace'), 'corpora');
 		assert.notInclude(members('ci_gro_build'), 'corpora');
@@ -209,6 +213,8 @@ describe('repo classes', () => {
 		});
 		const { ci_gro_workspace, ci_gro_build, ci_gro_lint } = repo_classes;
 		assert.ok(ci_gro_workspace.has(with_step('npx gro check --workspace')));
+		assert.ok(ci_gro_workspace.has(with_step('./dist/gro.js check --workspace')));
+		assert.ok(!ci_gro_workspace.has(with_step('./dist/fgro.js check --workspace')));
 		assert.ok(!ci_gro_workspace.has(with_step('npx gro check')));
 		assert.ok(!ci_gro_workspace.has(with_step('# gro check --workspace runs elsewhere')));
 		assert.ok(!ci_gro_workspace.has(with_step('npx gro check --workspace', 'workflow_dispatch')));

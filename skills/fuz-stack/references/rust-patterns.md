@@ -305,10 +305,14 @@ like any other.
   co-present → struct. A field that means something only for some variants
   goes inside those variants, not beside them as an `Option` the rest
   ignore. Two bools whose `{true, true}` is meaningless are one enum.
-- **"Can't happen" is the never type, `!`**, not `Infallible`, an empty enum,
-  or a `()` placeholder: `Result<T, !>`, `Ok::<_, !>(…)` from a callback that
-  can't fail (the annotation is still needed), `-> !` on a function that
-  never returns. A dependency's `Infallible` is the same type.
+- **"Can't happen" is the never type, `!`**, not an empty enum or a `()`
+  placeholder: `Result<T, !>`, `Ok::<_, !>(…)` from a callback that can't
+  fail (the annotation is still needed), `-> !` on a function that never
+  returns. New code writes `!`, not `Infallible`. On the pinned toolchain
+  `std::convert::Infallible` is an alias of `!`, so the two differ only in
+  spelling and an import: an existing `Infallible` site, or a dependency's
+  signature that names it, is the same type, takes every pattern below, and
+  is not a fault to sweep in passing.
   - Unpack with the irrefutable `let Ok(v) = r;`, never `.unwrap()` or
     `Err(e) => match e {}`. Nothing else catches those: `unwrap_used` is
     silent on a `Result<_, !>`, and a leftover `Err` arm draws no warning.

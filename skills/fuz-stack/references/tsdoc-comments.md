@@ -93,7 +93,7 @@ thing exists, what depends on it, and what a caller would get wrong.
   child.
 - **`@nodocs` is for exports the docs shouldn't list**: plumbing exported
   only because modules import by path, and the `task`, `Args`, and `gen`
-  exports every task and gen file shares. Never put it on a symbol consumers
+  exports every task and genfile shares. Never put it on a symbol consumers
   import, since it also leaves the flat-namespace check: rename one side of
   a collision.
 - **`@internal` says who uses it**:

@@ -55,9 +55,8 @@ Level, colors, and console are instance state: a child inherits from its
 parent until it sets its own, and `root` reaches the top of the chain.
 
 - **A shared library module takes its logger from its caller**; the label
-  belongs to the consumer (see ./dependency-injection.md §Principles).
-  fuz_app's `create_app_backend` accepts an optional `log` and falls back to
-  one it labels.
+  belongs to the consumer. The rule, and where fuz_app's server modules
+  still default one, is in ./dependency-injection.md §Principles.
 - **`log.ts` reads no environment and no stream: a root sets the
   process-wide defaults once.** `configure_log_from_env(env, terminals)`
   reads `PUBLIC_LOG_LEVEL` and decides colors, throwing on a level it
@@ -68,8 +67,9 @@ parent until it sets its own, and `root` reaches the top of the chain.
 - **Without that call `PUBLIC_LOG_LEVEL` does nothing**: the level is
   `'debug'` in dev (`DEV` from `esm-env`) and `'info'` otherwise, and output
   is plain. Levels run `off`, `error`, `warn`, `info`, `debug`.
-- **Tests are quiet only when a Vitest `setupFiles` entry calls
-  `configure_log_level('off')`** (./testing-patterns.md §Structure).
+- **A repo's test setup calls `configure_log_level('off')`** from a vitest
+  `setupFiles` entry; the rule, and what a test that asserts on log output
+  does, is in ./testing-patterns.md §Structure.
 - `log_colors_detect` is the color rule: `FORCE_COLOR` decides when set,
   then `NO_COLOR`, `NODE_DISABLE_COLORS`, `CLAUDECODE`, or `TERM=dumb` turn
   color off, and otherwise it is on only when stdout and stderr are both

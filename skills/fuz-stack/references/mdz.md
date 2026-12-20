@@ -47,23 +47,21 @@ for what parses.
 - **A boundary `_` can run across a code span** to the next boundary `_`:
   backtick identifiers that begin or end with an underscore.
 - **A code span can't cross a line break**, and there are no double-backtick
-  spans. Keep a span on one line.
+  spans.
 - **A wrapped line that starts with a block marker becomes a block.** When
   hard-wrapping prose, don't let a line begin with `- `, `1. `, `# `, `> `,
   or `---`.
 - **A list item's wrapped line is indented.** An unindented line after an
   item ends the list and starts a paragraph.
-- **A bare path is a link** (see ./path-references.md): `./x` and `../x` at
-  the start of a line, after whitespace, or after a `(`. Backtick a path
-  that is only an example.
+- **A bare `./x` or `../x` is a link** at the start of a line, after
+  whitespace, or directly after a `(`, whose parens stay text. Glued to a
+  word, an `=`, or a quote it stays literal (`foo(./x)`, `x=./y`). When a
+  path is written bare and when backticked: ./path-references.md.
 - **A path keeps a `'`, `*`, `_`, or `~` that follows it.** `./foo.md's`
   links to a file ending in `'s`, and a closing `**` or `_` directly after a
   path joins the link (`**see ./foo.md**` leaves the bold open). Put a space
   or a word after the path, or reword. Sentence punctuation after a path is
   trimmed and is fine.
-- **A path glued to a word, an `=`, or a quote doesn't link.** `(./x.md)`
-  links the path and leaves the parens as text, but `foo(./x)`, `x=./y`, and
-  a quoted path stay literal.
 - **`*` and `+` are not bullets**, and there are no task lists, setext
   headings, reference links, images, or link titles.
 - **A backslash escapes nothing** outside a table cell, and an HTML entity
@@ -115,11 +113,11 @@ newline breaks, for chat input) or `pre-wrap`.
 
 mdz has no syntax for this. On an API docs page fuz_ui injects `DocsLink` as
 the inline-code renderer, and `DocsLink` looks the span's text up in the
-`Library` in context: a declaration name, a module path, or a declaration's
-field (`Name.field`, `Name.method()`) renders a link, and anything else stays
-`<code>`. So backticking an identifier in TSDoc links it
-on the API pages and is inert everywhere else, a tome page included, unless
-the page injects `DocsLink` as `mdz_code_context` itself.
+`Library` in context: a match renders a link (what matches is in
+./tsdoc-comments.md §Links), and anything else stays `<code>`. So a
+backticked identifier in TSDoc links on the API pages and is inert
+everywhere else, a tome page included, unless the page injects `DocsLink`
+as `mdz_code_context` itself.
 
 ## Static content compiles at build time
 
@@ -131,7 +129,7 @@ so both render the same. Use it on a docs site with many static blocks.
 
 ## Sync or streaming
 
-`mdz_parse` and `Mdz.svelte` are for input you hold as a whole string.
-`MdzStreamParser` and `MdzStream.svelte` are for append-only chunks: they
-never re-parse, and a correction to what was already emitted is a bounded,
-local opcode. Use streaming only when rendering partial input as it arrives.
+`mdz_parse` and `Mdz.svelte` take a whole string. `MdzStreamParser` and
+`MdzStream.svelte` take append-only chunks: they never re-parse, and a
+correction to what was already emitted is a bounded, local opcode. Stream
+only when rendering partial input as it arrives.

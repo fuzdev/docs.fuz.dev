@@ -7,7 +7,7 @@ description: Gro gen — .gen.* files, the gen export, inputs, where codegen is 
 A `.gen.*` file produces a source file. The output is committed beside it and
 never edited by hand: the next `gro gen` overwrites it, and `gro gen --check`,
 a step of `gro check`, fails when the two have drifted. Most repos have few
-gen files or none: fuz_css's utility classes and the API docs metadata come
+genfiles or none: fuz_css's utility classes and the API docs metadata come
 from Vite plugins (`virtual:fuz.css`, `virtual:svelte-docinfo`), not from
 gen. gro's own `src/docs/gen.md` has the full mechanics.
 
@@ -15,8 +15,8 @@ gen. gro's own `src/docs/gen.md` has the full mechanics.
 
 Drop the `.gen.` segment to get the output: `foo.gen.ts` writes `foo.ts`,
 `theme.gen.css.ts` writes `theme.css`, `README.gen.md.ts` writes `README.md`.
-The source is always `.ts`. One `.gen.` segment, at most one extension after
-it.
+The source is always `.ts`. One `.gen.` segment, with at most one extension
+between it and the `.ts`.
 
 ## The `gen` export
 
@@ -48,31 +48,31 @@ export const gen: Gen = {
 ```
 
 - **A `@nodocs` doc comment on `gen`**, for the reason tasks carry it: every
-  gen file exports the same name (see ./task-patterns.md).
+  genfile exports the same name (see ./task-patterns.md).
 - **Put `origin_path` in the generated-by banner**, so the output names its
   source.
 - **The result** is a `string` (one file at the default name),
-  `{content, filename?, format?}` (`filename` relative to the gen file or
+  `{content, filename?, format?}` (`filename` relative to the genfile or
   absolute; `format: false` skips the formatter), an array of those for
   several files, or `null` to write nothing. An output must resolve inside
-  the project, and two gen files writing one path fail the run.
-- **The context** has `origin_id` (the gen file's absolute path),
+  the project, and two genfiles writing one path fail the run.
+- **The context** has `origin_id` (the genfile's absolute path),
   `origin_path` (the same from the project root), `config`, `log`, and
   `timings`. It has no `invoke_task`: a task that needs generated output
   invokes `gen`, not the reverse. Its `svelte_config` loads only on the Node
   gro, and reading it on gro's binary fails the run.
-- **A gen file is a composition root**: it may import gro's host modules.
-- **A gen file reads only its own project.** On gro's binary `gro gen` and
+- **A genfile is a composition root**: it may import gro's host modules.
+- **A genfile reads only its own project.** On gro's binary `gro gen` and
   `gro check` run it in the run's box, granted the project and nothing
   beside it, and CI checks for drift with no sibling checked out. Data from
   another repo arrives as a committed copy, written by a task or script run
-  where the sibling is checked out, and the gen file reads that copy
+  where the sibling is checked out, and the genfile reads that copy
   (./task-patterns.md §The config and genfiles has what else the box
   refuses).
 
 ## Inputs
 
-In `gro dev` a gen file reruns when it or a module it imports changes.
+In `gro dev` a genfile reruns when it or a module it imports changes.
 **Declare every other file it reads as `inputs`**, or the output goes stale
 until the next `gro gen`:
 
@@ -82,9 +82,9 @@ until the next `gro gen`:
 - `'all'` for a gen that reads the whole tree, such as a snapshot of every
   class a library defines.
 - Only changes under the watched directory (default `src/`) trigger a rerun,
-  and a deletion never does. `gro dev` reads a gen file's `inputs` once, so
+  and a deletion never does. `gro dev` reads a genfile's `inputs` once, so
   an edit to them applies on restart. `gro gen` and `gro gen --check` always
-  run every gen file.
+  run every genfile.
 
 ## Where it is used
 

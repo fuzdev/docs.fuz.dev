@@ -87,7 +87,7 @@ export interface RuntimeDeps
 ## Roots
 
 A **composition root** is where implementations are chosen: a server's entry
-point, a CLI's `main`, a gro task, a gen file, a plugin, a script. It imports
+point, a CLI's `main`, a gro task, a genfile, a plugin, a script. It imports
 the platform and builds the bundle once.
 
 - **Keep a root thin, with its body in an exported function that takes
@@ -221,7 +221,10 @@ which refuses one that leaves it, a symlink's target included.
   a `Logger`: the label is the consumer's. An optional `log?` that only adds
   diagnostics is fine, and so is an optional status sink with a plain
   console default, as fuz_app's `dev/setup.ts` helpers take in their options:
-  it prints progress and has no label to own.
+  it prints progress and has no label to own. This is the form for new code:
+  fuz_app's `create_app_backend`, `ConnectionRegistry`, `SseRegistry`,
+  `create_broadcast_api`, and `register_action_ws` take an optional `log`
+  and fall back to a `Logger` they label themselves.
 - **A capability whose absence skips a security effect is required, and its
   no-op has a name.** With an optional `connection_closer?`, a revocation
   handed none still succeeds and leaves the connections open. fuz_app makes

@@ -23,8 +23,8 @@ conceptual location (`./build/`), an example, an import quoted in prose.
 
 - **No `'`, `*`, `_`, or `~` glued to a bare path.** mdz reads them as part
   of the path, so a possessive links to a file ending in `'s`. Reword or
-  backtick. Sentence punctuation after a path is fine. Where a path links
-  and where it stays text is in ./mdz.md §Authoring traps.
+  backtick. The cases, and where a path links or stays text, are in
+  ./mdz.md §Authoring traps.
 - **Don't backtick a navigable target.** A backticked workspace path reads as
   an identifier and links nothing.
 - **Link syntax is for text that isn't the path**:

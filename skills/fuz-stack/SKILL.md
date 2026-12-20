@@ -39,6 +39,9 @@ read by task. The references own conventions, patterns, and traps; each repo's
   pre-authorized.
 - **Versions, publishing, and deploys are the maintainer's.** Don't run
   `gro publish`, `gro deploy`, or `gro release`.
+- **Pushing is the maintainer's call.** A push to a public repo publishes
+  at once, so commit, stop, and say what is unpushed. Push when asked, or
+  when the work needs CI's result.
 - **Access starts closed and is opened on purpose.** The rule for new code in
   servers and their UX. The app's code offers what can be opened, an admin
   opens it in the app, and environment config only describes and protects the
@@ -117,9 +120,13 @@ mostly action-first.
 ### Flat namespace
 
 **Every exported name is unique across a package's modules.** svelte-docinfo
-checks it, and projects turn the check on with
-`svelte_docinfo({onDuplicates: 'throw'})`, which fails the build listing each
-conflict. Resolve one by renaming the side that isn't the primary API:
+checks it where a project's `vite.config.ts` lists
+`svelte_docinfo({onDuplicates: 'throw'})`: the plugin analyzes the package
+as Vite starts and throws, listing each conflict. That fails the build
+(`gro build`), `gro dev`, and `gro test`, since vitest starts the config's
+plugins before it runs a test, so `gro check` catches a duplicate wherever
+it runs the tests. `gro typecheck` alone doesn't run the check. Resolve one
+by renaming the side that isn't the primary API:
 
 - **The component is primary**: suffix the class `State` (`ThemeState`,
   `AuthState`, `SidebarState`).
@@ -127,7 +134,7 @@ conflict. Resolve one by renaming the side that isn't the primary API:
   `View` (zzz's `Chat` and `ChatView.svelte`).
 - **The `@nodocs` tag removes an export from the check and from the docs.**
   It is right for the `task`, `Args`, and `gen` exports that every task and
-  gen file shares, and wrong for anything a consumer imports.
+  genfile shares, and wrong for anything a consumer imports.
 
 ### Files
 
@@ -257,8 +264,8 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
 - ./references/dependency-injection.md — anything with side effects:
   `*Deps` and `*Options`, layers, programs, directories, roots, fakes, traps
 - ./references/testing-patterns.md — writing or splitting tests: layout,
-  assertions, DB and cross-backend tests, pinning a change, fixtures, test
-  doubles
+  the quiet logger, assertions, DB and cross-backend tests, pinning a
+  change, fixtures, test doubles
 - ./references/db-patterns.md — any SQL: query modules, `*_COLUMNS`
   projections, the drift guard, locks and order (TS and Rust)
 - ./references/twin-impl.md — anything with a Rust twin, and any hash, token,
@@ -305,7 +312,7 @@ The essentials, each expanded in ./references/rust-patterns.md:
 - **Errors** are `thiserror` enums with the cause in `#[source]`. The binary
   prints the whole chain and returns an `ExitCode`: by default `2` when the
   caller must fix something local, `1` otherwise. `fuz`, `fuzi`, `zap`, and
-  `tsv` assign more; read a tool's table before touching its exits.
+  `tsv` depart from that; read a tool's table before touching its exits.
 - **A shipped CLI** parses with argh through an exit-code-correct wrapper,
   never `argh::from_env()`. A new command whose effect is hard to undo is a
   dry run until `--wetrun`. It never writes its own name as a literal, and

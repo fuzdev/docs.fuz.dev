@@ -42,10 +42,24 @@ src/test/
 ## Structure
 
 - `describe` blocks and `test()`, not `it()`.
-- **A `setupFiles` entry turns logging off.** fuz_util's `Logger` is not
-  quiet under Vitest by itself: a module such as `src/test/log_off.ts` calls
-  `configure_log_level('off')` from `@fuzdev/fuz_util/log.ts`, and the
-  vitest projects list it (fuz_app, fuz_forge, cord).
+- **Every repo's test setup turns the logger off, so a run's output is the
+  tests'.** fuz_util's `log.ts` reads no environment, so a logger nothing
+  configured prints at `'debug'` in dev, which a vitest run is. A setup
+  module calls `configure_log_level('off')` from `@fuzdev/fuz_util/log.ts`
+  at its top level (`src/test/log_off.ts` in fuz_app and fuz_forge), and
+  `vite.config.ts` lists it in `setupFiles`: the `unit` and `db` projects'
+  where the config has projects. The call sets the process-wide default,
+  which every `Logger` with no `level` of its own or an ancestor's follows,
+  one made before the call included.
+- **A test that asserts on log output passes its own logger and leaves the
+  default off**: a `Logger` built with a `level` and a recording `console`
+  (`new Logger('x', {level: 'info', console})`), which the default doesn't
+  reach, or `create_mock_logger()` (§Assertions). A test whose code
+  configures the default itself, as a root's `configure_log_from_env` does,
+  sets `'off'` back after. Off hides nothing from fuz_app's logged-error
+  gate (`testing/logged_errors.ts`) where a repo installs it: an error
+  logged at any level fails its test unless the test declared it with
+  `expect_logged_error` or `allow_logged_error`.
 - **Table tests use labeled tuples**, with `null` for a missing input. A case
   with its own extra assertions stays a standalone test.
 
@@ -64,9 +78,9 @@ src/test/
   factories as library exports (`describe_*` in `testing/`), so a consumer
   inherits whole categories of coverage by passing its route specs.
 - **A gated suite never passes by skipping**, as in Rust
-  (./rust-patterns.md). When a suite needs a host tool, skip its cases where
-  the tool is absent and add one sentinel test that fails naming each missing
-  tool unless an explicit `*_ALLOW_NO_<NAME>=1` accepts it. A
+  (./rust-patterns.md §Testing). When a suite needs a host tool, skip its
+  cases where the tool is absent and add one sentinel test that fails naming
+  each missing tool unless an explicit `*_ALLOW_NO_<NAME>=1` accepts it. A
   capability-gated cross-backend skip is declared in `expected_skips`
   instead, which fails on one nobody listed (§Cross-backend tests).
 
@@ -131,9 +145,11 @@ DB file in one worker so they share a database instance.
 
 The unit project excludes `*.db.test.ts` and `*.cross.test.ts`.
 
-- **fuz_app owns the fixtures** (`@fuzdev/fuz_app/testing/db.ts`). A consumer
-  writes `src/test/db_fixture.ts`, which builds `describe_db` from one or
-  more factories and the tables to truncate between tests:
+- **fuz_app owns the fixtures**: the factories in
+  `@fuzdev/fuz_app/testing/db.ts` and `create_describe_db` in
+  `testing/describe_db.ts`. A consumer writes `src/test/db_fixture.ts`,
+  which builds `describe_db` from one or more factories and the tables to
+  truncate between tests:
 
   ```typescript
   // the shape of a db_fixture.ts

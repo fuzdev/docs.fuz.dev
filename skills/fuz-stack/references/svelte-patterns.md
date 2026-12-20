@@ -86,7 +86,7 @@ rune fields, provided through context.
 - **A serializable class pairs `Foo`, `FooJson`, and `FooOptions`** (usually
   `Partial<FooJson>`), with `toJSON(): FooJson`. fuz_ui's `ThemeState` is the
   small exemplar. zzz's Cells make `FooJson` a fuz_schema schema and hydrate
-  from it in a base class (see ./fuz-schema.md).
+  from it in a base class (see ./fuz-schema.md §Input and output types).
 - **A `Map` or `Set` mutated in place is a `SvelteMap` or `SvelteSet`** from
   `svelte/reactivity`: `$state()` proxies neither, so `.set()` on a plain one
   updates nothing. One that is replaced whole on each change is a

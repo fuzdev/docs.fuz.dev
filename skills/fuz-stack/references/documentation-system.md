@@ -73,8 +73,9 @@ package.json → vite_plugin_pkg_json  → virtual:pkg.json (pkg_json)       ┘
 fuz_template is the working example. Config lives in `vite.config.ts`: there
 is no `svelte.config.js`.
 
-**1. Plugins and ambient types.** `onDuplicates: 'throw'` fails the build on
-a duplicate export name (the flat-namespace rule).
+**1. Plugins and ambient types.** `onDuplicates: 'throw'` turns on the
+flat-namespace check: a duplicate export name fails `gro build`, `gro dev`,
+and `gro test` as Vite starts (the skill's `SKILL.md` §Flat namespace).
 
 ```typescript
 // vite.config.ts

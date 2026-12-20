@@ -8,18 +8,21 @@
 
 	type Algorithm = 'BLAKE3' | 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512';
 
-	const algorithms: Array<Algorithm> = ['BLAKE3', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
+	interface HashResult {
+		hash: string;
+		duration: number;
+	}
 
-	let data: Uint8Array | null = $state(null);
+	const algorithms: Array<Algorithm> = ['BLAKE3', 'SHA-256', 'SHA-384', 'SHA-512', 'SHA-1'];
+
+	/** The bytes the raw view shows before cutting off, so a large file doesn't render megabytes of hex. */
+	const RAW_PREVIEW_BYTES = 1024;
+
+	let data: Uint8Array | null = $state.raw(null);
 	let blake3_loaded = $state(false);
+	let expected = $state('');
 
-	let results = $state<Record<Algorithm, { hash: string; duration: number } | null>>({
-		BLAKE3: null,
-		'SHA-1': null,
-		'SHA-256': null,
-		'SHA-384': null,
-		'SHA-512': null
-	});
+	let results: Partial<Record<Algorithm, HashResult>> = $state.raw({});
 
 	// dynamically imported to avoid SSR — blake3_wasm is a top-level import in hash_blake3.ts
 	let blake3_mod: typeof import('@fuzdev/fuz_util/hash_blake3.ts') | null = null;
@@ -52,79 +55,122 @@
 
 	$effect(() => {
 		const current_data = hash_data;
-		const current_blake3_loaded = blake3_loaded;
+		const ready = blake3_loaded;
 
-		// compute all algorithms in parallel, collect into a single assignment
-		const promises = algorithms.map(async (algo) => {
-			if (algo === 'BLAKE3' && !current_blake3_loaded) {
-				return { algo, result: null };
-			}
-			const start = performance.now();
-			const hash = await compute_hash(current_data, algo);
-			const duration = performance.now() - start;
-			return { algo, result: { hash, duration } };
-		});
-
-		void Promise.all(promises).then((entries) => {
-			if (hash_data !== current_data) return;
-			const next = {} as Record<Algorithm, { hash: string; duration: number } | null>;
-			for (const { algo, result } of entries) {
-				next[algo] = result;
-			}
-			results = next;
+		void Promise.all(
+			algorithms.map(async (algo): Promise<[Algorithm, HashResult] | null> => {
+				if (algo === 'BLAKE3' && !ready) return null;
+				const start = performance.now();
+				const hash = await compute_hash(current_data, algo);
+				return [algo, { hash, duration: performance.now() - start }];
+			})
+		).then((entries) => {
+			if (hash_data !== current_data) return; // stale
+			results = Object.fromEntries(entries.filter((e) => e !== null));
 		});
 	});
+
+	const paste_expected = async (): Promise<void> => {
+		try {
+			expected = await navigator.clipboard.readText();
+		} catch {
+			// the browser denied clipboard access, which leaves native paste
+		}
+	};
+
+	const expected_normalized = $derived(expected.replace(/\s/g, '').toLowerCase());
+	const matched = $derived(
+		expected_normalized
+			? algorithms.find((algo) => results[algo]?.hash === expected_normalized)
+			: undefined
+	);
 </script>
 
 <svelte:head>
 	<title>hash - tools - docs.fuz.dev</title>
 </svelte:head>
 
-<div>
-	<h1>hash</h1>
+<h1>hash</h1>
+<p>
+	Hashes text, hex, base64, or a file with BLAKE3 and SHA. It runs in the browser; nothing is
+	uploaded.
+</p>
 
-	<DataInput bind:value={data} />
+<DataInput bind:value={data} class="mb_xl" />
 
-	<section class="gap_sm">
-		<h2 class="mt_0">output</h2>
+<section>
+	<h2>hashes</h2>
+	<label class="mb_lg">
+		<div class="title">compare with an expected hash</div>
+		<div class="row gap_xs">
+			<input
+				type="text"
+				bind:value={expected}
+				placeholder="paste a hash to check it"
+				spellcheck="false"
+				class="font_family_mono flex:1 mb_0"
+			/>
+			<button type="button" onclick={paste_expected}>paste</button>
+		</div>
+	</label>
+	{#if expected_normalized}
+		<p class={matched ? 'positive_60' : 'negative_60'} role="status">
+			{matched ? `matches ${matched}` : 'matches none of the hashes below'}
+		</p>
+	{/if}
+
+	<ul class="unstyled">
 		{#each algorithms as algo (algo)}
 			{@const result = results[algo]}
-			<div class="mb_xl2">
-				<div class="row gap_sm mb_xs">
-					<strong style:width="7rem">{algo}</strong>
-					{#if result}
-						<small style:width="6rem">{result.hash.length * 4}-bit</small>
-						<small style:width="6rem">
+			<li class="hash-row">
+				<div>
+					<strong class={{ positive_60: matched === algo }}>{algo}</strong>
+					<small class="display:block white-space:nowrap text_70">
+						{#if result}
+							{result.hash.length * 4}-bit ·
 							{result.duration < 1 ? '<1' : result.duration.toFixed(1)}ms
-						</small>
-					{:else if algo === 'BLAKE3' && !blake3_loaded}
-						<small>(loading)</small>
-					{/if}
+						{:else}
+							loading…
+						{/if}
+					</small>
 				</div>
 				{#if result}
-					<div class="row">
-						<CopyToClipboard text={result.hash} />
-						<div class="panel shadow_inset_xs p_md">
-							<span class="hash_output">{result.hash}</span>
-						</div>
-					</div>
+					<CopyToClipboard text={result.hash} />
+					<code class={['hash panel shadow_inset_xs p_sm', { matched: matched === algo }]}>
+						{result.hash}
+					</code>
 				{/if}
-			</div>
+			</li>
 		{/each}
-	</section>
+	</ul>
+</section>
 
-	{#if data}
-		<h3>raw bytes ({data.length})</h3>
-		<div class="panel shadow_inset_xs p_md">
-			<span class="hash_output">{to_hex(data)}</span>
-		</div>
-	{/if}
-</div>
+{#if data}
+	<details>
+		<summary>input bytes as hex ({data.length})</summary>
+		<code class="hash panel shadow_inset_xs p_sm display:block">
+			{to_hex(data.subarray(0, RAW_PREVIEW_BYTES))}{#if data.length > RAW_PREVIEW_BYTES}…{/if}
+		</code>
+		{#if data.length > RAW_PREVIEW_BYTES}
+			<p class="text_70">showing the first {RAW_PREVIEW_BYTES} bytes</p>
+		{/if}
+	</details>
+{/if}
 
 <style>
-	.hash_output {
+	/* the name column is one fixed width, so every hash starts at the same place */
+	.hash-row {
+		display: grid;
+		grid-template-columns: 8rem auto 1fr;
+		align-items: center;
+		gap: var(--space_sm);
+		margin-bottom: var(--space_md);
+	}
+	.hash {
 		word-break: break-all;
 		font-size: var(--font_size_sm);
-		font-family: var(--font_family_mono);
+	}
+	.hash.matched {
+		outline: var(--border_width_2) solid var(--positive_50);
 	}
 </style>

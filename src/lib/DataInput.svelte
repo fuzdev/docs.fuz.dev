@@ -4,117 +4,92 @@
 	import { from_hex } from '@fuzdev/fuz_util/hex.ts';
 	import { format_bytes } from '@fuzdev/fuz_util/bytes.ts';
 
-	type InputMode = 'text' | 'file' | 'hex' | 'base64';
+	type Encoding = 'text' | 'hex' | 'base64';
 
-	const input_modes: Array<InputMode> = ['text', 'file', 'hex', 'base64'];
+	const encodings: Array<Encoding> = ['text', 'hex', 'base64'];
+
+	const placeholders: Record<Encoding, string> = {
+		text: 'type or paste text',
+		hex: 'type or paste hex, e.g. 48656c6c6f',
+		base64: 'type or paste base64, e.g. SGVsbG8='
+	};
 
 	let {
 		// write-only bindable output, which the rule reads as unused
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		value = $bindable(null),
-		input_mode = $bindable('text'),
+		encoding = $bindable('text'),
 		children,
 		...rest
 	}: SvelteHTMLElements['div'] & {
-		/** The normalized binary output. `null` when input is empty or invalid. */
+		/** The bytes the input holds. `null` when it is empty or doesn't decode. */
 		value?: Uint8Array | null;
-		/** The current input mode. */
-		input_mode?: InputMode;
+		/** How the typed input is read. A loaded file is read as bytes whatever this is. */
+		encoding?: Encoding;
 		children?: Snippet;
 	} = $props();
 
 	const encoder = new TextEncoder();
 
-	// per-mode raw state
-	let text_input = $state('');
-	let hex_input = $state('');
-	let base64_input = $state('');
-	let file_bytes: Uint8Array | null = $state(null);
-	let file_name: string | null = $state(null);
-	let file_size: number | null = $state(null);
-
-	let validation_error: string | null = $state(null);
+	let typed = $state('');
+	let file: { name: string; size: number; bytes: Uint8Array } | null = $state.raw(null);
+	let file_error: string | null = $state(null);
 	let dragging = $state(false);
 
 	let file_input_el: HTMLInputElement | undefined = $state();
 
-	// decode base64 to bytes, null on invalid
 	const decode_base64 = (s: string): Uint8Array | null => {
 		try {
-			const binary = atob(s);
-			const bytes = new Uint8Array(binary.length);
-			for (let i = 0; i < binary.length; i++) {
-				bytes[i] = binary.charCodeAt(i);
-			}
-			return bytes;
+			return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 		} catch {
 			return null;
 		}
 	};
 
-	// recompute value from active mode
-	$effect(() => {
-		validation_error = null;
-		switch (input_mode) {
-			case 'text': {
-				value = text_input.length > 0 ? encoder.encode(text_input) : null;
-				break;
-			}
-			case 'file': {
-				value = file_bytes;
-				break;
-			}
+	const decode = (input: string, enc: Encoding): { bytes: Uint8Array | null; error?: string } => {
+		switch (enc) {
+			case 'text':
+				return { bytes: input.length > 0 ? encoder.encode(input) : null };
 			case 'hex': {
-				if (hex_input.replace(/\s/g, '').length === 0) {
-					value = null;
-				} else {
-					const decoded = from_hex(hex_input);
-					if (decoded === null) {
-						validation_error = 'invalid hex';
-						value = null;
-					} else {
-						value = decoded;
-					}
-				}
-				break;
+				if (!/\S/.test(input)) return { bytes: null };
+				const bytes = from_hex(input);
+				return bytes ? { bytes } : { bytes: null, error: 'not valid hex' };
 			}
 			case 'base64': {
-				const trimmed = base64_input.trim();
-				if (trimmed.length === 0) {
-					value = null;
-				} else {
-					const decoded = decode_base64(trimmed);
-					if (decoded === null) {
-						validation_error = 'invalid base64';
-						value = null;
-					} else {
-						value = decoded;
-					}
-				}
-				break;
+				const trimmed = input.replace(/\s/g, '');
+				if (!trimmed) return { bytes: null };
+				const bytes = decode_base64(trimmed);
+				return bytes ? { bytes } : { bytes: null, error: 'not valid base64' };
 			}
 		}
+	};
+
+	const decoded = $derived(decode(typed, encoding));
+
+	$effect.pre(() => {
+		value = file ? file.bytes : decoded.bytes;
 	});
 
-	const read_file = (file: File): void => {
-		file_name = file.name;
-		file_size = file.size;
-		const reader = new FileReader();
-		reader.onload = () => {
-			file_bytes = new Uint8Array(reader.result as ArrayBuffer);
-		};
-		reader.onerror = () => {
-			validation_error = 'failed to read file';
-			file_bytes = null;
-		};
-		reader.readAsArrayBuffer(file);
+	const read_file = async (f: File): Promise<void> => {
+		file_error = null;
+		try {
+			file = { name: f.name, size: f.size, bytes: new Uint8Array(await f.arrayBuffer()) };
+		} catch {
+			file = null;
+			file_error = `could not read ${f.name}`;
+		}
+	};
+
+	const clear_file = (): void => {
+		file = null;
+		if (file_input_el) file_input_el.value = '';
 	};
 
 	const ondrop = (e: DragEvent): void => {
 		e.preventDefault();
 		dragging = false;
-		const file = e.dataTransfer?.files[0];
-		if (file) read_file(file);
+		const f = e.dataTransfer?.files[0];
+		if (f) void read_file(f);
 	};
 
 	const ondragover = (e: DragEvent): void => {
@@ -122,136 +97,90 @@
 		dragging = true;
 	};
 
-	const ondragleave = (): void => {
-		dragging = false;
+	const ondragleave = (e: DragEvent): void => {
+		// leaving into a child still counts as over the zone
+		if (!(e.currentTarget as Element).contains(e.relatedTarget as Node | null)) dragging = false;
+	};
+
+	const paste = async (): Promise<void> => {
+		try {
+			typed = await navigator.clipboard.readText();
+		} catch {
+			// the browser denied clipboard access, which leaves native paste
+		}
 	};
 
 	const onfilechange = (e: Event): void => {
-		const target = e.target as HTMLInputElement;
-		const file = target.files?.[0];
-		if (file) read_file(file);
-	};
-
-	const paste_into = (target: 'text' | 'hex' | 'base64') => {
-		return async () => {
-			try {
-				const text = await navigator.clipboard.readText();
-				switch (target) {
-					case 'text': {
-						text_input = text;
-						break;
-					}
-					case 'hex': {
-						hex_input = text;
-						break;
-					}
-					case 'base64': {
-						base64_input = text;
-						break;
-					}
-				}
-			} catch {
-				// clipboard access denied
-			}
-		};
+		const f = (e.currentTarget as HTMLInputElement).files?.[0];
+		if (f) void read_file(f);
 	};
 </script>
 
-<div {...rest} class="data_input box {rest.class ?? ''}">
-	<nav class="row gap_xs">
-		{#each input_modes as mode (mode)}
-			<button
-				type="button"
-				class={{ selected: input_mode === mode }}
-				onclick={() => (input_mode = mode)}
-			>
-				{mode}
-			</button>
-		{/each}
-	</nav>
+<!-- the whole input takes a dropped file, text mode or not -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div {...rest} class={['data-input', { dragging }, rest.class]} {ondrop} {ondragover} {ondragleave}>
+	{#if file}
+		<div class="file-card panel p_md row gap_md">
+			<div class="flex:1">
+				<strong>{file.name}</strong>
+				<div class="text_70">{format_bytes(file.size)}</div>
+			</div>
+			<button type="button" onclick={() => file_input_el?.click()}>change file</button>
+			<button type="button" onclick={clear_file}>clear</button>
+		</div>
+	{:else}
+		<fieldset class="row gap_md mb_sm">
+			<legend class="sr_only">read the input as</legend>
+			{#each encodings as enc (enc)}
+				<label class="row gap_xs mb_0">
+					<input type="radio" name="encoding" value={enc} bind:group={encoding} />
+					{enc}
+				</label>
+			{/each}
+		</fieldset>
+		<div class="row gap_xs align-items:flex-start mb_sm">
+			<textarea
+				bind:value={typed}
+				placeholder={placeholders[encoding]}
+				aria-label="input, read as {encoding}"
+				aria-invalid={decoded.error ? true : undefined}
+				rows="6"
+				spellcheck={encoding === 'text'}
+				class="flex:1 mb_0"></textarea>
+			<button type="button" onclick={paste}>paste</button>
+		</div>
+		<div class="row gap_md">
+			<button type="button" onclick={() => file_input_el?.click()}>choose a file</button>
+			<span class="text_70">or drop one here</span>
+			<span class="flex:1"></span>
+			{#if decoded.error}
+				<small class="negative_60">{decoded.error}</small>
+			{:else if decoded.bytes}
+				<small class="text_70">{format_bytes(decoded.bytes.length)}</small>
+			{/if}
+		</div>
+	{/if}
+	{#if file_error}
+		<p class="negative_60 mt_sm">{file_error}</p>
+	{/if}
+	<input bind:this={file_input_el} type="file" onchange={onfilechange} hidden />
 
-	<section class="data_input_area">
-		{#if input_mode === 'text'}
-			<div class="box">
-				<textarea bind:value={text_input} placeholder="enter text..." rows="6" class="width:100%"
-				></textarea>
-				<div class="row gap_xs">
-					<button type="button" class="chip" onclick={paste_into('text')}>paste</button>
-				</div>
-			</div>
-		{:else if input_mode === 'file'}
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div
-				class={['drop_zone panel shadow_inset_xs p_lg', { dragging }]}
-				{ondrop}
-				{ondragover}
-				{ondragleave}
-			>
-				{#if file_name}
-					<p>
-						<strong>{file_name}</strong>
-						{#if file_size !== null}
-							<span>({format_bytes(file_size)})</span>
-						{/if}
-					</p>
-				{:else}
-					<p>drop a file here or</p>
-				{/if}
-				<button type="button" class="chip" onclick={() => file_input_el?.click()}>
-					choose file
-				</button>
-				<input bind:this={file_input_el} type="file" onchange={onfilechange} hidden />
-			</div>
-		{:else if input_mode === 'hex'}
-			<div class="box">
-				<textarea
-					bind:value={hex_input}
-					placeholder="enter hex (e.g. 48656c6c6f)..."
-					rows="6"
-					class="width:100%"
-					spellcheck="false"></textarea>
-				<div class="row gap_xs">
-					<button type="button" class="chip" onclick={paste_into('hex')}>paste</button>
-				</div>
-			</div>
-		{:else if input_mode === 'base64'}
-			<div class="box">
-				<textarea
-					bind:value={base64_input}
-					placeholder="enter base64 (e.g. SGVsbG8=)..."
-					rows="6"
-					class="width:100%"
-					spellcheck="false"></textarea>
-				<div class="row gap_xs">
-					<button type="button" class="chip" onclick={paste_into('base64')}>paste</button>
-				</div>
-			</div>
-		{/if}
-	</section>
-
-	<div class="row gap_md">
-		{#if validation_error}
-			<small class="negative_60">{validation_error}</small>
-		{/if}
-	</div>
-
-	{#if children}{@render children()}{/if}
+	{@render children?.()}
 </div>
 
 <style>
-	.data_input_area {
-		height: calc(100px + var(--space_lg) + var(--input_height));
-	}
-	.drop_zone {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		border: 2px dashed var(--border_color);
+	.data-input {
+		padding: var(--space_md);
+		border: var(--border_width_2) dashed var(--border_color);
 		border-radius: var(--border_radius_sm);
 		transition: border-color 120ms;
 	}
-	.drop_zone.dragging {
+	.data-input.dragging {
 		border-color: var(--palette_a_50);
+	}
+	fieldset {
+		border: none;
+		padding: 0;
+		margin-inline: 0;
 	}
 </style>

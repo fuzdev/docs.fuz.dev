@@ -195,9 +195,13 @@
 </nav>
 
 <style>
-	/* a sub-item sits under its section's label, past the emoji */
-	.sub {
-		padding-left: var(--space_xl4);
+	/* a sub-item's text sits under its section's label, past the emoji, while
+	the link itself spans the sidebar's width: the indent is the link's padding */
+	.sub :global(.menuitem) {
+		padding-left: calc(var(--space_xs) + var(--space_xl4));
+	}
+	.sub .sub :global(.menuitem) {
+		padding-left: calc(var(--space_xs) + 2 * var(--space_xl4));
 	}
 	.narrow-only {
 		display: none;

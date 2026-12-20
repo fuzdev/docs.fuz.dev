@@ -54,7 +54,8 @@ A crate with no note does the obvious thing. A note is a rule for using it.
   one provider itself, never `aws-lc-sys` (a C library behind a cmake
   build), so binaries cross-compile to static musl. `fuz_sys::tls` installs
   `rustls-graviola` (pure Rust, with a post-quantum hybrid key exchange),
-  with `graviola` named directly only for its CPU-support check. zap
+  with `graviola` named directly for its CPU-support check and for
+  verifying npm registry signatures (`fuz_npm`). zap
   installs `ring` in a module of its own.
 - `socket2` — sockets of a family std can't make, in tests
 - `http-body-util` — reading response bodies in a server's tests

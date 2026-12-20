@@ -272,13 +272,18 @@ both spines.
   and is refused or commits first and is revoked. The insert's own
   foreign-key lock is a key share, which that write doesn't conflict with,
   so it orders nothing by itself.
-- **One class order everywhere**: a scope lock, then accounts, then the rows
+- **One class order**: a scope lock, then accounts, then the rows
   that hang off them (credentials, offers, invites), then actors and
   grants — each class in id order. Every writer of an account takes its row
   first, a purge too (`query_account_lock_for_purge`, `FOR UPDATE`, before
   it revokes the credentials its cascade would otherwise delete in plan
   order). A new transaction that takes rows in another order is the next
-  deadlock. Where the order can't exclude one, Postgres ends a transaction
+  deadlock. The last-admin guard takes its rows by account instead: its one
+  locking read is ordered by account, then actor, then grant, so it holds
+  each account's row, actors, and grants before the next account's. A
+  transaction that holds a later account's row and then waits on an earlier
+  account's grant can still meet it in a cycle. Where the order can't
+  exclude one, Postgres ends a transaction
   (`40P01`), which rolls back whole, and both spines answer it 503 with no
   retry in the server.
 - **The scope lock comes before every row.** A write that brings a grant or
@@ -314,7 +319,7 @@ both spines.
   `FOR SHARE`, not `FOR KEY SHARE`: a revoke writes the non-key `revoked_at`,
   which takes `FOR NO KEY UPDATE`, and `FOR KEY SHARE` admits that. Taken at
   the transaction's start instead, it deadlocks the last-admin guard, which
-  locks accounts before grants.
+  locks an account's row before that account's grants.
 - **Lock several rows of one class in one statement, in id order**
   (`query_account_lock_live_many`; `ORDER BY` the ids on a locking read that
   feeds a count, as the last-admin guard does). Two transactions that take

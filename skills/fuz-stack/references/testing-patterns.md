@@ -42,7 +42,7 @@ src/test/
 ## Structure
 
 - `describe` blocks and `test()`, not `it()`.
-- **Every repo's test setup turns the logger off, so a run's output is the
+- **A repo's test setup turns the logger off, so a run's output is the
   tests'.** fuz_util's `log.ts` reads no environment, so a logger nothing
   configured prints at `'debug'` in dev, which a vitest run is. A setup
   module calls `configure_log_level('off')` from `@fuzdev/fuz_util/log.ts`

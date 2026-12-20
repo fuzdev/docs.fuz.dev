@@ -52,22 +52,24 @@ from.
   keeps lore current between them, and owns every question to the operator.
   It edits code itself only when the edit is fully known and mechanical (a
   typo, a renamed import) and briefing a writer would cost more than making
-  it, and it says so. Anything that needs judgment or exploration goes to a
-  writer.
+  it, and it says so. Anything that needs judgment or exploration, or more
+  than a couple of lines, goes to a writer.
 - **One writer is alive at a time**, unless the work definitely cannot
   overlap: disjoint files, normally separate checkouts. A shared file or any
   doubt means one. A mechanical migration with a complete spec may run one
   writer per consuming repo, each confined to its checkout, when no other arc
   is live there and each repo's gates pass before its commit. A judgment call
   a writer meets comes back to the orchestrator, not into the commit.
-- **Reviewers and researchers are read-only**, and read-only research can
-  fan out in parallel.
+- **Reviewers and researchers are read-only**: they never edit the checkout,
+  and a reviewer's mutants run in a copy. Read-only research can fan out in
+  parallel.
 - **A brief carries what its subagent needs**: the docs to read, the slice's
   scope, the gates, and any limit on what may run on a shared machine. It
   asks the subagent to check the brief's own claims before acting on them.
 - **The orchestrator may write instead.** When the slices are tightly
-  coupled code the session already holds in context, the operator may have
-  the session write. A read-only reviewer then judges each slice from a saved
+  coupled code the session already holds in context, where briefing a writer
+  would rebuild most of that context, the operator may have the session
+  write. A read-only reviewer then judges each slice from a saved
   diff while the tree moves on, and the review loop is unchanged. Slices on
   disjoint files may overlap, one in review while the next is written, each
   committed by its file list. If the quest's doc records no mode, ask the
@@ -145,6 +147,9 @@ fail for the expected reason.
   some other reason are no evidence.**
 - **A control case checks the break that was tried**, not the guarantee the
   test claims. The reviewer tries breaks the writer did not.
+- **A switch that can't be read stops the run.** Where a flag or a file
+  turns the break on, a run that cannot read the switch fails instead of
+  running the original, or every survivor is a mutant that never ran.
 
 ## Observables
 
@@ -161,6 +166,8 @@ why first.
   exists, probe it before implementing, and treat a disagreement with it as a
   bug, never a tolerance.
 - **Write the fixtures first.**
+- **Refuse, don't guess.** Where the reference, the spec, or the brief
+  doesn't settle a question, stop and surface it.
 - **A slice's scope is a fence.** When the work reaches past it, stop and
   surface it.
 - **The checkout stays public-repo clean.** No arc narration and no
@@ -174,9 +181,9 @@ why first.
 
 - **The orchestrator saves each subagent's report** where the next reviewer
   can read it.
-- **A declined finding is logged by where the work lands** (a later slice,
-  another project's lore with a one-line pointer), not by the round that
-  found it.
+- **A declined finding goes in the ledger**, the quest doc's list of them,
+  logged by where the work lands (a later slice, another project's lore with
+  a one-line pointer), not by the round that found it.
 - **The quest's doc is the arc's memory**, updated as the session goes: the
   Status section, the landed log, the open items.
 
@@ -187,9 +194,9 @@ Forks go to the operator early and in batches. Check the ladder's leads first
 decision the checking turned up in one batch, so the operator answers while
 agents work and no slice waits on a question.
 
-- **A fork is what is public or hard to reverse**: a public name, a printed
-  text, a flag or an environment variable, a dependency, a CI change, a
-  design's shape, a release.
+- **A fork is what is public or hard to reverse**: a public name or a new
+  module, a printed text when first proposed, a flag or an environment
+  variable, a dependency, a CI change, a design's shape, a release.
 - **An internal call is the session's.** When it moves no public or printed
   surface and the session leans firmly one way, the session makes it and
   lists it in its report as its own call, apart from the operator's rulings.
@@ -214,8 +221,9 @@ agents work and no slice waits on a question.
 - **The question is asked once, at the stop.** It doesn't replace the forks
   asked early, and a question mid-session is not a stop. An answer that picks
   a continuation reopens the loop.
-- **When the operator has said to end the session**, do the bookkeeping and
-  close plainly, with no question.
+- **When the operator has said to end the session**, or answers the closing
+  question with "stop", do the bookkeeping and close plainly, with no
+  question: the operator is present and has already decided.
 - **Hand off through lore.** On a scope-fence hit, a gate failure the review
   rounds can't close, or context running out: write the precise state, the
   findings verbatim, the next action, and what sits unstaged into the quest's

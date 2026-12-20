@@ -44,8 +44,9 @@ Docs come in layers, and a fact lives in one of them:
 - **The workspace file** is loaded in every session: a map of the projects
   with a line each, the rules that hold in every repo (when to ask, how work
   lands, what stays the operator's), and pointers into the grimoire. The
-  **operator** is the person the sessions work for. The workspace directory
-  is not a repo, so the file is kept in one and linked or synced into place.
+  **operator** is the person the sessions work for. Where the workspace
+  directory is not itself a repo, the file is kept in one and linked or
+  synced into place.
 - **Each repo's own docs** hold implementation context: commands, structure,
   API. They are that repo's content, so in a public repo they never mention
   the grimoire.
@@ -230,8 +231,10 @@ to get right:
   last shared, not timestamps. Both sides changed is a conflict the sync
   leaves untouched.
 - **Delete in the mirror.** The mirror is the durable copy and the
-  harness's store is a cache: a memory deleted only from the store is
-  restored by the next sync.
+  harness's store is a cache: a memory deleted only from the store comes
+  back on the next sync, or, when its index line went with it, is reported
+  as an orphan and stays in the mirror. Either way the deletion doesn't
+  stick.
 - **Every fact needs its index line.** A file the index doesn't point to is
   durable and unreachable, so the sync names it.
 - **Memory stays out of the self-observation checks**, beyond checking each
@@ -242,8 +245,8 @@ to get right:
 checks them against the repos. Two read verbs, split by what they do with a
 finding:
 
-- **Scrying** gates: a failing scry blocks the run. A cross-repo policy
-  check is a scry when a hit should block. Tiers help: _gate_ (must pass, so
+- **Scrying** can gate: a failing gate-tier scry blocks the run. A
+  cross-repo policy check is a scry when a hit should block. Tiers help: _gate_ (must pass, so
   any red is actionable) and _watch_ (informational, reported without
   blocking).
 - **Surveying** never gates: read-only observation across repos, written out
@@ -342,8 +345,10 @@ not a rewrite.
 change what you do: taste and priorities (names, public shapes, scope),
 anything hard to reverse, a landed decision the work now argues against, and
 a surprise (a premise fails, scope outgrows the brief: stop the affected
-work and report). Don't ask what code, lore, or the machine can answer. Give
-each option its reason, its tradeoff, and how strongly you lean toward it,
+work and report). Don't ask what code, lore, or the machine can answer.
+Start at the right altitude (should this change at all?) and include the
+real alternatives: the fuller fix, leaving it alone, a reframing. Give each
+option its reason, its tradeoff, and how strongly you lean toward it,
 instead of marking one as recommended. An answer that is standing context
 goes into memory or lore, so it isn't asked again.
 
@@ -358,7 +363,7 @@ source of truth. Opening one writes the field and sets the status to
 - **One arc ↔ one checkout ↔ at most one live session.** The checkout is
   the repo's main checkout by default, and a worktree or branch only when
   the operator chooses one. Arcs that share a checkout share its one live
-  session. Single-threaded by convention, no locks; the operator owns
+  session, unless the operator says otherwise. Single-threaded by convention, no locks; the operator owns
   isolation, so a session unsure whether another is live asks.
 - **The checkout stays public-repo clean**: no grimoire references and no
   arc narration in the implementation repo. What only the arc needs

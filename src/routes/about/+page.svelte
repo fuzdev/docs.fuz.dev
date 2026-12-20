@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import LibrarySummary from '@fuzdev/fuz_ui/LibrarySummary.svelte';
 	import { Library, library_context } from '@fuzdev/fuz_ui/library.svelte.ts';
 	import DocsFooter from '@fuzdev/fuz_ui/DocsFooter.svelte';
@@ -31,6 +32,10 @@
 			<LibrarySummary {library} />
 		</div>
 	</section>
+	<p>
+		<a href={resolve('/about/claims')}>What holds this site's claims</a>: the records of the data
+		pages, counted by what holds each.
+	</p>
 	<EcosystemLinksPanel />
 	<section class="box">
 		<DocsFooter repo_url={site.repo_url} root_url={FUZ_DEV_URL}>

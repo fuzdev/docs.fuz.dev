@@ -4,7 +4,6 @@
 	import DocsFooter from '@fuzdev/fuz_ui/DocsFooter.svelte';
 	import { site_context } from '@fuzdev/fuz_ui/site.svelte.ts';
 	import { FUZ_DEV_URL } from '@fuzdev/fuz_ui/constants.ts';
-	import ProjectLinks from '@fuzdev/fuz_ui/ProjectLinks.svelte';
 
 	import { site_sections } from './site_sections.ts';
 
@@ -40,7 +39,8 @@
 		For what the stack is, see the <a href="https://www.fuz.dev/stack">Fuz stack page</a> and
 		<a href="https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency">
 			intro post
-		</a>, and for API docs and human-written docs, visit the packages below.
+		</a>, and for API docs and human-written docs, visit the packages listed on the
+		<a href={resolve('/about')}>about page</a>.
 	</p>
 
 	<section>
@@ -53,10 +53,6 @@
 				</li>
 			{/each}
 		</ul>
-	</section>
-
-	<section>
-		<ProjectLinks />
 	</section>
 
 	<DocsFooter repo_url={site.repo_url} root_url={FUZ_DEV_URL}>

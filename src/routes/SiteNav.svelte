@@ -67,7 +67,8 @@
 					exact={section.name === 'skills' ||
 						section.name === 'tools' ||
 						section.name === 'coherence' ||
-						section.name === 'projects'}
+						section.name === 'projects' ||
+						section.name === 'about'}
 				>
 					{section.icon}
 					{section.name}
@@ -106,6 +107,12 @@
 								{/if}
 							</li>
 						{/each}
+					</ul>
+				{:else if section.name === 'about'}
+					<ul class="unstyled sub">
+						<li>
+							<MenuLink class="menuitem" href={resolve('/about/claims')}>claims</MenuLink>
+						</li>
 					</ul>
 				{:else if section.name === 'tools'}
 					<ul class="unstyled sub">

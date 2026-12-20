@@ -36,7 +36,10 @@ Each section is a route and a directory of `src/routes/` by the same name:
   own, from `glossary/glossary.ts`. Rules: § Glossary
 - **`/tools`** - browser tools, listed in `tools/tools_manifest.ts`;
   `/tools/hash` is BLAKE3 and SHA hashing
-- **`/about`** - this repo's summary and ecosystem links
+- **`/about`** - this repo's summary and ecosystem links, and
+  `/about/claims`: the records of the data pages counted by what holds each
+  (a probe, a link only, neither), with each page's dates and review state,
+  from `about/claims/claims_summary.ts`
 
 **A section's `CLAUDE.md` holds its rules.** Read it before changing the
 section's data, its pages, or its tests in `src/test/`. Probes (`probe.ts`,
@@ -60,8 +63,8 @@ the date their claims were checked.
 
 What the stack is belongs to [fuz.dev/stack](https://www.fuz.dev/stack), and
 each package's API docs to its own site. This repo keeps no copy of either:
-no aggregated API docs and no description of a project (the landing and
-about pages show fuz_ui's package list). It does keep three things read from
+no aggregated API docs and no description of a project (the about page
+shows fuz_ui's package list). It does keep three things read from
 elsewhere, each written or held by a task where the siblings are checked
 out:
 
@@ -140,7 +143,8 @@ src/
 │   ├── evidence_check.task.ts
 │   ├── probe.ts          # probes: what a file must show for a claim to stand (rules: coherence/CLAUDE.md)
 │   └── library.ts        # this repo's own library metadata
-└── test/                 # tests for the data files, the lens, the snapshot's rules, the probes, and the evidence checker
+└── test/                 # tests for the data files, the lens, the snapshot's rules, the probes, the evidence checker,
+                          # the dependency drawing, the skill backlinks, the claims counts, and llms.txt
 ```
 
 ## Site shell and sections
@@ -157,11 +161,13 @@ target clear of the header.
 - **Under a section the sidebar lists what that section's own data names**:
   the skills and their references (`skills/skills_manifest.ts`), the tools
   (`tools/tools_manifest.ts`), the coherence pages, the stack-wide project
-  pages and the projects, and for `/values`, `/verify` and `/glossary` the page's
-  sections. The coherence pages, the projects, and the sections of `/glossary`
-  and `/verify` come from `site_nav_manifest.ts`, generated from the data, so
-  the layout every page shares loads a few names and not the data files. The
-  stack-wide project pages come from `projects/project_views.ts`.
+  pages and the projects, the claims page under `/about`, and for `/values`,
+  `/verify` and `/glossary` the page's sections. A skill document's sections
+  come from the skills manifest. The coherence pages, the projects, and the
+  sections of `/glossary` and `/verify` come from `site_nav_manifest.ts`,
+  generated from the data, so the layout every page shares loads a few names
+  and not the data files. The stack-wide project pages come from
+  `projects/project_views.ts`.
 - **`PageSections.svelte` gives a page a column of its sections** on wide
   screens; at or below 1000px the sidebar lists them instead.
 - **Routes are typed.** The manifests are literal (`as const`), so

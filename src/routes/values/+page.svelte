@@ -67,10 +67,10 @@
 		<h1>The values the Fuz stack is designed against</h1>
 		<p class="width_atmost_md">{headword.text} {@render source(headword.source)}.</p>
 		<p class="width_atmost_md">
-			<strong>This page is a sketch.</strong> It draws the same data several ways, to choose which
-			views are worth keeping. It names only projects on the
-			<a href="https://www.fuz.dev/stack">Fuz stack page</a>. What holds the values in place when
-			agents write the code is on the <a href={resolve('/coherence')}>coherence</a> page.
+			<strong>This page is a sketch.</strong> It draws one data set several ways, so the views worth
+			keeping can be chosen. It names only projects on the
+			<a href="https://www.fuz.dev/stack">Fuz stack page</a>. How agent-written work goes wrong, and
+			what holds each failure, is on the <a href={resolve('/coherence')}>coherence</a> page.
 		</p>
 		<p class="width_atmost_md">
 			<small>
@@ -86,9 +86,8 @@
 	<section>
 		{@render section_heading('values')}
 		<p class="width_atmost_md">
-			Each value is stated as a question to ask of a design, with a decision that passes it and
-			where the stack falls short of it. The values are not one kind of thing, which is why no
-			single ranked list holds them:
+			Each value has a question to ask of a design, the decisions that pass it, and where the stack
+			falls short of it. The values are of different kinds, so no one ranked list holds them:
 		</p>
 		<ul class="unstyled column gap_xs mb_lg">
 			{#each value_kind_ids as kind_id (kind_id)}
@@ -145,9 +144,9 @@
 	<section>
 		{@render section_heading('orders')}
 		<p class="width_atmost_md">
-			Several projects state the order they weigh things in. Each column is one project's own list,
-			highest first, in its own words. Items side by side are a stated tie, and a grey item is one
-			this page does not track. Point at an item to find it in the other columns.
+			Each column is the order one project states, highest first, in its own words. Items side by
+			side share a rank, and a grey item is one this page does not track. Point at an item to find
+			it in the other columns.
 		</p>
 		<div class="orders">
 			{#each stated_orders as order (order.project)}
@@ -181,7 +180,7 @@
 		{@render section_heading('contexts')}
 		<p class="width_atmost_md">
 			Within performance the usual order is speed, then size and memory. The situation changes it,
-			and the documents say why each time.
+			and each row links the document that states its order.
 		</p>
 		<div class="overflow-x:auto">
 			<table>
@@ -225,9 +224,9 @@
 	<section>
 		{@render section_heading('decisions')}
 		<p class="width_atmost_md">
-			These are recorded decisions where one value was chosen over another. A row is what won and a
-			column is what it won over. Where both cells of a pair are filled, the rows below say what the
-			answer turned on: the context, which cost was meant, or a default.
+			These are recorded decisions where one value won over another. In the matrix a row is what won
+			and a column is what it won over. Where both cells of a pair are filled, the rows under the
+			matrix show what the answer turned on: the context, which cost was meant, or a default.
 		</p>
 		<div class="overflow-x:auto">
 			<table>

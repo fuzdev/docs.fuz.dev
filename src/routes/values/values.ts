@@ -71,7 +71,7 @@ export interface OrderItem {
 /** The order a project states its priorities in. */
 export interface StatedOrder {
 	project: StackProjectName;
-	/** Highest first. A rank with several items is a stated tie. */
+	/** Highest first. A rank with several items is one the project gives them together. */
 	ranks: Array<Array<OrderItem>>;
 	/** What the project says applies to every choice and ranks nowhere. */
 	overarching?: OrderItem;
@@ -109,7 +109,7 @@ export interface Decision {
 }
 
 /** The day these claims were last checked against the repos, as an ISO date. */
-export const claims_checked = '2026-11-18';
+export const claims_checked = '2026-12-20';
 
 /** Whether the maintainer has checked this page's claims. */
 export const reviewed: boolean = false;
@@ -145,16 +145,16 @@ export const term_ids = Object.keys(terms) as Array<TermId>;
 
 /** The purpose the values serve, in the project's own published words. */
 export const headword = {
-	text: 'The purpose is human agency: software one can own, control, extend, and swap out. The values below are what a design is checked against on the way there.',
+	text: 'The purpose is human agency: software one can own, control, extend, and swap out. A design is checked against the values below.',
 	source:
 		'The Fuz [intro post](https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency)'
 };
 
 /** How a claim about any of the values is made. A method, not a ranked value. */
 export const method: Passage = {
-	text: 'A claim comes from a measurement, the measurement is published where the work loses too, and what was tried and declined is written down with its numbers.',
+	text: 'A claim comes from a measurement, the measurement is published where the work loses too, and a trade that was built and declined is recorded with its numbers.',
 	evidence: [
-		'The [fuz_schema README](https://github.com/fuzdev/fuz_schema/blob/main/README.md), which says where it is not the fastest',
+		'The [fuz_schema README](https://github.com/fuzdev/fuz_schema/blob/main/README.md), which lists where other libraries are faster',
 		"fuz_schema's [record of trades](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md) that were built, measured and declined",
 		"fuz's [policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy) to say planned when a thing is not built"
 	]
@@ -162,7 +162,7 @@ export const method: Passage = {
 
 /** What efficiency means here, beside performance. */
 export const efficiency: Passage = {
-	text: 'Performance is the measured result a person feels, ranked by context. Efficiency is the stance under it: every cost names its reason, and the cheapest work is the work not done.',
+	text: 'Performance is a measured result, ranked by context. Efficiency is the stance under it: every cost names its reason, and the cheapest work is the work not done.',
 	evidence: [
 		"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a feature not everyone needs is a separate export that bundles to nothing unused",
 		"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where the wins are startup, loading, caching and work avoided"
@@ -178,21 +178,22 @@ export const values: Array<Value> = [
 		means: 'The software does what it says and nothing else, held to a reference where one exists.',
 		question: 'What does this accept or produce that it should not?',
 		passes: [
-			"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a fix of over-acceptance goes ahead of speed and size"
+			"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a fix for over-acceptance goes ahead of speed and size"
 		],
 		shortfall:
-			'Most projects have no outside reference to be held to, and where one exists the comparison often runs before a release and not on every change.'
+			'Only some projects have an outside reference to be held to, and some comparisons with one run in CI, before a release or on demand, not on every change.'
 	},
 	{
 		id: 'security',
 		name: 'Security',
 		terms: ['security'],
 		means:
-			'Security is a constant priority, weighed in each design from the start. Code acts only on what it was handed, a misconfiguration with a security consequence fails loudly, and the behavior an attacker would probe is written as test suites that run against each backend.',
+			'Code acts only on what it was handed, a misconfiguration with a security consequence fails loudly, and the behavior an attacker would probe is written as test suites that run against each backend.',
 		question: 'What can this reach that it was not given?',
 		passes: [
-			"gro's [authority model](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), where the network is an import and no global carries authority",
-			"fuz_app's [composable suites](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#composable-test-suites), which give an app built on it the attack-surface, adversarial-header, rate-limiting and data-exposure tests that fuz_app runs on itself",
+			"gro's [authority model](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), where authority enters by import and no global carries it, with the network's import, `net`, not on gro yet",
+			'The fuz-stack [spine rules](/skills/fuz-stack/references/rust-spine#rules), where a misconfiguration with a security consequence refuses the boot instead of running degraded',
+			"fuz_app's [composable suites](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#composable-test-suites), which give an app built on it the attack-surface, adversarial-header, rate-limiting and data-exposure suites fuz_app runs on itself",
 			"fuz_app's [cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend), where one set of security cases, among them the credential ceiling, the privilege gates and login enumeration, runs over the wire against each backend",
 			"fuz_app's [security reference](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#security-posture), which names the attackers its auth stack is designed against"
 		],
@@ -210,7 +211,7 @@ export const values: Array<Value> = [
 			'The fuz-stack [performance reference](/skills/fuz-stack/references/rust-perf#measure), where a claim comes from a harness and states its noise floor'
 		],
 		shortfall:
-			"Energy and browser performance are never measured, and memory is gated in one place, the heap fuz_schema's schemas retain."
+			"Energy is not measured. Browser performance is measured on fuz_code's benchmark page alone, by hand, and gates nothing. Memory's gates are narrow: fuz_schema's allowance on the heap each further schema retains, and tsv's pinned type sizes."
 	},
 	{
 		id: 'controllability',
@@ -222,10 +223,10 @@ export const values: Array<Value> = [
 		passes: [
 			'In the source: the fuz-stack [dependency injection](/skills/fuz-stack/references/dependency-injection#the-convention) convention, where a side effect is a parameter and a root decides what is passed',
 			"At the boundary: gro's [host modules](https://github.com/fuzdev/gro/blob/main/src/docs/host_modules.md#where-to-import-them), where a root imports authority, narrows it and hands it down",
-			"At run time: zap's rule that [a real run executes only a plan it has already previewed](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed)"
+			"At run time: zap's [reviewed-plan rule](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed), where a wetrun executes only a plan zap printed as a preview or one whose hash the caller names"
 		],
 		shortfall:
-			"That library code takes its effects as parameters is a written rule, tested only over a named list of gro's own modules, and gro's policy file, the reviewable record of what a project may reach, is built so far only for a project's tasks and for packages' `args`, `exit`, `stdout`, `stderr`, and `fs`, not yet `env` or `spawn`."
+			"That library code takes its effects as parameters is a written rule, tested only over a named list of gro's own modules. gro's policy file accepts so far a project's listed tasks and, for a package, the args, exit, stdout, stderr and fs grants, not yet env or spawn."
 	},
 	{
 		id: 'simplicity',
@@ -248,7 +249,7 @@ export const stated_orders: Array<StatedOrder> = [
 		project: 'gro',
 		ranks: [
 			[{ term: 'security', label: 'security' }],
-			[{ term: null, label: 'web standards' }],
+			[{ term: null, label: 'web-standards conformance' }],
 			[{ term: 'controllability', label: 'developer control and ergonomics' }],
 			[{ term: 'speed', label: 'speed, startup first' }],
 			[
@@ -317,24 +318,24 @@ export const stated_orders: Array<StatedOrder> = [
 export const contexts: Array<Context> = [
 	{
 		id: 'steady',
-		name: 'A tool that runs for a while',
+		name: 'By default',
 		order: [['speed'], ['size', 'memory']],
-		why: 'The usual order: speed first, then the binary and its memory.',
+		why: "tsv's stated order: speed, then binary size and memory usage.",
 		source: 'The [tsv README](https://github.com/fuzdev/tsv/blob/main/README.md#design)'
 	},
 	{
 		id: 'loop',
 		name: 'A short command, called in a loop',
 		order: [['startup'], ['speed'], ['size', 'memory']],
-		why: 'Short-lived runs dominate a loop an agent drives, so the start counts before the steady state.',
+		why: 'Startup comes first within speed, since short-lived invocations dominate a loop an agent drives.',
 		source:
 			"[gro's runtime design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design)"
 	},
 	{
 		id: 'bundle',
-		name: 'A library shipped to a browser',
+		name: 'A library in a bundle',
 		order: [['speed', 'size'], ['memory']],
-		why: 'Bytes cross a network, so they rank with speed, and a written rule sets what speedup a byte must buy.',
+		why: 'fuz_schema ranks speed and size together, and a written rule prices the bytes every user pays: roughly a 10% speedup per 50 gzipped bytes of core.',
 		source:
 			"[fuz_schema's grading rules](https://github.com/fuzdev/fuz_schema/blob/main/docs/grading.md#rules)"
 	},
@@ -342,7 +343,7 @@ export const contexts: Array<Context> = [
 		id: 'wasm',
 		name: 'WASM loaded by a page',
 		order: [['size'], ['speed']],
-		why: 'The build is chosen by measurement per runtime, and where bundle size matters the small one is right.',
+		why: 'The build is picked by measurement per runtime, and the small build is right wherever bundle size matters.',
 		source: 'The [WASM reference](/skills/fuz-stack/references/wasm-patterns#wasm-bindgen-builds)'
 	},
 	{
@@ -356,7 +357,7 @@ export const contexts: Array<Context> = [
 		id: 'untrusted',
 		name: 'Input a remote party wrote',
 		order: [['worst_case'], ['speed', 'size'], ['memory']],
-		why: 'The time or memory an input can force is ranked with correctness, ahead of speed and size.',
+		why: 'fuz_schema ranks a fix for the time or memory an input can force with correctness, ahead of speed and size.',
 		source:
 			"[fuz_schema's priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities)"
 	},
@@ -364,7 +365,7 @@ export const contexts: Array<Context> = [
 		id: 'fixture',
 		name: 'A database for tests',
 		order: [['size', 'startup'], ['speed']],
-		why: "pglet aims to beat PGlite on startup and size, and its throughput only has to stay within a factor of SQLite's.",
+		why: "pglet's bar is to beat PGlite on startup and size and stay within an acceptable factor of SQLite on throughput.",
 		source:
 			"[pglet's plan](https://github.com/fuzdev/pglet/blob/main/PLAN.md#1-size-and-startup--benchmarking--size-lock-in)"
 	}
@@ -376,8 +377,9 @@ export const decisions: Array<Decision> = [
 		project: 'fuz_schema',
 		won: 'correctness',
 		lost: 'speed',
-		chose: 'Checking every key of a strict object, where counting the keys was faster',
-		cost: 'A share of the time of every strict parse',
+		chose:
+			'A strict object checks each input key against its entries, where counting the keys was faster and could let an unknown key through',
+		cost: "The check's share of a strict object's parse time",
 		source:
 			'[declined](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#the-unknown-key-check-by-counting-the-keys)'
 	},
@@ -385,8 +387,8 @@ export const decisions: Array<Decision> = [
 		project: 'fuz_code',
 		won: 'correctness',
 		lost: 'speed',
-		chose: 'A correctness gain is taken when it costs a few percent of lexing time',
-		cost: 'A few percent of lexing time, weighed against the gain only when an input would turn pathological',
+		chose: 'A correctness gain that costs a few percent is taken',
+		cost: 'A few percent of speed, with the gain weighed against speed only where it would make some input pathological',
 		source:
 			'[guidelines](https://github.com/fuzdev/fuz_code/blob/main/CLAUDE.md#development-guidelines)'
 	},
@@ -394,8 +396,8 @@ export const decisions: Array<Decision> = [
 		project: 'pglet',
 		won: 'correctness',
 		lost: 'speed',
-		chose: 'Float text written digit for digit as PostgreSQL writes it',
-		cost: 'A measured slowdown against the faster formatting',
+		chose: "Float text written as PostgreSQL writes it, not as Rust's shortest spelling",
+		cost: "A measured slowdown against Rust's own formatting",
 		source:
 			'[tradeoffs](https://github.com/fuzdev/pglet/blob/main/TRADEOFFS.md#float-text-186s-digits-at-a-measured-cost)'
 	},
@@ -404,8 +406,8 @@ export const decisions: Array<Decision> = [
 		won: 'correctness',
 		lost: 'simplicity',
 		chose:
-			'A TypeScript server kept as the reference twin of the Rust one, held to it by shared tests',
-		cost: 'Two implementations to keep in step',
+			'A TypeScript server kept as the reference twin of the Rust one, the two held to wire parity by a cross-backend harness and shared fixtures',
+		cost: 'Two servers to keep in step',
 		source: '[overview](https://github.com/fuzdev/fuz_forge/blob/main/CLAUDE.md#overview)'
 	},
 	{
@@ -413,8 +415,8 @@ export const decisions: Array<Decision> = [
 		won: 'security',
 		lost: 'speed',
 		chose:
-			'A login for an unknown account still verifies a dummy password hash, so its timing matches a wrong password',
-		cost: 'A password hash verified on every login for an unknown account',
+			"A login for an unknown account verifies a dummy password hash, so its timing matches a wrong password's",
+		cost: 'An Argon2id verification on each login for an unknown account',
 		source:
 			'[security](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#account-enumeration-prevention)'
 	},
@@ -422,8 +424,8 @@ export const decisions: Array<Decision> = [
 		project: 'zap',
 		won: 'security',
 		lost: 'speed',
-		chose: 'Security controls are read from the live machine on every run, with no cache',
-		cost: 'Every plan reads them again instead of trusting a stored verdict',
+		chose: 'No detection cache: every plan reads the security controls from the live machine',
+		cost: 'Every plan reads the machine again, where a stored verdict would skip the read',
 		source:
 			'[security](https://github.com/fuzdev/zap/blob/main/docs/security.md#security-controls-are-read-live-every-time)'
 	},
@@ -431,8 +433,9 @@ export const decisions: Array<Decision> = [
 		project: 'fuz_schema',
 		won: 'worst_case',
 		lost: 'size',
-		chose: 'An issue path that stays linear on deep input',
-		cost: 'The bytes a smaller path-copying form would have saved',
+		chose:
+			'An issue path built by a push, where copying the path at each level made a deep input with many issues take time in the cube of its size',
+		cost: 'The gzipped bytes the copy saved',
 		source:
 			'[declined](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#a-prefix-that-copies-the-path)'
 	},
@@ -440,15 +443,16 @@ export const decisions: Array<Decision> = [
 		project: 'gro',
 		won: 'speed',
 		lost: 'security',
-		chose: 'One realm, mutable intrinsics and the JIT on by default',
-		cost: 'Some hardening, which an opt-in tier listed as future work would give back',
+		chose:
+			'One realm, intrinsics left mutable and the JIT on for runs, by default, for speed and compatibility',
+		cost: 'Some hardening, with frozen intrinsics per package or trust tier listed as a future opt-in tier',
 		source: '[runtime design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design)'
 	},
 	{
 		project: 'tsv',
 		won: 'speed',
 		lost: 'size',
-		chose: 'Profile-guided builds for the shipped CLI and native addon',
+		chose: 'Profile-guided builds of the shipped CLI and N-API addon',
 		cost: 'Larger binaries',
 		source:
 			'[performance](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#profile-guided-builds)'
@@ -457,16 +461,17 @@ export const decisions: Array<Decision> = [
 		project: 'blake3',
 		won: 'size',
 		lost: 'speed',
-		chose: 'A second build without SIMD, about 30% smaller, for where bundle size matters more',
-		cost: 'In that build, the two to three times SIMD gains on large inputs',
+		chose: 'A second build without SIMD, about 30% smaller, for where bundle size matters',
+		cost: 'In that build, the two to three times SIMD gain on large inputs',
 		source: '[install](https://github.com/fuzdev/blake3/blob/main/README.md#install)'
 	},
 	{
 		project: 'fuz_schema',
 		won: 'speed',
 		lost: 'memory',
-		chose: 'A lowercase conversion that always copies, where skipping the copy allocated less',
-		cost: 'An allocation per parse, since allocation only breaks ties',
+		chose:
+			'A lowercase conversion that always copies, where a test that skips the copy allocated less and ran slower',
+		cost: 'A copy allocated for a string already lowercase',
 		source:
 			'[declined](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#to_lower_case-returning-an-input-already-lowercase)'
 	},
@@ -474,8 +479,9 @@ export const decisions: Array<Decision> = [
 		project: 'fuz_schema',
 		won: 'memory',
 		lost: 'speed',
-		chose: 'No lookup table held by each object schema, where one made some checks faster',
-		cost: 'The faster lookup on input out of the schema order',
+		chose:
+			'No map from key to position held by each object schema, where one made some lookups faster',
+		cost: "The faster lookup on input out of the schema's order",
 		source:
 			'[declined](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#a-map-from-each-key-to-its-position)'
 	},
@@ -483,10 +489,11 @@ export const decisions: Array<Decision> = [
 		project: 'tsv',
 		won: 'speed',
 		lost: 'simplicity',
-		chose: 'A cleanup of a hot path is measured like any change, and refused when it costs time',
-		cost: 'Code that stays less tidy than it could be',
+		chose:
+			'Hand-written copies of a word loop kept, where folding them onto one shared walker measured slower',
+		cost: 'Duplicated code, each copy with its own proof',
 		source:
-			'[performance](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask)'
+			'[performance method](https://github.com/fuzdev/tsv/blob/main/docs/performance_method.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask)'
 	}
 ];
 

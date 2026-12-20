@@ -54,7 +54,10 @@ not a longer one.
 ## Tables
 
 - **The tables sort by how soon a check reports** (`RunWhenId`), not by how
-  much it catches.
+  much it catches: in the local gate, in CI on a push, in CI on a timer,
+  before a release, or when someone runs it. A comparison with parts at
+  several of these lists each part, and a part that runs in another repo's
+  CI says so.
 - **An oracle row may list disciplines**: what keeps its result meaning what
   it says (scoped, pinned, run live, sorted, cataloged), each a sentence
   with the place the project's docs say so. A row lists one only where a
@@ -71,19 +74,24 @@ not a longer one.
 ## Probes
 
 A row of the gates or oracles table may carry probes (`probe.ts`, in
-`src/routes/`): a string that a named file, check script or CI step of a
-repo must have, or must not have, for the row to stand. An oracle row
-carries them per run, so each says when the comparison runs, and a
-discipline of a row may carry its own.
+`src/routes/`): a string that a check script or CI step of a repo must have
+or must not have, or a named file that must exist and, where the probe gives
+a string, have it. A file probe has no `lacks`. An oracle row carries them
+per run, so each says when the comparison runs, and a discipline of a row
+may carry its own.
 
 - **Where each is checked**: a probe of a check script or a workflow against
   the snapshot, by `src/test/probe.test.ts`, in the gate; a probe of a file
   by the evidence task.
 - **Write one for a new row**, as short as will fail when the row stops
-  being true, with no version or count in it.
+  being true, with no version or count in it. A test holds every run of a
+  comparison to a probe, a run in CI to a CI step it must have, a run by
+  hand to none, and a gate to a probe or a class.
 - **A probe that passes** says a command is still wired where the row says,
   not that the check is sound.
 - **A probe reads only the text it names.** A `lacks` does not see the same
   thing reached through another script or switched on by an environment
   variable, so prefer the string of the call itself over a name that also
-  appears in a comment.
+  appears in a comment. A probe of a CI step does not read what starts its
+  workflow, so a run on a timer names its workflow's file, and adds a `lacks`
+  for the workflow that runs on a push where that one leaves the check out.

@@ -31,7 +31,7 @@ export type CoverageId = 'throughout' | 'in_places';
 export type HoldStatusId = CoverageId | 'unreachable';
 
 /** When a check runs, soonest first: how long a break can sit before the check reports it. */
-export type RunWhenId = 'every_change' | 'ci' | 'release' | 'on_demand';
+export type RunWhenId = 'every_change' | 'ci' | 'scheduled' | 'release' | 'on_demand';
 
 /** What a project compares itself against. */
 export type OracleKindId = 'reference' | 'suite' | 'twin' | 'build' | 'law' | 'previous';
@@ -139,7 +139,6 @@ export interface OracleRun {
 	probes?: Array<Probe>;
 }
 
-/** One comparison of a project against something that already has the right behavior. */
 /** A practice that keeps a comparison's result meaning what it says. */
 export type OracleDisciplineId = 'scoped' | 'pinned' | 'live' | 'sorted' | 'cataloged';
 
@@ -154,6 +153,7 @@ export interface OracleDisciplineHold {
 	probes?: Array<Probe>;
 }
 
+/** One comparison of a project against something that already has the right behavior. */
 export interface OracleComparison {
 	project: string;
 	against: string;
@@ -197,7 +197,7 @@ export interface Gate {
 }
 
 /** The day these claims were last checked against the repos, as an ISO date. */
-export const claims_checked = '2026-11-19';
+export const claims_checked = '2026-12-20';
 
 /** The model that wrote this file and the page that renders it. */
 export const written_by = 'Claude Fable 5.2';
@@ -217,20 +217,20 @@ export const passages = {
 	gaps_actions:
 		'Of the actions kept with a person, these are the ones where no part is refused by a tool or denied by a permission rule. An action left off this list may still have a part that nothing refuses, which its row says.',
 	moved:
-		'Each row is a rule that once depended on being remembered, the lower form it was given, and the rungs that hold it now. Some of these rules are gone, replaced by a structure. Others remain, with a check holding them.',
+		'Each row is a rule that once depended on being remembered, the lower form it gained, and the rungs that hold it now: a check that holds the rule, or a structure that replaces it.',
 	oracles:
-		'Each project below checks its output against an oracle, something to agree with. A row names what the project compares itself against, how, and when the comparison runs. The rows are sorted by how soon each comparison reports: one that runs on every change speaks before the change lands, and one that runs before a release speaks long after the change that broke it.',
+		'Each row is a project checked against an oracle, something its output must agree with: what it is compared against, how, and when each part of the comparison runs. The rows are sorted by how soon a comparison first reports, not by how much it catches.',
 	disciplines:
 		"Where a project's docs say what keeps a comparison's result meaning what it says, the row lists it by discipline. A discipline a row does not list is not stated either way.",
 	actions:
-		'These are the actions the stack keeps with the maintainer. Each row lists every mechanism that holds some part of the action, hardest to get past first, and says which part.',
+		'Each row is an action the stack keeps with the maintainer, and every mechanism that holds some part of it, hardest to get past first. The row says which part each holds.',
 	gates:
 		'A gate is a check that gives a verdict on a change. These are the kinds the stack runs, sorted by how soon each reports, as the oracles are.',
 	gate_gaps: 'Where CI runs less than the local gate, or does not run:',
 	probes:
-		'A row may carry probes: a string that a named file, check script or CI step of the repo must have, or must not have, for the row to still be true in the way a file can show. The tests of this site check the ones about a check script or a CI step against its snapshot of the repos, and the evidence task checks the ones about a file. A probe that passes says the file, script or step still has the text the row depends on. It does not say the check is sound. A probe reads only the text it names, so one that says a step is absent does not see the same thing reached through another script or switched on by an environment variable.',
+		"A row may carry probes: a string that a check script or CI step of a repo must have or must not have, or a named file that must exist and, where the probe gives a string, have it. This site's tests check the first two against its snapshot of the repos, and the evidence task checks the files. A probe that passes says the text the row depends on is still there, not that the check is sound. A probe reads only the text it names: one that says a step is absent does not see the same thing reached through another script or switched on by an environment variable, and one of a CI step does not read what starts its workflow.",
 	where_class:
-		"Where a row speaks of a class of repos, the repos under it are the class's members, computed from this site's snapshot of each repo's files. A repo that reaches the same check another way, such as through a script its check script calls, is not listed unless the row names it."
+		"Where a row speaks of a class of repos, the repos under it are the class's members, computed from this site's snapshot of each repo's files. A repo that reaches the same check another way, such as through a script its check script calls, is not a member, so the row names it in words."
 };
 
 /** In the order the grid groups its rows. */
@@ -296,6 +296,10 @@ export const run_whens: Record<RunWhenId, LegendEntry> = {
 	ci: {
 		label: 'CI',
 		meaning: 'In CI on a push to the main branch or a pull request, and not in the local gate.'
+	},
+	scheduled: {
+		label: 'Scheduled',
+		meaning: 'In CI on a timer, nightly or weekly, and not on a push or a pull request.'
 	},
 	release: { label: 'Release', meaning: 'Before a release, and not on each change.' },
 	on_demand: { label: 'On demand', meaning: 'When someone chooses to run it.' }
@@ -1084,7 +1088,8 @@ export const moved_rules: Array<MovedRule> = [
 	},
 	{
 		was: "Copy the workspace's whole lint table into a crate that must differ on one lint",
-		became: 'The release audit fails a copied table that has dropped a lint or changed a level',
+		became:
+			'The release audit fails a copied table that has dropped a lint or changed a level, and gro and tsv each carry a test for the same',
 		to: ['tool'],
 		source: 'The Rust [lint rules](/skills/fuz-stack/references/rust-patterns#lints)'
 	},
@@ -1126,7 +1131,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		project: 'tsv formatter',
 		against: 'Prettier',
 		kind: 'reference',
-		how: "Fixtures hold Prettier's output with each difference documented, the recordings are checked against a live, pinned Prettier, and a corpus diff fails on lost content or a new uncataloged difference",
+		how: "Fixtures hold Prettier's output with each difference documented, and a corpus diff fails on lost content or a new uncataloged difference",
 		disciplines: [
 			{
 				discipline: 'pinned',
@@ -1137,7 +1142,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 			},
 			{
 				discipline: 'live',
-				does: 'A fixture that claims Prettier never settles on an input, or rejects it, has the claim run against the live Prettier whenever the fixtures are validated.',
+				does: 'Fixture validation checks every recording against Prettier as it runs, and a fixture that claims Prettier never settles on an input, or rejects it, has that claim run too.',
 				source:
 					'[validation rules](https://github.com/fuzdev/tsv/blob/main/docs/fixture_overview.md#all-validation-rules)'
 			},
@@ -1157,7 +1162,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		runs: [
 			{
 				when: 'every_change',
-				what: 'fixtures, against a live Prettier',
+				what: 'fixtures',
 				probes: [
 					{ kind: 'check_script', repo: 'tsv', has: 'npm run test &&' },
 					{
@@ -1314,11 +1319,19 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		project: 'tsv parser',
 		against: "Svelte's parser, acorn-typescript and Svelte's CSS parser",
 		kind: 'reference',
-		how: "Fixtures hold the canonical parser's syntax tree, the recordings are checked against the live parser, and a deep diff over real codebases classifies every difference against a catalog",
+		how: "Fixtures hold the canonical parser's syntax tree, and a deep diff over real codebases classifies every difference against a catalog",
+		disciplines: [
+			{
+				discipline: 'live',
+				does: 'Fixture validation checks each recorded tree against the canonical parser as it runs, and a recording the parser no longer produces fails.',
+				source:
+					'[validation rules](https://github.com/fuzdev/tsv/blob/main/docs/fixture_overview.md#all-validation-rules)'
+			}
+		],
 		runs: [
 			{
 				when: 'every_change',
-				what: 'fixtures, against the live parsers',
+				what: 'fixtures',
 				probes: [
 					{ kind: 'check_script', repo: 'tsv', has: 'npm run test &&' },
 					{
@@ -1451,10 +1464,65 @@ export const oracle_comparisons: Array<OracleComparison> = [
 			'[import differential](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#import-corpus-differential-importscorpus)'
 	},
 	{
+		project: 'tsv Svelte compiler',
+		against: "Svelte's compiler",
+		kind: 'reference',
+		how: "Fixtures hold the canonical reprint of what Svelte's compiler emits, and tsv's compiler must match it, comment positions aside. No shipped artifact links the compiler",
+		runs: [
+			{
+				when: 'every_change',
+				what: 'fixtures',
+				probes: [
+					{ kind: 'check_script', repo: 'tsv', has: 'npm run test &&' },
+					{
+						kind: 'file',
+						repo: 'tsv',
+						path: 'tests/compile_fixtures_tests.rs',
+						has: 'compare_canonical'
+					}
+				]
+			},
+			{
+				when: 'release',
+				what: "the recordings, against Svelte's compiler as it runs",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'tsv',
+						path: 'scripts/publish.ts',
+						has: "['run', 'conformance:all']"
+					},
+					{
+						kind: 'file',
+						repo: 'tsv',
+						path: 'package.json',
+						has: 'npm run compile:fixtures:validate &&'
+					},
+					{ kind: 'check_script', repo: 'tsv', lacks: 'compile:fixtures:validate' },
+					{ kind: 'workflow', repo: 'tsv', lacks: 'compile:fixtures:validate' }
+				]
+			},
+			{
+				when: 'on_demand',
+				what: 'corpus comparison and the validation-suite ratchet',
+				probes: [
+					{ kind: 'file', repo: 'tsv', path: 'package.json', has: '"compile:corpus:compare"' },
+					{ kind: 'file', repo: 'tsv', path: 'package.json', has: '"compile:validation"' },
+					{ kind: 'check_script', repo: 'tsv', lacks: 'compile:corpus:compare' },
+					{ kind: 'workflow', repo: 'tsv', lacks: 'compile:corpus:compare' },
+					{ kind: 'check_script', repo: 'tsv', lacks: 'compile:validation' },
+					{ kind: 'workflow', repo: 'tsv', lacks: 'compile:validation' }
+				]
+			}
+		],
+		source:
+			'[compile fixtures](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#compile-fixture-validation-compilefixturesvalidate)'
+	},
+	{
 		project: 'fuz_forge server, TypeScript',
 		against: 'Its Rust server',
 		kind: 'twin',
-		how: 'Both unit suites assert against shared case tables, and a cross-backend suite runs both servers',
+		how: 'Both unit suites assert against shared case tables, shared suites run against each server over the wire, and a parity project runs both at once and compares their schemas, action manifests and answers',
 		runs: [
 			{
 				when: 'every_change',
@@ -1481,16 +1549,36 @@ export const oracle_comparisons: Array<OracleComparison> = [
 				]
 			},
 			{
-				when: 'on_demand',
-				what: 'cross-backend suite',
+				when: 'scheduled',
+				what: 'suites against each server, nightly',
 				probes: [
+					{
+						kind: 'workflow',
+						repo: 'fuz_forge',
+						file: 'cross-backend.yml',
+						has: 'npm run test:cross'
+					},
+					{ kind: 'workflow', repo: 'fuz_forge', file: 'check.yml', lacks: 'test:cross' },
+					{
+						kind: 'file',
+						repo: 'fuz_forge',
+						path: 'package.json',
+						has: '--project cross_backend_ts_node --project cross_backend_rust'
+					}
+				]
+			},
+			{
+				when: 'on_demand',
+				what: 'parity project, on PostgreSQL',
+				probes: [
+					{ kind: 'file', repo: 'fuz_forge', path: 'package.json', has: '"test:cross:parity"' },
 					{
 						kind: 'file',
 						repo: 'fuz_forge',
 						path: 'vite.config.ts',
 						has: "'cross_backend_parity'"
 					},
-					{ kind: 'workflow', repo: 'fuz_forge', lacks: 'cross_backend' }
+					{ kind: 'workflow', repo: 'fuz_forge', lacks: 'test:cross:parity' }
 				]
 			}
 		],
@@ -1595,7 +1683,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		project: 'mdz streaming parser',
 		against: 'Its one-shot parser',
 		kind: 'twin',
-		how: 'Whole and chunked input must give the same tree',
+		how: 'Whole and chunked input must give the same tree, but for the divergence classes the test pins',
 		runs: [
 			{
 				when: 'every_change',
@@ -1609,10 +1697,10 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		source: '[architecture](https://github.com/fuzdev/mdz/blob/main/CLAUDE.md#architecture)'
 	},
 	{
-		project: "gro's Rust runtime, built-in modules",
-		against: "gro's Node implementations",
+		project: "gro's builtin modules",
+		against: 'Their Node implementations',
 		kind: 'twin',
-		how: 'Each case runs under the Rust runtime and must equal what the Node version printed, with differences declared per case',
+		how: 'Each case runs on gro and must equal what the Node implementation printed for it, but for the differences the case names',
 		runs: [
 			{
 				when: 'every_change',
@@ -1629,7 +1717,48 @@ export const oracle_comparisons: Array<OracleComparison> = [
 			}
 		],
 		source:
-			'[Rust workspace](https://github.com/fuzdev/gro/blob/main/CLAUDE.md#rust-workspace-experimental)'
+			'[builtin modules](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#builtin-modules)'
+	},
+	{
+		project: "gro's commands",
+		against: 'The Node gro',
+		kind: 'twin',
+		how: 'Each case runs a command on gro and must equal what the Node gro printed, exit code and both streams, but for the differences the case declares',
+		disciplines: [
+			{
+				discipline: 'cataloged',
+				does: 'Each difference from the Node gro is a line of a list in the docs, a case names the ones it shows, and a declared difference that is gone fails the test.',
+				source:
+					'[differences from the Node gro](https://github.com/fuzdev/gro/blob/main/src/docs/task.md#differences-from-the-node-gro)'
+			}
+		],
+		runs: [
+			{
+				when: 'every_change',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'crates/gro_cli/tests/verb_differential.rs',
+						has: 'expected.json'
+					},
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'crates/gro_cli/tests/fixtures/verb_differential/oracle.js'
+					},
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'crates/xtask/src/snapshot.rs',
+						has: '"verb_differential"'
+					},
+					{ kind: 'workflow', repo: 'gro', file: 'check.yml', has: 'cargo xtask check-rust' }
+				]
+			}
+		],
+		source:
+			'[verb differential test](https://github.com/fuzdev/gro/blob/main/crates/gro_cli/tests/verb_differential.rs)'
 	},
 	{
 		project: 'tsv formatter',
@@ -1717,6 +1846,42 @@ export const oracle_comparisons: Array<OracleComparison> = [
 			'[departures from Node](https://github.com/fuzdev/gro/blob/main/src/docs/resolver.md#departures-from-node)'
 	},
 	{
+		project: "fuz's reader of npm versions and ranges",
+		against: 'The semver and npm-package-arg that npm bundles',
+		kind: 'reference',
+		how: "A committed table records what npm's own code says of each version, range and dependency spec, the Rust tests hold the reader to the table, and CI makes the table again under a pinned npm and fails on a difference",
+		runs: [
+			{
+				when: 'every_change',
+				what: 'the reader against the table',
+				probes: [
+					{ kind: 'file', repo: 'fuz', path: 'crates/fuz_npm/tests/semver_diff.rs' },
+					{ kind: 'file', repo: 'fuz', path: 'crates/fuz_npm/tests/semver/expected.json' },
+					{
+						kind: 'workflow',
+						repo: 'fuz',
+						file: 'check.yml',
+						has: 'cargo test --locked --workspace'
+					}
+				]
+			},
+			{
+				when: 'ci',
+				what: 'the table against npm',
+				probes: [
+					{
+						kind: 'workflow',
+						repo: 'fuz',
+						file: 'check.yml',
+						has: 'node scripts/semver-diff/gen.mjs'
+					}
+				]
+			}
+		],
+		source:
+			'[what is compared](https://github.com/fuzdev/fuz/blob/main/scripts/semver-diff/README.md#what-is-compared)'
+	},
+	{
 		project: 'tsv WebAssembly build',
 		against: 'tsv native build',
 		kind: 'build',
@@ -1742,6 +1907,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		runs: [
 			{
 				when: 'ci',
+				what: 'on the Bun version the job pins',
 				probes: [
 					{
 						kind: 'workflow',
@@ -1753,6 +1919,18 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						kind: 'file',
 						repo: 'fuz_app',
 						path: 'package.json',
+						has: 'cross_backend_ts_differential'
+					}
+				]
+			},
+			{
+				when: 'scheduled',
+				what: 'on the latest Bun, weekly',
+				probes: [
+					{
+						kind: 'workflow',
+						repo: 'fuz_app',
+						file: 'cross-canary.yml',
 						has: 'cross_backend_ts_differential'
 					}
 				]
@@ -1769,9 +1947,23 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		runs: [
 			{
 				when: 'ci',
+				what: 'on glibc',
 				probes: [
-					{ kind: 'workflow', repo: 'fuz', file: 'check.yml', has: 'scripts/fuzi-gate.sh' },
+					{
+						kind: 'workflow',
+						repo: 'fuz',
+						file: 'check.yml',
+						has: 'scripts/fuzi-gate.sh --glibc-only'
+					},
 					{ kind: 'file', repo: 'fuz', path: 'scripts/fuzi-gate.sh' }
+				]
+			},
+			{
+				when: 'on_demand',
+				what: 'on musl, in a container',
+				probes: [
+					{ kind: 'file', repo: 'fuz', path: 'scripts/fuzi-gate/Dockerfile.musl' },
+					{ kind: 'workflow', repo: 'fuz', lacks: 'musl' }
 				]
 			}
 		],
@@ -1792,12 +1984,75 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						repo: 'gro',
 						file: 'check.yml',
 						has: 'cargo xtask check-reproducible'
-					}
+					},
+					{ kind: 'check_script', repo: 'gro', lacks: 'check-reproducible' }
 				]
 			}
 		],
 		source:
-			'[Rust workspace](https://github.com/fuzdev/gro/blob/main/CLAUDE.md#rust-workspace-experimental)'
+			'[reproducible builds](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#reproducible-builds)'
+	},
+	{
+		project: 'fuz_app backend, TypeScript',
+		against: 'The fuz spine crates, Rust',
+		kind: 'twin',
+		how: 'Shared suites run against each over HTTP, WebSocket and SSE, and a parity project runs both at once and compares their schemas, action manifests and conformance answers',
+		runs: [
+			{
+				when: 'scheduled',
+				what: "nightly, in fuz's CI",
+				probes: [
+					{
+						kind: 'workflow',
+						repo: 'fuz',
+						file: 'cross-contract.yml',
+						has: 'npm run test:cross:rust-spine-stub'
+					},
+					{
+						kind: 'workflow',
+						repo: 'fuz',
+						file: 'cross-contract.yml',
+						has: 'npm run test:cross:parity'
+					},
+					{ kind: 'workflow', repo: 'fuz', file: 'check.yml', lacks: 'test:cross' },
+					{ kind: 'workflow', repo: 'fuz_app', lacks: 'test:cross:rust-spine-stub' },
+					{ kind: 'workflow', repo: 'fuz_app', lacks: 'test:cross:parity' }
+				]
+			},
+			{
+				when: 'on_demand',
+				what: 'one database swapped between the two, and both live on it',
+				probes: [
+					{ kind: 'file', repo: 'fuz_app', path: 'package.json', has: '"test:cross:swap"' },
+					{ kind: 'file', repo: 'fuz_app', path: 'package.json', has: '"test:cross:both-live"' },
+					{ kind: 'workflow', repo: 'fuz_app', lacks: 'test:cross:swap' },
+					{ kind: 'workflow', repo: 'fuz', lacks: 'test:cross:swap' },
+					{ kind: 'workflow', repo: 'fuz_app', lacks: 'test:cross:both-live' },
+					{ kind: 'workflow', repo: 'fuz', lacks: 'test:cross:both-live' }
+				]
+			}
+		],
+		probes: [{ kind: 'file', repo: 'fuz_app', path: 'src/test/cross_backend/run_cross.ts' }],
+		source:
+			'[cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend)'
+	},
+	{
+		project: 'cord server',
+		against: "fuz_app's shared cross-backend suites",
+		kind: 'suite',
+		how: 'The suites that fuz_app ships run against the cord server over HTTP and WebSocket',
+		runs: [
+			{
+				when: 'scheduled',
+				what: 'nightly',
+				probes: [
+					{ kind: 'workflow', repo: 'cord', file: 'cross-backend.yml', has: 'npm run test:cross' },
+					{ kind: 'workflow', repo: 'cord', file: 'check.yml', lacks: 'test:cross' },
+					{ kind: 'file', repo: 'cord', path: 'package.json', has: '"test:cross"' }
+				]
+			}
+		],
+		source: '[testing](https://github.com/fuzdev/cord/blob/main/CLAUDE.md#testing)'
 	},
 	{
 		project: 'tsv parser',
@@ -1932,24 +2187,6 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		source: '[test vectors](https://github.com/fuzdev/blake3/blob/main/CLAUDE.md#test-vectors)'
 	},
 	{
-		project: 'fuz_app backend, TypeScript',
-		against: 'The fuz spine crates, Rust',
-		kind: 'twin',
-		how: 'One suite runs against both over HTTP, WebSocket and SSE, and their schemas, action manifests and conformance answers are compared',
-		runs: [
-			{
-				when: 'on_demand',
-				probes: [
-					{ kind: 'file', repo: 'fuz_app', path: 'package.json', has: '"test:cross:parity"' },
-					{ kind: 'file', repo: 'fuz_app', path: 'src/test/cross_backend/run_cross.ts' },
-					{ kind: 'workflow', repo: 'fuz_app', lacks: 'test:cross:parity' }
-				]
-			}
-		],
-		source:
-			'[cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend)'
-	},
-	{
 		project: 'zzz server',
 		against: "fuz_app's shared cross-backend suites",
 		kind: 'suite',
@@ -1971,6 +2208,41 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		],
 		source:
 			'[development stage](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage)'
+	},
+	{
+		project: "fuz's package resolver",
+		against: 'npm',
+		kind: 'reference',
+		how: 'Each project is resolved by both over one frozen snapshot of registry metadata, and every difference between the two graphs must be a named, intended one',
+		runs: [
+			{
+				when: 'on_demand',
+				probes: [
+					{ kind: 'file', repo: 'fuz', path: 'scripts/fuzi-resolve-gate/run.mjs' },
+					{ kind: 'workflow', repo: 'fuz', lacks: 'fuzi-resolve-gate' }
+				]
+			}
+		],
+		source:
+			'[resolution gate](https://github.com/fuzdev/fuz/blob/main/scripts/fuzi-resolve-gate/README.md#fuzi-resolution-gate)'
+	},
+	{
+		project: 'tsv typechecker',
+		against: "The recorded error baselines of TypeScript's Go port",
+		kind: 'suite',
+		how: "The checker's diagnostics over the compiler's test corpus are held to the baselines, for the cases that expect none and for the diagnostic families built so far: an extra diagnostic fails, and a missing one is classified by cause. The checker is experimental, and no shipped artifact links it",
+		runs: [
+			{
+				when: 'on_demand',
+				probes: [
+					{ kind: 'file', repo: 'tsv', path: 'package.json', has: '"conformance:tsc-check"' },
+					{ kind: 'check_script', repo: 'tsv', lacks: 'conformance:tsc-' },
+					{ kind: 'workflow', repo: 'tsv', lacks: 'conformance:tsc-' }
+				]
+			}
+		],
+		source:
+			'[gating status](https://github.com/fuzdev/tsv/blob/main/docs/typechecker.md#gating-status)'
 	},
 	{
 		project: 'zap, working tree',
@@ -2032,7 +2304,7 @@ export const kept_actions: Array<KeptAction> = [
 	{
 		action: 'Publish a package',
 		held_by: ['default', 'rule'],
-		how: 'The release scripts of tsv, pglet and blake3 change nothing without an explicit flag, which a session could pass. The publish task of gro and the release task of fuz_forge have no such default',
+		how: 'The release scripts of tsv, pglet and blake3 change nothing without an explicit flag, which a session could pass. The publish task of gro, the release task of fuz_forge and the publish command of fuz have no such default',
 		source: '[release task](https://github.com/fuzdev/tsv/blob/main/docs/tasks.md#release)'
 	},
 	{
@@ -2044,8 +2316,8 @@ export const kept_actions: Array<KeptAction> = [
 	},
 	{
 		action: 'Delete files or data',
-		held_by: ['default'],
-		how: "No public rule keeps deletion with the maintainer. In the stack's own Rust tools a new command that is hard to undo is a dry run until it is given an explicit flag",
+		held_by: ['default', 'rule'],
+		how: "No rule names deletion. The written pattern has a session ask before anything hard to reverse, and in the stack's own Rust tools a new command that is hard to undo is a dry run until it is given an explicit flag",
 		source: '[Rust rules](/skills/fuz-stack#rust-crates)'
 	},
 	{
@@ -2057,7 +2329,7 @@ export const kept_actions: Array<KeptAction> = [
 	{
 		action: 'Add or upgrade a dependency',
 		held_by: ['rule'],
-		how: 'Only a written rule, with an allowlist to choose from. fuz_schema alone has a test that fails on a runtime dependency',
+		how: 'Only a written rule, with an allowlist to choose from. fuz_schema has a test that fails on any runtime dependency of its own',
 		source: '[shared rules](/skills/fuz-stack#shared-rules)'
 	},
 	{
@@ -2071,37 +2343,54 @@ export const kept_actions: Array<KeptAction> = [
 /** Soonest `runs` first. */
 export const gates: Array<Gate> = [
 	{
-		gate: 'Types, tests and format',
-		catches: 'Type errors, regressions and style drift',
+		gate: 'Types, tests, format and the install',
+		catches:
+			'Type errors, regressions, style drift, and an install that no longer matches the lockfile',
 		runs: 'every_change',
 		where:
-			"The repos whose check script runs gro's check. pglet's check script reaches it through a script of its own, for its TypeScript",
+			"The repos whose check script runs gro's check. gro's check script runs it from its own build, and pglet's reaches it through a script of its own, for its TypeScript",
 		where_class: 'check_gro',
 		probes: [
+			{ kind: 'check_script', repo: 'gro', has: './dist/gro.js check' },
 			{ kind: 'check_script', repo: 'pglet', has: 'npm run check:ts' },
 			{ kind: 'file', repo: 'pglet', path: 'package.json', has: '"check:ts": "gro check' }
 		],
 		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
 	},
 	{
-		gate: 'Drift in generated files',
-		catches: 'A generated file that no longer matches its source',
+		gate: 'Drift in generated files and the exports map',
+		catches:
+			'A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files',
 		runs: 'every_change',
-		where: "The repos whose check script runs gro's check, and pglet's TypeScript the same way",
+		where:
+			"The repos whose check script runs gro's check. gro's check script runs it from its own build, and pglet's reaches it through a script of its own, for its TypeScript",
 		where_class: 'check_gro',
 		probes: [
+			{ kind: 'check_script', repo: 'gro', has: './dist/gro.js check' },
 			{ kind: 'check_script', repo: 'pglet', has: 'npm run check:ts' },
-			{ kind: 'file', repo: 'pglet', path: 'package.json', has: '"check:ts": "gro check' }
+			{ kind: 'file', repo: 'pglet', path: 'package.json', has: '"check:ts": "gro check' },
+			{
+				kind: 'file',
+				repo: 'gro',
+				path: 'src/lib/check.task.ts',
+				has: "invoke_task('gen', { check: true })"
+			},
+			{
+				kind: 'file',
+				repo: 'gro',
+				path: 'src/lib/check.task.ts',
+				has: 'package_json_sync(fs_paths, map_package_json, false)'
+			}
 		],
-		source:
-			'[checking generated files](https://github.com/fuzdev/gro/blob/main/src/docs/gen.md#checking-generated-files)'
+		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
 	},
 	{
 		gate: 'Format, lints as errors, tests and doc links',
 		catches: 'Lint and test failures and broken doc links',
 		runs: 'every_change',
 		where:
-			'The Rust workspaces, less the CI gaps listed below, and less zervo, whose lints only warn and which checks no doc links',
+			'The repos with a Cargo workspace, less the CI gaps this section lists, and less zervo, whose lints only warn and which checks no doc links',
+		where_class: 'cargo',
 		probes: [{ kind: 'file', repo: 'zervo', path: 'Cargo.toml', has: 'all = { level = "warn"' }],
 		source: '[Rust gate](/skills/fuz-stack/references/rust-patterns#the-gate)'
 	},
@@ -2110,7 +2399,8 @@ export const gates: Array<Gate> = [
 		catches:
 			'A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted',
 		runs: 'every_change',
-		where: 'fuz, fuz_forge and zap. pglet runs an audit of its own, for its test-only crate alone',
+		where:
+			'fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone',
 		probes: [
 			{ kind: 'workflow', repo: 'fuz', has: 'cargo xtask check-release' },
 			{ kind: 'file', repo: 'fuz', path: 'CLAUDE.md', has: 'cargo xtask check-release' },
@@ -2118,6 +2408,10 @@ export const gates: Array<Gate> = [
 			{ kind: 'file', repo: 'fuz_forge', path: 'CLAUDE.md', has: 'cargo xtask check-release' },
 			{ kind: 'workflow', repo: 'zap', has: 'cargo xtask check-release' },
 			{ kind: 'file', repo: 'zap', path: 'CLAUDE.md', has: 'cargo xtask check-release' },
+			{ kind: 'workflow', repo: 'zzz', has: 'cargo xtask check-release' },
+			{ kind: 'file', repo: 'zzz', path: 'CLAUDE.md', has: 'cargo xtask check-release' },
+			{ kind: 'workflow', repo: 'cord', has: 'cargo xtask check-release' },
+			{ kind: 'file', repo: 'cord', path: 'CLAUDE.md', has: 'cargo xtask check-release' },
 			{ kind: 'check_script', repo: 'pglet', has: 'npm run check:release' },
 			{ kind: 'workflow', repo: 'pglet', has: 'npm run check' },
 			{
@@ -2149,7 +2443,7 @@ export const gates: Array<Gate> = [
 		catches:
 			'A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list',
 		runs: 'every_change',
-		where: 'zap for programs, fuz for the CI list',
+		where: 'zap and fuz for programs, and fuz, fuz_forge and cord for the CI list',
 		probes: [
 			{ kind: 'workflow', repo: 'zap', has: 'cargo test' },
 			{
@@ -2162,9 +2456,19 @@ export const gates: Array<Gate> = [
 			{
 				kind: 'file',
 				repo: 'fuz',
+				path: 'crates/fuz/tests/required_programs.rs',
+				has: 'the_mkfifo_the_fifo_tests_run_is_installed'
+			},
+			{
+				kind: 'file',
+				repo: 'fuz',
 				path: 'crates/xtask/tests/db_suite_lists.rs',
 				has: '.github/workflows/check.yml'
-			}
+			},
+			{ kind: 'workflow', repo: 'fuz_forge', has: 'cargo test' },
+			{ kind: 'file', repo: 'fuz_forge', path: 'crates/xtask/tests/db_suite_lists.rs' },
+			{ kind: 'workflow', repo: 'cord', has: 'cargo test' },
+			{ kind: 'file', repo: 'cord', path: 'crates/xtask/tests/db_suite_lists.rs' }
 		],
 		source: '[testing rules](/skills/fuz-stack/references/rust-patterns#testing)'
 	},
@@ -2215,20 +2519,20 @@ export const gates: Array<Gate> = [
 			'[baseline suite](https://github.com/fuzdev/gro/blob/main/crates/gro_bench/suites/baseline/suite.json)'
 	},
 	{
-		gate: 'Drift in the package exports map',
-		catches:
-			'An exports map that no longer matches the source, which the local gate rewrites instead of failing on',
-		runs: 'ci',
-		where: "The repos with an exports map whose CI runs gro's check with its workspace flag",
-		where_class: 'ci_gro_exports',
-		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
-	},
-	{
 		gate: 'Build',
 		catches: 'A broken build',
 		runs: 'ci',
-		where: "The repos whose CI runs gro's check with its build flag",
+		where:
+			"The repos whose CI runs gro's check with its build flag, and gro's own CI from its build",
 		where_class: 'ci_gro_build',
+		probes: [
+			{
+				kind: 'workflow',
+				repo: 'gro',
+				file: 'check.yml',
+				has: './dist/gro.js check --workspace --build --lint'
+			}
+		],
 		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
 	},
 	{
@@ -2236,16 +2540,40 @@ export const gates: Array<Gate> = [
 		catches: 'Lint errors',
 		runs: 'ci',
 		where:
-			"The repos whose CI runs gro's check with its lint flag, where the repo has a lint config. gro's publish task lints too, and the local gate leaves lints to CI",
+			"The repos whose CI runs gro's check with its lint flag, and gro's own CI from its build. The flag lints where the repo declares the linter and fails on a lint config without it. gro's publish task passes it too, and the local gate leaves lints to CI",
 		where_class: 'ci_gro_lint',
+		probes: [
+			{
+				kind: 'workflow',
+				repo: 'gro',
+				file: 'check.yml',
+				has: './dist/gro.js check --workspace --build --lint'
+			},
+			{
+				kind: 'file',
+				repo: 'gro',
+				path: 'src/lib/internal/publish_task_run.ts',
+				has: "invoke_task('check', { workspace: true, lint: true })"
+			}
+		],
 		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
 	},
 	{
 		gate: 'A clean tree after the run, and no TODO docs at the root',
 		catches: 'Uncommitted output and a TODO Markdown file at the repo root',
 		runs: 'ci',
-		where: "The repos whose CI runs gro's check with its workspace flag",
+		where:
+			"The repos whose CI runs gro's check with its workspace flag, and gro's own CI from its build. The flag checks the tree, and the TODO check runs on any CI run of the check",
 		where_class: 'ci_gro_workspace',
+		probes: [
+			{
+				kind: 'workflow',
+				repo: 'gro',
+				file: 'check.yml',
+				has: './dist/gro.js check --workspace --build --lint'
+			},
+			{ kind: 'file', repo: 'gro', path: 'src/lib/check.task.ts', has: "env.get('CI') === 'true'" }
+		],
 		source: '[check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts)'
 	},
 	{
@@ -2269,6 +2597,19 @@ export const gates: Array<Gate> = [
 		probes: [{ kind: 'workflow', repo: 'fuz', has: 'scripts/install-test-mutants.sh' }],
 		source:
 			'[mutation gate](https://github.com/fuzdev/fuz/blob/main/scripts/install-test/README.md#mutation-gate)'
+	},
+	{
+		gate: 'Kept faults, each planted in turn',
+		catches:
+			'A test that still passes with a kept fault planted. Each fault names the test that must fail with it',
+		runs: 'ci',
+		where: 'gro',
+		probes: [
+			{ kind: 'workflow', repo: 'gro', file: 'check.yml', has: 'cargo xtask faults' },
+			{ kind: 'file', repo: 'gro', path: 'crates/gro_cli/tests/escape/faults.json' },
+			{ kind: 'check_script', repo: 'gro', lacks: 'faults' }
+		],
+		source: '[tests](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#tests)'
 	},
 	{
 		gate: 'A snapshot that reproduces from its pins',
@@ -2307,8 +2648,22 @@ export const gates: Array<Gate> = [
 		source: '[mutants](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#mutants)'
 	},
 	{
-		gate: 'Evidence links on this site',
-		catches: "A link in this site's data whose file or heading is gone",
+		gate: 'Fault run',
+		catches: 'A mistake planted in a cell rule that none of the tests named for it catches',
+		runs: 'on_demand',
+		where: 'fuz_app',
+		probes: [
+			{ kind: 'file', repo: 'fuz_app', path: 'package.json', has: '"test:faults"' },
+			{ kind: 'file', repo: 'fuz_app', path: 'src/test/auth/cell_faults_run.ts' },
+			{ kind: 'workflow', repo: 'fuz_app', lacks: 'test:faults' }
+		],
+		source:
+			'[cell fault list](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cell-fault-list-authcell_faultsts)'
+	},
+	{
+		gate: 'Evidence links and file probes on this site',
+		catches:
+			"A link in this site's data whose file or heading is gone, and a file probe that no longer holds",
 		runs: 'on_demand',
 		where: 'This site',
 		probes: [
@@ -2337,12 +2692,12 @@ export const gates: Array<Gate> = [
 
 /** mdz, one link each: where a repo's CI runs less than its local gate, or does not run. */
 export const gate_gaps: Array<string> = [
-	'The Rust gate of zzz and its cross-backend tests run only locally, and [its CI is Node-only](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-workflow)',
+	'The cross-backend suites of zzz run only locally: [its CI](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-workflow) runs the TypeScript and Rust gates and not them',
 	"[zervo's CI](https://github.com/fuzdev/zervo/blob/main/.github/workflows/check.yml) builds and tests nothing, because its browser engine is too heavy to build on each push",
 	'[blake3](https://github.com/fuzdev/blake3) has no CI, so its size limits and test vectors run only by hand and before a release',
 	'[tsv-format](https://github.com/fuzdev/vscode-extension-tsv-format) has no CI, so its typecheck, build and tests run only locally',
 	"[tsv's CI](https://github.com/fuzdev/tsv/blob/main/.github/workflows/check.yml) skips the two legs of its gate that read sibling checkouts, the wider Prettier round trip and corpus discovery",
-	"pglet's CI leaves out the WebAssembly and concurrency suites of [its gate set](https://github.com/fuzdev/pglet/blob/main/CLAUDE.md#the-gate-runner)",
+	"pglet's CI runs the tasks of [its gate set](https://github.com/fuzdev/pglet/blob/main/CLAUDE.md#the-gate-runner) less two, the WebAssembly integration suite and the concurrency suite",
 	"[zap's CI](https://github.com/fuzdev/zap/blob/main/.github/workflows/check.yml) has no build of gro's runtime, so the tests that evaluate config through it are skipped there, by an explicit allowance"
 ];
 

@@ -2,6 +2,7 @@ import { describe, test, assert } from 'vitest';
 
 import {
 	coherence_entries,
+	coherence_probes,
 	claims_checked,
 	failure_blank_rungs,
 	failure_holds,
@@ -25,7 +26,8 @@ import {
 	rung_ids,
 	run_when_ids,
 	written_by,
-	type InventoryId
+	type InventoryId,
+	type RunWhenId
 } from '#routes/coherence/coherence.ts';
 import {
 	coherence_family_paths,
@@ -33,6 +35,7 @@ import {
 	coherence_inventory_ids,
 	coherence_inventory_pages
 } from '#routes/coherence/coherence_pages.ts';
+import type { Probe } from '#routes/probe.ts';
 
 const assert_sorted = (indexes: Array<number>, message: string) => {
 	assert.deepEqual(
@@ -44,6 +47,29 @@ const assert_sorted = (indexes: Array<number>, message: string) => {
 
 const assert_unique_keys = (keys: Array<string>, what: string) => {
 	assert.strictEqual(new Set(keys).size, keys.length, `${what} repeats`);
+};
+
+/** Whether a probe says some CI step must have a string. */
+const is_ci_step = (probe: Probe): boolean => probe.kind === 'workflow' && probe.has !== undefined;
+
+// a row's weight is the claim most likely to move, so each is held to what a probe can show:
+// a check that CI runs on a push or a timer has a CI step, and one run only by hand has none
+const assert_probes_fit_weight = (probes: Array<Probe>, when: RunWhenId, owner: string) => {
+	if (when === 'ci' || when === 'scheduled') {
+		assert.ok(probes.some(is_ci_step), `${owner}: ${when} with no CI step it must have`);
+	}
+	if (when === 'on_demand') {
+		assert.ok(!probes.some(is_ci_step), `${owner}: ${when} with a CI step it must have`);
+	}
+	if (when === 'scheduled') {
+		// a probe reads no trigger, so a run on a timer names the workflow file that has one
+		for (const probe of probes.filter(is_ci_step)) {
+			assert.ok(
+				probe.kind === 'workflow' && probe.file,
+				`${owner}: a timer's step in no named file`
+			);
+		}
+	}
 };
 
 describe('failures', () => {
@@ -312,6 +338,26 @@ describe('oracle_comparisons', () => {
 		assert.deepEqual([...used].toSorted(), oracle_kind_ids.toSorted());
 	});
 
+	test('every run carries a probe, and its probes fit when it runs', () => {
+		for (const c of oracle_comparisons) {
+			for (const r of c.runs) {
+				const owner = `${c.project} against ${c.against}, ${r.when}`;
+				assert.ok(r.probes && r.probes.length > 0, `${owner}: no probe`);
+				assert_probes_fit_weight(r.probes, r.when, owner);
+			}
+		}
+	});
+
+	// a second run at a weight is a part of the comparison, so it says which
+	test('a part says what it is in words of its own', () => {
+		for (const c of oracle_comparisons) {
+			assert_unique_keys(
+				c.runs.flatMap((r) => (r.what === undefined ? [] : [r.what])),
+				`${c.project} against ${c.against}: a part`
+			);
+		}
+	});
+
 	test("a row's disciplines are filled, each once, in the legend's order, and every one is used", () => {
 		const used: Set<string> = new Set();
 		for (const c of oracle_comparisons) {
@@ -363,12 +409,36 @@ describe('gates', () => {
 		);
 	});
 
+	// a class is computed from the snapshot, so a row that names one is held without a probe
+	test('a gate names a class or carries a probe, and its probes fit when it runs', () => {
+		for (const g of gates) {
+			const probes = g.probes ?? [];
+			assert.ok(g.where_class !== undefined || probes.length > 0, `${g.gate}: nothing holds it`);
+			if (g.where_class === undefined) assert_probes_fit_weight(probes, g.runs, g.gate);
+		}
+	});
+
 	test('every weight on the scale is used by a gate or an oracle', () => {
 		const used = new Set([
 			...gates.map((g) => g.runs),
 			...oracle_comparisons.flatMap((c) => c.runs.map((r) => r.when))
 		]);
 		assert.deepEqual([...used].toSorted(), run_when_ids.toSorted());
+	});
+});
+
+describe('probes', () => {
+	test('each names a string to find or a file, and no record lists one twice', () => {
+		const seen: Map<string, Set<string>> = new Map();
+		for (const { record, probe } of coherence_probes()) {
+			const text = probe.kind === 'file' ? probe.path : (probe.has ?? probe.lacks);
+			assert.ok(text.trim(), `${record}: an empty probe`);
+			if (probe.has !== undefined) assert.ok(probe.has.trim(), `${record}: an empty string`);
+			const key = JSON.stringify(probe);
+			const keys = seen.get(record) ?? new Set();
+			assert.ok(!keys.has(key), `${record}: ${key} twice`);
+			seen.set(record, keys.add(key));
+		}
 	});
 });
 

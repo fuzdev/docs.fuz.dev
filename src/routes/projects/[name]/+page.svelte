@@ -8,6 +8,7 @@
 		hold_statuses,
 		mechanisms,
 		oracle_kinds,
+		passages,
 		rungs,
 		run_whens
 	} from '#routes/coherence/coherence.ts';
@@ -78,7 +79,14 @@
 			</p>
 			{#if project_lens_size(lens) === 0}
 				<p class="width_atmost_md">
-					<small>The coherence, values and verify pages do not name this project.</small>
+					<small>
+						{#if project_page.class_gates.length > 0}
+							No record on the coherence, values or verify pages names this project or links it: the
+							gates below reach it through a class of repos.
+						{:else}
+							No record on the coherence, values or verify pages names this project or links it.
+						{/if}
+					</small>
 				</p>
 			{/if}
 		</header>
@@ -266,7 +274,8 @@
 							<li class="mb_sm">
 								<strong>{gate.gate}</strong>
 								<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>:
-								{gate.catches}.
+								{gate.catches}. <span class="text_70">Where:</span>
+								{gate.where}.
 								<span class="text_70">
 									{repos.map((repo) => repo.repo).join(', ')} {repos.length === 1 ? 'is' : 'are'}
 									among the repos {gate.where_class ? repo_classes[gate.where_class].label : ''}.
@@ -288,6 +297,7 @@
 					</ul>
 				{/if}
 				{#if lens.gate_gaps.length > 0}
+					<p class="width_atmost_md"><small class="text_70">{passages.gate_gaps}</small></p>
 					<ul>
 						{#each lens.gate_gaps as gap (gap)}
 							<li><Mdz content={gap} inline /></li>
@@ -300,7 +310,8 @@
 						<a href={resolve(coherence_inventory_pages.gates.path)}>
 							{coherence_inventory_pages.gates.title}
 						</a>. A gate is listed here when its row names the project, links its repo or carries a
-						probe of its repo, or speaks of a class of repos that the snapshot puts this one in.
+						probe of its repo, or speaks of a class of repos that the snapshot puts this one in, and
+						a CI gap when it names the project or links its repo.
 					</small>
 				</p>
 			</section>

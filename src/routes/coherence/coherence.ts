@@ -675,7 +675,7 @@ export const failures: Array<Failure> = [
 			tool: {
 				status: 'in_places',
 				label: 'Suites that fail on a skip',
-				does: "The suites of zap fail when a program a test needs is missing, unless an explicit allowance names it. fuz fails when a database suite is left off its CI list, pglet's CI fails when a gate does not report a counter its baseline records, and the pinned counts of tsv fail when a count moves.",
+				does: "The suites of zap fail when a program a test needs is missing, and the suite of fuz when the one its FIFO tests need is, unless an explicit allowance names it. fuz, fuz_forge and cord each fail when a database suite is left off a CI list, pglet's CI fails when a gate does not report a counter its baseline records, and the pinned counts of tsv fail when a count moves.",
 				gap: 'Elsewhere a skip may only warn, as when the install suite of fuz finds a program it needs missing.',
 				fails: 'When a skip stays green with a warning that nobody reads.',
 				evidence: [
@@ -963,7 +963,7 @@ export const failures: Array<Failure> = [
 				does: 'The written rules give a long-running effort one checkout with at most one live session, keep one writer alive at a time within it unless the work cannot overlap, and make a worktree the way to work in parallel.',
 				gap: 'The rule is written for long-running efforts, not for every session.',
 				fails:
-					'When isolation is left to convention: the rule itself says there are no locks, and the operator owns it.',
+					'When isolation is left to convention: the rule itself says there are no locks, and the maintainer owns it.',
 				evidence: [
 					'The [grimoire skill](/skills/grimoire#arcs), on one checkout, one live session and one writer at a time'
 				]
@@ -1048,7 +1048,7 @@ export const failures: Array<Failure> = [
 				cost: 'Work waits on a person at the outward-facing steps.',
 				evidence: [
 					"The fuz-stack skill's [shared rules](/skills/fuz-stack#shared-rules)",
-					"tsv's [release task](https://github.com/fuzdev/tsv/blob/main/docs/tasks.md#release), which is the owner's to run by hand"
+					"tsv's [release task](https://github.com/fuzdev/tsv/blob/main/docs/tasks.md#release), which is the maintainer's to run by hand"
 				]
 			},
 			written: {
@@ -2410,7 +2410,7 @@ export const gates: Array<Gate> = [
 		catches: 'Lint and test failures and broken doc links',
 		runs: 'every_change',
 		where:
-			'The repos with a Cargo workspace, less the CI gaps this section lists, and less zervo, whose lints only warn and which checks no doc links',
+			'The repos with a Cargo workspace, less the CI gaps listed under the gates table, and less zervo, whose lints only warn and which checks no doc links',
 		where_class: 'cargo',
 		probes: [{ kind: 'file', repo: 'zervo', path: 'Cargo.toml', has: 'all = { level = "warn"' }],
 		source: '[Rust gate](/skills/fuz-stack/references/rust-patterns#the-gate)'

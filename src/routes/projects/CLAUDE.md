@@ -95,11 +95,12 @@ repo:
 
 - `/projects/dependencies` - every dependency between the stack's projects
 - `/projects/checks` - every repo's check script, how its `CLAUDE.md`
-  comments it, the classes of repos the gates page speaks of, its CI
-  workflows, and the actions they use
+  comments it, the classes of repos with their members, its CI workflows,
+  and the actions they use
 - `/projects/third-party` - what each repo declares from outside the stack
 
-`repo_classes.ts` computes the classes of repos the gates table speaks of.
+`repo_classes.ts` computes the classes of repos from the snapshot. A gate row
+that speaks of one names it in `where_class`.
 
 ## The lens
 

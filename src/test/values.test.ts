@@ -160,13 +160,17 @@ describe('values', () => {
 			'every project has a comparison'
 		);
 		// a comparison none of whose parts runs on every change, at each of the times the line names
-		assert.match(line.text, /run in CI, before a release or on demand, not on every change/);
+		assert.match(
+			line.text,
+			/run in CI on a push or on a timer, before a release or on demand, not on every change/
+		);
 		const later = new Set(
 			oracle_comparisons
 				.filter((c) => c.runs.every((run) => run.when !== 'every_change'))
 				.flatMap((c) => c.runs.map((run) => run.when))
 		);
-		assert.ok(later.has('ci') || later.has('scheduled'), 'none runs in CI alone');
+		assert.ok(later.has('ci'), 'none runs in CI on a push alone');
+		assert.ok(later.has('scheduled'), 'none runs on a timer alone');
 		assert.ok(later.has('release'), 'none runs before a release alone');
 		assert.ok(later.has('on_demand'), 'none runs on demand alone');
 	});

@@ -191,7 +191,7 @@ export const values: Array<Value> = [
 		],
 		shortfalls: [
 			{
-				text: "The [oracle table](/coherence/oracles) lists a comparison for only some of the stack's projects, and some of the comparisons it lists run in CI, before a release or on demand, not on every change"
+				text: "The [oracle table](/coherence/oracles) lists a comparison for only some of the stack's projects, and some of the comparisons it lists run in CI on a push or on a timer, before a release or on demand, not on every change"
 			}
 		]
 	},

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import Mdz from '@fuzdev/mdz/Mdz.svelte';
 	import { site_context } from '@fuzdev/fuz_ui/site.svelte.ts';
 
@@ -23,7 +24,10 @@
 <PageSections sections={verify_sections}>
 	<header>
 		<h1>What a reader can verify</h1>
-		<p class="width_atmost_md">{intro}</p>
+		<p class="width_atmost_md">
+			{intro} A line may carry <a href="{resolve('/glossary')}#probe">probes</a>: what a file or a
+			CI step of a repo must show for the line to still stand.
+		</p>
 		<p class="width_atmost_md">
 			<small>
 				{written_by} wrote this page and its

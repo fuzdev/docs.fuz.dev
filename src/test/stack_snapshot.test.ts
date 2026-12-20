@@ -21,6 +21,7 @@ import {
 	stack_actions,
 	stack_facets,
 	stack_snapshot,
+	stack_statuses_used,
 	stack_third_party
 } from '#routes/projects/stack_data.ts';
 import { crate_is_dev_only } from '#routes/projects/stack_edges.ts';
@@ -255,6 +256,33 @@ describe('stack_facets', () => {
 				layer
 			);
 		}
+	});
+});
+
+describe('stack_statuses_used', () => {
+	test("lists the statuses some project has, in the stack page's order, and no other", () => {
+		const status = (id: string) => ({ id, label: id, description: `${id} described` });
+		const project = (name: string, status_id: string) => ({
+			name,
+			layer: 'tooling',
+			status: status_id,
+			languages: [],
+			site: null
+		});
+		const facets = {
+			...stack_facets,
+			statuses: [status('ready'), status('early'), status('planned')],
+			projects: [project('a', 'early'), project('b', 'ready'), project('c', 'early')]
+		};
+		assert.deepEqual(
+			stack_statuses_used(facets).map((s) => s.id),
+			['ready', 'early']
+		);
+	});
+
+	test('every status a project of the committed facets has is listed', () => {
+		const used = stack_statuses_used().map((s) => s.id);
+		for (const p of stack_facets.projects) assert.include(used, p.status, p.name);
 	});
 });
 

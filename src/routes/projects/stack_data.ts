@@ -10,7 +10,7 @@ import * as s from '@fuzdev/fuz_schema/schema.ts';
 
 import { STACK_OWNER, stack_projects, type StackProject } from '#routes/stack_projects.ts';
 import { repo_class_ids, repo_classes, type RepoClassId } from './repo_classes.ts';
-import { StackFacets, type StackProjectFacets } from './stack_facets.ts';
+import { StackFacets, type StackProjectFacets, type StackStatus } from './stack_facets.ts';
 import facets_json from './stack_facets.json' with { type: 'json' };
 import {
 	dep_kinds,
@@ -53,6 +53,13 @@ export const snapshot_missing_projects = (): Array<string> =>
 /** How the stack page files a project, or `undefined` for one it does not list. */
 export const project_facets = (project: StackProject): StackProjectFacets | undefined =>
 	stack_facets.projects.find((p) => p.name === project.name);
+
+/**
+ * The stack page's statuses that some project has, in the page's order. A legend lists
+ * these, so it explains no mark that no project carries.
+ */
+export const stack_statuses_used = (facets: StackFacets = stack_facets): Array<StackStatus> =>
+	facets.statuses.filter((status) => facets.projects.some((p) => p.status === status.id));
 
 /** The classes a repo is a member of, in the classes' order. */
 export const repo_class_ids_of = (repo: StackRepo): Array<RepoClassId> =>

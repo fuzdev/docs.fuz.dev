@@ -1,7 +1,8 @@
 <script lang="ts">
 	/**
-	 * The probes of a row, folded: what a file, check script or CI step must
-	 * show for the row to stand.
+	 * The probes of a row or a line, folded: what a file, check script or CI
+	 * step must show for it to stand. The coherence tables, `/verify` and
+	 * `/values` render theirs with it.
 	 *
 	 * @module
 	 */

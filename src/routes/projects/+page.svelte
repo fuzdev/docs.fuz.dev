@@ -6,7 +6,7 @@
 	import { project_views } from './project_views.ts';
 	import ProjectFacets from './ProjectFacets.svelte';
 	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
-	import { stack_facets } from './stack_data.ts';
+	import { stack_facets, stack_statuses_used } from './stack_data.ts';
 
 	// the projects of each layer, in the stack page's order, and last any it does not file
 	const groups = [
@@ -73,7 +73,7 @@
 		</section>
 	{/each}
 	<ul class="unstyled row_wrap gap_md">
-		{#each stack_facets.statuses as status (status.id)}
+		{#each stack_statuses_used() as status (status.id)}
 			<li>
 				<small>
 					<strong>{status.label}</strong>

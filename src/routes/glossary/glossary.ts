@@ -110,7 +110,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'gate',
 		group: 'checks',
 		definition: 'A check that gives a pass-or-fail verdict on a change.',
-		also: 'On the values page a gate is a kind of value, one that has to hold before anything else is weighed. The skills also use the word for a check on a request at runtime.',
+		also: "On the values page a gate is a kind of value, one that has to hold before anything else is weighed. The skills also use the word for a check on a request at runtime, and tsv's fixture workflow for a person's approval before code is written.",
 		source: "This site's table of [gates](/coherence/gates)"
 	},
 	{
@@ -182,7 +182,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'checks',
 		definition:
 			'A small break made to the code on purpose, to check that some test fails because of it.',
-		also: "gro's escape suite and fuz_app's cell suites call it a fault.",
+		also: 'gro\'s escape suite and fuz_app\'s cell suites call it a fault. The coherence grid uses fault in another sense, in the row "A fault is absorbed and the program runs on": a misconfiguration or another error at runtime.',
 		source:
 			"fuz_schema's [mutants](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#mutants)"
 	},
@@ -286,7 +286,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'agents',
 		definition:
 			"The person who sets a project's scope and design, and to whom versions, publishing, deploys and new dependencies are reserved.",
-		also: 'The grimoire skill says operator for this person, and the coherence pages say owner. In zap an operator is whoever runs it, a person or an agent.',
+		also: 'The grimoire skill says operator for this person, and the coherence grid names one hold "One owner per project". In zap an operator is whoever runs it, a person or an agent.',
 		source: "The fuz-stack skill's [shared rules](/skills/fuz-stack#shared-rules)"
 	},
 	{

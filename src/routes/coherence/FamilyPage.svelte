@@ -107,7 +107,7 @@
 								</ul>
 							</dd>
 							{#if hold.inventories}
-								<dt>Listed</dt>
+								<dt>Listed in</dt>
 								<dd>
 									<ul class="unstyled">
 										{#each hold.inventories as inventory (inventory)}

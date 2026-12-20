@@ -11,7 +11,7 @@
 
 <InventoryHeader inventory="actions" />
 <p class="width_atmost_md">
-	A written rule and nothing else holds {rule_only_count} of the {kept_actions.length}.
+	A written rule and nothing else holds {rule_only_count} of the {kept_actions.length} actions.
 </p>
 <ul class="unstyled row_wrap gap_md mb_lg">
 	{#each mechanism_ids as id (id)}

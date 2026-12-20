@@ -89,7 +89,10 @@
 		{@render section_heading('values')}
 		<p class="width_atmost_md">
 			Each value has a question to ask of a design, the decisions that pass it, and where the stack
-			falls short of it. The values are of different kinds, so no one ranked list holds them:
+			falls short of it. A falls-short line may carry
+			<a href="{resolve('/glossary')}#probe">probes</a>: what a file or a CI step of a repo must
+			show for the line to still stand. The values are of different kinds, so no one ranked list
+			holds them:
 		</p>
 		<ul class="unstyled column gap_xs mb_lg">
 			{#each value_kind_ids as kind_id (kind_id)}

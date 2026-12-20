@@ -1,6 +1,6 @@
 import { describe, test, assert } from 'vitest';
 
-import { oracle_kind_ids, rung_ids } from '#routes/coherence/coherence.ts';
+import { failures, oracle_kind_ids, rung_ids } from '#routes/coherence/coherence.ts';
 import {
 	claims_checked,
 	glossary_entries,
@@ -98,6 +98,19 @@ describe("the entries that restate this site's own data", () => {
 	test('gate names the kind of value the values page has', () => {
 		assert.ok('gate' in value_kinds);
 		assert.match(term('gate').also ?? '', /values page/);
+	});
+
+	// each quotes a name off the grid, which a rename there would leave quoted here
+	test('mutant and maintainer quote a row and a hold the grid has', () => {
+		const quoted = (id: string): string => /"([^"]+)"/.exec(term(id).also ?? '')?.[1] ?? '';
+		assert.include(
+			failures.map((f) => f.name),
+			quoted('mutant')
+		);
+		assert.include(
+			failures.flatMap((f) => Object.values(f.holds).map((hold) => hold.label)),
+			quoted('maintainer')
+		);
 	});
 });
 

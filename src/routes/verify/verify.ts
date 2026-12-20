@@ -25,6 +25,8 @@ export interface VerificationCheck {
 	built: Array<ClaimLine>;
 	/** What the check leaves out, a line for each limit. */
 	limits: Array<ClaimLine>;
+	/** A tool of this site a reader can run the check with: its route, and what the link says. */
+	tool?: { path: '/tools/hash'; label: string };
 }
 
 /** The day these claims were last checked against the repos, as an ISO date. */
@@ -50,6 +52,7 @@ export const checks: Array<VerificationCheck> = [
 	{
 		id: 'addressing',
 		name: 'Content addressing',
+		tool: { path: '/tools/hash', label: 'hash a file in the browser' },
 		shows:
 			'The bytes in hand are the bytes that were named. An artifact is identified by the BLAKE3 hash of its content, so changed bytes no longer match the name.',
 		built: [

@@ -1,4 +1,6 @@
 import { describe, test, assert } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { text_mentions_project } from '#routes/projects/project_mention.ts';
 import { stack_projects } from '#routes/stack_projects.ts';
@@ -56,4 +58,20 @@ describe('checks', () => {
 test('the checked date is an ISO date', () => {
 	assert.match(claims_checked, /^\d{4}-\d{2}-\d{2}$/);
 	assert.ok(!Number.isNaN(Date.parse(claims_checked)));
+});
+
+describe('tools', () => {
+	// the hash tool's page links back to the check by its anchor
+	test('the check a tool runs is the one the tool links back to', () => {
+		const with_tool = checks.filter((check) => check.tool);
+		assert.ok(with_tool.length > 0);
+		for (const check of with_tool) {
+			const source = readFileSync(
+				join(process.cwd(), 'src/routes', check.tool!.path, '+page.svelte'),
+				'utf8'
+			);
+			assert.include(source, `#${check.id}`, check.name);
+			assert.ok(check.tool!.label.trim(), check.name);
+		}
+	});
 });

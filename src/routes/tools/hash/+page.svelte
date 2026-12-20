@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import CopyToClipboard from '@fuzdev/fuz_ui/CopyToClipboard.svelte';
 	import { hash_sha1, hash_sha256, hash_sha384, hash_sha512 } from '@fuzdev/fuz_util/hash.ts';
 	import { to_hex } from '@fuzdev/fuz_util/hex.ts';
@@ -98,7 +99,8 @@
 <h1>hash</h1>
 <p>
 	Hashes text, hex, base64, or a file with BLAKE3 and SHA. It runs in the browser; nothing is
-	uploaded.
+	uploaded. What a matching hash shows, and what it leaves out, is under
+	<a href="{resolve('/verify')}#addressing">content addressing</a> on the verify page.
 </p>
 
 <DataInput bind:value={data} class="mb_xl" />

@@ -51,7 +51,14 @@
 			<tbody>
 				{#each checks as check (check.id)}
 					<tr id={check.id}>
-						<th scope="row" class="text-align:left">{check.name}</th>
+						<th scope="row" class="text-align:left">
+							{check.name}
+							{#if check.tool}
+								<div>
+									<small><a href={resolve(check.tool.path)}>{check.tool.label}</a></small>
+								</div>
+							{/if}
+						</th>
 						<td>{check.shows}</td>
 						<td>
 							<ul class="unstyled">

@@ -50,8 +50,8 @@
 		<p class="width_atmost_md">
 			The projects named are the ones on the <a href="https://www.fuz.dev/stack">Fuz stack page</a>.
 			See also the <a href={resolve('/skills')}>skills</a> the written rung cites, the
-			<a href={resolve('/values')}>values</a> the stack's design is measured against, and the
-			<a href={resolve('/glossary')}>glossary</a> for the words used here.
+			<a href={resolve('/values')}>values</a>, and the <a href={resolve('/glossary')}>glossary</a>
+			for the words used here.
 		</p>
 		<p class="width_atmost_md">
 			<small>

@@ -128,6 +128,20 @@ describe('failures', () => {
 		}
 	});
 
+	// the gaps page lists a `wanted` line under its hold's gap, so one on a hold with no gap
+	// would show on no list, and the legend's mark for it is always drawn
+	test('a wanted line sits on a hold in places, and at least one hold has one', () => {
+		let wanted_count = 0;
+		for (const f of failures) {
+			for (const { rung, hold: h } of failure_reached_holds(f)) {
+				if (h.wanted === undefined) continue;
+				wanted_count++;
+				assert.strictEqual(h.status, 'in_places', `${hold_id(f, rung)}: wanted with no gap`);
+			}
+		}
+		assert.ok(wanted_count > 0, 'the legend teaches a wanted mark the grid never shows');
+	});
+
 	// each entry's single link is checked with the rest of the evidence in `evidence.test.ts`
 	test('a hold that does something has evidence', () => {
 		for (const f of failures) {
@@ -175,6 +189,20 @@ describe('failures', () => {
 		assert.ok(quoted.length > 0);
 		const names = new Set(failures.map((f) => f.name));
 		for (const name of quoted) assert.ok(names.has(name), `no failure is named "${name}"`);
+	});
+
+	// the passage says which hold each of those rows lists once for every row
+	test('the two holds the grid passage lists once are on the rows it names', () => {
+		const review = failures.find((f) => f.id === 'green')?.holds.person;
+		const gate = failures.find((f) => f.id === 'recurs')?.holds.tool;
+		assert.ok(review && review.status !== 'unreachable', 'no review hold on the person rung');
+		assert.ok(gate && gate.status !== 'unreachable', 'no gate hold on the tool rung');
+		assert.ok(passages.grid.includes(review.label.toLowerCase()), review.label);
+		assert.ok(passages.grid.includes(gate.label.toLowerCase()), gate.label);
+		for (const id of ['green', 'recurs']) {
+			const name = failures.find((f) => f.id === id)!.name;
+			assert.ok(passages.grid.includes(`"${name}"`), `the passage does not name "${name}"`);
+		}
 	});
 });
 

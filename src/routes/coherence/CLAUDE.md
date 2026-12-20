@@ -46,8 +46,10 @@ not a longer one.
 - **The opening is mdz**, and a paragraph of it that cites something is an
   evidence entry like any other. A paragraph that names a project is in that
   project's lens.
-- **The agent harness's deny rules are not public.** The page says so where
-  it relies on them, and spells out no rule that fuz_repos's docs don't.
+- **A claim whose evidence is not public stays off the page**: the agent
+  harness's settings, and anything that rests on the maintainer's word. Of
+  the deny rules the page says what fuz_repos's docs do (the settings they
+  recommend deny a raw push, and a prefix rule has a gap) and nothing more.
 
 ## Tables
 

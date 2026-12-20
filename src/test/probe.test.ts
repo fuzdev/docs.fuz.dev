@@ -1,15 +1,21 @@
 import { describe, test, assert } from 'vitest';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
-import { coherence_probes } from '#routes/coherence/coherence.ts';
+import * as coherence_data from '#routes/coherence/coherence.ts';
 import {
 	probe_check_file,
 	probe_check_snapshot,
-	probe_is_snapshot,
-	probe_label
+	probe_label,
+	probes_check_files,
+	probes_check_snapshot,
+	type Probe
 } from '#routes/probe.ts';
 import { stack_snapshot } from '#routes/projects/stack_data.ts';
 import type { StackRepo, StackSnapshot } from '#routes/projects/stack_snapshot.ts';
 import { stack_repos } from '#routes/stack_projects.ts';
+import * as values_data from '#routes/values/values.ts';
+import * as verify_data from '#routes/verify/verify.ts';
 
 const repo = (name: string, rest: Partial<StackRepo> = {}): StackRepo => ({
 	repo: name,
@@ -165,13 +171,78 @@ describe('probe_check_file', () => {
 	});
 });
 
+// the checks a run makes over a list of probes: the tests' over the snapshot, the
+// evidence task's over the checkouts
+describe('probes_check_snapshot and probes_check_files', () => {
+	const held: Probe = { kind: 'check_script', repo: 'alpha', has: 'gro check' };
+	const file_held: Probe = { kind: 'file', repo: 'alpha', path: 'package.json' };
+	const repos_dir = {
+		read_text_if_exists: (path: string) =>
+			Promise.resolve(path === 'alpha/package.json' ? '{}' : null)
+	};
+
+	test('a probe that holds is no failure, and each checks only its own kind', async () => {
+		const entries = [
+			{ record: 'a', probe: held },
+			{ record: 'b', probe: file_held }
+		];
+		assert.deepEqual(probes_check_snapshot(entries, snapshot), []);
+		assert.deepEqual(await probes_check_files(entries, repos_dir), { checked: 1, failed: [] });
+	});
+
+	// a control case: a check that cannot report a planted failure holds nothing
+	test('a probe that does not hold is a failure that names its record', async () => {
+		const entries = [
+			{ record: 'a', probe: held },
+			{ record: 'planted', probe: { kind: 'workflow', repo: 'alpha', has: 'no step runs this' } },
+			{ record: 'b', probe: file_held },
+			{ record: 'planted file', probe: { kind: 'file', repo: 'alpha', path: 'gone.ts' } }
+		] satisfies Array<{ record: string; probe: Probe }>;
+		const failed = probes_check_snapshot(entries, snapshot);
+		assert.strictEqual(failed.length, 1);
+		assert.match(failed[0]!, /no step runs this.*\(planted\)$/);
+		const files = await probes_check_files(entries, repos_dir);
+		assert.strictEqual(files.checked, 2);
+		assert.strictEqual(files.failed.length, 1);
+		assert.match(files.failed[0]!, /gone\.ts.*\(planted file\)$/);
+	});
+});
+
+// every probe under a `probes` key of a data module's exports, however deep
+const probes_in = (record: unknown, found: Array<Probe> = []): Array<Probe> => {
+	if (Array.isArray(record)) {
+		for (const item of record) probes_in(item, found);
+	} else if (typeof record === 'object' && record !== null) {
+		for (const [key, value] of Object.entries(record)) {
+			if (key === 'probes' && Array.isArray(value)) found.push(...(value as Array<Probe>));
+			else probes_in(value, found);
+		}
+	}
+	return found;
+};
+
 // the siblings are not in CI, so this holds the probes to the committed snapshot, and
 // the snapshot task's `--check` holds that to the repos
-describe('the probes of the coherence data', () => {
-	const entries = coherence_probes();
+describe("the probes of the pages' data", () => {
+	const modules = {
+		coherence: { exports: coherence_data, probes: coherence_data.coherence_probes() },
+		values: { exports: values_data, probes: values_data.values_probes() },
+		verify: { exports: verify_data, probes: verify_data.verify_probes() }
+	};
+	const entries = Object.values(modules).flatMap((m) => m.probes);
+
+	// a probe written on a record and left out of its module's list is checked by nothing
+	test('every probe in a data file is in the list its module gives the checkers', () => {
+		for (const [name, { exports, probes }] of Object.entries(modules)) {
+			const written = probes_in(Object.values(exports));
+			assert.ok(written.length > 0, `${name} has no probes`);
+			const listed = new Set(probes.map((entry) => entry.probe));
+			for (const probe of written) assert.ok(listed.has(probe), `${name}: ${probe_label(probe)}`);
+			assert.strictEqual(probes.length, written.length, name);
+		}
+	});
 
 	test('every probe names a stack repo and a string worth searching for', () => {
-		assert.ok(entries.length > 0);
 		for (const { record, probe } of entries) {
 			assert.ok(stack_repos.has(probe.repo), `${record}: ${probe.repo}`);
 			const text = probe.kind === 'file' ? (probe.has ?? probe.path) : (probe.has ?? probe.lacks);
@@ -182,11 +253,14 @@ describe('the probes of the coherence data', () => {
 	});
 
 	test('every probe of a check script or a workflow holds against the snapshot', () => {
-		const failed = entries.flatMap(({ record, probe }) => {
-			if (!probe_is_snapshot(probe)) return [];
-			const why = probe_check_snapshot(probe, stack_snapshot);
-			return why === null ? [] : [`${record}: ${probe_label(probe)}: ${why}`];
-		});
-		assert.deepEqual(failed, []);
+		assert.deepEqual(probes_check_snapshot(entries, stack_snapshot), []);
+	});
+
+	// the evidence task runs where the siblings are and never in the gate, so the lists
+	// it checks the file probes of are held by its text
+	test('the evidence task checks the file probes of each of these data files', async () => {
+		const source = await readFile(join(process.cwd(), 'src/routes/evidence_check.task.ts'), 'utf8');
+		assert.include(source, 'probes_check_files(');
+		for (const name of Object.keys(modules)) assert.include(source, `...${name}_probes()`);
 	});
 });

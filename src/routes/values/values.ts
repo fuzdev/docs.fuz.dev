@@ -1,5 +1,5 @@
 /**
- * The data behind the `/values` page: the values the stack's design is measured
+ * The data behind the `/values` page: the values the Fuz stack is measured
  * against, the kind of thing each one is, the order each project states them in,
  * how that order changes by context, and decisions where one value beat another.
  *
@@ -7,7 +7,8 @@
  * nowhere else. Every sentence is a claim about the stack that a reader can check,
  * and every project named is one the Fuz stack page announces: an unannounced
  * project may inform a value and is never cited. `src/routes/evidence_check.task.ts`
- * resolves the links and holds `src/routes/stack_projects.ts` to that page.
+ * resolves the links, checks the probes of a file, and holds
+ * `src/routes/stack_projects.ts` to that page.
  *
  * @module
  */
@@ -15,6 +16,7 @@
 import type { PaletteVariant } from '@fuzdev/fuz_css/variable_data.ts';
 
 import type { EvidenceEntry } from '#routes/evidence.ts';
+import type { ClaimLine, ProbeEntry } from '#routes/probe.ts';
 import type { StackProjectName } from '#routes/stack_projects.ts';
 
 /** A value a design is measured against. Performance is one value with several axes. */
@@ -56,8 +58,12 @@ export interface Value {
 	 * passes the question. A value that shows up in more than one place has one each.
 	 */
 	passes: Array<string>;
-	/** Where the stack falls short of it today. */
-	shortfall: string;
+	/**
+	 * Where the stack falls short of it today, a line for each place: a project's own
+	 * statement that something is unfinished, unmeasured or ungated, or a table of this
+	 * site that shows it. A shortfall no public artifact states is not listed.
+	 */
+	shortfalls: Array<ClaimLine>;
 }
 
 /** One entry in a project's stated order: a term, or something outside this page's set. */
@@ -183,8 +189,11 @@ export const values: Array<Value> = [
 		passes: [
 			"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a fix for over-acceptance goes ahead of speed and size"
 		],
-		shortfall:
-			'Only some projects have an outside reference to be held to, and some comparisons with one run in CI, before a release or on demand, not on every change.'
+		shortfalls: [
+			{
+				text: "The [oracle table](/coherence/oracles) lists a comparison for only some of the stack's projects, and some of the comparisons it lists run in CI, before a release or on demand, not on every change"
+			}
+		]
 	},
 	{
 		id: 'security',
@@ -200,8 +209,30 @@ export const values: Array<Value> = [
 			"fuz_app's [cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend), where one set of security cases, among them the credential ceiling, the privilege gates and login enumeration, runs over the wire against each backend",
 			"fuz_app's [security reference](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#security-posture), which names the attackers its auth stack is designed against"
 		],
-		shortfall:
-			"gro's runtime says its security is not finished, and fuz_forge says its security is not ready to be trusted."
+		shortfalls: [
+			{
+				text: "gro's security model says its security is not finished, and lists the [open questions](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#open-questions) it knows of",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'src/docs/authority.md',
+						has: "Security is the north star, and it isn't finished"
+					}
+				]
+			},
+			{
+				text: "fuz_forge's [README](https://github.com/fuzdev/fuz_forge/blob/main/README.md) says its security is not ready to be trusted",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz_forge',
+						path: 'README.md',
+						has: 'its security is not ready to be trusted'
+					}
+				]
+			}
+		]
 	},
 	{
 		id: 'performance',
@@ -213,8 +244,41 @@ export const values: Array<Value> = [
 		passes: [
 			'The fuz-stack [performance reference](/skills/fuz-stack/references/rust-perf#measure), where a claim comes from a harness and states its noise floor'
 		],
-		shortfall:
-			"Energy is not measured. Browser performance is measured on fuz_code's benchmark page alone, by hand, and gates nothing. Memory's gates are narrow: fuz_schema's allowance on the heap each further schema retains, and tsv's pinned type sizes."
+		shortfalls: [
+			{
+				text: "fuz_code's [browser benchmark results](https://github.com/fuzdev/fuz_code/blob/main/CLAUDE.md#cost-model) are pasted in by hand, and the benchmark it calls its regression gate runs outside a browser",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz_code',
+						path: 'CLAUDE.md',
+						has: 'hand-pasted from the browser benchmark UI'
+					}
+				]
+			},
+			{
+				text: "fuz_schema's grade [checks](https://github.com/fuzdev/fuz_schema/blob/main/docs/grading.md#rules) the heap each further schema retains, and only lists what allocates more or retains more in total",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz_schema',
+						path: 'docs/grading.md',
+						has: 'lists what allocates more, retains'
+					}
+				]
+			},
+			{
+				text: 'tsv [pins the few type widths](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair) a change must not move, in its test build, and prints the rest',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'tsv',
+						path: 'docs/performance.md',
+						has: 'those pin the few widths a change must not move'
+					}
+				]
+			}
+		]
 	},
 	{
 		id: 'controllability',
@@ -228,8 +292,30 @@ export const values: Array<Value> = [
 			"At the boundary: gro's [host modules](https://github.com/fuzdev/gro/blob/main/src/docs/host_modules.md#where-to-import-them), where a root imports authority, narrows it and hands it down",
 			"At run time: zap's [reviewed-plan rule](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed), where a wetrun executes only a plan zap printed as a preview or one whose hash the caller names"
 		],
-		shortfall:
-			"That library code takes its effects as parameters is a written rule, tested only over a named list of gro's own modules. gro's policy file accepts so far a project's listed tasks and, for a package, the args, exit, stdout, stderr and fs grants, not yet env or spawn."
+		shortfalls: [
+			{
+				text: 'That library code takes its effects as parameters is a written rule, which gro tests over a [named list of its own modules](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts)',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'src/test/package_module_closure.test.ts',
+						has: 'const PACKAGE_MODULES = ['
+					}
+				]
+			},
+			{
+				text: "gro's policy file [accepts so far](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file) a project's listed tasks and, for a package, the args, exit, stdout, stderr and fs grants, not yet env or spawn",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'crates/gro_runtime/src/policy.rs',
+						has: 'Capability::Env | Capability::Spawn => false'
+					}
+				]
+			}
+		]
 	},
 	{
 		id: 'simplicity',
@@ -241,8 +327,33 @@ export const values: Array<Value> = [
 		passes: [
 			"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where staying simple and small is what keeps the surface small enough to audit"
 		],
-		shortfall:
-			'Twin implementations, hand-written parsers and an owned runtime are complexity the stack chose to take on.'
+		shortfalls: [
+			{
+				text: 'fuz_forge keeps [two backends](https://github.com/fuzdev/fuz_forge/blob/main/CLAUDE.md#overview) held to wire parity: the Rust server production runs, and a TypeScript one as its reference twin',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz_forge',
+						path: 'CLAUDE.md',
+						has: 'server is the reference twin'
+					}
+				]
+			},
+			{
+				text: "gro's runtime is one the stack [chose to own](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#why), where it had run on two it does not own"
+			},
+			{
+				text: "pglet's [milestones](https://github.com/fuzdev/pglet/blob/main/README.md#milestones) leave open the maturity of what it calls a young, hand-rolled engine",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'pglet',
+						path: 'README.md',
+						has: '[ ] Accrued maturity on a young, hand-rolled engine'
+					}
+				]
+			}
+		]
 	}
 ];
 
@@ -505,7 +616,10 @@ export const values_entries = (): Array<EvidenceEntry> => [
 	{ record: 'headword', content: headword.source },
 	...method.evidence.map((content) => ({ record: 'method', content })),
 	...efficiency.evidence.map((content) => ({ record: 'efficiency', content })),
-	...values.flatMap((v) => v.passes.map((content) => ({ record: `value: ${v.id}`, content }))),
+	...values.flatMap((v) => [
+		...v.passes.map((content) => ({ record: `value: ${v.id}`, content })),
+		...v.shortfalls.map((line) => ({ record: `shortfall: ${v.id}`, content: line.text }))
+	]),
 	...stated_orders.map((o) => ({ record: `order: ${o.project}`, content: o.source })),
 	...contexts.map((c) => ({ record: `context: ${c.id}`, content: c.source })),
 	...decisions.map((d) => ({
@@ -513,3 +627,11 @@ export const values_entries = (): Array<EvidenceEntry> => [
 		content: d.source
 	}))
 ];
+
+/** Every probe in this page's data, with its record. */
+export const values_probes = (): Array<ProbeEntry> =>
+	values.flatMap((v) =>
+		v.shortfalls.flatMap((line) =>
+			(line.probes ?? []).map((probe) => ({ record: `shortfall: ${v.id}`, probe }))
+		)
+	);

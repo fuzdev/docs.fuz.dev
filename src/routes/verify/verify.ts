@@ -5,12 +5,14 @@
  *
  * The page renders these records as they are, so a claim is corrected here and
  * nowhere else. Every project named is one the Fuz stack page announces.
- * `src/routes/evidence_check.task.ts` resolves the links.
+ * `src/routes/evidence_check.task.ts` resolves the links and checks the probes
+ * of a file, and `src/test/probe.test.ts` checks the rest against the snapshot.
  *
  * @module
  */
 
 import type { EvidenceEntry } from '#routes/evidence.ts';
+import type { ClaimLine, ProbeEntry } from '#routes/probe.ts';
 
 /** A check a reader can run on what the stack publishes, without taking the publisher's word. */
 export interface VerificationCheck {
@@ -19,10 +21,10 @@ export interface VerificationCheck {
 	name: string;
 	/** What passing the check tells a reader. */
 	shows: string;
-	/** mdz, each entry linking one public artifact: where the check is built. */
-	built: Array<string>;
-	/** mdz, each entry linking one public artifact: what the check leaves out. */
-	limits: Array<string>;
+	/** Where the check is built, a line for each place. */
+	built: Array<ClaimLine>;
+	/** What the check leaves out, a line for each limit. */
+	limits: Array<ClaimLine>;
 }
 
 /** The day these claims were last checked against the repos, as an ISO date. */
@@ -41,6 +43,8 @@ export const intro =
 /**
  * Signing and the release log build on content addressing; reproducible builds stand apart.
  * A project's page shows a `built` or `limits` line alone, so each names its project.
+ * A line that states a status (nothing published, inactive by default, deferred) or rests
+ * on a named audit or CI step carries a probe of the text that says so.
  */
 export const checks: Array<VerificationCheck> = [
 	{
@@ -49,15 +53,37 @@ export const checks: Array<VerificationCheck> = [
 		shows:
 			'The bytes in hand are the bytes that were named. An artifact is identified by the BLAKE3 hash of its content, so changed bytes no longer match the name.',
 		built: [
-			'fuz names a built artifact by the [hash of its binaries](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#two-hashes)',
-			"fuz [re-hashes an artifact's binary](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#build-and-verification) against its recorded hash before switching to the artifact, and `fuz artifact verify` runs the same check on request",
-			"fuz_forge's file store uses a file's BLAKE3 hash as its [address and only digest](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), and `fuzf file get` checks the bytes it receives against it",
-			'zap pins each fetched file, build source and apt key by the [BLAKE3 of the fetched bytes](https://github.com/fuzdev/zap/blob/main/docs/lock.md#two-kinds-of-fetched-content)'
+			{
+				text: 'fuz names a built artifact by the [hash of its binaries](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#two-hashes)'
+			},
+			{
+				text: "fuz [re-hashes an artifact's binary](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#build-and-verification) against its recorded hash before switching to the artifact, and `fuz artifact verify` runs the same check on request"
+			},
+			{
+				text: "fuz_forge's file store uses a file's BLAKE3 hash as its [address and only digest](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), and `fuzf file get` checks the bytes it receives against it"
+			},
+			{
+				text: 'zap pins each fetched file, build source and apt key by the [BLAKE3 of the fetched bytes](https://github.com/fuzdev/zap/blob/main/docs/lock.md#two-kinds-of-fetched-content)'
+			}
 		],
 		limits: [
-			"fuz's re-hash compares against a hash stored beside the binary, so it [detects corruption and accidental change](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#build-and-verification), not an attacker who runs as the same user and rewrites both",
-			"fuz_forge's Rust server [streams a file from disk without re-hashing it](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), so the check is the client's to make",
-			"`fuzf file get` checks against [the hash in fuz_forge's own metadata](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), so it catches damaged bytes and not a server that changes the bytes and the hash together; zap checks against its lock pin and `fuz tool install` against the signed manifest"
+			{
+				text: "fuz's re-hash compares against a hash stored beside the binary, so it [detects corruption and accidental change](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#build-and-verification), not an attacker who runs as the same user and rewrites both"
+			},
+			{
+				text: "fuz_forge's Rust server [streams a file from disk without re-hashing it](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), so the check is the client's to make",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz_forge',
+						path: 'docs/distribution.md',
+						has: 'streams a disk-backed file without re-hashing it'
+					}
+				]
+			},
+			{
+				text: "`fuzf file get` checks against [the hash in fuz_forge's own metadata](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), so it catches damaged bytes and not a server that changes the bytes and the hash together; zap checks against its lock pin and `fuz tool install` against the signed manifest"
+			}
 		]
 	},
 	{
@@ -65,15 +91,68 @@ export const checks: Array<VerificationCheck> = [
 		name: 'Signing',
 		shows: "A holder of the publisher's key signed the bytes, whichever server delivered them.",
 		built: [
-			"fuz checks a release's Ed25519 signature against the keys built into its binary, which [links verification only](https://github.com/fuzdev/fuz/blob/main/docs/signing.md#architecture), never the code that signs",
-			"fuz's [verification flow](https://github.com/fuzdev/fuz/blob/main/docs/release_format.md#verification-flow) checks the manifest's signature before it downloads the tarball, then the tarball's hash and each binary's, and aborts on any failure",
-			"fuz_forge's `fuzf tool publish` [signs an artifact with the publisher's key](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#signed-tool-artifacts), which the forge never holds"
+			{
+				text: "fuz checks a release's Ed25519 signature against the keys built into its binary, which [links verification only](https://github.com/fuzdev/fuz/blob/main/docs/signing.md#architecture), never the code that signs",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz',
+						path: 'crates/xtask/src/check_release.rs',
+						has: 'extra_forbidden: &["fuz_sign"]'
+					},
+					{ kind: 'workflow', repo: 'fuz', file: 'check.yml', has: 'cargo xtask check-release' }
+				]
+			},
+			{
+				text: "fuz's [verification flow](https://github.com/fuzdev/fuz/blob/main/docs/release_format.md#verification-flow) checks the manifest's signature before it downloads the tarball, then the tarball's hash and each binary's, and aborts on any failure"
+			},
+			{
+				text: "fuz_forge's `fuzf tool publish` [signs an artifact with the publisher's key](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#signed-tool-artifacts), which the forge never holds"
+			}
 		],
 		limits: [
-			'fuz has no published release to fetch: its docs list the hosted install channel as [not yet there](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#status)',
-			'On a binary install of fuz the built-in key is the root: [trusting the first binary](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#trust-model) means trusting every later release that key signs',
-			"fuz's install script checks no signature on a first binary: by default it compares a [SHA-512 digest from the same host](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#first-binary-bootstrap) that serves the bytes, which catches a corrupted download and not a compromised host",
-			'fuz_forge has [no published release](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#installing-from-a-release), and the release install it documents checks a SHA-512 file, not a signature'
+			{
+				text: 'fuz has no published release to fetch: its docs list the hosted install channel as [not yet there](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#status)',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz',
+						path: 'CLAUDE.md',
+						has: 'the hosted install channel (nothing published to fetch)'
+					}
+				]
+			},
+			{
+				text: 'On a binary install of fuz the built-in key is the root: [trusting the first binary](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#trust-model) means trusting every later release that key signs'
+			},
+			{
+				text: "fuz's install script checks no signature on a first binary: by default it compares a [SHA-512 digest from the same host](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#first-binary-bootstrap) that serves the bytes, which catches a corrupted download and not a compromised host",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz',
+						path: 'scripts/install.sh',
+						has: 'the `.sha512` sidecar beside the binary, on the same host'
+					}
+				]
+			},
+			{
+				text: 'fuz_forge has [no published release](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#installing-from-a-release), and the release install it documents checks a SHA-512 file, not a signature',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz_forge',
+						path: 'docs/distribution.md',
+						has: 'No release is published yet'
+					},
+					{
+						kind: 'file',
+						repo: 'fuz_forge',
+						path: 'docs/distribution.md',
+						has: 'sha512sum -c fuzf-linux-x86_64.sha512'
+					}
+				]
+			}
 		]
 	},
 	{
@@ -82,14 +161,66 @@ export const checks: Array<VerificationCheck> = [
 		shows:
 			'The binary is what the source builds: two builds of one commit come out the same, byte for byte.',
 		built: [
-			"gro's binary builds [the same, byte for byte](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#reproducible-builds), from a clean checkout of one commit with the same toolchain and cargo home, wherever the checkout is",
-			"gro's CI builds one commit at two paths and compares the binaries, a row of the [oracle table](/coherence/oracles)",
-			'fuz has `fuz artifact build --verify`, which [rebuilds and compares](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#cli-commands) the output hashes'
+			{
+				text: "gro's binary builds [the same, byte for byte](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#reproducible-builds), from a clean checkout of one commit with the same toolchain and cargo home, wherever the checkout is"
+			},
+			{
+				text: "gro's CI builds one commit at two paths and compares the binaries, a row of the [oracle table](/coherence/oracles)",
+				probes: [
+					{
+						kind: 'workflow',
+						repo: 'gro',
+						file: 'check.yml',
+						has: 'cargo xtask check-reproducible'
+					}
+				]
+			},
+			{
+				text: 'fuz has `fuz artifact build --verify`, which [rebuilds and compares](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#cli-commands) the output hashes',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz',
+						path: 'crates/fuz/src/build.rs',
+						has: 'pub verify: bool'
+					}
+				]
+			}
 		],
 		limits: [
-			"gro's check [cannot see](https://github.com/fuzdev/gro/blob/main/crates/xtask/src/reproducible.rs) a build on another machine, with another toolchain or with another cargo home, so a pass in CI says nothing of a release's own bytes",
-			"zap's lock says a build of gro is [not reproducible across machines](https://github.com/fuzdev/zap/blob/main/docs/lock.md#the-toolchain-pin), so its pin names one build",
-			"fuz's `--verify` rebuilds on the same machine only, and fuz lists reproducible builds with attestations from outside rebuilders as [deferred](https://github.com/fuzdev/fuz/blob/main/docs/deferred_security.md#generic-hardening)"
+			{
+				text: "gro's check [cannot see](https://github.com/fuzdev/gro/blob/main/crates/xtask/src/reproducible.rs) a build on another machine, with another toolchain or with another cargo home, so a pass in CI says nothing of a release's own bytes",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'crates/xtask/src/reproducible.rs',
+						has: 'with the same toolchain and cargo home'
+					}
+				]
+			},
+			{
+				text: "zap's lock says a build of gro is [not reproducible across machines](https://github.com/fuzdev/zap/blob/main/docs/lock.md#the-toolchain-pin), so its pin names one build",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'zap',
+						path: 'docs/lock.md',
+						has: 'A build of gro is not reproducible across machines'
+					}
+				]
+			},
+			{
+				text: "fuz's `--verify` rebuilds on the same machine only, and fuz lists reproducible builds with attestations from outside rebuilders as [deferred](https://github.com/fuzdev/fuz/blob/main/docs/deferred_security.md#generic-hardening)",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz',
+						path: 'docs/deferred_security.md',
+						has: 'Reproducible builds + rebuilder attestations'
+					}
+				]
+			}
 		]
 	},
 	{
@@ -98,13 +229,31 @@ export const checks: Array<VerificationCheck> = [
 		shows:
 			'The release is the one everyone else was shown, and its publisher has not withdrawn it.',
 		built: [
-			"fuz's [release log check](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#what-it-adds) asks every configured witness for one signed, append-only list of releases, and requires the release to be a row of the newest with the same hashes, not revoked",
-			"fuz's publish commands and fuz_forge's `fuzf tool publish`, given a log repository, [record the release](https://github.com/fuzdev/fuz/blob/main/docs/release_log.md#recording-a-release) in that list"
+			{
+				text: "fuz's [release log check](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#what-it-adds) asks every configured witness for one signed, append-only list of releases, and requires the release to be a row of the newest with the same hashes, not revoked"
+			},
+			{
+				text: "fuz's publish commands and fuz_forge's `fuzf tool publish`, given a log repository, [record the release](https://github.com/fuzdev/fuz/blob/main/docs/release_log.md#recording-a-release) in that list"
+			}
 		],
 		limits: [
-			"fuz's check is [implemented and inactive by default](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md): no public release log exists, and fuz checks nothing unless `FUZ_RELEASE_LOG_URL` names one",
-			"fuz's log [does not prevent a bad release](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#limits): it makes one a public, permanent row, and a witness serving an old list hides a newer withdrawal from a machine that has not seen it",
-			"The key that signs fuz's releases signs the log's head too, so the log alone [does not survive that key's compromise](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#key-compromise-response)"
+			{
+				text: "fuz's check is [implemented and inactive by default](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md): no public release log exists, and fuz checks nothing unless `FUZ_RELEASE_LOG_URL` names one",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'fuz',
+						path: 'docs/release_log_check.md',
+						has: 'Status: implemented, inactive by default'
+					}
+				]
+			},
+			{
+				text: "fuz's log [does not prevent a bad release](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#limits): it makes one a public, permanent row, and a witness serving an old list hides a newer withdrawal from a machine that has not seen it"
+			},
+			{
+				text: "The key that signs fuz's releases signs the log's head too, so the log alone [does not survive that key's compromise](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#key-compromise-response)"
+			}
 		]
 	}
 ];
@@ -117,5 +266,13 @@ export const verify_sections: Record<string, string> = Object.fromEntries(
 /** Every mdz string in this page's data that carries a link, with its record, in page order. */
 export const verify_entries = (): Array<EvidenceEntry> =>
 	checks.flatMap((c) =>
-		[...c.built, ...c.limits].map((content) => ({ record: `verify: ${c.id}`, content }))
+		[...c.built, ...c.limits].map((line) => ({ record: `verify: ${c.id}`, content: line.text }))
+	);
+
+/** Every probe in this page's data, with its record. */
+export const verify_probes = (): Array<ProbeEntry> =>
+	checks.flatMap((c) =>
+		[...c.built, ...c.limits].flatMap((line) =>
+			(line.probes ?? []).map((probe) => ({ record: `verify: ${c.id}`, probe }))
+		)
 	);

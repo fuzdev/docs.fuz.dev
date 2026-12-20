@@ -6,11 +6,11 @@ import { posix_basename, posix_dirname } from '@fuzdev/fuz_util/path.ts';
 
 import { coherence_entries, coherence_probes } from './coherence/coherence.ts';
 import { glossary_entries } from './glossary/glossary.ts';
-import { probe_check_file, probe_is_snapshot, probe_label } from './probe.ts';
+import { probes_check_files } from './probe.ts';
 import { STACK_PAGE_MODULE, STACK_PAGE_REPO } from './projects/stack_read.ts';
 import { STACK_OWNER, stack_projects } from './stack_projects.ts';
-import { values_entries } from './values/values.ts';
-import { verify_entries } from './verify/verify.ts';
+import { values_entries, values_probes } from './values/values.ts';
+import { verify_entries, verify_probes } from './verify/verify.ts';
 import {
 	entries_to_links,
 	evidence_check,
@@ -31,7 +31,7 @@ const STACK_PAGE_PATH = `${STACK_PAGE_REPO}/${STACK_PAGE_MODULE}`;
 /**
  * Run as `gro task --allow-read=.. src/routes/evidence_check.task.ts`, with the repos the pages cite
  * checked out beside this one. Covers the links of the `/coherence`, `/values`, `/verify`
- * and `/glossary` data, and the probes of a file that the coherence data carries. A probe
+ * and `/glossary` data, and the probes of a file that the first three carry. A probe
  * of a check script or a workflow is held by this repo's tests, against the snapshot.
  * It also holds `stack_projects.ts`, and the repos the links name, to the Fuz stack page.
  * It reads working trees and writes nothing.
@@ -65,14 +65,10 @@ export const task: Task<Args> = {
 		);
 
 		// a probe of a file is read from the checkouts, as a link is
-		let probes_checked = 0;
-		const probes_failed: Array<string> = [];
-		for (const { record, probe } of coherence_probes()) {
-			if (probe_is_snapshot(probe)) continue;
-			probes_checked++;
-			const why = await probe_check_file(probe, repos_dir);
-			if (why !== null) probes_failed.push(`${probe_label(probe)}: ${why} (${record})`);
-		}
+		const { checked: probes_checked, failed: probes_failed } = await probes_check_files(
+			[...coherence_probes(), ...values_probes(), ...verify_probes()],
+			repos_dir
+		);
 		for (const message of probes_failed) log.error(`probe: ${message}`);
 		log.info(
 			`${probes_checked - probes_failed.length} file probes hold, ${probes_failed.length} fail`

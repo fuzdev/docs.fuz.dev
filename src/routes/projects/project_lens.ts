@@ -32,7 +32,7 @@ import {
 	type OracleComparison,
 	type RungId
 } from '#routes/coherence/coherence.ts';
-import type { Probe } from '#routes/probe.ts';
+import type { ClaimLine, Probe } from '#routes/probe.ts';
 import { STACK_OWNER, type StackProject } from '#routes/stack_projects.ts';
 import {
 	contexts,
@@ -71,13 +71,13 @@ export interface ProjectLens {
 	decisions: Array<Decision>;
 	/** A decision that passes a value's question and names the project, as mdz, with the value. */
 	passes: Array<{ value: Value; pass: string }>;
-	/** The values whose shortfall names it. */
-	shortfalls: Array<Value>;
+	/** A line of where the stack falls short of a value that names the project, with the value. */
+	shortfalls: Array<{ value: Value; shortfall: ClaimLine }>;
 	contexts: Array<Context>;
 	/** Evidence of the values page's two passages that names it, as mdz, with its passage. */
 	passage_evidence: Array<{ passage: ValuesPassageId; evidence: string }>;
-	/** What a check of the verify page says of it, as mdz: where the check is built, or a limit of it. */
-	verifications: Array<{ check: VerificationCheck; entry: string; limit: boolean }>;
+	/** What a check of the verify page says of it: a line of where the check is built, or a limit of it. */
+	verifications: Array<{ check: VerificationCheck; entry: ClaimLine; limit: boolean }>;
 }
 
 // the url of an mdz link, which is searched for a repo and never for a name
@@ -189,7 +189,9 @@ export const project_lens = (project: StackProject): ProjectLens => {
 		stated_orders: stated_orders.filter(names),
 		decisions: decisions.filter(names),
 		passes: values.flatMap((value) => value.passes.filter(names).map((pass) => ({ value, pass }))),
-		shortfalls: values.filter((value) => names(value.shortfall)),
+		shortfalls: values.flatMap((value) =>
+			value.shortfalls.filter(names).map((shortfall) => ({ value, shortfall }))
+		),
 		contexts: contexts.filter(names),
 		passage_evidence: [
 			...method.evidence.map((evidence) => ({ passage: 'method' as const, evidence })),

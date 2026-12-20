@@ -118,7 +118,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'probe',
 		group: 'checks',
 		definition:
-			'A string that a check script or CI step of a repo must have or must not have, or that a named file must have, for a row of a table on this site to still stand. A probe that passes says the text is still there, not that the check it names is sound.',
+			'What a file must show for a claim on this site to still stand: a string that a check script or CI step of a repo must have or must not have, or a named file that must exist and, where the probe gives a string, have it. A probe that passes says the text is still there, not that what the text describes is sound.',
 		source: "This site's table of [gates](/coherence/gates)"
 	},
 	{
@@ -185,6 +185,15 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		also: "gro's escape suite and fuz_app's cell suites call it a fault.",
 		source:
 			"fuz_schema's [mutants](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#mutants)"
+	},
+	{
+		id: 'control-case',
+		term: 'control case',
+		group: 'checks',
+		definition:
+			'A case a check is known to fail on, run to show that the check can fail: the behavior is broken on purpose, and the named test must fail for the expected reason. It shows that the check catches the break that was tried, not everything the check claims.',
+		source:
+			"The grimoire skill's arc method on [control cases](/skills/grimoire/references/arc-method#control-cases)"
 	},
 	{
 		id: 'oracle',
@@ -369,9 +378,10 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'writer and reviewer loop',
 		group: 'planning',
 		definition:
-			"An arc's method: one writer edits and a read-only reviewer reports findings, in turns, until a round of review finds nothing worth fixing.",
-		also: 'The skill calls it the review loop.',
-		source: 'The grimoire skill on [arcs](/skills/grimoire#arcs)'
+			"An arc's method: a writer implements a piece of work and a read-only reviewer reports findings, in turns. The piece closes on a review round with no real finding in its scope, or on findings whose exact fixes change no behavior.",
+		also: 'The skill calls it the review loop, and the piece of work a slice.',
+		source:
+			"The grimoire skill's arc method on [the review loop](/skills/grimoire/references/arc-method#the-review-loop)"
 	}
 ];
 

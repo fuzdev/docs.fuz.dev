@@ -1,9 +1,10 @@
 /**
  * A probe is the part of a claim a machine can hold: a string that a check
  * script or the CI steps of a stack repo must have or must not have, or a
- * file that must exist and, when the probe names a string, have it. A row of
- * a data page carries the probes that would fail if the row stopped being
- * true in the way a file can show.
+ * file that must exist and, when the probe names a string, have it. A row or
+ * a line of a data page carries the probes that would fail if it stopped
+ * being true in the way a file can show: a row of a coherence table, a line
+ * of `/verify`, a falls-short line of `/values`.
  *
  * Two things check them. A probe of a check script or a workflow is checked
  * against the committed snapshot of the stack's repos by this repo's tests,
@@ -12,9 +13,10 @@
  * repos are checked out.
  *
  * A probe that passes says the file, script or step still has the text the
- * row depends on, not that what it does is sound. It reads only the text it
+ * claim depends on, not that what it does is sound. It reads only the text it
  * names: a `lacks` does not see the same thing reached through another
  * script, or switched on by an environment variable the snapshot leaves out.
+ * A probe of a file has no `lacks`.
  *
  * @module
  */
@@ -48,6 +50,17 @@ export interface FileProbe {
 export type SnapshotProbe = CheckScriptProbe | WorkflowProbe;
 
 export type Probe = SnapshotProbe | FileProbe;
+
+/**
+ * One sentence of a data page with the probes that hold it. The probes sit on
+ * the line, so a reader of the data sees which sentence each stands behind.
+ */
+export interface ClaimLine {
+	/** mdz with one link, to the public artifact that shows the sentence. */
+	text: string;
+	/** What a file must show for the sentence to stand. */
+	probes?: Array<Probe>;
+}
 
 export const probe_is_snapshot = (probe: Probe): probe is SnapshotProbe => probe.kind !== 'file';
 
@@ -111,4 +124,48 @@ export const probe_check_file = async (
 	if (text === null) return 'no such file';
 	if (probe.has !== undefined && !text.includes(probe.has)) return `it does not have ${probe.has}`;
 	return null;
+};
+
+/** A probe with the record that carries it, which a failure names. */
+export interface ProbeEntry {
+	record: string;
+	probe: Probe;
+}
+
+/**
+ * Checks the probes of a check script or a workflow among `entries` against the
+ * snapshot, and skips the probes of a file, which the snapshot does not hold.
+ *
+ * @returns a message for each probe that does not hold, naming its record
+ */
+export const probes_check_snapshot = (
+	entries: ReadonlyArray<ProbeEntry>,
+	snapshot: StackSnapshot
+): Array<string> =>
+	entries.flatMap(({ record, probe }) => {
+		if (!probe_is_snapshot(probe)) return [];
+		const why = probe_check_snapshot(probe, snapshot);
+		return why === null ? [] : [`${probe_label(probe)}: ${why} (${record})`];
+	});
+
+/**
+ * Checks the probes of a file among `entries` against the checkouts, and skips
+ * the rest, which this repo's tests hold to the snapshot.
+ *
+ * @param repos_dir - the directory holding the stack's repos, each under its name
+ * @returns how many probes it checked, and a message for each that does not hold, naming its record
+ */
+export const probes_check_files = async (
+	entries: ReadonlyArray<ProbeEntry>,
+	repos_dir: Pick<FsReadDir, 'read_text_if_exists'>
+): Promise<{ checked: number; failed: Array<string> }> => {
+	let checked = 0;
+	const failed: Array<string> = [];
+	for (const { record, probe } of entries) {
+		if (probe_is_snapshot(probe)) continue;
+		checked++;
+		const why = await probe_check_file(probe, repos_dir);
+		if (why !== null) failed.push(`${probe_label(probe)}: ${why} (${record})`);
+	}
+	return { checked, failed };
 };

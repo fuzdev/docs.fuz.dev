@@ -388,10 +388,11 @@
 							<strong>{label_in_sentence(value.name)}</strong>: <Mdz content={pass} inline />
 						</li>
 					{/each}
-					{#each lens.shortfalls as value (value.id)}
+					{#each lens.shortfalls as { value, shortfall } (`${value.id}|${shortfall.text}`)}
 						<li class="mb_sm">
 							<span class="text_70">Where the stack falls short of</span>
-							<strong>{label_in_sentence(value.name)}</strong>: {value.shortfall}
+							<strong>{label_in_sentence(value.name)}</strong>:
+							<Mdz content={shortfall.text} inline />
 						</li>
 					{/each}
 					{#each lens.contexts as context (context.id)}
@@ -418,10 +419,10 @@
 			<section>
 				<h2 id="verify">{sections.verify}</h2>
 				<ul class="unstyled">
-					{#each lens.verifications as { check, entry, limit } (`${check.id}|${entry}`)}
+					{#each lens.verifications as { check, entry, limit } (`${check.id}|${entry.text}`)}
 						<li class="mb_sm">
 							<span class="text_70">{limit ? 'What it leaves out' : 'Where it is built'},</span>
-							<strong>{label_in_sentence(check.name)}</strong>: <Mdz content={entry} inline />
+							<strong>{label_in_sentence(check.name)}</strong>: <Mdz content={entry.text} inline />
 						</li>
 					{/each}
 				</ul>

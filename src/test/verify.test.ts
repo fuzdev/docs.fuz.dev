@@ -18,8 +18,9 @@ describe('checks', () => {
 			assert.ok(c.name.trim() && c.shows.trim(), c.id);
 			for (const field of ['built', 'limits'] as const) {
 				assert.ok(c[field].length > 0, `${c.id}: ${field}`);
-				// the page keys each list by its entries
-				assert.strictEqual(new Set(c[field]).size, c[field].length, `${c.id}: ${field} twice`);
+				// the page keys each list by its lines
+				const texts = c[field].map((line) => line.text);
+				assert.strictEqual(new Set(texts).size, texts.length, `${c.id}: ${field} twice`);
 			}
 		}
 	});
@@ -41,11 +42,11 @@ describe('checks', () => {
 	// subject to the line before it, or only to its link, reads there as about nothing
 	test('each line names a stack project in its own words', () => {
 		for (const c of checks) {
-			for (const line of [...c.built, ...c.limits]) {
-				const words = line.replace(LINK_URL, ']()');
+			for (const { text } of [...c.built, ...c.limits]) {
+				const words = text.replace(LINK_URL, ']()');
 				assert.ok(
 					stack_projects.some((p) => text_mentions_project(words, p)),
-					`${c.id}: "${line}" names no project`
+					`${c.id}: "${text}" names no project`
 				);
 			}
 		}

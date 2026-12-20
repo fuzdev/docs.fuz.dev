@@ -2,6 +2,7 @@
 	import Mdz from '@fuzdev/mdz/Mdz.svelte';
 	import { site_context } from '@fuzdev/fuz_ui/site.svelte.ts';
 
+	import Probes from '#routes/coherence/Probes.svelte';
 	import PageSections from '#routes/PageSections.svelte';
 	import {
 		checks,
@@ -50,15 +51,21 @@
 						<td>{check.shows}</td>
 						<td>
 							<ul class="unstyled">
-								{#each check.built as built (built)}
-									<li><Mdz content={built} inline /></li>
+								{#each check.built as built (built.text)}
+									<li>
+										<Mdz content={built.text} inline />
+										<Probes probes={built.probes ?? []} />
+									</li>
 								{/each}
 							</ul>
 						</td>
 						<td>
 							<ul class="unstyled">
-								{#each check.limits as limit (limit)}
-									<li><Mdz content={limit} inline /></li>
+								{#each check.limits as limit (limit.text)}
+									<li>
+										<Mdz content={limit.text} inline />
+										<Probes probes={limit.probes ?? []} />
+									</li>
 								{/each}
 							</ul>
 						</td>

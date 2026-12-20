@@ -148,7 +148,7 @@ const data_modules: Record<string, DataModule> = {
 	values: {
 		exports: values_data,
 		lens: {
-			values: values_data.values.map((value) => [value.passes, value.shortfall]),
+			values: values_data.values.map((value) => [value.passes, value.shortfalls]),
 			stated_orders: values_data.stated_orders,
 			contexts: values_data.contexts,
 			decisions: values_data.decisions,
@@ -204,7 +204,7 @@ const lens_record_of: { [K in LensRecordKey]: (item: ProjectLens[K][number]) => 
 	stated_orders: (order) => order,
 	decisions: (decision) => decision,
 	passes: ({ pass }) => pass,
-	shortfalls: (value) => value.shortfall,
+	shortfalls: ({ shortfall }) => shortfall,
 	contexts: (context) => context,
 	passage_evidence: ({ evidence }) => evidence,
 	verifications: ({ entry }) => entry

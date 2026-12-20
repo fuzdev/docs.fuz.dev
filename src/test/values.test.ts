@@ -1,6 +1,8 @@
 import { describe, test, assert } from 'vitest';
 
+import { oracle_comparisons } from '#routes/coherence/coherence.ts';
 import { evidence_target_parse, mdz_references } from '#routes/evidence.ts';
+import { record_mentions_project, record_strings } from '#routes/projects/project_lens.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 import {
 	claims_checked,
@@ -19,16 +21,6 @@ import {
 	type TermId
 } from '#routes/values/values.ts';
 import { values_sections } from '#routes/values/values_sections.ts';
-
-// every string in a record, however deep
-const strings_of = (record: unknown, found: Array<string> = []): Array<string> => {
-	if (typeof record === 'string') found.push(record);
-	else if (Array.isArray(record)) for (const item of record) strings_of(item, found);
-	else if (typeof record === 'object' && record !== null) {
-		for (const value of Object.values(record)) strings_of(value, found);
-	}
-	return found;
-};
 
 // a record about one project cites that project's own document
 const cites_own_project = (name: string, source: string): boolean => {
@@ -54,7 +46,8 @@ test('claims_checked is a calendar date', () => {
 
 describe('evidence and prose', () => {
 	const entries = values_entries().map((e) => e.content);
-	const data = strings_of([
+	// every string the page prints, which leaves out a probe's: those are paths and code
+	const data = record_strings([
 		headword,
 		method,
 		efficiency,
@@ -84,7 +77,7 @@ describe('evidence and prose', () => {
 			method.text,
 			efficiency.text,
 			...Object.values(value_kinds).map((k) => k.meaning),
-			...values.flatMap((v) => [v.means, v.question, v.shortfall]),
+			...values.flatMap((v) => [v.means, v.question]),
 			...contexts.map((c) => c.why)
 		];
 		for (const text of closed) assert.match(text, /[.?]$/, text);
@@ -130,13 +123,52 @@ describe('values', () => {
 
 	test('every field is filled', () => {
 		for (const v of values) {
-			for (const field of ['name', 'means', 'question', 'shortfall'] as const) {
+			for (const field of ['name', 'means', 'question'] as const) {
 				assert.ok(v[field].trim(), `${v.id}: ${field}`);
 			}
 			assert.ok(v.passes.length > 0, `${v.id}: passes`);
 			assert.strictEqual(new Set(v.passes).size, v.passes.length, `${v.id}: a pass twice`);
 			for (const passes of v.passes) assert.ok(passes.trim(), `${v.id}: passes`);
 		}
+	});
+
+	// a shortfall with no link is one nothing resolves, which is how such a line went stale unseen
+	test('each says where the stack falls short, a line for each place, each linking what shows it', () => {
+		const entries = values_entries().map((e) => e.content);
+		for (const v of values) {
+			assert.ok(v.shortfalls.length > 0, `${v.id}: shortfalls`);
+			const texts = v.shortfalls.map((line) => line.text);
+			// the page keys the list by its lines
+			assert.strictEqual(new Set(texts).size, texts.length, `${v.id}: a shortfall twice`);
+			for (const text of texts) {
+				assert.strictEqual(mdz_references(text).length, 1, `${v.id}: "${text}"`);
+				assert.include(entries, text, `${v.id}: a shortfall the evidence task does not resolve`);
+			}
+		}
+	});
+
+	// the correctness line restates what another page's data shows, so a change there
+	// fails here until the line is read again
+	test('the oracle table shows what the correctness shortfall says of it', () => {
+		const line = values
+			.find((v) => v.id === 'correctness')
+			?.shortfalls.find((s) => s.text.includes('](/coherence/oracles)'));
+		assert.ok(line, 'no shortfall cites the oracle table');
+		assert.match(line.text, /only some of the stack's projects/);
+		assert.ok(
+			stack_projects.some((p) => !oracle_comparisons.some((c) => record_mentions_project(c, p))),
+			'every project has a comparison'
+		);
+		// a comparison none of whose parts runs on every change, at each of the times the line names
+		assert.match(line.text, /run in CI, before a release or on demand, not on every change/);
+		const later = new Set(
+			oracle_comparisons
+				.filter((c) => c.runs.every((run) => run.when !== 'every_change'))
+				.flatMap((c) => c.runs.map((run) => run.when))
+		);
+		assert.ok(later.has('ci') || later.has('scheduled'), 'none runs in CI alone');
+		assert.ok(later.has('release'), 'none runs before a release alone');
+		assert.ok(later.has('on_demand'), 'none runs on demand alone');
 	});
 });
 

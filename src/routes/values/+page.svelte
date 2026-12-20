@@ -3,6 +3,7 @@
 	import Mdz from '@fuzdev/mdz/Mdz.svelte';
 	import { site_context } from '@fuzdev/fuz_ui/site.svelte.ts';
 
+	import Probes from '#routes/coherence/Probes.svelte';
 	import {
 		claims_checked,
 		contexts,
@@ -35,7 +36,7 @@
 </script>
 
 <svelte:head>
-	<title>the values the Fuz stack is designed against - docs.fuz.dev</title>
+	<title>the values the Fuz stack is measured against - docs.fuz.dev</title>
 </svelte:head>
 
 {#snippet term_chip(id: TermId | null, label?: string)}
@@ -65,7 +66,7 @@
 
 <div>
 	<header>
-		<h1>The values the Fuz stack is designed against</h1>
+		<h1>The values the Fuz stack is measured against</h1>
 		<p class="width_atmost_md">{headword.text} {@render source(headword.source)}.</p>
 		<p class="width_atmost_md">
 			<strong>This page is a sketch.</strong> It draws one data set several ways, so the views worth
@@ -127,7 +128,16 @@
 						</ul>
 					</dd>
 					<dt>Falls short</dt>
-					<dd>{value.shortfall}</dd>
+					<dd>
+						<ul class="unstyled">
+							{#each value.shortfalls as shortfall (shortfall.text)}
+								<li>
+									{@render source(shortfall.text)}
+									<Probes probes={shortfall.probes ?? []} />
+								</li>
+							{/each}
+						</ul>
+					</dd>
 				</dl>
 			</article>
 		{/each}

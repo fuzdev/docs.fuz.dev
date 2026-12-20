@@ -21,8 +21,8 @@ Each section is a route and a directory of `src/routes/` by the same name:
   failure: a grid, a page per family of failures, a page per table, and the
   gaps gathered, all from `coherence/coherence.ts`. Rules:
   `src/routes/coherence/CLAUDE.md`
-- **`/values`** - the values the stack's design is measured against (a
-  sketch), from `values/values.ts`. Rules: § Values
+- **`/values`** - the values the Fuz stack is measured against (a sketch),
+  from `values/values.ts`. Rules: § Values
 - **`/verify`** - what a reader can check of what the stack publishes,
   without taking the publisher's word, from `verify/verify.ts`. Rules:
   § Verify
@@ -39,7 +39,8 @@ Each section is a route and a directory of `src/routes/` by the same name:
 
 **A section's `CLAUDE.md` holds its rules.** Read it before changing the
 section's data, its pages, or its tests in `src/test/`. Probes (`probe.ts`,
-`src/test/probe.test.ts`) belong to the coherence section.
+`src/test/probe.test.ts`) serve the coherence, values and verify data; the
+rules for writing one are in `src/routes/coherence/CLAUDE.md` § Probes.
 
 **No blog, and no writing in a person's voice.** Fuz does not use agents to
 imitate human writing, as a matter of taste, so the blog form is off limits
@@ -181,6 +182,12 @@ pages of claims should follow it:
 - **Each claim links a public artifact**, as mdz, landing on the section
   that shows it. Each data file lists its links for the checker
   (`coherence_entries`, `values_entries`, `verify_entries`, `glossary_entries`).
+- **A claim a file or a CI step can show carries a probe**, on the record or
+  the line it holds (`ClaimLine` in `probe.ts` is a sentence with its
+  probes). A data file lists its probes for the checkers (`coherence_probes`,
+  `values_probes`, `verify_probes`), and a test fails on a probe a list
+  leaves out. A claim of status is the kind to probe: nothing published,
+  inactive by default, not yet built.
 - **A claim whose evidence is not public stays off the page**, as does one
   that rests on the maintainer's word.
 - **`claims_checked`** is the date the claims were last checked against the
@@ -210,15 +217,22 @@ page is a sketch: it draws the same data several ways so the views worth
 keeping can be chosen, and its section intros still carry sentences of their
 own, to move into the data file when the views settle.
 
+A value's `shortfalls` are evidence lines: each links the public place that
+shows the shortfall (a project's own statement that something is unfinished,
+unmeasured or ungated, or a table of this site), with a probe where a file
+has the text. A line says what a project's docs say, never that nothing else
+in the stack does the thing.
+
 ### Verify
 
 `src/routes/verify/verify.ts`: the checks a reader can run on what the stack
 publishes without taking the publisher's word (content addressing, signing,
 reproducible builds, the release log), each with what passing it shows,
 where it is built, and what it leaves out. A project's page shows a `built`
-or `limits` line alone, so each line names its project. It is its own section
-because it brings its own data: it states no value and weighs none against
-another.
+or `limits` line alone, so each line names its project. A line that states a
+status, or rests on a named audit or CI step, carries a probe. It is its own
+section because it brings its own data: it states no value and weighs none
+against another.
 
 ### Glossary
 
@@ -234,10 +248,10 @@ resolved by the evidence task with the rest, and the page carries its own
 `gro task --allow-read=.. src/routes/evidence_check.task.ts` resolves every evidence link in
 the coherence, values, verify and glossary data against this repo and its sibling
 checkouts: the file exists, and for Markdown so does the heading the link
-names. It checks the coherence data's probes of a file the same way, and
-holds `stack_projects.ts`, and the repos the links name, to the stack page's
-list, read from the fuz.dev checkout. The checker is
-`src/routes/evidence.ts`.
+names. It checks the probes of a file that the coherence, values and verify
+data carry the same way, and holds `stack_projects.ts`, and the repos the
+links name, to the stack page's list, read from the fuz.dev checkout. The
+checker is `src/routes/evidence.ts`.
 
 Run it after changing a data file, and when a cited repo renames a doc.
 Of the links, `gro check` resolves only the ones to this site's own pages,

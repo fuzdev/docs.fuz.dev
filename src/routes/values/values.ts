@@ -200,9 +200,10 @@ export const values: Array<Value> = [
 		name: 'Security',
 		terms: ['security'],
 		means:
-			'Code acts only on what it was handed, a misconfiguration with a security consequence fails loudly, and the behavior an attacker would probe is written as test suites that run against each backend.',
+			'Security comes first in a design, ahead of performance. Code acts only on what it was handed, a misconfiguration with a security consequence fails loudly, and the behavior an attacker would probe is written as test suites that run against each backend.',
 		question: 'What can this reach that it was not given?',
 		passes: [
+			"fuz's [values and policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), where security comes first, then performance",
 			"gro's [authority model](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), where authority enters by import and no global carries it, with the network's import, `net`, not on gro yet",
 			'The fuz-stack [spine rules](/skills/fuz-stack/references/rust-spine#rules), where a misconfiguration with a security consequence refuses the boot instead of running degraded',
 			"fuz_app's [composable suites](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#composable-test-suites), which give an app built on it the attack-surface, adversarial-header, rate-limiting and data-exposure suites fuz_app runs on itself",

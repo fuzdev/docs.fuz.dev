@@ -47,8 +47,6 @@ thing exists, what depends on it, and what a caller would get wrong.
   driver's syntax errors).
 - **`@mutates` that mirrors the function name.** `set_session_cookie` doesn't
   need "writes the `Set-Cookie` header".
-- **Narration of obvious steps, and hedges**: "simply", "just",
-  "essentially", "should never happen".
 
 ## Tags
 
@@ -56,7 +54,7 @@ thing exists, what depends on it, and what a caller would get wrong.
 | --- | --- |
 | `@param` | `@param name - description`, in parameter order; `@param options.field - …` for a property |
 | `@returns` | not `@return`; for an async function, what the promise resolves to |
-| `@throws` | `@throws ErrorType description`, the type first, backticked or bare, even when it is `Error` |
+| `@throws` | `@throws ErrorType description`, the type first even when it is `Error` |
 | `@mutates` | `@mutates target - description` (stack-specific) |
 | `@example` | a fenced code block; `// =>` comments for results |
 | `@default` | on an interface field or component prop |
@@ -96,8 +94,8 @@ thing exists, what depends on it, and what a caller would get wrong.
 - **`@nodocs` is for exports the docs shouldn't list**: plumbing exported
   only because modules import by path, and the `task`, `Args`, and `gen`
   exports every task and gen file shares. Never put it on a symbol consumers
-  import: rename one side of a collision (see SKILL.md's flat-namespace
-  rule).
+  import, since it also leaves the flat-namespace check: rename one side of
+  a collision.
 - **`@internal` says who uses it**:
   `/** @internal Used by the test harnesses — not stable API. */`
 - **`@deprecated` is rare.** With no backwards compatibility, deprecated code
@@ -145,8 +143,8 @@ else stays code (see ./mdz.md).
   text, backticks included. Backtick there anyway, for the reader of the
   source.
 - **Never point outside the repo.** Published API docs stand alone, so a
-  `../other-repo` path is dead (see ./path-references.md). Credit outside
-  work in prose or with a URL.
+  `../other-repo` path is dead: credit outside work in prose or with a URL
+  (see ./path-references.md §Other repos).
 
 ## Where a tag is dropped
 
@@ -181,17 +179,9 @@ the `$props()` type:
 <!-- fuz_ui Dialog.svelte (excerpt) -->
 <script lang="ts">
 	const {
-		align = 'center',
 		dismissable = true,
 		...rest
 	}: Omit<SvelteHTMLElements['dialog'], 'children' | 'onclose'> & {
-		/**
-		 * How the content is aligned in the viewport. `center` vertically centers it;
-		 * `top` aligns it to the top and grows downward, which avoids jank when the
-		 * content's height changes.
-		 * @default 'center'
-		 */
-		align?: DialogAlign;
 		/**
 		 * Whether clicking outside the content (see `content_selector`) closes the
 		 * dialog. `Escape` closes it regardless of this.
@@ -214,8 +204,9 @@ a public signature changes, reread the TSDoc of every symbol touched.
 - **`@throws` against the return shape**: the tag says it throws and the body
   returns `null` on that path, or the reverse. Callers branch on this.
 - **Parameters renamed or reordered**, with `@param` left behind. The
-  analyzer records `unknown_param` for a tag that names no parameter; a
-  reorder it can't see.
+  analyzer records `unknown_param` for a tag that names no parameter, and
+  `unknown_cssprop` for a `@cssprop` the component never reads; a reorder it
+  can't see.
 - **A returned type that grew fields** nobody documented.
 - **A thrown class that was replaced** while `@throws` names the old one.
 - **A `@see` to a module that moved.**

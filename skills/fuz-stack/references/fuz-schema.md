@@ -1,16 +1,15 @@
 ---
-description: fuz_schema conventions — strict objects, naming, brands, defaults, metadata, parsing at boundaries
+description: fuz_schema conventions — strict objects, naming, parsing at boundaries, defaults, brands, composing, unions, metadata, exported schemas
 ---
 
 # fuz_schema Schemas
 
-`@fuzdev/fuz_schema` is the stack's one schema library, from fuz_util and
-gro's task args up through fuz_app and the apps. A schema is the source of
-truth for a piece of data: its JSON shape, its TS type, its defaults, and its
-metadata. A schema is plain data (`{kind, def, run}`), so it can be walked,
-exported as JSON Schema, and, for the portable subset, loaded by the library's
-Rust side. The library's README is the API reference. This page is the stack's
-conventions over it and the traps.
+`@fuzdev/fuz_schema` is the stack's one schema library. A schema is the
+source of truth for a piece of data: its JSON shape, its TS type, its
+defaults, and its metadata. A schema is plain data (`{kind, def, run}`), so
+it can be walked, exported as JSON Schema, and, for the portable subset,
+loaded by the library's Rust side. The library's README is the API reference.
+This page is the stack's conventions over it and the traps.
 
 ```typescript
 import * as s from '@fuzdev/fuz_schema/schema.ts';
@@ -23,13 +22,12 @@ export const MyThing = s.object({
 export type MyThing = s.Infer<typeof MyThing>;
 ```
 
-**Imports**: the library code of fuz_app and of the apps built on it imports
-by name
+**Imports**: fuz_app and the apps built on it import by name
 (`import {object, string, type Infer} from '@fuzdev/fuz_schema/schema.ts'`),
-aliasing the reserved word (`void as fuz_void`). Everything else imports the
-namespace (`import * as s`): the libraries below fuz_app, tooling, tasks, and
-most tests. Follow the files beside the one you are in. This page writes
-`s.`.
+aliasing the reserved word (`void as fuz_void`), in `src/lib` and in most of
+their tests. The libraries below fuz_app, tooling, and tasks import the
+namespace (`import * as s`) where they build schemas. Follow the files beside
+the one you are in. This page writes `s.`.
 
 ## Rules
 
@@ -59,6 +57,65 @@ most tests. Follow the files beside the one you are in. This page writes
 6. **`meta(schema, {description})` carries what a comment can't**
    (§Metadata).
 
+## Parsing
+
+- **`s.parse` for input that can be wrong**:
+  `const result = s.parse(Schema, data); if (!result.ok) …result.issues`.
+  Route and action specs validate input this way. It returns a result for
+  invalid input and never throws for it, so code ported from Zod or Valibot
+  that expects `parse` to throw accepts everything.
+- **`s.parse_or_throw` where invalid data is a bug** or a fatal
+  misconfiguration: internal assertions, factories. It throws a `SchemaError`
+  carrying the issues.
+- **`parse` and a custom throw** when the error needs the raw input for
+  context (fuz_app's env loading). **`parse` and return `null`** for optional
+  data, such as a config file that may be absent or malformed.
+- **`s.is(Schema, value)`** answers yes or no with no issues built. It
+  narrows to the _input_ type.
+- **`parse` can still throw**: a `RangeError` on input nested past the
+  engine's stack, well short of what `JSON.parse` reads, and any exception
+  your own `check` or `transform` throws. On untrusted JSON that can nest
+  without bound, catch it or bound the depth first.
+- **Output is copy-on-write.** A valid value that needs no change comes
+  back as itself, and a change copies only the path to it, so a parsed value
+  can alias its input: mutating one mutates the other. For a snapshot, parse
+  `structuredClone(input)`. Key order follows: an `object` nothing changed
+  keeps the input's order, and once an entry changes a value (a default
+  filled in, a `transform`) the output is rebuilt in the schema's order.
+- **Issues are `{kind, expected, received, path, message}`**, the first
+  hundred of a failing parse. They never hold the failed value, so they are
+  safe to log, but `path` keys come from the input: treat them as untrusted
+  text. Print one with `format_issue`.
+- **Recognize a `SchemaError` from another installed copy** by
+  `error.name === 'SchemaError'` and `error.issues`, since `instanceof` is
+  per copy.
+- To validate one field alone, parse with its entry:
+  `s.parse_or_throw(Foo.def.name, value)`.
+
+## Defaults and optionality
+
+```typescript
+port: s.optional(s.number), // may be left out
+email: s.nullable(Email), // present, may be null: DB columns
+thread_ids: s.with_default_fn(s.array(Uuid), () => []), // a fresh value per parse
+selected_thread_id: s.with_default(s.nullable(Uuid), null), // an optional reference
+```
+
+- **`with_default_fn` for an array or object default.** `with_default` hands
+  out the one value it was given, so every output shares it. Neither
+  validates the default.
+- **A stored optional reference is `with_default(nullable(X), null)`**: the
+  field is always present, and `null` means none. An input field a caller
+  may omit is `optional(X)`.
+- **A key may be missing only under** `optional`, `with_default`,
+  `with_default_fn`, a `nullable`, `lazy`, or `union` that reaches one of
+  them, or a bare `check`, which is handed `undefined`. `s.unknown` and
+  `s.void` entries still need their key: write `s.optional(s.unknown)` for
+  an unknown value that may be absent.
+- There is no `nullish` (write `s.optional(s.nullable(X))`, sparingly) and no
+  `.catch()` (degrade an older stored shape with a `union` of the shapes, or
+  parse and fall back in code).
+
 ## Input and output types
 
 A schema with a default or a `transform` has two types. `s.Infer` is the
@@ -69,26 +126,13 @@ action's callers by the input and its handler by the output, so a defaulted
 field is optional at the call site.
 
 ```typescript
-// zzz chat.svelte.ts (abridged, written with `s.`)
-export const ChatJson = cell_json_schema(
-	{
-		name: s.with_default(s.string, ''),
-		thread_ids: s.with_default_fn(s.array(Uuid), () => []),
-		// …
-		selected_thread_id: s.with_default(s.nullable(Uuid), null)
-	},
-	'Chat'
-);
 export type ChatJson = s.Infer<typeof ChatJson>; // all fields present
-export type ChatJsonInput = s.InferInput<typeof ChatJson>; // defaults omittable
+export type ChatJsonInput = s.InferInput<typeof ChatJson>; // defaulted fields omittable
 ```
 
-zzz's Cells are the heaviest users of the pair: `cell_json_schema` spreads
-the base cell's entries and gives every field a default, so a Cell hydrates
-from partial JSON, and the `Cell` base class is generic over the schema.
-
-To validate one field alone, parse with its entry:
-`s.parse_or_throw(Foo.def.name, value)`.
+zzz's Cells are the exemplar: a cell's schema spreads the base cell's entries
+(`cell_json_schema`) and its fields carry defaults, so a Cell hydrates from
+partial JSON.
 
 ## Brands
 
@@ -116,31 +160,6 @@ export const UuidWithDefault = s.with_default_fn(Uuid, create_uuid);
 With no schema, use the `Flavored` and `Branded` types (see ./fuz-util.md
 §Types).
 
-## Defaults and optionality
-
-```typescript
-count: s.with_default(s.pipe(s.number, s.safe_integer), 0),
-thread_ids: s.with_default_fn(s.array(Uuid), () => []), // a fresh value per parse
-port: s.optional(s.number), // may be left out
-email: s.nullable(Email), // present, may be null: DB columns
-selected_thread_id: s.with_default(s.nullable(Uuid), null), // an optional reference
-```
-
-- **`with_default_fn` for an array or object default.** `with_default` hands
-  out the one value it was given, so every output shares it. Neither
-  validates the default.
-- **A stored optional reference is `with_default(nullable(X), null)`**: a
-  Cell field is always present, and `null` means none. An input field a
-  caller may omit is `optional(X)`.
-- A key may be missing only under `optional`, `with_default`,
-  `with_default_fn`, a `nullable`, `lazy`, or `union` that reaches one of
-  them, or a bare `check`, which is handed `undefined`. `s.unknown` and
-  `s.void` entries still need their key: write `s.optional(s.unknown)` for
-  an unknown value that may be absent.
-- There is no `nullish` (write `s.optional(s.nullable(X))`, sparingly) and no
-  `.catch()` (degrade an older stored shape with a `union` of the shapes, or
-  parse and fall back in code).
-
 ## Composing objects
 
 There are no `extend`, `pick`, `omit`, or `partial` helpers. An object schema's
@@ -157,36 +176,28 @@ const Range = s.pipe(s.object({ ...Bounds.def, step: s.number }), s.check(in_ord
 
 A `meta`, `message`, or `brand` on the base is not carried over. Reapply it.
 
-## Exported schemas
+## Unions
 
-A package whose `dist` ships schemas prints their types into its declarations.
-A schema that other schemas hold gets its type named once, so declarations
-print the name and not the entries again:
-
-```typescript
-const UserEntries = {
-	/** A doc comment on an entry is the field's doc in the inferred types. */
-	name: s.string,
-	age: s.optional(s.number)
-};
-export interface UserSchema extends s.ObjectSchema<typeof UserEntries> {}
-export const User: UserSchema = s.object(UserEntries);
-export type User = s.Infer<typeof User>;
-```
-
-The README's "Exporting schemas from a library" covers tagged unions, pipes, and
-naming the output type.
-
-**Raise the range's floor on every fuz_schema upgrade.** A `dist` built
-against a fuz_schema that names a type prints that name, and over an older
-install `skipLibCheck` reads the missing name as `any`, with no error. Before
-1.0 a fuz_schema minor is a break and a patch never is.
+- **`s.tagged_union(key, options)` when one field decides the shape**;
+  `s.union` when none does, or when shapes mix with literals.
+- **Each option's discriminator is a single `s.literal`**: an option whose
+  discriminator is a `literals` or an `optional` is never picked, and the
+  types don't refuse it.
+- A failed `union` reports one issue naming its options.
+- **On untrusted recursive input a `union` whose options walk their children
+  before telling themselves apart costs time exponential in the depth**: use
+  `tagged_union`, or `s.memo_union` where there is no discriminant.
+- Recursion is `s.lazy(() => schema)`, with the schema typed `s.Schema<T>`,
+  or `s.Schema<T, TInput>` when it holds a default.
+- A registry that consumers extend validates when it is built, so a bad entry
+  fails at server init and not at request time (fuz_app's
+  `create_role_registry`).
 
 ## Pipes, formats, and transforms
 
 - **`s.pipe(schema, ...steps)` stops at the first failing step**, so a later
-  `check` can assume the earlier ones passed. It takes up to four steps; nest
-  for more.
+  `check` can assume the earlier ones passed. It is typed for up to four
+  steps; nest for more.
 - **UUIDs and timestamps use the formats**: `s.pipe(s.string, s.uuid)` and
   `s.pipe(s.string, s.iso_datetime)` (fuz_app's `Uuid` and `Timestamp`). A
   format serializes to the Rust side and a `regex` doesn't.
@@ -209,14 +220,8 @@ install `skipLibCheck` reads the missing name as `any`, with no error. Before
 - **A `transform` doesn't serialize**, to output-side JSON Schema or to the
   Rust side, and one at the root of an action or route output fails server
   assembly. Keep transforms off outputs.
-- **Output is copy-on-write.** A valid value that needs no change comes
-  back as itself, and a change copies only the path to it, so a parsed value
-  can alias its input: mutating one mutates the other. For a snapshot, parse
-  `structuredClone(input)`. Key order follows: an `object` nothing changed
-  keeps the input's order, and once an entry changes a value (a default
-  filled in, a `transform`) the output is rebuilt in the schema's order.
 - `s.record(value)` doesn't check its keys; `s.keyed_record(key, value)`
-  does, and needs a fuz_schema 0.6 range.
+  does.
 
 ## No input, no output
 
@@ -226,22 +231,6 @@ install `skipLibCheck` reads the missing name as `any`, with no error. Before
   response always carries a `result`.
 - A notification's output: `s.void`.
 - A route with no body: `input: s.literal(null)`.
-
-## Unions
-
-**`s.tagged_union(key, options)` when one field decides the shape**; `s.union`
-when none does, or when shapes mix with literals. Each option's discriminator
-is a single `s.literal`: an option whose discriminator is a `literals` or an
-`optional` is never picked, and the types don't refuse it. A failed `union`
-reports one issue naming its options. On untrusted recursive input a `union` whose options
-walk their children before telling themselves apart costs time exponential in
-the depth: use `tagged_union`, or `s.memo_union` where there is no discriminant.
-Recursion is `s.lazy(() => schema)`, with the schema typed `s.Schema<T>`, or
-`s.Schema<T, TInput>` when it holds a default.
-
-A registry that consumers extend validates when it is built, so a bad entry
-fails at server init and not at request time (fuz_app's
-`create_role_registry`).
 
 ## Metadata
 
@@ -257,10 +246,11 @@ declare module '@fuzdev/fuz_schema/meta.ts' {
 }
 ```
 
-- **A key holds JSON and isn't named like a JSON Schema assertion or
-  applicator keyword** (`type`, `pattern`). `to_json_schema` copies every key
-  into its output and refuses both. Annotation names (`title`, `examples`)
-  are fine.
+- **A key holds JSON and isn't named like a JSON Schema keyword that asserts,
+  applies a subschema, or structures the document** (`type`, `pattern`,
+  `$ref`). `to_json_schema` copies every key into its output, and throws on
+  a value that isn't JSON and on such a key. Annotation names (`title`,
+  `examples`) are fine.
 - **Read security-relevant metadata with `collect_schema_meta`**, which reaches
   every schema a value can pass through (pipe steps, union options, and with
   `{structural: true}` object entries). `get_meta` reads only the schema it is
@@ -277,28 +267,29 @@ To walk a schema, switch on `schema.kind` or use the readers in
 before hand-writing a walk. `message`, `brand`, `flavor`, and `meta` add no
 `kind` of their own.
 
-## Parsing
+## Exported schemas
 
-- **`s.parse` for input that can be wrong**:
-  `const result = s.parse(Schema, data); if (!result.ok) …result.issues`.
-  Route and action specs validate input this way. It returns a result for
-  invalid input and never throws for it, so code ported from Zod or Valibot
-  that expects `parse` to throw accepts everything.
-- **`s.parse_or_throw` where invalid data is a bug** or a fatal
-  misconfiguration: internal assertions, factories. It throws a `SchemaError`
-  carrying the issues.
-- **`parse` and a custom throw** when the error needs the raw input for
-  context (fuz_app's env loading). **`parse` and return `null`** for optional
-  data, such as a config file that may be absent or malformed.
-- **`s.is(Schema, value)`** answers yes or no with no issues built. It
-  narrows to the _input_ type.
-- **`parse` can still throw**: a `RangeError` on input nested past the
-  engine's stack, well short of what `JSON.parse` reads, and any exception
-  your own `check` or `transform` throws. On untrusted JSON that can nest
-  without bound, catch it or bound the depth first.
+A package whose `dist` ships schemas prints their types into its declarations.
+A schema that other schemas hold gets its type named once, so declarations
+print the name and not the entries again:
 
-Issues are `{kind, expected, received, path, message}`, the first hundred of
-a failing parse. They never hold the failed value, so they are safe to log,
-but `path` keys come from the input: treat them as untrusted text. Print one with `format_issue`. Recognize a
-`SchemaError` from another installed copy by `error.name === 'SchemaError'`
-and `error.issues`, since `instanceof` is per copy.
+```typescript
+const UserEntries = {
+	/** A doc comment on an entry is the field's doc in the inferred types. */
+	name: s.string,
+	age: s.optional(s.number)
+};
+export interface UserSchema extends s.ObjectSchema<typeof UserEntries> {}
+export const User: UserSchema = s.object(UserEntries);
+export type User = s.Infer<typeof User>;
+```
+
+The README's "Exporting schemas from a library" covers tagged unions, pipes, and
+naming the output type.
+
+**Raise the peer range's floor on every fuz_schema upgrade.** A `dist` built
+against a fuz_schema that names a type prints that name, and over an older
+install `skipLibCheck` reads the missing name as `any`, with no error. Before
+1.0 a breaking change is a fuz_schema minor, and a release that only prints a
+type under a new name isn't counted as one, so only the floor holds a
+consumer to the version the declarations need.

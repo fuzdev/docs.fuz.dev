@@ -34,11 +34,11 @@ else log.error(result.message);
 - **Hand-written results carry `{value}` on success and `{message}` on
   failure**, the shape `unwrap(result)` reads (it returns `.value` or throws a
   `ResultError` holding the result). A domain error adds a discriminating
-  `kind` beside the message (see ./dependency-injection.md). The generated
-  RPC clients return `Result<{value}, {error}>` with a JSON-RPC error object.
+  `kind` beside the message (see ./dependency-injection.md §Layers). The
+  generated RPC clients return `Result<{value}, {error}>` with a JSON-RPC
+  error object.
 - `OK` and `NOT_OK` are the frozen results with no data. `unwrap_error`
   returns the narrowed failure and throws on success.
-- In a test, `assert.ok(result.ok)` narrows.
 
 ## Errors (`error.ts`)
 
@@ -55,9 +55,9 @@ Level, colors, and console are instance state: a child inherits from its
 parent until it sets its own, and `root` reaches the top of the chain.
 
 - **A shared library module takes its logger from its caller**; the label
-  belongs to the consumer (see ./dependency-injection.md). fuz_app's
-  `create_app_backend` accepts an optional `log` and falls back to one it
-  labels.
+  belongs to the consumer (see ./dependency-injection.md §Principles).
+  fuz_app's `create_app_backend` accepts an optional `log` and falls back to
+  one it labels.
 - **`log.ts` reads no environment and no stream: a root sets the
   process-wide defaults once.** `configure_log_from_env(env, terminals)`
   reads `PUBLIC_LOG_LEVEL` and decides colors, throwing on a level it
@@ -96,11 +96,11 @@ Three bounded runners over an iterable. Each takes `concurrency >= 1`, calls
 | `map_concurrent`         | in input order | stops starting items and rejects |
 | `map_concurrent_settled` | settlements    | keeps going, never rejects       |
 
-Nothing is cancelled: calls already in flight run on and their outcomes are
-dropped. On abort the first two reject with the signal's reason. The settled
-form resolves on abort too, with what finished: completed items keep their
-settlements, in-flight ones reject with the abort reason, and items never
-started are absent.
+**Nothing is cancelled**: calls already in flight run on and their outcomes
+are dropped. On abort the first two reject with the signal's reason. The
+settled form resolves on abort too, with what finished: completed items keep
+their settlements, in-flight ones reject with the abort reason, and items
+never started are absent, so the array can be shorter than the input.
 
 Also: `AsyncSemaphore(permits)` to bound an arbitrary code path
 (`await acquire()`, then `try` with `release()` in `finally`; `Infinity` turns

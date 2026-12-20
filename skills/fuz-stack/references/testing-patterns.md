@@ -9,25 +9,6 @@ Tests run on vitest through `gro test`. They live in `src/test/`, mirroring
 
 ## Files
 
-```
-src/test/
-├── module.test.ts
-├── module.aspect.test.ts        # one module split by aspect
-├── test_helpers.ts              # shared helpers
-├── domain_test_helpers.ts       # helpers for one domain
-├── domain_test_aspect.ts        # a shared suite factory, not a test file
-├── domain/
-│   ├── module.test.ts
-│   └── module.db.test.ts
-└── fixtures/
-    └── feature_name/
-        ├── case_name/
-        │   ├── input.{ext}
-        │   └── expected.json    # generated, never hand-edited
-        ├── feature_name_test_helpers.ts
-        └── update.task.ts       # regenerates this feature's expected files
-```
-
 | Pattern                            | Example                                       |
 | ---------------------------------- | --------------------------------------------- |
 | `{module}.test.ts`                 | `mdz.test.ts`                                 |
@@ -41,6 +22,22 @@ src/test/
 The module name matches the source file, `.svelte.` included. Two suffixes
 select a vitest project, `.db` and `.cross`, so they go last. The others only
 describe the file.
+
+What isn't a test file:
+
+```
+src/test/
+├── test_helpers.ts              # shared helpers
+├── domain_test_helpers.ts       # helpers for one domain
+├── domain_test_aspect.ts        # a shared suite factory
+└── fixtures/
+    └── feature_name/
+        ├── case_name/
+        │   ├── input.{ext}
+        │   └── expected.json    # generated, never hand-edited
+        ├── feature_name_test_helpers.ts
+        └── update.task.ts       # regenerates this feature's expected files
+```
 
 ## Structure
 
@@ -66,14 +63,20 @@ describe the file.
   suite runs the same factories over two root components. fuz_app ships its
   factories as library exports (`describe_*` in `testing/`), so a consumer
   inherits whole categories of coverage by passing its route specs.
+- **A gated suite never passes by skipping**, as in Rust
+  (./rust-patterns.md). When a suite needs a host tool, skip its cases where
+  the tool is absent and add one sentinel test that fails naming each missing
+  tool unless an explicit `*_ALLOW_NO_<NAME>=1` accepts it. A
+  capability-gated cross-backend skip is declared in `expected_skips`
+  instead, which fails on one nobody listed (§Cross-backend tests).
 
 ## Assertions
 
 - **`assert` from vitest, not `expect`, because it narrows.**
   `assert(x instanceof Error)` narrows `x`; `expect(x).toBeInstanceOf(Error)`
-  doesn't. `assert.ok(value)` is the guard for `T | undefined`. Where the
-  value is known, say so: `assert.strictEqual`, `assert.deepEqual`,
-  `assert.include`.
+  doesn't. `assert.ok(value)` is the guard for `T | undefined`, and
+  `assert.ok(result.ok)` narrows a `Result`. Where the value is known, say
+  so: `assert.strictEqual`, `assert.deepEqual`, `assert.include`.
 - **A spy's calls are asserted on `spy.mock.calls`**, with `assert.deepEqual`
   or `assert.strictEqual`. Many of gro's tests use `expect` and its
   `toHaveBeenCalledWith`; that is gro's local style, not the model.
@@ -105,30 +108,6 @@ describe the file.
   The same module has `create_mock_logger()` and
   `assert_property(obj, key, value)`, which narrows a discriminated union by
   any discriminator.
-- **A `Result` narrows with `assert.ok(result.ok)`.**
-
-## Placeholder values
-
-A stand-in domain is a `*.fuz.dev` subdomain: `a.fuz.dev` and `b.fuz.dev` for
-any two domains, `cdn.fuz.dev` and `untrusted-cdn.fuz.dev` for a scenario,
-`source${i}.fuz.dev` for a generated set. A real third-party domain is fine
-when the test documents an integration with that vendor. This is the form for
-new tests. fuz_ui and fuz_repos follow it; most other suites use
-`example.com`.
-
-## DOM tests
-
-`// @vitest-environment jsdom` above the imports. jsdom has no
-`ResizeObserver` or `IntersectionObserver`, so stub them before the component
-mounts:
-
-```typescript
-class ResizeObserverMock { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); }
-vi.stubGlobal('ResizeObserver', ResizeObserverMock);
-```
-
-jsdom also normalizes CSS values: `setProperty('top', '0')` reads back
-`'0px'`.
 
 ## Database tests
 
@@ -202,31 +181,26 @@ The unit project excludes `*.db.test.ts` and `*.cross.test.ts`.
   `create_test_app` builds the server with middleware, routes, and a
   database, and returns the app with helpers that mint session and bearer
   headers.
-- **`.cross.test.ts`** runs against a spawned backend, in its own vitest
-  projects behind `FUZ_TEST_CROSS_BACKEND=1` so the default run doesn't need
-  the binaries. Keep the suffix for that: mdz has an in-process test under
-  the same name, which a project split would drop. The
-  suites and their harness are fuz_app's (its `src/lib/testing/CLAUDE.md`);
-  how TS and Rust twins are held together is in ./twin-impl.md. Wire them one
-  way:
 
-  - `src/test/cross_backend/<repo>_backend_config.ts`, the backend configs,
-    each on a port no other repo binds, and `global_setup.ts`, a
-    `create_cross_backend_global_setup` call (`cargo_binaries` for a Rust
-    backend);
-  - in `vite.config.ts`, `make_cross_backend_project` per backend, behind
-    `cross_backend_enabled()`;
-  - test files reading the backend with `inject_backend_handle`, and one
-    `spine_suites.cross.test.ts` calling `describe_spine_cross_suites` with
-    its `expected_skips`;
-  - an `npm run test:cross` script.
+## Cross-backend tests
 
-- **A gated suite never passes by skipping**, as in Rust
-  (./rust-patterns.md). When a suite needs a host tool, skip its cases where
-  the tool is absent and add one sentinel test that fails naming each missing
-  tool unless an explicit `*_ALLOW_NO_<NAME>=1` accepts it. Declare a
-  capability-gated cross skip in `expected_skips` instead, which fails on one
-  nobody listed.
+**`.cross.test.ts` runs against a spawned backend**, in its own vitest
+projects behind `FUZ_TEST_CROSS_BACKEND=1` so the default run doesn't need
+the binaries. Keep the suffix for that: mdz has an in-process test under the
+same name, which a project split would drop. The suites and their harness
+are fuz_app's (its `src/lib/testing/CLAUDE.md`); how TS and Rust twins are
+held together is in ./twin-impl.md. Wire them one way:
+
+- `src/test/cross_backend/<repo>_backend_config.ts`, the backend configs,
+  each on a port no other repo binds, and `global_setup.ts`, a
+  `create_cross_backend_global_setup` call (`cargo_binaries` for a Rust
+  backend);
+- in `vite.config.ts`, `make_cross_backend_project` per backend, behind
+  `cross_backend_enabled()`;
+- test files reading the backend with `inject_backend_handle`, and one
+  `spine_suites.cross.test.ts` calling `describe_spine_cross_suites` with
+  its `expected_skips`;
+- an `npm run test:cross` script.
 
 ## Tests that pin a change
 
@@ -245,8 +219,7 @@ The unit project excludes `*.db.test.ts` and `*.cross.test.ts`.
   waits, deadlocks and row order need a second connection, which the
   in-memory drivers don't have. Those cases run under `create_pg_factory`
   or the Rust suites' `postgres-only` tests, both under
-  `FUZ_TEST_POSTGRES_URL`, and the module doc
-  names which half is which.
+  `FUZ_TEST_POSTGRES_URL`, and the module doc names which half is which.
 
 ## Fixture tests
 
@@ -260,37 +233,31 @@ feature's update task, which regenerates every expected file and writes only
 what changed:
 
 ```typescript
-// mdz src/test/fixtures/mdz/update.task.ts
-import type { Task } from '@fuzdev/gro';
-import { fs } from '@fuzdev/gro/fs.ts';
-
-import { mdz_parse } from '#lib/mdz.ts';
-import { run_update_task } from '../../test_helpers.ts';
-
-export const task: Task = {
-	summary: 'generate expected.json files for mdz fixtures',
-	run: async ({ log }) => {
-		await run_update_task(
-			{
-				fixtures_dir: await fs.open_dir(import.meta.dirname),
-				input_extension: '.mdz',
-				process: (input) => mdz_parse(input)
-			},
-			log
-		);
-	}
-};
+// mdz src/test/fixtures/mdz/update.task.ts, the task's `run`
+run: async ({ log }) => {
+	await run_update_task(
+		{
+			fixtures_dir: await fs.open_dir(import.meta.dirname),
+			input_extension: '.mdz',
+			process: (input) => mdz_parse(input)
+		},
+		log
+	);
+}
 ```
 
-`gro task --allow-write=src/test/fixtures/mdz src/test/fixtures/mdz/update.task.ts`
-runs it: the task is listed in `gro.policy.json`, so gro's binary runs it
-with a write on that one directory, through the handle the task opens on it
-(./task-patterns.md §On gro's binary). Review the diff of the expected files
-as you would review code: it is the assertion. The test loads every fixture
-and asserts each in one loop, with the fixture's name in the failure
-message. `run_update_task` and the loader are the repo's own, in its
-`test_helpers.ts`, and take the directory as a handle; helpers for one
-fixture category live inside that fixture's directory.
+- **Run it with a write on that one directory**:
+  `gro task --allow-write=src/test/fixtures/mdz src/test/fixtures/mdz/update.task.ts`.
+  The task is listed in `gro.policy.json`, so gro's binary runs it, writing
+  through the handle the task opens on its own directory
+  (./task-patterns.md §On gro's binary).
+- **Review the diff of the expected files as you would review code**: it is
+  the assertion.
+- **The test loads every fixture and asserts each in one loop**, with the
+  fixture's name in the failure message.
+- `run_update_task` and the loader are the repo's own, in its
+  `test_helpers.ts`, and take the directory as a handle; helpers for one
+  fixture category live inside that fixture's directory.
 
 ## Test doubles
 
@@ -323,15 +290,37 @@ design (a CLI's main loading its commands) mocks a module that must not load
 to throw when it does, so a setup that silently fails fails the test instead
 of running the real thing. gro's closure differential runs its CLI over every
 enumerated command line with each command's body replaced by a recorder, and
-mocks the bodies of the commands holding no grants (`publish`, `deploy`, and
-the rest) to throw on load, since for those the replacement is otherwise the
-only barrier. A mock that
-supplies behavior the code under test relies on is still the missing seam
-above.
+mocks the bodies of the commands holding no grants (`publish`, `deploy`) to
+throw on load, since for those the replacement is otherwise the only barrier.
+A mock that supplies behavior the code under test relies on is still the
+missing seam above.
 
 Helpers local to a repo go in `src/test/test_helpers.ts`; a library whose
 consumers need its fakes exports them from `src/lib` (fuz_app's `testing/`,
 `runtime/mock.ts`). A frontend state class gets fuz_app's `create_stub_api`,
-which throws naming any method the test didn't stub, rejecting with
-`rpc_error`; a client that opens sockets runs for real over
-`install_mock_websocket`.
+which throws naming any method the test didn't stub, and a stubbed refusal
+rejects with `rpc_error(reason)`; a client that opens sockets runs for real
+over `install_mock_websocket`.
+
+## DOM tests
+
+`// @vitest-environment jsdom` above the imports. jsdom has no
+`ResizeObserver` or `IntersectionObserver`, so stub them before the component
+mounts:
+
+```typescript
+class ResizeObserverMock { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); }
+vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+```
+
+jsdom also normalizes CSS values: `setProperty('top', '0')` reads back
+`'0px'`.
+
+## Placeholder values
+
+A stand-in domain is a `*.fuz.dev` subdomain: `a.fuz.dev` and `b.fuz.dev` for
+any two domains, `cdn.fuz.dev` and `untrusted-cdn.fuz.dev` for a scenario,
+`source${i}.fuz.dev` for a generated set. A real third-party domain is fine
+when the test documents an integration with that vendor. This is the form for
+new tests. fuz_ui and fuz_repos follow it; most other suites use
+`example.com`.

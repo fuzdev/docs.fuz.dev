@@ -6,11 +6,10 @@ description: Rust binding crates — WASM (wasm-bindgen, component model), N-API
 
 **Applies to**: the Rust crates that deliver a library to another runtime:
 `blake3` (hashing), `tsv` (parser and formatter: WASM, N-API, C FFI),
-`pglet` (the embedded database), `fuz_schema` (JSON validation). Spine
-servers and the native CLIs link no WASM. **Publishing stance**: a tool with
-both a native and a WASM build ships both to npm and consumers choose by
-runtime (tsv); a library whose native side isn't an npm addon ships WASM
-alone (blake3).
+`pglet` (the embedded database), `fuz_schema` (JSON validation).
+**Publishing stance**: a tool with both a native and a WASM build ships both
+to npm and consumers choose by runtime (tsv); a library whose native side
+isn't an npm addon ships WASM alone (blake3).
 
 Each repo's `CLAUDE.md` owns its package list, build commands, and bench
 numbers. This reference owns what the binding crates have in common.
@@ -43,8 +42,8 @@ numbers. This reference owns what the binding crates have in common.
   engine's `JSON.parse` measured slower, and building the object graph node
   by node through `serde-wasm-bindgen` slower still. Bytes cross as views. A
   hot validator lends a buffer in module memory that the caller writes into
-  (`fuz_schema_wasm`'s `input_ptr`), so nothing is copied. Stream helpers
-  batch chunks before crossing.
+  (`fuz_schema_wasm`'s `input_ptr`), so nothing is copied. A stream helper
+  batches small chunks before each crossing (blake3's `hash_stream`).
 - **Reuse allocations across calls** with per-thread parked stores and
   arenas (see ./rust-perf.md §Stores and arenas). Under WASM the
   thread-local is a module static.
@@ -54,37 +53,46 @@ numbers. This reference owns what the binding crates have in common.
   way to reinstantiate.
 - **Panic strategy is part of the binding's contract.** `catch_unwind` at a
   C entry point and `#[napi(catch_unwind)]` do nothing under
-  `panic = "abort"`. An N-API addon ships on a profile with
-  `panic = "unwind"`, since an abort would kill its host (see
-  ./rust-patterns.md §Release profile). tsv's WASM and C FFI artifacts ship
-  with abort; the FFI's catch is live only in the unwind corpus build.
+  `panic = "abort"`. An N-API addon needs `panic = "unwind"`, since an abort
+  kills its host process, and `panic` can't be set per package, so the addon
+  builds on a named profile that inherits `release` (tsv's `napi`), and is
+  benched and tested on it. tsv's WASM and C FFI builds keep abort.
+- **Under abort a WASM panic is a bare trap with no message**, so a panic
+  hook forwards the message to `console.error` first
+  (`console_error_panic_hook`, or a direct `console.error` import).
 - **A C ABI passes buffers as pointer plus length**, and the caller frees
-  each exactly once through an exported free (`tsv_free(ptr, len)`). Errors
-  come back as JSON objects. State the contract in full: an input is
-  readable for its length and not mutated during the call (validate UTF-8
-  and report it, don't demand it), and out-params are valid for writes,
-  aligned, and don't overlap the input.
+  each exactly once through an exported free (`tsv_free(ptr, len)`), with
+  one free function per payload layout whatever the status. The verdict is
+  a status out-param: a failed call's payload is a JSON error object, but a
+  caller never sniffs the payload for it, since a success payload is
+  arbitrary text. State the contract in full: an input is readable for its
+  length and not mutated during the call (validate UTF-8 and report it,
+  don't demand it), and out-params are valid for writes, aligned, and don't
+  overlap the input.
 - **`unsafe` follows the boundary-crate rule** (see ./rust-patterns.md
   §Lints): the full workspace lint table re-declared, `unsafe_code = "deny"`
   with per-item lifts and `// SAFETY:` comments (tsv's `tsv_ffi` and
-  `tsv_napi`, held to the workspace table by a test).
-  `"allow"` stays right where a macro emits the unsafe (wit-bindgen). A
-  binding that emits none keeps `[lints] workspace = true`.
+  `tsv_napi`, held to the workspace table by a test). `"allow"` stays right
+  where a macro emits the unsafe (wit-bindgen). A binding that emits none
+  keeps `[lints] workspace = true`.
 - **The generated module is not the public API.** A hand-written entry wraps
   it: it owns the options bag and its errors, bridges wasm-bindgen's
   camelCase to snake_case (`initSync` exported as `init_sync`), and is shared
   between a tool's WASM and native packages so they present one surface. The
   generated declarations type only the raw module.
-- Classes that own WASM memory get `free()` and `Symbol.dispose` from
-  wasm-bindgen, so consumers write `using hasher = new Blake3Hasher();`.
+- A class that owns WASM memory keeps wasm-bindgen's `free()` and
+  `Symbol.dispose`, so consumers write `using hasher = new Blake3Hasher();`.
 
 ## wasm-bindgen builds
 
-- **Build once with `wasm-pack --target web`**, the one JS target for npm
-  and every runtime, then generate the published entries beside it. They
-  differ only in init: the Node entry initializes at import (`readFileSync`
-  plus `initSync`), the browser entry needs `await init()` and guards every
-  export against use before it.
+- **An npm package builds with `wasm-pack --target web`**, the one JS target
+  that serves every runtime, and a patch step generates the published
+  entries beside it. They differ only in init: the Node entry initializes at
+  import (`readFileSync` plus `initSync`), the browser entry needs
+  `await init()` and guards every export against use before it.
+- **The patch sets `sideEffects` to the Node entry.** wasm-pack's manifest
+  declares it side-effect-free, and its import-time init is the side effect:
+  a tree-shaking bundler would otherwise skip it.
 - **wasm-opt must be told every feature the module uses**, or it rejects the
   instructions. Set them in `[package.metadata.wasm-pack.profile.release]`:
   `--enable-bulk-memory` and `--enable-nontrapping-float-to-int` for what
@@ -104,13 +112,11 @@ numbers. This reference owns what the binding crates have in common.
 - **Gate the artifact's size** with a committed band or ceiling checked by
   script. An unexplained jump means the build reached code it didn't before;
   `twiggy diff` names it. Raise a ceiling only for growth that is meant.
-- **Pin `wasm-bindgen` exactly** where the wasm-pack CLI must match the
-  crate version.
-- `talc` replaces the default allocator in a long-lived instance
-  (see ./rust-dependencies.md).
 - Browser-only machinery (OPFS bindings and the async glue they need) sits
   behind a default-off feature, outside the artifact the package ships and
   the size gate measures.
+- The `talc` allocator for a long-lived instance, and the exact
+  `wasm-bindgen` pin: ./rust-dependencies.md.
 
 ## Component model
 
@@ -118,8 +124,7 @@ Used for blake3's Wasmtime component, which exists for cross-host benches.
 Its `wit/`, `blake3_component` crate, and the `blake3_bench_wasmtime` host
 are the working setup.
 
-- Package under the `fuzdev` namespace (`fuzdev:blake3`). WIT names are
-  kebab-case; generators convert.
+- Package under the `fuzdev` namespace (`fuzdev:blake3`).
 - One-shot functions for stateless operations, a **resource** for stateful
   streaming. A resource's methods receive `&self`, so its state sits in a
   `RefCell`.
@@ -144,10 +149,10 @@ native build; native stays bare. Each namespace spells it its own way:
   `@fuzdev/<name>-<triple>`
 
 The kebab spelling is a deliberate exception to the scope's snake_case
-library names (`@fuzdev/fuz_util`). A WASM or native package is a per-runtime
-delivery of a tool, named the way its peers in the wider ecosystem name
-theirs, and one tool's whole npm surface spells one way. Every delivery of a
-CLI is invoked by the same bare name.
+library names (`@fuzdev/fuz_util`): a per-runtime delivery of a tool is named
+as its peers in the wider ecosystem name theirs, and one tool's whole npm
+surface spells one way. Every delivery of a CLI is invoked by the same bare
+name.
 
 ## Testing
 

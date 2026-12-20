@@ -1,6 +1,6 @@
 ---
 name: fuz-stack
-description: Coding conventions for the @fuzdev ecosystem's TypeScript, Svelte 5, and Rust projects — naming, file organization, testing, styling, documentation, and tooling. Use when writing or reviewing code in any @fuzdev project: gro tasks and gen files, fuz_css styling, fuz_schema schemas, tests and fixtures, TSDoc, Svelte 5 runes, dependency injection, SQL, and the Rust workspaces (cargo and clippy, errors, CLIs, servers on the spine crates).
+description: Coding conventions for the @fuzdev ecosystem's TypeScript, Svelte 5, and Rust projects — naming, file organization, testing, styling, documentation, and tooling. Use when writing or reviewing code in any @fuzdev project: gro tasks and gen files, fuz_css styling, fuz_schema schemas, tests and fixtures, TSDoc, mdz and docs prose, Svelte 5 runes, dependency injection, SQL, and the Rust workspaces (cargo and clippy, errors, CLIs, servers on the spine crates, WASM and native bindings).
 license: 0BSD
 metadata:
   author: ryanatkn
@@ -28,14 +28,15 @@ read by task. The references own conventions, patterns, and traps; each repo's
   thing in every layer (`query_session_get_valid`, `keyed_hash`) with no
   renaming at a boundary.
 - **Schemas are the source of truth for data**: shape, type, defaults, and
-  validation come from one definition, and a schema change cascades.
+  validation come from one definition.
 - **No backwards compatibility.** Rename or delete in place and update every
   caller. No deprecated stubs, shims, or compat aliases. A published package
   records a consumer-visible change in a changeset (`gro changeset`).
 - **A new dependency needs approval**, and so does a new package or crate.
   Prefer the allowlists in ./references/npm-dependencies.md and
-  ./references/rust-dependencies.md. Upgrades are the maintainer's. Removing
-  a dependency nothing uses is pre-authorized.
+  ./references/rust-dependencies.md. Upgrades are the maintainer's,
+  `gro upgrade` included. Removing a dependency nothing uses is
+  pre-authorized.
 - **Versions, publishing, and deploys are the maintainer's.** Don't run
   `gro publish`, `gro deploy`, or `gro release`.
 - **Access starts closed and is opened on purpose.** The rule for new code in
@@ -49,10 +50,10 @@ read by task. The references own conventions, patterns, and traps; each repo's
   one that applies in several places. A planning doc that spans sessions
   lives outside the repo, in whatever planning layer the workspace has:
   `gro check` refuses a `TODO*.md` at a repo's root on CI.
-- **A claim about what JavaScript, HTML, or CSS does cites the spec**, read
-  from an upstream clone whose age you checked, and says whether it follows
-  an editor's draft or a published version. Which spec answers what, and how
-  to search each: ./references/web-specs.md.
+- **A claim about what JS, HTML, or CSS does cites the spec**, read from an
+  upstream clone whose age you checked, and says whether it follows an
+  editor's draft or a published version. Which spec answers what, and how to
+  search each: ./references/web-specs.md.
 
 ## Packages
 
@@ -63,7 +64,7 @@ read by task. The references own conventions, patterns, and traps; each repo's
 | ---------------- | ------------------------------------------------------------------------ |
 | `fuz_schema`     | the stack's schema library                                               |
 | `fuz_util`       | foundation utilities, with no `dependencies` of its own                  |
-| `gro`            | task runner and toolchain; becoming a JS runtime on V8                   |
+| `gro`            | toolchain (tasks, gen, check, format) and JS runtime on V8               |
 | `fuz_css`        | semantic-first CSS framework and design system                           |
 | `fuz_code`       | syntax highlighting                                                      |
 | `mdz`            | small and strict markdown dialect: parser, renderer, Svelte preprocessor |
@@ -73,8 +74,9 @@ read by task. The references own conventions, patterns, and traps; each repo's
 | `tsv`            | formatter and parser for TS, Svelte, and CSS (Rust)                      |
 
 fuz_app's Rust twin is the spine crates in the `fuz` repo; servers such as
-zzz's and fuz_forge's are built on those, and fuz_app's cross-backend suites
-hold the two to one wire contract.
+zzz's and fuz_forge's are built on those. fuz_app's cross-backend suites hold
+the two to one wire contract, so a wire-visible change to one spine moves the
+other.
 
 ## TypeScript and Svelte
 
@@ -92,7 +94,6 @@ export const git_current_branch_name = async (
 	git: SpawnProgram,
 	options?: SpawnCallOptions
 ): Promise<GitBranch> => { ... };
-export function create_context<T>(fallback?: () => T) { ... }
 const DEFAULT_TIMEOUT = 5000;
 export const Args = s.object({ ... }); // a schema shares its type's name
 class DocsLinks {}
@@ -110,8 +111,8 @@ The name's form is chosen by what disambiguates it in a flat namespace:
 | `create_domain`       | `create_context`          | a factory                       |
 | `query_table_verb`    | `query_session_get_valid` | a SQL query function            |
 
-The file says which: `git.ts` holds `git_*`, `string.ts` holds action-first
-names.
+Follow the file: gro's `git.ts` holds `git_*`, and fuz_util's `string.ts` is
+mostly action-first.
 
 ### Flat namespace
 
@@ -136,18 +137,17 @@ conflict. Resolve one by renaming the side that isn't the primary API:
 - **No barrels, with a few exceptions.** Import each module by its path
   (`@fuzdev/fuz_app/env/load.ts`, `@fuzdev/gro/task.ts`); package `exports`
   are wildcards. The exceptions are gro's bare `@fuzdev/gro` entry, which
-  re-exports a few types for task and gen files, and svelte-docinfo's index.
+  re-exports the task, gen, plugin, and config types and `TaskError`, and
+  svelte-docinfo's index.
 - **No re-exports.** A symbol has one module, and callers import it from
-  there. Two paths to one symbol drift and hide its source. The exceptions
-  are modules whose job is to aggregate or wrap: a generated registry, and a
-  hand-written entry over generated output that can't be imported directly
-  (wasm-pack's `pkg/`).
+  there. The exceptions are modules whose job is to aggregate or wrap: a
+  generated registry, and a hand-written entry over generated output that
+  can't be imported directly (wasm-pack's `pkg/`).
 - **Most repos keep `src/lib` flat** and cluster by filename prefix
-  (`git.ts`, `sveltekit_shim_*.ts`): the libraries, and zzz, the largest app.
-  **fuz_app and fuz_forge group each domain into a subdirectory**
-  (`lib/auth/`, `lib/db/`), which becomes part of the import path and which
-  the tests mirror. Follow the repo, and don't open a subdirectory for a file
-  or two.
+  (`git.ts`, `sveltekit_shim_*.ts`), zzz included. **fuz_app, fuz_forge, and
+  cord group files into subdirectories** (fuz_app's `lib/auth/`, `lib/db/`),
+  which become part of the import path and which the tests mirror. Follow
+  the repo, and don't open a subdirectory for a file or two.
 - **A domain's files split by role**: `account_schema.ts`,
   `account_queries.ts`, `account_routes.ts`.
 
@@ -166,20 +166,25 @@ conflict. Resolve one by renaming the side that isn't the primary API:
 gro check       # typecheck, test, gen --check, format --check; run it before calling work done
 gro typecheck   # svelte-check or tsc
 gro test        # vitest; `gro test foo` filters
-gro gen         # run *.gen.ts files; `gro gen --check` fails on drift
+gro gen         # run the .gen.* files; `gro gen --check` fails on drift
 gro format      # tsv; `gro format --check` verifies
 gro lint        # eslint; CI's job
-gro sync        # svelte-kit sync + package.json exports; run when check says they drifted
+gro sync        # svelte-kit sync, package.json exports, gen; run when check says they drifted
 ```
 
-- **Run `gro` directly**, never through `npx`.
+- **Run `gro` directly, never through `npx`.** Where gro's binary is
+  installed it is the `gro` on `PATH`: it runs the commands above itself, in
+  a kernel box, and hands what it doesn't run, such as `dev`, `build`, and a
+  project task the project's `gro.policy.json` doesn't list, to the Node gro
+  the project installed.
 - **`gro check` writes no source**, though its typecheck syncs SvelteKit's
-  generated files. It also checks `package.json` for drift.
-  `gro check --install` installs and runs `gro sync` first.
+  generated files. It also checks that the install matches the lockfile and
+  that `package.json` is current, failing with the fix.
+  `gro check --install` installs first.
 - **Don't lint unless asked.** CI and `gro publish` run it; fix what CI's
   lint reports.
-- **The test step runs when vitest is a declared dependency**, or when args
-  are forwarded to the tests. Without either, `gro check` skips tests when
+- **`gro check` runs the tests only when vitest is a declared dependency**,
+  or when args are forwarded to them. Without either it skips them when
   there are no test files and fails naming them when there are.
 - **A name is a builtin; a project task runs by path**:
   `gro task src/lib/foo.task.ts`. `gro` lists the builtins.
@@ -194,19 +199,23 @@ gro sync        # svelte-kit sync + package.json exports; run when check says th
   convention, composite, token or keyword class, literal class, `<style>`)
   and never hardcode a spacing or color value. Local classes are
   `kebab-case` and never take a fuz_css class name.
-- **Svelte** — runes only. Shared state is a class with rune fields, shared
+- **Svelte** — runes only. `$state.raw()` unless the value is mutated in
+  place. An effect is the last resort, after `$derived`, `{@attach}`, and
+  an event handler. Shared state is a class with rune fields, shared
   through `create_context` from `@fuzdev/fuz_ui/context_helpers.ts`, never
   module-level runes.
 - **Schemas** — `@fuzdev/fuz_schema` is the one schema library. `s.object`
   rejects unknown keys and is the default. A schema and its type share a
-  PascalCase name. `s.parse` at a boundary, `s.parse_or_throw` for an
-  invariant, `s.with_default_fn` for a mutable default.
+  PascalCase name. `s.parse` at a boundary, which returns a result for
+  invalid input where Zod's throws; `s.parse_or_throw` for an invariant;
+  `s.with_default_fn` for a mutable default.
 - **Dependency injection** — side effects are small `*Deps` interfaces taken
   as parameters and composed bottom-up; data is `*Options`. A function that
-  spawns takes each program as a handle. A root (a server entry, a task) is
-  thin, with its body in a function that takes deps. Tests pass plain
-  objects; a module mock is a tripwire for a module the test must never
-  reach, never a seam. In the browser, DI is Svelte context.
+  spawns takes each program as a handle, and one that works in a directory
+  takes a handle on it. A root (a server entry, a task) is thin, with its
+  body in a function that takes deps. Tests pass plain objects; a module
+  mock is a tripwire for a module the test must never reach, never a seam.
+  In the browser, DI is Svelte context.
 - **Results and errors** — `Result` from `@fuzdev/fuz_util/result.ts` for a
   failure the caller handles, an exception for a bug. `to_error_message(e)`
   for a caught `unknown`.
@@ -216,7 +225,8 @@ gro sync        # svelte-kit sync + package.json exports; run when check says th
   hand-edited.
 - **SQL** — one module per table, new functions named `query_<table>_<verb>`
   taking `QueryDeps`, and every read projected through the table's `*_COLUMNS`
-  const, never `SELECT *`.
+  const, never `SELECT *`. A query never opens its own transaction, and
+  locks are taken in the one order the reference gives.
 - **TSDoc** — say why, not what. Backtick every identifier; on API pages
   they become links. A URL is bare or a markdown link, never `{@link}`.
   `@param name - description`, `@returns`,
@@ -227,58 +237,68 @@ gro sync        # svelte-kit sync + package.json exports; run when check says th
   backticked `src/lib`-relative path. mdz is not GFM: single `*` is literal,
   emphasis needs word boundaries, and `snake_case` survives.
 - **Tasks and gen** — a task's `Args` is a fuz_schema schema. Generated
-  files are committed and `gro check` fails on drift.
+  files are committed and `gro check` fails on drift. Grant flags go right
+  after `task`: `gro task --allow-read=.. src/lib/foo.task.ts`. A task the
+  policy file lists, a genfile, and `gro.config.ts` run in gro's box, where
+  a `node:` import fails: reach files and the environment through gro's
+  host modules (`@fuzdev/gro/fs.ts`, `env.ts`).
 
 ### Read by task
 
 - ./references/svelte-patterns.md — components and state classes: state and
-  deriveds, contexts, snippets, attachments, props, events
+  deriveds, contexts, snippets, effects, attachments, props, events
 - ./references/css-patterns.md — any styling: the defaults, the ladder,
-  tokens, class rules and traps, extraction, component CSS
+  tokens and intent colors, class rules and traps, extraction, component
+  CSS, themes
 - ./references/fuz-schema.md — defining or parsing a schema: strictness,
-  brands, defaults, composing, metadata, exported schemas
+  brands, defaults, composing, unions, metadata, exported schemas
 - ./references/fuz-util.md — `Result`, errors, `Logger`, timings,
   concurrency, nominal types
 - ./references/dependency-injection.md — anything with side effects:
-  `*Deps` and `*Options`, layers, programs, roots, fakes, traps
+  `*Deps` and `*Options`, layers, programs, directories, roots, fakes, traps
 - ./references/testing-patterns.md — writing or splitting tests: layout,
-  assertions, DB tests, fixtures, test doubles
+  assertions, DB and cross-backend tests, pinning a change, fixtures, test
+  doubles
 - ./references/db-patterns.md — any SQL: query modules, `*_COLUMNS`
-  projections, the drift guard (TS and Rust)
+  projections, the drift guard, locks and order (TS and Rust)
 - ./references/twin-impl.md — anything with a Rust twin, and any hash, token,
-  or secret format
+  or secret format: naming parity, the cross-backend harness, request input,
+  wire shapes, digests
 - ./references/tsdoc-comments.md — writing doc comments: tag forms, links,
   where tags are dropped, drift
 - ./references/path-references.md — paths in docs and comments, import
   specifiers in source, and case-sensitive path patterns
 - ./references/mdz.md — writing mdz content or wiring its renderer
 - ./references/documentation-system.md — setting up or changing a docs site:
-  the pipeline, tomes, the library context
-- ./references/task-patterns.md — writing or invoking a gro task; the config and genfiles on gro's host modules
+  the pipeline, tomes, the library context, code examples
+- ./references/task-patterns.md — writing or invoking a gro task: names and
+  paths, the policy file and grant flags on gro's binary, `Args`,
+  `invoke_task`, forwarding, errors; `gro.config.ts` and genfiles on gro's
+  host modules
 - ./references/code-generation.md — writing a `.gen.*` file
 - ./references/npm-dependencies.md — before adding a package, or choosing
   between peer, dependency, and dev
 
 ## Rust Crates
 
-The Rust workspaces (the `fuz` CLI and `fuzd` daemon, the spine crates and
+The Rust workspaces: the `fuz` CLI and `fuzd` daemon, the spine crates and
 the servers on them, `zap`, gro's runtime, `tsv`, `pglet`, the binding
-crates) share conventions distinct from the TS side: snake_case carries over,
-but Rust solves with the type system and crate graph what TS solves with
-`*Deps`. The references own _conventions_, each repo's `CLAUDE.md` owns its
-_inventory_, and each crate's rustdoc owns its invariants.
+crates. Each crate's rustdoc owns its invariants: read it before changing a
+call.
 
 The essentials, each expanded in ./references/rust-patterns.md:
 
 - **Gate**: `cargo fmt --all --check` (by `-p` package where path deps
   reach a sibling checkout, which `--all` would reformat),
-  `cargo clippy --workspace --all-targets -- -D warnings`,
-  `cargo test --workspace`, `cargo doc` with warnings denied, and
-  `cargo xtask check-release` where the workspace has it. `cargo check`
-  skips test targets, and DB tests run on in-process pglet while the
-  Postgres-only ones are `#[ignore = "postgres-only: …"]`: a green
-  `cargo test` hasn't run those (the Postgres leg sets
-  `FUZ_TEST_POSTGRES_URL` and passes `--include-ignored`).
+  `cargo clippy --locked --workspace --all-targets -- -D warnings`,
+  `cargo test --locked --workspace`, `cargo doc` with warnings denied, and
+  `cargo xtask check-release` where the workspace has it. A repo that wraps
+  or extends these (tsv, pglet, blake3, gro) names its gate in its
+  `CLAUDE.md`: run that. `cargo check` skips test targets, and DB tests run
+  on in-process pglet while the Postgres-only ones are
+  `#[ignore = "postgres-only: …"]`: a green `cargo test` hasn't run those
+  (the Postgres leg sets `FUZ_TEST_POSTGRES_URL` and passes
+  `--include-ignored`).
 - **No `unsafe`** outside a dedicated boundary crate. **No `unwrap`,
   `expect`, or `panic!`** in production code without
   `#[expect(clippy::…, reason = "…")]`.
@@ -306,17 +326,16 @@ Read by task:
 - ./references/rust-patterns.md — any Rust work: workspace setup, the gate,
   lints, release profile, errors, shutdown, type modeling, the DI ladder,
   testing, CLI and exit codes, system safety (state files, bounded reads,
-  the kernel box, config eval)
+  the kernel box, config eval), logging
 - ./references/rust-spine.md — writing or changing a server on the spine:
   the `run_app` shape, the server toolkit, the `testing_*` sibling binary,
-  env and browser gates, actions and the JSON-RPC envelope, realtime, a
-  CLI's daemon lifecycle, `check-release`
+  env and browser gates, rate limiters, upkeep, actions and the JSON-RPC
+  envelope, realtime, migrations, a CLI's daemon lifecycle, `check-release`
 - ./references/db-patterns.md — any SQL: query modules, `*_COLUMNS`
   projections, `col!` decode, the drift guard, locks and order (TS and Rust)
 - ./references/twin-impl.md — anything with a TS twin, and any hash,
-  token, or secret format: naming parity, the cross-backend harness, wire
-  shapes, serde boundary conformance, digests (algorithm, encoding, and
-  compare rule per hash and secret)
+  token, or secret format: naming parity, the cross-backend harness, request
+  input, wire shapes, serde boundary conformance, digests
 - ./references/rust-perf.md — a performance claim or hot path: measuring and
   gating against a base, stores and arenas, hot-path idioms, locks
 - ./references/wasm-patterns.md — WASM, N-API, and C FFI binding crates and

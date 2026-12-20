@@ -147,8 +147,9 @@ its order is below, under Upkeep), the standard command line (`start`,
 `exit_code()` is `2` for what the operator must fix locally and `1`
 otherwise).
 
-The workspace's release profile sets `panic = "unwind"`, so the stack can
-answer a request panic with a 500 (see ./rust-patterns.md §Release profile).
+The server's workspace sets `panic = "unwind"` in its release profile, so
+the stack can answer a request panic with a 500 (see ./rust-patterns.md
+§Release profile).
 `fuz_http::server_env`'s module doc lists the shared env vars and their
 rules.
 
@@ -191,12 +192,10 @@ suite launches.
   it and feeds the rate census and the frontend action-manifest parity
   test.
 - In-process router tests build the core with `fuz_testing::test_app_backend`
-  (`inert_app_backend` without a database); the censuses over a consumer's
-  mounted specs build theirs with `fuz_testing::census_app_backend`. They
-  send through `GatedRouter::send_for_testing` from `fuz_http::TEST_PEER`
-  (`fuz_http`'s `test_router_access` feature, dev-deps only, which also has
-  `into_router_for_testing`). `fuz_testing::assert_strict_server_argv` pins
-  the sibling binary's command line.
+  (`inert_app_backend` without a database) and send through
+  `GatedRouter::send_for_testing` from `fuz_http::TEST_PEER` (`fuz_http`'s
+  `test_router_access` feature, dev-deps only). `fuz_testing`'s crate doc
+  lists the rest: the censuses, the argv pin, the seeding.
 - A `_testing_*` action declares `fuz_testing::TESTING_ACTION_AUTH` (the
   daemon-token credential only) and never re-declares it: that const is the
   one fence on the backdoor surface, whose actions write what the production
@@ -238,17 +237,23 @@ suite launches.
 **Browser gates**
 
 - `SameSite=Strict` keeps other sites out but not other ports on the same
-  host, so the spine's JSON handlers answer 415 to a `POST` whose
-  `Content-Type` is missing, a form or text type (the requests a browser
-  sends cross-origin with no preflight), or anything but one well-formed
-  line: sent twice, empty, or holding a comma.
+  host, so a `POST` a browser would send cross-origin with no preflight is
+  answered 415. A spine JSON handler (RPC, the auth REST routes) requires
+  exactly one well-formed `application/json` `Content-Type` line: a missing
+  header, any other type, a repeat, an empty line, or a comma is refused. A
+  group whose `POST`s take other bodies sets
+  `RouteGroup::refuse_simple_requests`, which refuses a missing, malformed,
+  or preflight-free type (`text/plain` and the two form types); a route
+  that takes a multipart upload stays outside it and carries its own CSRF
+  defense. Both rest on the server answering no CORS preflight: a CORS
+  layer that grants cross-origin requests reopens what they close.
 - The host gate (DNS rebinding) is on by default: a server answers only to
   loopback names and the hosts its allowlist names, so a deploy lists the
   origin it's served from.
-- A loopback daemon lists exact origins and sets
-  `RouteGroup::refuse_simple_requests` on groups that take no form uploads.
-  The origin allowlist is the only gate on a WebSocket upgrade, which is
-  never preflighted, so `http://localhost:*` admits every local page.
+- A loopback daemon lists exact origins. A WebSocket upgrade is a `GET`,
+  never preflighted and outside the content-type gate, so the origin
+  allowlist is what keeps another local page off it, and
+  `http://localhost:*` admits every local page.
 - A hand-written route reads its query with `RawQuery` and
   `fuz_http::read_query_pairs` (then `query_first`), and its path params
   with `fuz_http::RouteParams<T>` as its first extractor that can refuse,
@@ -386,11 +391,9 @@ fn thing_get_spec() -> ActionSpec {
 
 **Handler context**
 
-- `ActionContext<'a>` is the borrowed per-request seam: `db`, `auth`,
-  `audit`, `log`, `notify`, `signal` (the request's cancellation token, to
-  thread into long work), `request_id`, `connection_id` (set on WebSocket,
-  `None` on HTTP), `client_ip`, `credential_type`, `post_commit_effects`,
-  among others.
+- `ActionContext<'a>` is the borrowed per-request seam (its rustdoc lists
+  the fields). Thread `signal`, the request's cancellation token, into long
+  work. `connection_id` is set on WebSocket and `None` on HTTP.
 - A handler whose spec requires an actor takes it with
   `ctx.auth.require_actor()?`: a missing one is a wiring bug, answered
   `internal_error`. Only a handler that admits anonymous or account-grain
@@ -415,24 +418,27 @@ fn thing_get_spec() -> ActionSpec {
   audit stream, and writes none of it.
 - `required_roles` on the WebSocket hold for the socket's life: revoking one
   closes the account's sockets on that endpoint.
-- A consumer that mounts its own long-lived transport follows the spine's
-  two-phase order (`register_pending` / `subscribe_pending`, re-read the
-  credential, then `admit`) and owes its own outbound bound. It inherits the
-  serve loop's connection deadlines.
-
-| Code | Constant | Sent when |
-| --- | --- | --- |
-| 1001 | `WS_CLOSE_GOING_AWAY` | the server is shutting down |
-| 1009 | `WS_CLOSE_MESSAGE_TOO_BIG` | an inbound message is over the cap |
-| 1011 | `WS_CLOSE_INTERNAL_ERROR` | admission couldn't re-read the credential |
-| 4001 | `WS_CLOSE_SESSION_REVOKED` | the credential was revoked or expired |
-| 4003 | `WS_CLOSE_SERVER_HEARTBEAT_TIMEOUT` | the client was silent past `receive_timeout` |
-| 4004 | `WS_CLOSE_CONNECTION_LIMIT` | a newer connection took the account's slot |
-| 4005 | `WS_CLOSE_OUTBOUND_OVERFLOW` | the client fell behind its outbound budget |
-| 4006 | `WS_CLOSE_PERMISSION_REVOKED` | a required role was revoked |
-
-Codes and reason strings match `fuz_app`'s. Its client schedules no reconnect
-after 4001, 4004, or 4006.
+- A consumer that writes its own WebSocket handler admits through
+  `fuz_actions::admit_upgrade`, after every upgrade gate. It registers the
+  connection pending, so a revocation can already close it, re-reads the
+  credential, the acting actor, and the required roles
+  (`fuz_auth::recheck_admission`, on an autocommit pool client, so it sees
+  every revocation committed before it), and only then admits, which is
+  where the per-account cap evicts: a refused request never evicts a live
+  socket. A stream of its own runs the same phases over
+  `SseRegistry::subscribe_pending`, the re-check, and `admit`. Admitting in
+  one step leaves a connection on a credential revoked during the upgrade.
+- Both registries bound what waits to be sent: a WebSocket's sender is
+  built with a byte budget (`fuz_realtime::connection_channel`), and a
+  connection that falls behind it is closed, never waited on. A long-lived
+  response a consumer builds off the registries owes its own outbound
+  bound; the serve loop's write-progress deadline still ends it once its
+  client stops reading.
+- Close codes are `fuz_realtime`'s `WS_CLOSE_*` constants, whose rustdoc
+  says when each is sent; codes and reason strings match `fuz_app`'s. Its
+  client schedules no reconnect after 4001 (the credential was revoked or
+  expired), 4004 (a newer connection took the account's slot), or 4006 (a
+  required role was revoked).
 
 **Migrations and tables**
 

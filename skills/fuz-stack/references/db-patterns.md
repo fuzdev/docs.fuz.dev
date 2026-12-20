@@ -16,30 +16,23 @@ One module per table, or per parent and the table that hangs off it. A new
 function is `query_<table>_<verb>` and takes its database handle first
 (`deps: QueryDeps` in TS, a client in Rust). A mutation returns the row
 where the caller needs it (`null` / `None` for not found), otherwise a
-`boolean` or nothing. Some older names are verb-first (`query_create_invite`
-below); they match across the twins, and a rename moves both sides.
+`boolean` or nothing. Some older names are verb-first
+(`query_create_invite`); they match across the twins, and a rename moves
+both sides.
 
 ```ts
-const invite_expr = iso8601_timestamp_expr(INVITE_COLUMNS, ['claimed_at', 'created_at']);
+const cell_grant_expr = iso8601_timestamp_expr(CELL_GRANT_COLUMNS, ['created_at']);
 
-export const query_create_invite = async (
+export const query_cell_grant_get = async (
 	deps: QueryDeps,
-	input: CreateInviteInput
-): Promise<Invite> => {
-	// … the issuer rule first: lock its account, refuse an inactive one (§Locks and order)
-	let row;
-	try {
-		row = await deps.db.query_one<Invite>(
-			`INSERT INTO invite (email, username, created_by)
-			 VALUES ($1, $2, $3)
-			 RETURNING ${columns_sql(INVITE_COLUMNS, invite_expr(''))}`,
-			[input.email ?? null, input.username ?? null, input.created_by]
-		);
-	} catch (err: unknown) {
-		if (is_pg_unique_violation(err)) throw new InviteDuplicateError();
-		throw err;
-	}
-	return assert_row(row, 'INSERT INTO invite');
+	grant_id: Uuid
+): Promise<CellGrantRow | null> => {
+	const row = await deps.db.query_one<CellGrantRow>(
+		`SELECT ${columns_sql(CELL_GRANT_COLUMNS, cell_grant_expr(''))}
+		 FROM cell_grant WHERE id = $1`,
+		[grant_id]
+	);
+	return row ?? null;
 };
 ```
 
@@ -84,18 +77,20 @@ export const query_create_invite = async (
 
 Every read, `SELECT` and `RETURNING` alike, projects through the table's
 exported column const. Never `SELECT *` or `RETURNING *` in a statement's
-final projection.
+final projection; a `*` inside a CTE whose outer select projects through
+the const is fine.
 
 ```ts
-export const INVITE_COLUMNS = [
+export const CELL_GRANT_COLUMNS = [
 	'id',
-	'email',
-	'username',
-	'claimed_by',
-	'claimed_at',
-	'created_at',
-	'created_by'
-] as const satisfies ReadonlyArray<keyof Invite>;
+	'cell_id',
+	'level',
+	'actor_id',
+	'role',
+	'scope_id',
+	'granted_by',
+	'created_at'
+] as const satisfies ReadonlyArray<keyof CellGrantRow>;
 ```
 
 Why: with `SELECT *` a dropped column hydrates as `undefined`, and a
@@ -178,8 +173,9 @@ right; don't edit the projection to make it pass.
 
 ## Rust twin
 
-The same discipline with the same table consts, so column order can be
-diffed by eye across the spines.
+The same discipline with the same table consts in the same order (the
+`CELL_GRANT_COLUMNS` below is the one above), so column order can be diffed
+by eye across the spines.
 
 ```rust
 /// The `cell_grant` table's columns, in projection order.
@@ -355,15 +351,6 @@ both spines.
 - **A rule a caller can reach by calling a query lives in the query**, as a
   typed error (`RoleGrantOfferError::RecipientNotActive`), not only in the
   spine's handler, so a consumer calling the query directly gets it.
-
-## Anti-patterns
-
-- `SELECT *` or `RETURNING *` on a table read, "mapper-fed" or not. The
-  mapper narrows the wire, not the read. (Inside a CTE whose outer select
-  projects through the const is fine.)
-- A second column list: a qualified copy, a `SELECT id, name` typed at one
-  site, a shared hand-typed list decoded by integer index.
-- Folding a derived expression into the const.
 
 Related: ./testing-patterns.md (`describe_db`, `.db.test.ts`, pinning a
 lock), ./rust-spine.md, ./twin-impl.md.

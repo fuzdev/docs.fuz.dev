@@ -1,5 +1,5 @@
 ---
-description: Gro tasks — .task.ts modules, Args schemas, invoke_task, names vs paths, errors, the config and genfiles on gro's host modules
+description: Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags on gro's binary, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules
 ---
 
 # Task Patterns
@@ -85,9 +85,10 @@ path.
 
 ## On gro's binary
 
-`gro` on `PATH` is gro's binary. It runs a project task itself, in a kernel
-box, only when the project's `gro.policy.json` lists the task. An unlisted
-task goes to the Node gro the project installed, which confines nothing.
+Where gro's binary is installed, it is the `gro` on `PATH`. It runs a project
+task itself, in a kernel box, only when the project's `gro.policy.json` lists
+the task. An unlisted task goes to the Node gro the project installed, which
+confines nothing.
 
 ```json
 {
@@ -142,10 +143,9 @@ name. `--help` is generated from it.
   `s.optional`.** An entry with none of them is required. Don't wrap a
   default in `s.optional`: a missing key then stays missing and the default
   never applies.
-- **An array or object default uses `s.with_default_fn(entry, () => [])`.**
-  A `with_default` value is the same object on every parse.
-- **Positionals** are `_: s.with_default_fn(s.array(s.string), () => [])`.
-- **Integers** are `s.pipe(s.number, s.safe_integer)`.
+- **Positionals** are `_: s.with_default_fn(s.array(s.string), () => [])`:
+  an array or object default is a `with_default_fn`, and an integer is
+  `s.pipe(s.number, s.safe_integer)` (./fuz-schema.md has why).
 - **An opt-out boolean is a `--no-*` pair**:
   `typecheck: s.with_default(s.boolean, true)` beside
   `'no-typecheck': s.with_default(s.boolean, false)`. Help shows only the

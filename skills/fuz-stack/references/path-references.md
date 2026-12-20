@@ -13,20 +13,18 @@ patterns.
 ## Navigable paths are bare
 
 - `./foo` and `../foo` are relative to the file they appear in.
-- `~/dev/foo` is anchored at the workspace root and reads the same at any
-  depth. Prefer it to a deep `../../foo`.
+- A path anchored at the workspace root through the home directory
+  (`~/<workspace>/foo`) reads the same at any depth. Prefer it to a deep
+  `../../foo`.
 
 **A bare path is a promise that it resolves on disk.** A path that is only an
 illustration goes in backticks, which mean "literal, don't follow": a
 conceptual location (`./build/`), an example, an import quoted in prose.
 
 - **No `'`, `*`, `_`, or `~` glued to a bare path.** mdz reads them as part
-  of the path, so a possessive links to a file ending in `'s`, and a closing
-  `**` or `_` directly after a path joins the link. Reword or backtick.
-  Sentence punctuation after a path is fine.
-- **A path links at the start of a line, after whitespace, or after a
-  `(`.** Glued to a word (`foo(./x)`), after `=`, or inside quotes it stays
-  text.
+  of the path, so a possessive links to a file ending in `'s`. Reword or
+  backtick. Sentence punctuation after a path is fine. Where a path links
+  and where it stays text is in ./mdz.md §Authoring traps.
 - **Don't backtick a navigable target.** A backticked workspace path reads as
   an identifier and links nothing.
 - **Link syntax is for text that isn't the path**:
@@ -79,7 +77,7 @@ editor only displays:
 - **Backtick every `./` and `../` example that isn't a real `.md` file
   beside the doc.** Bare relative `.md` links are rewritten to routes; any
   other bare relative path becomes a broken link.
-- `~/dev/foo` is safe bare: mdz doesn't link that prefix.
+- A `~/` path is safe bare: mdz links only `./` and `../`.
 - The rest of the authoring traps (a `_` at a word boundary, a wrapped line
   that starts with a block marker, a code span across a line break) are in
   ./mdz.md §Authoring traps.
@@ -123,14 +121,19 @@ module ships.
 
 A glob or ignore pattern matches names in the case they have on disk, on
 every OS: `gro format`'s patterns, gen `inputs`, and the ignore files tsv
-reads (`.formatignore`, `.prettierignore`). Case folding belongs to a
-filesystem, not an OS. A macOS volume can be case-sensitive, and a USB stick
-or a casefolded directory on Linux can fold, so a pattern that relied on
-folding would name different files on different machines.
+reads (`.gitignore`, `.formatignore`, `.prettierignore`). Case folding
+belongs to a filesystem, not an OS. A macOS volume can be case-sensitive, and
+a USB stick or a casefolded directory on Linux can fold, so a pattern that
+relied on folding would name different files on different machines. Write a
+pattern in the case on disk.
 
-- **A named file, and a pattern's directories up to its first wildcard,
-  resolve through the filesystem**, which accepts any case it folds
+- **Ignore-file patterns and gen `inputs` compare as text and never fold.**
+  tsv's matcher is case-sensitive where git on macOS and Windows is not
+  (`core.ignorecase`), and gen `inputs.patterns` go through the same
+  matcher; `inputs.files` are compared to the changed file's path exactly.
+- **For `gro format`, a named file and a glob's directories up to its first
+  wildcard resolve through the filesystem**, which accepts any case it folds
   (`gro format src/Lib/foo.ts` on a folding volume finds `src/lib/foo.ts`).
-- **Past the first wildcard nothing folds**, even on a folding volume:
+  Past the first wildcard nothing folds, even on a folding volume:
   `src/**/*.TS` doesn't match `a.ts`, and `src/*/Lib/*.ts` doesn't match
-  `src/x/lib/a.ts`, as in the shell. Write a pattern in the case on disk.
+  `src/x/lib/a.ts`, as in the shell.

@@ -16,16 +16,7 @@ rune fields, provided through context.
   a property). Mutating a raw value changes it and updates nothing. For a
   primitive the two behave the same.
 - **A field assigned in the constructor is declared with `!`**:
-
-  ```typescript
-  // fuz_ui theme_state.svelte.ts
-  export class ThemeState {
-  	theme: Theme = $state.raw()!;
-  	color_scheme: ColorSchemePreference = $state.raw()!;
-
-  	constructor(options?: ThemeStateOptions) {
-  ```
-
+  `theme: Theme = $state.raw()!;` (fuz_ui's `ThemeState`).
 - **`JSON.stringify` and `toJSON()` walk a `$state()` proxy. `structuredClone`,
   `postMessage`, and IndexedDB throw on one**: pass `$state.snapshot(value)`.
 - **A declaration initialized with `$state.snapshot(x)` loses the clone in
@@ -140,12 +131,10 @@ const theme_state = $derived(get_theme_state());
 
 ## Snippets and each blocks
 
-- **`children` can take arguments.** fuz_ui's `Dialog` hands its content a
-  `DialogContext`: `children: Snippet<[dialog: DialogContext]>`, rendered with
-  `{@render children(context)}`.
-- **A generic list component** declares `generics="T"` on the script tag and
-  takes snippets typed over `T`, such as `Snippet<[item: T]>`: zzz's
-  `SortableList`, fuz_ui's `RadioMenu`, fuz_app's `Datatable`.
+- **A snippet takes typed arguments.** fuz_ui's `Dialog` hands its content a
+  `DialogContext` (`children: Snippet<[dialog: DialogContext]>`), and a
+  generic list (`generics="T"` on the script tag) takes `Snippet<[item: T]>`,
+  as zzz's `SortableList` and fuz_app's `Datatable` do.
 - **A tree renders through recursive snippets, not a recursive component**,
   so the whole tree is one component instance and one set of context reads
   (mdz's `MdzNodeView`).
@@ -153,7 +142,7 @@ const theme_state = $derived(get_theme_state());
   (`Card`, `Alert`).
 - **Every `{#each}` is keyed** (the lint config requires it), by identity:
   `(item.id)`. The index is a key only for a positional list that never
-  reorders. Don't destructure an item that something binds to.
+  reorders.
 
 ## Effects
 
@@ -183,16 +172,8 @@ An effect is the last resort. Compute with `$derived`, sync an element with
 ## Attachments
 
 `{@attach}` replaces `use:`. A standalone attachment is exported as a factory
-that takes its config:
-
-```typescript
-// fuz_ui autofocus.svelte.ts
-export const autofocus =
-	(options?: FocusOptions): Attachment<HTMLElement | SVGElement> =>
-	(el) => {
-		el.focus({ focusVisible: true, ...options });
-	};
-```
+that takes its config and returns the `Attachment`:
+`{@attach autofocus(options)}` (fuz_ui's `autofocus.svelte.ts`).
 
 - **An attachment that builds an expensive observer takes a getter**, as
   `intersect(() => params)` does, and reads it in an effect of its own.

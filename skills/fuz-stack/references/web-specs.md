@@ -20,10 +20,13 @@ of it.
   `git -C ../<dir> log -1 --format=%cd`. A copy months behind can predate
   the change that settles the question.
 - **Editor's drafts lead; published versions lag.** A CSS or Houdini
-  editor's draft can reverse what the published level says. When the two
-  disagree, say which one a claim follows. What browsers ship is a third
-  answer no spec gives alone; wpt is the nearest evidence, and an unverified
-  claim says so.
+  editor's draft can reverse what the published level says: css-text-decor-4
+  publishes `text-decoration-skip-self` as `none | objects`, inherited, and
+  its editor's draft defines it as `auto | skip-all | … | no-skip`, not
+  inherited (§`text-decoration-skip-self-property`; webref's `tr/css/` and
+  `ed/css/` extracts hold the two side by side). When the two disagree, say
+  which one a claim follows. What browsers ship is a third answer no spec
+  gives alone; wpt is the nearest evidence, and an unverified claim says so.
 - **webref is a crawl**, as of its clone's last update: `ed/` from editor's
   drafts, `tr/` from published versions. It's best for structured lookups
   (every descriptor of an at-rule, every member of an interface) and weaker
@@ -77,7 +80,9 @@ of it.
 - One file, `source`, in the WHATWG's own markup.
 - An element's definition is a `<dfn element>` (`<dfn element><code>a</code></dfn>`);
   attributes and concepts go by their `data-x` key (`data-x="attr-class"`),
-  the same key every reference to them uses. Sections by the heading's `id`.
+  the same key every reference to them uses.
+- Search a section by its heading text: most headings carry no `id` in the
+  source, and a few write one out (`<h4 id="xml">`).
 
 ## DOM (dom)
 
@@ -115,7 +120,9 @@ of it.
 ## wpt
 
 - CSS tests by spec, `css/<spec>/` (`css/css-variables/`). A test links the
-  section it covers with `<link rel="help">`, and a reftest's expected
-  rendering is its `-ref.html` sibling.
+  section it covers with `<link rel="help">`, and a reftest names its
+  expected rendering with `<link rel="match">`: a `-ref.html` sibling, or a
+  shared file under the spec's `support/` or `reference/` or under
+  `css/reference/`.
 - Browsers run against it, so it's the closest thing to "what ships" and a
   large corpus of CSS for a parser to read.

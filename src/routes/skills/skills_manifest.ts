@@ -20,7 +20,7 @@ export const skills = [
 		references_path: '/skills/fuz-stack/references',
 		title: 'Fuz stack conventions',
 		description:
-			"Coding conventions for the @fuzdev ecosystem's TypeScript, Svelte 5, and Rust projects — naming, file organization, testing, styling, documentation, and tooling. Use when writing or reviewing code in any @fuzdev project: gro tasks and gen files, fuz_css styling, fuz_schema schemas, tests and fixtures, TSDoc, Svelte 5 runes, dependency injection, SQL, and the Rust workspaces (cargo and clippy, errors, CLIs, servers on the spine crates).",
+			"Coding conventions for the @fuzdev ecosystem's TypeScript, Svelte 5, and Rust projects — naming, file organization, testing, styling, documentation, and tooling. Use when writing or reviewing code in any @fuzdev project: gro tasks and gen files, fuz_css styling, fuz_schema schemas, tests and fixtures, TSDoc, mdz and docs prose, Svelte 5 runes, dependency injection, SQL, and the Rust workspaces (cargo and clippy, errors, CLIs, servers on the spine crates, WASM and native bindings).",
 		references: [
 			{
 				slug: 'code-generation',
@@ -46,7 +46,8 @@ export const skills = [
 				slug: 'dependency-injection',
 				path: '/skills/fuz-stack/references/dependency-injection',
 				title: 'Dependency Injection',
-				description: 'Injectable *Deps interfaces, composition roots, layer contracts, test doubles'
+				description:
+					'Injectable *Deps interfaces, program and directory handles, composition roots, layer contracts, test doubles'
 			},
 			{
 				slug: 'documentation-system',
@@ -59,7 +60,7 @@ export const skills = [
 				path: '/skills/fuz-stack/references/fuz-schema',
 				title: 'fuz_schema Schemas',
 				description:
-					'fuz_schema conventions — strict objects, naming, brands, defaults, metadata, parsing at boundaries'
+					'fuz_schema conventions — strict objects, naming, parsing at boundaries, defaults, brands, composing, unions, metadata, exported schemas'
 			},
 			{
 				slug: 'fuz-util',
@@ -128,7 +129,7 @@ export const skills = [
 				path: '/skills/fuz-stack/references/task-patterns',
 				title: 'Task Patterns',
 				description:
-					"Gro tasks — .task.ts modules, Args schemas, invoke_task, names vs paths, errors, the config and genfiles on gro's host modules"
+					"Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags on gro's binary, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules"
 			},
 			{
 				slug: 'testing-patterns',
@@ -169,11 +170,19 @@ export const skills = [
 	{
 		name: 'grimoire',
 		path: '/skills/grimoire',
-		references_path: null,
+		references_path: '/skills/grimoire/references',
 		title: 'Grimoire',
 		description:
 			"Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO and a quest, opening or picking up an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.",
-		references: []
+		references: [
+			{
+				slug: 'arc-method',
+				path: '/skills/grimoire/references/arc-method',
+				title: 'The arc method',
+				description:
+					'The arc method — opening, picking up and closing an arc, roles, the review loop and its stopping rule, commits, gates, control cases, forks, stopping and handing off, a session prompt'
+			}
+		]
 	}
 ] as const satisfies ReadonlyArray<SkillMeta>;
 

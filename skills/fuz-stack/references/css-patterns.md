@@ -7,20 +7,18 @@ description: fuz_css styling — default-reliance, the styling ladder, tokens, c
 fuz_css is three parts: **semantic styles** (classless element defaults),
 **style variables** (design tokens as CSS custom properties), and **utility
 classes** generated per project from the classes it uses. This page is how to
-style with it and what goes wrong. The catalogs (every variable family,
-class, modifier, and plugin option) are fuz_css's `CLAUDE.md` and its docs
-site.
+style with it and what goes wrong. The catalogs (every element default,
+variable family, class, modifier, and plugin option) are fuz_css's
+`CLAUDE.md` and its docs site.
 
 ## Default styling is the baseline
 
 **The most common mistake is styling what fuz_css already styles.** Headings
-are tiered, form controls share sizing and states, `<aside>` is a callout,
-and **block elements space themselves**: `p`, the lists, `table`, `form`,
-`fieldset`, `label`, `details`, `figure`, `pre`, `blockquote`, `aside`, and
-the other flow blocks each get
+are tiered, form controls share sizing and states, and **block elements space
+themselves**: `p`, the lists, `table`, `form`, `pre`, `blockquote`, `aside`,
+and the other flow blocks each get
 `margin-bottom: var(--flow_margin, var(--space_lg))` unless `:last-child` or
-`.unstyled`, and headings and `section` take multiples of it. A heading over
-prose over a list has correct rhythm with no classes.
+`.unstyled`, and headings and `section` take multiples of it.
 
 ```svelte
 <!-- BAD: headings and paragraphs already carry flow margin -->
@@ -30,16 +28,17 @@ prose over a list has correct rhythm with no classes.
 ```
 
 Before adding a class or a `<style>` block, name the gap in the defaults it
-closes. Reach past the defaults for layout (flex rows and columns, grids),
-intent color (`intent_negative` on a destructive button), and behavior
-specific to the component.
+closes. The usual gaps are layout (flex rows and columns, grids), a tone
+(`intent_negative` on a destructive button), and behavior specific to the
+component.
 
+- **A vertical stack of flow elements needs no class**, and no flex column
+  written in `<style>` either. `column` is layout: a gap stack of cards,
+  controls, or fields, or a child that fills the rest. Around headings and
+  prose it replaces their rhythm with the one gap.
 - **`row`, `row_wrap`, and `column` zero their direct children's margins**,
   so a `gap_*` class is their whole spacing. A margin class on a child
   (`mb_lg`) still applies, and a `legend` keeps its margin.
-- **A vertical stack of flow elements needs no class.** `column` is layout:
-  a gap stack of cards, controls, or fields, or a child that fills the rest.
-  Around headings and prose it replaces their rhythm with the one gap.
 - **`box` and `fieldset` are flex columns that keep flow margins.** A `gap_*`
   on either is added to each child's margin, and a heading's top margin
   doesn't collapse into the margin above it.
@@ -47,22 +46,35 @@ specific to the component.
   indent, and item margins: `<ul class="unstyled column gap_xs">`. Resetting
   the list's own `list-style`, `padding`, and `margin` leaves the item
   margins in place.
-- **A heading that is the first child of a padded box** (`.panel`, `.pane`,
-  `aside`, `li`, `blockquote`, `fieldset`, `dialog`, a table cell) drops its
-  top margin.
-- **Density is one class**: a size composite on a container (§Composites)
-  rescales the controls and the rhythm together.
+- **An `h2` to `h6` that is the first child of a padded box** (`.panel`,
+  `.pane`, `aside`, `li`, `blockquote`, `fieldset`, `dialog`, a table cell)
+  drops its top margin.
+- **Density is one class.** `sized_xs` to `sized_xl` on a container rescale
+  `--font_size`, `--input_height`, `--icon_size`, padding, and
+  `--flow_margin` for the subtree, so a `sized_sm` panel gets tighter
+  controls, icons, and rhythm together. Headings and prose keep their sizes.
+  `sized_md` resets inside a sized parent.
+- **Elements that replace a class someone would write**: `<aside>` is a
+  bordered, tinted callout, `<small>` is `--font_size_sm`, a `.title` inside
+  a `<label>` is the field's label, and a button or form control inside a
+  `<p>` goes inline on its own.
+- **Any class or unlayered style overrides a default**, whatever the import
+  order: the defaults are low-specificity `:where()` selectors in the lowest
+  cascade layer. Two `!important` declarations hold against a theme, a
+  class, and an unlayered style, even one marked `!important`, since among
+  important declarations the earlier layer wins (css-cascade-5
+  `#cascade-layering`, editor's draft): `[hidden]`'s `display: none`, and
+  the `prefers-reduced-motion` reset of the `duration_*` tokens on `:root`
+  (an element that still needs motion sets the token on itself).
 
 ## The styling ladder
 
 Stop at the first rung that suffices:
 
 1. **Semantic HTML**: the right element, no class.
-2. **Built-in conventions**: `.selected`, `.disabled`, the tone classes
-   (`.intent_negative`, `.palette_a`), `.inline`, `.unstyled`, and the ARIA
-   states.
-3. **Composite classes**: `row`, `column`, `box`, `panel`, `chip`, `plain`,
-   `ellipsis`.
+2. **Built-in conventions**: `.selected`, `.intent_negative`, `.unstyled`,
+   and the ARIA states (§Built-in conventions).
+3. **Composite classes**: `row`, `column`, `box`, `panel`, `chip`.
 4. **Token and keyword classes**: `p_md`, `gap_lg`, `color_a_60`, `flex`.
 5. **Literal classes**: `justify-content:space-between`, `width:100%`.
 6. **A `<style>` block** with design tokens.
@@ -70,43 +82,21 @@ Stop at the first rung that suffices:
 Rungs 3 to 5 are one tier and mix freely on an element. The real cuts are
 rung 1 against the rest, and classes against `<style>`.
 
+- **Never hardcode a spacing or color value**, in a class or in `<style>`.
 - **A composite only when one matches exactly** (`row` over
   `flex align-items:center`).
 - **A token, keyword, or literal class beats a composite on the same
   property**, modified or not: composites render in a lower sublayer.
-- **Never hardcode a spacing or color value**, in a class or in `<style>`.
 - **The ladder is for authoring, not for rewriting.** Moving styling up
   (`<div class="callout">` to `<aside>`) is good. Turning a working `<style>`
-  block into a long class string is churn: state machines, animations,
-  `@media`, parent-child selectors, and positioning stay in `<style>`.
+  block into a long class string is churn: hover, focus, and active state
+  machines, animations, `@media` layout, parent-child and sibling selectors,
+  and positioning stay in `<style>`. A value computed at runtime is a
+  `style:` directive (§Components).
 
-| Need                                       | Use                                  |
-| ------------------------------------------ | ------------------------------------ |
-| Layout, spacing, a token on one element    | classes                              |
-| Styling a child component                  | classes, or `--prop` (§Components)   |
-| Hover, focus, and active state machines    | `<style>`                            |
-| `@media` layout, animations, keyframes     | `<style>`                            |
-| Parent-child and sibling selectors         | `<style>`                            |
-| A value computed at runtime                | `style:` (§Components)               |
+## Built-in conventions
 
-## What the elements give you
-
-Beyond the obvious (links, buttons, inputs, tables, `<code>`, `<pre>`): `<aside>`
-is a bordered, tinted callout; `<blockquote>` has its rule and padding;
-`<small>` is `--font_size_sm`; `<kbd>` and `<samp>` are mono; `<hr>` is themed;
-`<details>` and `<summary>` have their affordances; a `.title` inside a
-`<label>` is the field's label; `<fieldset>` is a flex column; media elements
-are `display: block` and `max-width: 100%`. A form control inside a `<p>` goes
-inline on its own.
-
-All of it sits in low-specificity `:where()` selectors in the lowest cascade
-layer, so a utility class or any unlayered style overrides it regardless of
-import order. Two `!important` declarations hold against everything:
-`[hidden]`'s `display: none`, and the `prefers-reduced-motion` reset of the
-`duration_*` tokens on `:root` (an element that still needs motion sets the
-token on itself).
-
-**State and variant classes the semantic styles recognize**:
+The classes the semantic styles recognize:
 
 | Class                      | Applies to                                       | Effect                                                         |
 | -------------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
@@ -123,45 +113,6 @@ gives a button the selected look, `aria-current` marks the current link,
 and `aria-disabled` and `aria-invalid` have their states. Prefer them where
 the attribute is true of the element.
 
-## Setup
-
-```typescript
-// src/routes/+layout.svelte
-import 'virtual:fuz.css'; // generated: base styles, the variables used, the classes used
-import '@fuzdev/fuz_code/theme.css'; // a package's own theme, if any
-import './style.css'; // the project's global styles, if any
-```
-
-```typescript
-// vite.config.ts
-import { vite_plugin_fuz_css } from '@fuzdev/fuz_css/vite_plugin_fuz_css.ts';
-export default defineConfig({ plugins: [sveltekit(), vite_plugin_fuz_css()] });
-```
-
-```typescript
-// src/app.d.ts
-declare module 'virtual:fuz.css' {
-	const css: string;
-	export default css;
-}
-```
-
-- The plugin returns several plugin objects. Pass its result to `plugins` as
-  is.
-- The declaration needs a script file: an `app.d.ts` with a top-level
-  `import` or `export` turns `declare module` into an augmentation. Keep
-  `app.d.ts` free of them or use a separate `.d.ts`.
-- **A tag chosen at runtime isn't seen by extraction**: `{@html}` content
-  and a `<svelte:element>`, which is how mdz renders headings, table cells,
-  and registered elements. A site that renders such markup passes
-  `additional_elements: 'all'` (mdz's docs site does) or names the elements
-  with `@fuz-elements`, and declares any classes the markup needs
-  (§Extraction).
-- **`src/routes/style.css` stays near-empty**: element overrides, app layout
-  variables (sidebar widths), and patterns that recur across the app's
-  components but aren't general enough for fuz_css. Mark a candidate
-  `/* TODO upstream */`.
-
 ## Tokens
 
 - **`text_*` and `shade_*` first.** They are the opaque, scheme-adaptive
@@ -172,9 +123,14 @@ declare module 'virtual:fuz.css' {
   only a color.** As tokens: `positive_60`, `bg_caution_10`,
   `border_negative_50`. On a button or chip: `intent_negative`, not
   `palette_c`, so a theme that moves the negative hue moves the control too.
-  The `intent_*` classes need fuz_css 0.87.0: an older install has only the
-  `palette_*` classes, and an `intent_*` class there matches nothing,
-  silently.
+- **The `intent_*` classes need fuz_css 0.87.0, and below it one matches
+  nothing, silently.** Read the installed version in
+  `node_modules/@fuzdev/fuz_css/package.json` before writing one: a
+  `^0.86.0` range never reaches the floor. Below it, a button or chip takes
+  the palette letter the default theme binds to the meaning (`palette_a`
+  accent, `palette_b` positive, `palette_c` negative, `palette_h` caution,
+  `palette_i` info), and text takes the intent token class (`negative_60`),
+  which older releases have.
 - **Scales run from the background outward**: stop `00` is nearest the
   ground, `50` the base, `100` the highest contrast, in both color schemes.
 - **Colored text takes stop 60; 50 is for marks.** A palette or intent color
@@ -198,40 +154,29 @@ declare module 'virtual:fuz.css' {
 
 ## Classes
 
-Four kinds, found by scanning source (§Extraction):
-
-| Kind      | Example                              | What it is                          |
-| --------- | ------------------------------------ | ----------------------------------- |
-| Token     | `p_md`, `color_a_60`, `gap_lg`       | maps to a style variable            |
-| Keyword   | `flex`, `sticky`, `uppercase`        | a CSS keyword that names its property |
-| Composite | `row`, `box`, `ellipsis`             | several declarations                |
-| Literal   | `align-items:center`, `opacity:80%`  | any `property:value`                |
-
-**A class name earns its place** by being token-backed, by completing a
-token family's steps (`gap_0`, `mx_auto`), by bundling declarations, or by
-being a CSS value keyword that belongs to one property (`flex`, `sticky`,
+**A class name exists only when it earns its place**: it is token-backed
+(`p_md`, `color_a_60`), it completes a token family's steps (`gap_0`,
+`mx_auto`), it bundles declarations (a composite: `row`, `ellipsis`), or it
+is a CSS value keyword that belongs to one property (`flex`, `sticky`,
 `italic`). A keyword shared between properties (`center`, `nowrap`, `none`)
-stays a literal (`align-items:center`), and so does any other single
-declaration: `flex:1`, `width:100%`, `border-radius:50%`. Don't coin a name
-for one declaration; `hidden` is the one exception fuz_css makes. A Tailwind
-name (`items-center`) generates nothing, silently.
+is a literal (`align-items:center`), and so is any other single declaration:
+`flex:1`, `width:100%`, `border-radius:50%`. Don't coin a name for one
+declaration; `hidden` is the one exception fuz_css makes. A name fuz_css
+doesn't define, a Tailwind name (`items-center`) included, generates
+nothing, silently.
 
 ### Composites
 
 - **Layout**: `row` (flex row, items centered), `row_wrap`, `column` (flex
-  column), `box` (flex column, centered both ways, children keep their
-  margins). `flex` alone is only `display: flex`.
+  column), `box` (flex column, centered both ways). `flex` alone is only
+  `display: flex`.
 - **Surfaces and controls**: `panel` (tinted, embedded container), `pane`
   (opaque, floating container), `chip`, `plain` (a control with a
-  transparent border whose fill and shadow show only on hover), `selectable`,
-  `clickable`, `menuitem`, `icon_button`, `ellipsis`, `sr_only`.
+  transparent border whose fill and shadow show only on hover),
+  `icon_button`, `ellipsis`, `sr_only`. The rest are in fuz_css's
+  `CLAUDE.md`.
 - **Composites with rulesets already include their states.** `hover:` on
   `clickable`, `selectable`, `menuitem`, or `plain` is redundant.
-- **Size composites cascade.** `sized_xs` to `sized_xl` on a container
-  rescale `--font_size`, `--input_height`, `--icon_size`, padding, and
-  `--flow_margin` for the subtree, so a `sized_sm` panel gets tighter
-  controls, icons, and rhythm together. Headings and prose keep their sizes.
-  `sized_md` resets inside a sized parent.
 
 ### `hidden`
 
@@ -253,7 +198,8 @@ single-purpose class: `max-md:hidden row`.
 ### Literals
 
 `property:value` maps to the declaration. `~` stands for a space, and `calc`
-needs `~` around `+` and `-`:
+needs `~` around `+` and `-`: without it the class still generates, with a
+warning, as a declaration the browser drops.
 
 ```svelte
 <div class="margin:0~auto padding:var(--space_sm)~var(--space_lg)">
@@ -268,7 +214,8 @@ element reads.
 
 Any class takes prefixes for a breakpoint (`md:`, `max-md:`), a color scheme
 (`dark:`), a state (`hover:`), or a pseudo-element (`before:`), in that
-order, with several states in alphabetical order (`focus:hover:`). Outside
+order, with several states in alphabetical order (`focus:hover:`). A class
+with its prefixes out of order generates nothing, with a warning. Outside
 fuz_css's own docs, the stack's code uses none: responsive layout is `@media`
 in `<style>`, and states ride on the stateful composites. Reach for a
 modifier for a one-off (`max-md:hidden`), not as a system.
@@ -289,26 +236,21 @@ A name built at runtime isn't found. Declare it:
 // @fuz-variables shade_40 text_50
 ```
 
-An auto-detected name that doesn't resolve is skipped silently (it may be
-another framework's), with a warning if it is shaped like a literal or a
-modifier. A `@fuz-*` entry that doesn't resolve is an error with suggestions.
+- **A `@fuz-*` entry that doesn't resolve is an error with suggestions. An
+  auto-detected name that doesn't resolve is skipped silently** (it may be
+  another framework's), with a warning only if it is shaped like a literal
+  or a modifier, so nothing reports a typo in a plain class name.
+- **A tag chosen at runtime isn't seen**: `{@html}` content and a
+  `<svelte:element>`, which is how mdz renders headings, table cells, and
+  registered elements. A site that renders such markup passes
+  `additional_elements: 'all'` to the plugin (mdz's docs site does) or names
+  the elements with `@fuz-elements`, and declares any classes the markup
+  needs.
 
 ## Components
 
 Most components need little or no `<style>`. Where one exists it is short
-and specific to the component: positioning, transitions, breakpoints,
-parent-child selectors, with every value a token.
-
-```svelte
-<section>
-	<h2>{title}</h2>
-	<p>{description}</p>
-	<div class="row gap_sm">
-		<button type="button">Cancel</button>
-		<button type="button" class="intent_negative">Delete</button>
-	</div>
-</section>
-```
+and specific to the component, with every value a token.
 
 - **Local classes are `kebab-case`** (`site-header`); fuz_css's own names are
   `snake_case`. fuz_css's docs site still has `snake_case` local classes; new
@@ -336,6 +278,9 @@ parent-child selectors, with every value a token.
   The compiler warns only when nothing in the parent's own markup matches
   either, so a list that mixes elements and components fails silently. Pass
   a class or a variable, or write `.list > :global(*)`.
+- **A parent-driven state crosses a component boundary as a variable the
+  child reads, not `:global`**: fuz_ui's `TomeSectionHeader.svelte` reveals
+  its hashlink with `.tome-section-header:hover { --hashlink_opacity: 1; }`.
 - **A default a class should override goes in `@layer fuz.components`.**
   fuz_css's utility classes live in `fuz.utilities`, and an unlayered rule
   beats every layer whatever its specificity (css-cascade-5
@@ -359,31 +304,40 @@ parent-child selectors, with every value a token.
   }
   ```
 
-- **Reveal-on-hover and other parent-driven states** are the standard reason
-  for a `<style>` block. Across a component boundary the parent sets a
-  variable the child reads, not `:global`: fuz_ui's
-  `TomeSectionHeader.svelte` reveals its hashlink with
-  `.tome-section-header:hover { --hashlink_opacity: 1; }`.
+## Setup
 
-### Anti-patterns
+fuz_template is the working example.
 
-```svelte
-<!-- BAD: rebuilding what <small> and <aside> do -->
-<span class="subtitle">{text}</span> <!-- GOOD: <small class="text_70"> -->
-<div class="info-box">{message}</div> <!-- GOOD: <aside> -->
-
-<!-- BAD: a flex column in <style> around flow content -->
-<div class="container"><h2>…</h2><p>…</p></div> <!-- GOOD: no wrapper class at all -->
-<style>.container { display: flex; flex-direction: column; gap: var(--space_md); }</style>
-
-<!-- BAD: a hand-rolled destructive button -->
-<button class="delete-btn" class:active>Delete</button>
-<!-- GOOD: <button class="intent_negative" class:selected={pending}>Delete</button> -->
-
-<!-- BAD: hardcoded pixels -->
-<style>.sidebar { width: 220px; padding-top: 40px; }</style>
-<!-- GOOD: <style>.sidebar { width: var(--sidebar_width); padding-top: var(--space_xl2); }</style> -->
+```typescript
+// src/routes/+layout.svelte
+import 'virtual:fuz.css'; // generated: base styles, the variables used, the classes used
+import '@fuzdev/fuz_code/theme.css'; // a package's own theme, if any
+import './style.css'; // the project's global styles, if any
 ```
+
+```typescript
+// vite.config.ts
+import { vite_plugin_fuz_css } from '@fuzdev/fuz_css/vite_plugin_fuz_css.ts';
+export default defineConfig({ plugins: [sveltekit(), vite_plugin_fuz_css()] });
+```
+
+```typescript
+// src/app.d.ts
+declare module 'virtual:fuz.css' {
+	const css: string;
+	export default css;
+}
+```
+
+- The plugin returns several plugin objects. Pass its result to `plugins` as
+  is.
+- The declaration needs a script file: an `app.d.ts` with a top-level
+  `import` or `export` turns `declare module` into an augmentation. Keep
+  `app.d.ts` free of them or use a separate `.d.ts`.
+- **`src/routes/style.css` stays near-empty**: element overrides, app layout
+  variables (sidebar widths), and patterns that recur across the app's
+  components but aren't general enough for fuz_css. Mark a candidate
+  `/* TODO upstream */`.
 
 ## Themes and color scheme
 

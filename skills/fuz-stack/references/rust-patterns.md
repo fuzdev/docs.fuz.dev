@@ -13,9 +13,6 @@ Where a `fuz` crate is named as a pattern's implementation, a workspace that
 doesn't depend on it adopts the pattern's shape without adding the dep (zap's
 engine is the worked precedent).
 
-Companions: ./rust-spine.md (servers on the spine), ./rust-perf.md,
-./rust-dependencies.md, ./twin-impl.md, ./db-patterns.md, ./wasm-patterns.md.
-
 ## Workspace setup
 
 1. `[workspace.package]`: `edition = "2024"`, `license = "0BSD"`,
@@ -159,8 +156,6 @@ unwrap_used = "warn"
   states its full contract under `# Safety`. Crate-wide `"allow"` is left
   only for a crate whose `unsafe` is emitted by a macro that can't carry the
   attribute (a wit-bindgen component), and the audit refuses it.
-- `Arc::clone(&x)`, not `x.clone()` (`clone_on_ref_ptr`), so the site reads
-  as a refcount bump.
 - Nursery's `doc_link_code` rejects a generic spelled as adjacent code-span
   links (a linked `Arc`, a `<` span, a linked `T`, a `>` span). Wrap the
   whole expression in `<code>`.
@@ -193,18 +188,10 @@ Carried unchanged across workspaces, with three deliberate departures:
 
 ## Errors
 
-Libraries export `thiserror` enums. A binary wraps them with `#[from]` and
-owns the exit:
+Libraries export `thiserror` enums. A binary wraps them with `#[from]` in
+its own top-level enum and owns the exit:
 
 ```rust
-#[derive(Debug, Error)]
-pub enum CliError {
-    #[error(transparent)]
-    Release(#[from] ReleaseError),
-    #[error("failed to write {}", .path.display())]
-    Write { path: PathBuf, #[source] source: io::Error },
-}
-
 fn main() -> ExitCode {
     let Err(e) = run() else { return ExitCode::SUCCESS };
     // prints `error: <chain>` and `hint: <hint>`; the print site owns both labels
@@ -286,10 +273,6 @@ without it hand-rolls one task selecting ctrl-c and SIGTERM.
   flush.
 - Add `TaskTracker` when shutdown must prove every worker exited.
 
-**Don't**: `std::process::exit` in async code (it skips `Drop`); a bare
-`tokio::spawn` with no shutdown awareness for anything holding resources;
-`tokio::sync::broadcast` as a cancellation token.
-
 ## Naming
 
 Ordinary Rust naming for free functions: `fn parse`, `fn create_artifact`,
@@ -330,7 +313,7 @@ like any other.
     `Err(e) => match e {}`. Nothing else catches those: `unwrap_used` is
     silent on a `Result<_, !>`, and a leftover `Err` arm draws no warning.
   - `?` can't widen a `Result<T, !>` into another error (there is no
-    `From<!>`); the `let` does.
+    blanket `From<!>`); the `let` does.
   - Code after a `!` value is `unreachable_code`, which the gate denies, and
     spawning an `async fn … -> !` gives a `JoinHandle<!>`.
   - An empty enum stays where its name is the point: marker tags that must
@@ -406,12 +389,10 @@ Rules along the way:
   the default. A trait earns its place when the set is open or crosses a
   crate boundary the lower crate can't name.
 - **A single-impl `Arc<dyn Trait>` is a deferred enum.** Stay concrete until
-  a second impl or a test double exists. A hot service that never swaps
-  stays concrete (`Keyring`).
-- **Hot paths dispatch statically** (`Arc<T>`, `<T: Trait>`, an enum); cold
-  paths may use `Arc<dyn Trait>` where the operation dwarfs the vtable (a
-  password hash). `Arc<dyn>` also buys type erasure, one field and no
-  generic plumbing, which is a separate reason.
+  a second impl or a test double exists, and keep a hot service that never
+  swaps concrete (`Keyring`). `Arc<dyn Trait>` is fine on a cold path where
+  the operation dwarfs the vtable (a password hash), and where erasing the
+  type spares generic plumbing.
 - **Async traits**: return-position `impl Future + Send` for a trait used as
   a bound or concretely. A trait used as `dyn` returns `BoxFuture` by hand,
   not `#[async_trait]`; `BoxFuture<'static, _>` with owned arguments when

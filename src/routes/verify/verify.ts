@@ -83,6 +83,17 @@ export const checks: Array<VerificationCheck> = [
 			},
 			{
 				text: "`fuzf file get` checks against [the hash in fuz_forge's own metadata](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), so it catches damaged bytes and not a server that changes the bytes and the hash together; zap checks against its lock pin and `fuz tool install` against the signed manifest"
+			},
+			{
+				text: 'zap mints a tracked pin from what its URL serves when the lock is written, and checks a signature first only for a `build` source that [declares `verify`](https://github.com/fuzdev/zap/blob/main/docs/lock.md#verification), so any other pin shows the bytes are unchanged since, not whose they were',
+				probes: [
+					{
+						kind: 'file',
+						repo: 'zap',
+						path: 'docs/lock.md',
+						has: 'A `build` source that declares `verify` (minisign) has its signature checked'
+					}
+				]
 			}
 		]
 	},

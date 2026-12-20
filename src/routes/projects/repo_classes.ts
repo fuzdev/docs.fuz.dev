@@ -34,16 +34,29 @@ export interface RepoClass {
 // `gro check`, or in gro's own repo the package's bin by its path, `./dist/gro.js check`
 const GRO_CHECK = /\bgro(?:\.js)? check\b/;
 
-/** Whether a workflow runs on a change: a push or a pull request, and not only by hand or on a schedule. */
-const runs_on_change = (workflow: StackWorkflow): boolean =>
-	workflow.on.some((trigger) => trigger.event === 'push' || trigger.event === 'pull_request');
+/**
+ * Whether a workflow runs on a change: a pull request, or a push that is not of tags alone,
+ * and not only by hand or on a schedule.
+ */
+export const workflow_runs_on_change = (workflow: StackWorkflow): boolean =>
+	workflow.on.some(
+		(trigger) =>
+			trigger.event === 'pull_request' ||
+			(trigger.event === 'push' && !(trigger.tags && !trigger.branches))
+	);
+
+/** Whether a workflow runs on a timer. */
+export const workflow_runs_on_schedule = (workflow: StackWorkflow): boolean =>
+	workflow.on.some((trigger) => trigger.event === 'schedule');
 
 // the lines that run gro's check, among the commands a repo's CI holds a change to,
-// leaving out a line that is only a shell comment
+// leaving out a job that runs only on a condition and a line that is only a shell comment
 const ci_gro_checks = (repo: StackRepo): Array<string> =>
 	repo.workflows
-		.filter(runs_on_change)
-		.flatMap(workflow_commands)
+		.filter(workflow_runs_on_change)
+		.flatMap((workflow) =>
+			workflow_commands({ jobs: workflow.jobs.filter((job) => job.if === undefined) })
+		)
 		.flatMap((command) => command.split('\n'))
 		.filter((line) => !line.trimStart().startsWith('#') && GRO_CHECK.test(line));
 

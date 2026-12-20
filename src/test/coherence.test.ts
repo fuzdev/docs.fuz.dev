@@ -36,6 +36,13 @@ import {
 	coherence_inventory_pages
 } from '#routes/coherence/coherence_pages.ts';
 import type { Probe } from '#routes/probe.ts';
+import {
+	workflow_runs_on_change,
+	workflow_runs_on_schedule
+} from '#routes/projects/repo_classes.ts';
+import { stack_snapshot } from '#routes/projects/stack_data.ts';
+import type { StackWorkflow } from '#routes/projects/stack_snapshot.ts';
+import { workflow_commands } from '#routes/projects/workflow_read.ts';
 
 const assert_sorted = (indexes: Array<number>, message: string) => {
 	assert.deepEqual(
@@ -52,23 +59,37 @@ const assert_unique_keys = (keys: Array<string>, what: string) => {
 /** Whether a probe says some CI step must have a string. */
 const is_ci_step = (probe: Probe): boolean => probe.kind === 'workflow' && probe.has !== undefined;
 
-// a row's weight is the claim most likely to move, so each is held to what a probe can show:
-// a check that CI runs on a push or a timer has a CI step, and one run only by hand has none
+/**
+ * Whether the string a probe says some CI step has is in a command of a workflow that `runs`
+ * accepts. A probe reads no trigger, so this is what ties a row's weight to one.
+ */
+const ci_step_in = (probe: Probe, runs: (workflow: StackWorkflow) => boolean): boolean => {
+	if (probe.kind !== 'workflow' || probe.has === undefined) return false;
+	const { has, file } = probe;
+	const repo = stack_snapshot.repos.find((r) => r.repo === probe.repo);
+	return (repo?.workflows ?? [])
+		.filter((workflow) => (file === undefined || workflow.file === file) && runs(workflow))
+		.some((workflow) => workflow_commands(workflow).some((command) => command.includes(has)));
+};
+
+// a row's weight is the claim most likely to move, so each is held to what the snapshot shows:
+// a check that CI runs on a change has a step in a workflow a push or a pull request starts,
+// one on a timer has a step in a workflow with a schedule, and one run only by hand has none
 const assert_probes_fit_weight = (probes: Array<Probe>, when: RunWhenId, owner: string) => {
-	if (when === 'ci' || when === 'scheduled') {
-		assert.ok(probes.some(is_ci_step), `${owner}: ${when} with no CI step it must have`);
+	if (when === 'ci') {
+		assert.ok(
+			probes.some((probe) => ci_step_in(probe, workflow_runs_on_change)),
+			`${owner}: ${when} with no step in a workflow that runs on a change`
+		);
+	}
+	if (when === 'scheduled') {
+		assert.ok(
+			probes.some((probe) => ci_step_in(probe, workflow_runs_on_schedule)),
+			`${owner}: ${when} with no step in a workflow that runs on a timer`
+		);
 	}
 	if (when === 'on_demand') {
 		assert.ok(!probes.some(is_ci_step), `${owner}: ${when} with a CI step it must have`);
-	}
-	if (when === 'scheduled') {
-		// a probe reads no trigger, so a run on a timer names the workflow file that has one
-		for (const probe of probes.filter(is_ci_step)) {
-			assert.ok(
-				probe.kind === 'workflow' && probe.file,
-				`${owner}: a timer's step in no named file`
-			);
-		}
 	}
 };
 

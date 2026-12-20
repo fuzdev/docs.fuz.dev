@@ -521,15 +521,6 @@ export const decisions: Array<Decision> = [
 			'[security](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#account-enumeration-prevention)'
 	},
 	{
-		project: 'zap',
-		won: 'security',
-		lost: 'speed',
-		chose: 'No detection cache: every plan reads the security controls from the live machine',
-		cost: 'Every plan reads the machine again, where a stored verdict would skip the read',
-		source:
-			'[security](https://github.com/fuzdev/zap/blob/main/docs/security.md#security-controls-are-read-live-every-time)'
-	},
-	{
 		project: 'fuz_schema',
 		won: 'worst_case',
 		lost: 'size',

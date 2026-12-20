@@ -125,9 +125,10 @@ Around the loop:
 
 ## Gates
 
-- **Every slice and every review round runs the arc's pinned gates**, and
-  baselines only move forward. The quest's doc lists the gates, their
-  baselines, and any known-red exception.
+- **Every slice and every review round runs the arc's pinned gates.** A
+  **baseline** is a gate's recorded result that later runs are held to, and
+  it only moves forward. The quest's doc lists the gates, their baselines,
+  and any gate known to be red, with why.
 - **A gate measures the tip of the tree.** An intermediate commit is checked
   only by building its tree in isolation.
 - **A skip that reports success is a gate that has stopped gating.** A capped
@@ -244,7 +245,7 @@ You orchestrate: delegate code edits, keep lore current, own every question.
 SETUP: read the checkout's docs, {quest doc} (its Status is the resume state)
   and the subdocs for the first slice. Follow the arc method.
 LADDER: {the slices in order, each with its scope and any decided design points}
-GATES (every slice and review round): {commands, pinned baselines, known-red exceptions}
+GATES (every slice and review round): {commands, pinned baselines, gates known to be red}
 CHECKPOINTS: ask only at {named forks} and at every stop. Hand off on a
   scope-fence hit, a gate failure review can't close, or context running out.
 CLOSE: full gates, lore updated (Status, landed log, open items), a summary

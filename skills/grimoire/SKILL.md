@@ -345,8 +345,11 @@ not a rewrite.
 change what you do: taste and priorities (names, public shapes, scope),
 anything hard to reverse, a landed decision the work now argues against, and
 a surprise (a premise fails, scope outgrows the brief: stop the affected
-work and report). Don't ask what code, lore, or the machine can answer.
-Start at the right altitude (should this change at all?) and include the
+work and report). Don't ask what code, lore, or the machine can answer:
+pick the conventional default for mechanics, and act on a call that is firm
+or cheap to undo, saying so. Where a decision lacks context, name the
+research that would settle it, and do it first if it is cheap. Start at the
+right altitude (should this change at all?) and include the
 real alternatives: the fuller fix, leaving it alone, a reframing. Give each
 option its reason, its tradeoff, and how strongly you lean toward it,
 instead of marking one as recommended. An answer that is standing context
@@ -367,7 +370,7 @@ source of truth. Opening one writes the field and sets the status to
   isolation, so a session unsure whether another is live asks.
 - **The checkout stays public-repo clean**: no grimoire references and no
   arc narration in the implementation repo. What only the arc needs
-  (known-red gates, deviations from the method) lives in the quest's doc.
+  (gates known to be red, deviations from the method) lives in the quest's doc.
 - **Lore is the arc's memory.** The quest's doc holds the resume state (its
   Status section), the ladder of slices, the open items, and the landed log.
   Sessions update it as they go; a fresh session needs nothing else to

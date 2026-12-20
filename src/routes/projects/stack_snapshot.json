@@ -1,17 +1,17 @@
 {
-	"checked": "2026-12-13",
+	"checked": "2026-12-20",
 	"repos": [
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "ac212fe345722cbd924371783f45f7fc0fb3d857",
+			"commit": "546da569b7171e7d038e21e17441a6acd2ca6aa6",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 1412,
+					"line": 286,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check",
 					"before_committing": false
@@ -236,7 +236,7 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "f04f97da8c9c10c93ac6869d4fb19ce49f4e80e8",
+			"commit": "40617239d167c8773b9feccff737e8a8a182cda8",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -491,7 +491,7 @@
 		{
 			"repo": "zervo",
 			"project": "zervo",
-			"commit": "1bdbd737da278ff2f7190948d60b4e9088a2bca9",
+			"commit": "bc930211a9dd35e968890ef7cd406521985e0493",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -574,7 +574,7 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "a55808bc32fcefcaa3afc88aaf9106d05036050f",
+			"commit": "a9392b8a7fb96586a5735416887b302ec5b353e3",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -846,7 +846,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "d664f19b822479b5bcee96a55530b219782e4f54",
+			"commit": "11a756e1540a6128d8e7705d226e1a43e37b8a30",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -914,6 +914,11 @@
 					"kind": "runtime"
 				},
 				{
+					"name": "graviola",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
 					"name": "hex",
 					"manifest": "cargo",
 					"kind": "runtime"
@@ -975,6 +980,11 @@
 				},
 				{
 					"name": "rustls",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
+					"name": "rustls-graviola",
 					"manifest": "cargo",
 					"kind": "runtime"
 				},
@@ -1205,6 +1215,28 @@
 							]
 						},
 						{
+							"id": "semver-diff",
+							"runs_on": "ubuntu-latest",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"name": "Install npm",
+									"run": "npm install --global npm@12.2.1"
+								},
+								{
+									"name": "node-semver expected table",
+									"run": "node scripts/semver-diff/gen.mjs\ngit diff --exit-code -- crates/fuz_npm/tests/semver/"
+								}
+							]
+						},
+						{
 							"id": "db-tests",
 							"runs_on": "ubuntu-latest",
 							"steps": [
@@ -1319,7 +1351,7 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "1d689212e08f7c21448bc032882966e2bc8a92a6",
+			"commit": "65047930f1ddf800e44c2cee4cdb83cf03b0fd72",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1509,7 +1541,7 @@
 		{
 			"repo": "fuz_template",
 			"project": "fuz_template",
-			"commit": "ac908a6cf90d2b2b451baef0805a93ff06ce3f81",
+			"commit": "f19ef93190f05973effb0ee155d08c954c32f5e3",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -1609,7 +1641,7 @@
 		{
 			"repo": "fuz_css",
 			"project": "fuz_css",
-			"commit": "95e7302f3be9cf5d6c7fda996fc3662f23bf821a",
+			"commit": "6a50743ccfff7f6a28e27b330e1de42959967afb",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1703,7 +1735,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "45c18786abdb18f36fb8518d1e2b92866d357000",
+			"commit": "294f20748ed84da3d24a19bc3892d3140f121727",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1782,7 +1814,7 @@
 		{
 			"repo": "fuz_code",
 			"project": "fuz_code",
-			"commit": "072d7b594530b5e5474a08e083a498c9876eb23a",
+			"commit": "5350507b647fc303446a3b6a41d45d437bfd153f",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1866,7 +1898,7 @@
 		{
 			"repo": "mdz",
 			"project": "mdz",
-			"commit": "3758defd72143a1d67dc18658d1b78747f1daa17",
+			"commit": "f78e88a1043cad19fa4ea441a9ab87df22dcf5f5",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1960,7 +1992,7 @@
 		{
 			"repo": "fuz_blog",
 			"project": "fuz_blog",
-			"commit": "ed81eb14b726aafe19a32e720338d31b2bad8d0a",
+			"commit": "a070225845d4e6ae56b2c0d629f9e7f28462c6de",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2034,7 +2066,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "ba1c087b2483b13386bc78eb4cea663117184eb5",
+			"commit": "7faf3eb531d590f799138cd9c2b78be8677ebd87",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -2243,12 +2275,50 @@
 									"run": "test \"$(sysctl -n kernel.apparmor_restrict_unprivileged_userns)\" = 1\ncargo xtask fetch-v8\ncargo test --locked --workspace --test run_box"
 								},
 								{
+									"name": "Install strace",
+									"run": "sudo apt-get update -q\nsudo apt-get install -qy --no-install-recommends strace"
+								},
+								{
 									"name": "Check",
 									"run": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0\ncargo xtask check-rust"
 								},
 								{
 									"name": "Check the boxed verb with user namespaces restricted",
 									"run": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1\nfgro=target/gro_snapshot/debug/fgro\nGRO_SNAPSHOT_DIR=\"$PWD/target/gro_snapshot/debug\" \\\nGRO_COMMIT=\"$(\"$fgro\" --version | sed -n 's/.*(commit \\([^,]*\\),.*/\\1/p')\" \\\nGRO_VERSION=\"$(\"$fgro\" --version | cut -d' ' -f2)\" \\\n  cargo test --locked -p gro_cli --features snapshot --test verb_box --test run_boxed --test escape"
+								}
+							]
+						},
+						{
+							"id": "faults",
+							"runs_on": "ubuntu-24.04",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Rust",
+									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain\ncargo --version"
+								},
+								{
+									"uses": "Swatinem/rust-cache",
+									"pin": "commit"
+								},
+								{
+									"name": "Use Node.js 24.14",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"run": "npm ci"
+								},
+								{
+									"name": "Install strace",
+									"run": "sudo apt-get update -q\nsudo apt-get install -qy --no-install-recommends strace"
+								},
+								{
+									"name": "Check that each kept fault fails its test",
+									"run": "cargo xtask fetch-v8\nsudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0\ncargo xtask faults"
 								}
 							]
 						},
@@ -2279,6 +2349,62 @@
 								{
 									"name": "Check that fgro builds reproducibly",
 									"run": "env -u CARGO_INCREMENTAL cargo xtask check-reproducible"
+								}
+							]
+						}
+					]
+				},
+				{
+					"file": "macos.yml",
+					"on": [
+						{
+							"event": "push",
+							"branches": [
+								"main"
+							],
+							"paths": [
+								".github/workflows/macos.yml",
+								"package-lock.json",
+								"src/lib/gro.ts",
+								"src/lib/gro_helpers.ts",
+								"src/lib/invoke.ts",
+								"src/lib/loader.ts",
+								"src/lib/spawn.ts",
+								"src/lib/internal/node_*.ts",
+								"src/lib/internal/run_task_run.ts",
+								"src/lib/internal/spawn_*.ts",
+								"src/test/gro.cli.test.ts",
+								"src/test/run.task.*.test.ts"
+							]
+						},
+						{
+							"event": "workflow_dispatch"
+						}
+					],
+					"jobs": [
+						{
+							"id": "process",
+							"runs_on": "macos-15",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"run": "npm ci"
+								},
+								{
+									"run": "npm run bootstrap"
+								},
+								{
+									"run": "./dist/gro.js --version | cat"
+								},
+								{
+									"run": "./dist/gro.js test gro.cli run.task"
 								}
 							]
 						}
@@ -2346,6 +2472,10 @@
 									"run": "cargo xtask fetch-v8"
 								},
 								{
+									"name": "Install strace",
+									"run": "sudo apt-get update -q\nsudo apt-get install -qy --no-install-recommends strace"
+								},
+								{
 									"name": "Build and verify",
 									"run": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0\ncargo xtask build --release --verify"
 								},
@@ -2406,14 +2536,14 @@
 		{
 			"repo": "tsv",
 			"project": "tsv",
-			"commit": "fbced0d0f208af797e69f69144dcc7a8c98cb477",
+			"commit": "b93ef77a276793ec7444f4978e74564a09e0191c",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "cargo fmt --check && npm run check:ast-schema && npm run format:audit && npm run pins:audit && npm run docs:audit && npm run docs:audit:docsrs && npm run deps:audit && npm run package:audit && npm run typecheck && npm run typecheck:features && npm run typecheck:wasm32 && npm run typecheck:release && npm run typecheck:scripts && npm run typecheck:bench-core && npm run conformance:audit && npm run conformance:audit:compiler && npm run variants:audit && npm run schema:audit && npm run scan:audit && npm run fanout:audit && npm run roundtrip:audit && npm run roundtrip:audit:prettier && npm run discovery:audit && npm run canonicalize:audit && npm run binding:audit && npm run authoring:audit && npm run paren:audit && npm run razor:audit && npm run fuzz:audit && npm run fuzz:audit:debug && npm run test:node && npm run test && npm run test:depth && npm run test:audits && npm run swallow:audit && npm run comments:audit && npm run gaps:audit && npm run blanks:audit && npm run fabrication:audit && npm run census:audit && npm run width:audit && npm run ignore:audit && npm run check:ast-types && npm run check:loc && npm run check:tape && npm run lint",
 			"check_lines": [
 				{
-					"line": 108,
+					"line": 111,
 					"command": "npm run check",
 					"comment": "full committed-tree gate: fmt, audits, typecheck, tests, clippy; runs no Deno task",
 					"before_committing": false
@@ -3054,7 +3184,7 @@
 		{
 			"repo": "tsv.fuz.dev",
 			"project": "tsv",
-			"commit": "e154adf3eb69eb5a15a3f375d05ce779c196a872",
+			"commit": "0ea86a909dcc7c24fee033970fe6dd49ddadbd8a",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3117,7 +3247,7 @@
 		{
 			"repo": "vscode-extension-tsv-format",
 			"project": "tsv-format",
-			"commit": "b6e8ce2057c1fda3a4b82bcd947000397162c3ca",
+			"commit": "1e7ff55ff98d33da8a78eda06e7a8199bc4fc5a2",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3129,14 +3259,14 @@
 		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
-			"commit": "3ec1fe42142f459f3c173a4332c425548450e745",
+			"commit": "9bdd1fb06c1958c1985009bfed82b43ce84eb844",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 842,
+					"line": 869,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check",
 					"before_committing": false
@@ -3236,7 +3366,7 @@
 		{
 			"repo": "fuz_repos",
 			"project": "fuz_repos",
-			"commit": "19bdb80c3ecd75856ca97c4d56d3c0fe3bc6856e",
+			"commit": "fe76337fb9f0c8efd218fd0a0491c39e40dd1b4d",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3362,7 +3492,7 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "addb16d78e5dac093beb5f69d001a317dfab8dea",
+			"commit": "4a16ff0b10f8ba899ffae6a763caad24236cab99",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3425,7 +3555,7 @@
 		{
 			"repo": "corpora",
 			"project": "corpora",
-			"commit": "6400a41c71973f5fef0056e417c3390a20f9a5f6",
+			"commit": "f4f0cf7cbcfff5d534d032ca9c9e05697a28b7b3",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3491,7 +3621,7 @@
 		{
 			"repo": "zap",
 			"project": "zap",
-			"commit": "ba82aa2dac3fa8ef2a75227b0524da6a8c137a69",
+			"commit": "55af7c8ef30a67ef8f25965d85e08662be986965",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3665,14 +3795,14 @@
 		{
 			"repo": "pglet",
 			"project": "pglet",
-			"commit": "51586cb78b8b363876bd7d1ff36fe8e4c26dc791",
+			"commit": "86ea998a36eb679c4e95fdd0f79953ba56b3d2bd",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "cargo clippy --workspace --all-targets -- -D warnings && npm run check:stripped && npm run check:wasm-features && cargo fmt --check && npm run check:docs && npm run check:ts && npm run check:benches && npm run check:release",
 			"check_lines": [
 				{
-					"line": 576,
+					"line": 587,
 					"command": "npm run check",
 					"comment": "clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit",
 					"before_committing": false
@@ -3942,7 +4072,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "e98a473f9b8d4bbe786b48c1d22035c02d513288",
+			"commit": "ec116665e3dd12f91d279664034052c599bb7d66",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -4026,7 +4156,7 @@
 		{
 			"repo": "fuz_schema",
 			"project": "fuz_schema",
-			"commit": "3dc03b544da1b300e14fcfdedd774085f4528e84",
+			"commit": "9f4663031aefb25bec0892ab2d4892254c197ada",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4135,7 +4265,7 @@
 		{
 			"repo": "blake3",
 			"project": "blake3",
-			"commit": "04c68e8a2a57408a0c684d2f9e3e60c7f10b9943",
+			"commit": "99346ac451dbdc78d56d9fde9558b8714ab8595e",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -5006,7 +5136,7 @@
 			"from_repo": "svelte-docinfo",
 			"to": "fuz_schema",
 			"manifest": "npm",
-			"kind": "runtime",
+			"kind": "peer",
 			"via": [
 				"@fuzdev/fuz_schema"
 			]

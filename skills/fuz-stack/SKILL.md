@@ -179,11 +179,10 @@ gro lint        # eslint; CI's job
 gro sync        # svelte-kit sync, package.json exports, gen; run when check says they drifted
 ```
 
-- **Run `gro` directly, never through `npx`.** Where gro's binary is
-  installed it is the `gro` on `PATH`: it runs the commands above itself, in
-  a kernel box, and hands what it doesn't run, such as `dev`, `build`, and a
-  project task the project's `gro.policy.json` doesn't list, to the Node gro
-  the project installed.
+- **Run `gro` directly, never through `npx`.** gro runs the commands above
+  itself, in a kernel box, and hands what it doesn't run, such as `dev`,
+  `build`, and a project task the project's `gro.policy.json` doesn't list,
+  to the Node gro the project installed.
 - **`gro check` writes no source**, though its typecheck syncs SvelteKit's
   generated files. It also checks that the install matches the lockfile and
   that `package.json` is current, failing with the fix.
@@ -206,9 +205,8 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
   convention, composite, token or keyword class, literal class, `<style>`)
   and never hardcode a spacing or color value. Local classes are
   `kebab-case` and never take a fuz_css class name.
-- **Svelte** — runes only. `$state.raw()` unless the value is mutated in
-  place. An effect is the last resort, after `$derived`, `{@attach}`, and
-  an event handler. Shared state is a class with rune fields, shared
+- **Svelte** — runes only. An effect is the last resort, after `$derived`,
+  `{@attach}`, and an event handler. Shared state is a class with rune fields, shared
   through `create_context` from `@fuzdev/fuz_ui/context_helpers.ts`, never
   module-level runes.
 - **Schemas** — `@fuzdev/fuz_schema` is the one schema library. `s.object`
@@ -279,7 +277,7 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
 - ./references/documentation-system.md — setting up or changing a docs site:
   the pipeline, tomes, the library context, code examples
 - ./references/task-patterns.md — writing or invoking a gro task: names and
-  paths, the policy file and grant flags on gro's binary, `Args`,
+  paths, the policy file and grant flags, `Args`,
   `invoke_task`, forwarding, errors; `gro.config.ts` and genfiles on gro's
   host modules
 - ./references/code-generation.md — writing a `.gen.*` file

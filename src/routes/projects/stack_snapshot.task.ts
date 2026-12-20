@@ -162,7 +162,7 @@ export const task: Task<Args> = {
 			}
 			return;
 		}
-		// opened by path, the directory `--allow-write=src/routes/projects` grants on gro's binary
+		// opened by path, the directory `--allow-write=src/routes/projects` grants on gro
 		const projects_dir = await fs.open_dir(`${fs.project.path}/${PROJECTS_DIR}`);
 		for (const output of outputs) {
 			await projects_dir.write(output.file, JSON.stringify(output.value, null, '\t') + '\n');

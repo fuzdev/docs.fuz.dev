@@ -129,7 +129,7 @@ export const skills = [
 				path: '/skills/fuz-stack/references/task-patterns',
 				title: 'Task Patterns',
 				description:
-					"Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags on gro's binary, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules"
+					"Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules"
 			},
 			{
 				slug: 'testing-patterns',

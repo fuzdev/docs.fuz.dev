@@ -60,10 +60,10 @@ export const gen: Gen = {
   `origin_path` (the same from the project root), `config`, `log`, and
   `timings`. It has no `invoke_task`: a task that needs generated output
   invokes `gen`, not the reverse. Its `svelte_config` loads only on the Node
-  gro, and reading it on gro's binary fails the run.
+  gro, and reading it on gro fails the run.
 - **A genfile is a composition root**: it may import gro's host modules.
-- **A genfile reads only its own project.** On gro's binary `gro gen` and
-  `gro check` run it in the run's box, granted the project and nothing
+- **A genfile reads only its own project.** `gro gen` and `gro check` run
+  it in the run's box, granted the project and nothing
   beside it, and CI checks for drift with no sibling checked out. Data from
   another repo arrives as a committed copy, written by a task or script run
   where the sibling is checked out, and the genfile reads that copy

@@ -50,17 +50,17 @@ Prefer a web standard, then the platform's own module, then this list.
 
 - **In code gro runs** (a task, a genfile, `gro.config.ts`) **the platform
   module is a gro host module** (`@fuzdev/gro/fs.ts`, `spawn.ts`, `env.ts`):
-  a `node:` import fails on gro's binary, which runs the config, the
+  a `node:` import fails on gro, which runs the config, the
   genfiles, and each task the policy file lists. The host modules replace
   the `node:` built-ins one at a time, each with a Node implementation and
-  the gro runtime's behind one import.
+  gro's behind one import.
 - **In code only Node runs** (a server, a Vite plugin) it is the `node:`
   built-in.
-- **Code that fetches takes `fetch` as a dep.** The gro runtime has no
-  `fetch` global: it is `net.fetch`, an import of the `net` host module,
-  built on Node and not yet on gro's binary.
-- **New scripts and tasks run through gro** (its binary or Node,
-  ./task-patterns.md §On gro's binary), never on Deno.
+- **Code that fetches takes `fetch` as a dep.** gro has no `fetch` global:
+  it is `net.fetch`, an import of the `net` host module, built on the Node
+  gro and not yet on gro.
+- **New scripts and tasks run through gro** (or the Node gro,
+  ./task-patterns.md §The policy file and grants), never on Deno.
 
 A new package needs explicit approval: its name, its purpose, what it
 replaces or enables, and its transitive footprint. Upgrades are the

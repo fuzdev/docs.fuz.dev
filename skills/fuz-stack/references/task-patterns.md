@@ -1,5 +1,5 @@
 ---
-description: Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags on gro's binary, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules
+description: Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules
 ---
 
 # Task Patterns
@@ -83,12 +83,11 @@ path.
   `*.task.ts`, with its schema named for the task (`GitopsPlanTaskArgs`), since
   a library's exports share one namespace.
 
-## On gro's binary
+## The policy file and grants
 
-Where gro's binary is installed, it is the `gro` on `PATH`. It runs a project
-task itself, in a kernel box, only when the project's `gro.policy.json` lists
-the task. An unlisted task goes to the Node gro the project installed, which
-confines nothing.
+gro runs a project task itself, in a kernel box, only when the project's
+`gro.policy.json` lists the task. An unlisted task goes to the Node gro the
+project installed, which confines nothing.
 
 ```json
 {
@@ -124,10 +123,10 @@ confines nothing.
   environment variable, or program the run wasn't granted. A `try`/`catch`
   probe is not a fallback there.
 - **What only the Node gro has also fails the run**: a `node:` import, a host
-  module the binary doesn't have (`net.ts` and `watch.ts` among them; the
+  module gro doesn't have (`net.ts` and `watch.ts` among them; the
   table is in gro's `src/docs/host_modules.md`), and the context's
   `svelte_config` and `graph`. A task that needs one stays unlisted.
-- **List a task once it runs green on the binary.** Code that tests
+- **List a task once it runs green on gro.** Code that tests
   `typeof process` or `typeof fetch` takes its other branch there without
   failing, so a task written for Node can do less and still exit `0`.
 
@@ -217,8 +216,8 @@ depth. The first word after each `--` names the tool:
 - **`gro run <path> …rest`** runs a TS file like `node` does. Everything after
   the path reaches the script, a `--` included, and gro exits with the
   script's code. A flag before the path is an error, other than `--help` and
-  the grant flags, which on the binary are the script's grants as they are a
-  listed task's (§On gro's binary).
+  the grant flags, which on gro are the script's grants as they are a
+  listed task's (§The policy file and grants).
 
 ## Errors
 
@@ -238,9 +237,9 @@ another copy of Gro, such as a project's install beside the binary's.
 ## The config and genfiles
 
 `gro.config.ts` loads for every command of Gro's but `gro run` (and the bare
-`gro` and `gro -v`, which the binary answers natively), and a genfile runs
-under `gro gen` and `gro check`. On gro's binary both run inside the run's
-box, under the same refusals as a listed task (§On gro's binary): a `node:`
+`gro` and `gro -v`, which gro answers natively), and a genfile runs under
+`gro gen` and `gro check`. Both run inside the run's box, under the same
+refusals as a listed task (§The policy file and grants): a `node:`
 import fails to load, so the whole command fails. A `.json` module loads
 when imported `with { type: 'json' }`. Reach the filesystem and environment
 through gro's host modules, which behave the same on the Node gro:
@@ -270,19 +269,19 @@ through gro's host modules, which behave the same on the Node gro:
   ```
 
 - **Environment**: `env.get(name)` from `@fuzdev/gro/env.ts`, not
-  `process.env`. On the binary only a granted name reads, where an unset one
+  `process.env`. On gro only a granted name reads, where an unset one
   is `undefined`; any other name throws `not_granted`.
 - **Read the environment, and anything outside the project, only inside a
   plugin hook or a `build_cache_config` function**, never in code that runs
   at load time: the config's top level (an object-form `build_cache_config`
   included) runs on every command, and the box refuses what it wasn't
   granted even when the code catches the error. Plugins run under `gro dev`
-  and `gro build`, which the binary leaves to the Node gro, and a
+  and `gro build`, which gro leaves to the Node gro, and a
   `build_cache_config` function runs only in a build, once per build.
 - **Hashes**: `@fuzdev/gro/blake3.ts` for a new digest; `hash_sha512` from
   `@fuzdev/fuz_util/hash.ts` (Web Crypto) in a plugin hook for a format a
   consumer fixes, such as a `sha512sum` file.
-- **Float output a check compares**: the binary's `Math.tan`, `log`, `exp`
+- **Float output a check compares**: gro's `Math.tan`, `log`, `exp`
   and the like are correctly rounded and Node's can differ in the last bit,
   so a genfile shouldn't round a computed value near a boundary
   (`Math.ceil(span * (1000 / span))` can give 1001): emit the exact value.

@@ -82,7 +82,7 @@ gro task --allow-read=.. src/routes/evidence_check.task.ts # resolve the claims'
 ```
 
 The snapshot task rereads the stack repos into the committed files (`--check`
-compares and writes nothing). On gro's binary it runs `git` and a rustup
+compares and writes nothing). On gro it runs `git` and a rustup
 `cargo`, which read their own files under the home directory:
 
 ```bash

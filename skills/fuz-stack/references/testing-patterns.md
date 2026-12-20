@@ -264,9 +264,9 @@ run: async ({ log }) => {
 
 - **Run it with a write on that one directory**:
   `gro task --allow-write=src/test/fixtures/mdz src/test/fixtures/mdz/update.task.ts`.
-  The task is listed in `gro.policy.json`, so gro's binary runs it, writing
+  The task is listed in `gro.policy.json`, so gro runs it itself, writing
   through the handle the task opens on its own directory
-  (./task-patterns.md §On gro's binary).
+  (./task-patterns.md §The policy file and grants).
 - **Review the diff of the expected files as you would review code**: it is
   the assertion.
 - **The test loads every fixture and asserts each in one loop**, with the

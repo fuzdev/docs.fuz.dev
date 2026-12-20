@@ -1,1 +1,0 @@
-import"../chunks/CWJ6q5Y_.js";import{t as e}from"../chunks/CZqCO53d.js";function t(t){e(t,{family:`design`})}export{t as component};

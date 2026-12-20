@@ -1,0 +1,49 @@
+# docs.fuz.dev
+
+> experimental AI-generated docs and skills for Fuz, a zippy stack for human agency
+
+Each skill is served as the Markdown files an agent loads. A skill's `SKILL.md` lists its references by task, and its relative paths resolve from its own URL.
+
+## Skills
+
+- [fuz-stack](https://docs.fuz.dev/skills/fuz-stack/SKILL.md): Coding conventions for the @fuzdev ecosystem's TypeScript, Svelte 5, and Rust projects — naming, file organization, testing, styling, documentation, and tooling. Use when writing or reviewing code in any @fuzdev project: gro tasks and gen files, fuz_css styling, fuz_schema schemas, tests and fixtures, TSDoc, mdz and docs prose, Svelte 5 runes, dependency injection, SQL, and the Rust workspaces (cargo and clippy, errors, CLIs, servers on the spine crates, WASM and native bindings).
+- [grimoire](https://docs.fuz.dev/skills/grimoire/SKILL.md): Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO and a quest, opening or picking up an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.
+
+## fuz-stack references
+
+- [Code Generation](https://docs.fuz.dev/skills/fuz-stack/references/code-generation.md): Gro gen — .gen.* files, the gen export, inputs, where codegen is used
+- [CSS Patterns](https://docs.fuz.dev/skills/fuz-stack/references/css-patterns.md): fuz_css styling — default-reliance, the styling ladder, tokens, class rules, extraction
+- [Database Query Patterns](https://docs.fuz.dev/skills/fuz-stack/references/db-patterns.md): Query modules, named-column projections, the schema drift guard, and lock order — TS + Rust
+- [Dependency Injection](https://docs.fuz.dev/skills/fuz-stack/references/dependency-injection.md): Injectable *Deps interfaces, program and directory handles, composition roots, layer contracts, test doubles
+- [Documentation System](https://docs.fuz.dev/skills/fuz-stack/references/documentation-system.md): Docs sites — the pipeline, tomes, project setup, code examples in docs
+- [fuz_schema Schemas](https://docs.fuz.dev/skills/fuz-stack/references/fuz-schema.md): fuz_schema conventions — strict objects, naming, parsing at boundaries, defaults, brands, composing, unions, metadata, exported schemas
+- [fuz_util](https://docs.fuz.dev/skills/fuz-stack/references/fuz-util.md): fuz_util — Result, error helpers, Logger, Timings, concurrency, DAG, type utilities
+- [mdz — Small and Strict Markdown Dialect](https://docs.fuz.dev/skills/fuz-stack/references/mdz.md): mdz dialect — what parses, authoring traps, the rendering seam, autolinks, preprocessor
+- [Approved npm Dependencies](https://docs.fuz.dev/skills/fuz-stack/references/npm-dependencies.md): Approved external npm packages for TS/Svelte repos, and peer vs dependency vs dev
+- [Path References](https://docs.fuz.dev/skills/fuz-stack/references/path-references.md): Path typography in docs (navigable vs module vs code-shaped), import specifier rules, and case-sensitive path patterns
+- [Approved Rust Dependencies](https://docs.fuz.dev/skills/fuz-stack/references/rust-dependencies.md): Approved external crate allowlist, manifest conventions, isolate-by-crate
+- [Rust Patterns](https://docs.fuz.dev/skills/fuz-stack/references/rust-patterns.md): Rust workspace setup, the gate, lints, errors, type modeling, DI, testing, CLI, system safety
+- [Rust Performance](https://docs.fuz.dev/skills/fuz-stack/references/rust-perf.md): Rust performance — measuring and gating changes, stores and arenas, hot-path idioms, locks
+- [Rust Spine and Consumer Servers](https://docs.fuz.dev/skills/fuz-stack/references/rust-spine.md): Servers on the Rust spine — run_app shape, the server toolkit, env, actions, realtime, check-release
+- [Svelte 5 Patterns](https://docs.fuz.dev/skills/fuz-stack/references/svelte-patterns.md): Svelte 5 in the stack — state, deriveds, contexts, snippets, attachments, events
+- [Task Patterns](https://docs.fuz.dev/skills/fuz-stack/references/task-patterns.md): Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules
+- [Testing Patterns](https://docs.fuz.dev/skills/fuz-stack/references/testing-patterns.md): Vitest patterns — file layout, assertions, DB tests, fixtures, test doubles
+- [TSDoc Comments](https://docs.fuz.dev/skills/fuz-stack/references/tsdoc-comments.md): TSDoc style — what to write, tag forms, linking, where tags are dropped, drift
+- [Twin Implementations (TS ↔ Rust)](https://docs.fuz.dev/skills/fuz-stack/references/twin-impl.md): TS ↔ Rust twin implementations — naming parity, enforcement, wire shapes, digests
+- [WASM and Native Bindings](https://docs.fuz.dev/skills/fuz-stack/references/wasm-patterns.md): Rust binding crates — WASM (wasm-bindgen, component model), N-API, C FFI, npm packaging
+- [Web Specs](https://docs.fuz.dev/skills/fuz-stack/references/web-specs.md): The language and web specs the stack checks itself against (ECMAScript, test262, HTML, DOM, CSS drafts, webref, wpt), which one answers which question, how fresh to trust it, and the stable anchors to search each by
+
+## grimoire references
+
+- [The arc method](https://docs.fuz.dev/skills/grimoire/references/arc-method.md): The arc method — opening, picking up and closing an arc, roles, the review loop and its stopping rule, commits, gates, control cases, forks, stopping and handing off, a session prompt
+
+## Pages
+
+- [skills](https://docs.fuz.dev/skills): agent skills: the fuz-stack conventions and the grimoire pattern
+- [coherence](https://docs.fuz.dev/coherence): how agent-written work goes wrong, and what holds each failure
+- [values](https://docs.fuz.dev/values): what the stack's design is measured against
+- [verify](https://docs.fuz.dev/verify): what a reader can check of what the stack publishes, without taking the publisher's word
+- [projects](https://docs.fuz.dev/projects): each project of the stack, as its own files and this site's data show it
+- [glossary](https://docs.fuz.dev/glossary): the words this site and the stack use in a sense of their own
+- [tools](https://docs.fuz.dev/tools): tools that run in the browser
+- [about](https://docs.fuz.dev/about): this site, and links to the rest of Fuz

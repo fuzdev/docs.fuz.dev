@@ -366,7 +366,7 @@ describe('oracle_comparisons', () => {
 		}
 	});
 
-	// a second run at a weight is a part of the comparison, so it says which
+	// a row with several runs names the part of the comparison each one is
 	test('a part says what it is in words of its own', () => {
 		for (const c of oracle_comparisons) {
 			assert_unique_keys(

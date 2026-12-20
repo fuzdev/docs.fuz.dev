@@ -182,7 +182,7 @@ export const checks: Array<VerificationCheck> = [
 						kind: 'file',
 						repo: 'fuz',
 						path: 'crates/fuz/src/build.rs',
-						has: 'pub verify: bool'
+						has: 'fn verify_reproducibility'
 					}
 				]
 			}
@@ -195,7 +195,18 @@ export const checks: Array<VerificationCheck> = [
 						kind: 'file',
 						repo: 'gro',
 						path: 'crates/xtask/src/reproducible.rs',
-						has: 'with the same toolchain and cargo home'
+						has: "What it can't see: a build on another machine"
+					}
+				]
+			},
+			{
+				text: "gro links V8 as a [prebuilt archive](https://github.com/fuzdev/gro/blob/main/crates/xtask/src/v8_archive.rs) pinned by the hash it had when first fetched, since upstream publishes no checksum, and both builds of the check link that archive, so a pass shows that gro's own code reproduces, not V8's",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'gro',
+						path: 'crates/xtask/src/v8_archive.rs',
+						has: 'Upstream publishes no checksum'
 					}
 				]
 			},
@@ -233,7 +244,7 @@ export const checks: Array<VerificationCheck> = [
 				text: "fuz's [release log check](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#what-it-adds) asks every configured witness for one signed, append-only list of releases, and requires the release to be a row of the newest with the same hashes, not revoked"
 			},
 			{
-				text: "fuz's publish commands and fuz_forge's `fuzf tool publish`, given a log repository, [record the release](https://github.com/fuzdev/fuz/blob/main/docs/release_log.md#recording-a-release) in that list"
+				text: "The fuz repo's `cargo xtask publish` and fuz_forge's `fuzf tool publish`, given a log repository, [record the release](https://github.com/fuzdev/fuz/blob/main/docs/release_log.md#recording-a-release) in that list"
 			}
 		],
 		limits: [

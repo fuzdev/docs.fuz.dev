@@ -430,7 +430,9 @@
 			<section>
 				<h2 id="verify">{sections.verify}</h2>
 				<ul class="unstyled">
-					{#each lens.verifications as { check, entry, limit } (`${check.id}|${entry.text}`)}
+					{#each lens.verifications as { check, entry, limit } (
+						`${check.id}|${limit}|${entry.text}`
+					)}
 						<li class="mb_sm">
 							<span class="text_70">{limit ? 'What it leaves out' : 'Where it is built'},</span>
 							<strong>{label_in_sentence(check.name)}</strong>: <Mdz content={entry.text} inline />

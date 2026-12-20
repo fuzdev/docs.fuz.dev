@@ -328,7 +328,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'membrane',
 		group: 'planning',
 		definition:
-			'The one-way rule that a planning layer may read every repo while nothing public refers to its contents.',
+			'The one-way rule that a planning layer may read every repo while nothing public refers to its contents or its existence.',
 		source: "The grimoire skill's [key concepts](/skills/grimoire#key-concepts)"
 	},
 	{
@@ -336,7 +336,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'lore',
 		group: 'planning',
 		definition:
-			"A planning layer's notes on one subject, usually a repo: its role among the others, decisions and their reasons, and what is next. It holds what the repo does not say and does not restate what the repo does.",
+			"A planning layer's notes on one subject, usually a repo: its role among the others, decisions and their reasons, and what is next. It holds what the repo does not say, and restates the repo only as a distilled summary its own reasoning needs.",
 		source: 'The grimoire skill on [lore](/skills/grimoire#lore-loresubject)'
 	},
 	{
@@ -352,7 +352,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'scry',
 		group: 'planning',
 		definition:
-			"A check, run as code with no model in it, that blocks when it fails: of a planning layer's claims against the repos, or of a policy across repos.",
+			"A check, run as code with no model in it, that can block when it fails: of a planning layer's claims against the repos, or of a policy across repos.",
 		also: 'The skill names the practice scrying.',
 		source: "The grimoire skill's [supporting layers](/skills/grimoire#supporting-layers)"
 	},
@@ -378,7 +378,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'writer and reviewer loop',
 		group: 'planning',
 		definition:
-			"An arc's method: a writer implements a piece of work and a read-only reviewer reports findings, in turns. The piece closes on a review round with no real finding in its scope, or on findings whose exact fixes change no behavior.",
+			"An arc's method: a writer implements a piece of work and a read-only reviewer reports findings, in turns. The piece closes on a review round with no real finding in its scope, on findings each declined and logged as tracked work, or on findings whose exact fixes change no behavior.",
 		also: 'The skill calls it the review loop, and the piece of work a slice.',
 		source:
 			"The grimoire skill's arc method on [the review loop](/skills/grimoire/references/arc-method#the-review-loop)"

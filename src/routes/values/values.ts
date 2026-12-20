@@ -329,27 +329,13 @@ export const values: Array<Value> = [
 		],
 		shortfalls: [
 			{
-				text: 'fuz_forge keeps [two backends](https://github.com/fuzdev/fuz_forge/blob/main/CLAUDE.md#overview) held to wire parity: the Rust server production runs, and a TypeScript one as its reference twin',
+				text: "gro's runtime is [bootstrapped on deno_core](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design) and Deno's web-standards extension crates, which it uses thinly behind its own seams so each can be rewritten on its own",
 				probes: [
 					{
 						kind: 'file',
-						repo: 'fuz_forge',
-						path: 'CLAUDE.md',
-						has: 'server is the reference twin'
-					}
-				]
-			},
-			{
-				text: "gro's runtime is one the stack [chose to own](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#why), where it had run on two it does not own"
-			},
-			{
-				text: "pglet's [milestones](https://github.com/fuzdev/pglet/blob/main/README.md#milestones) leave open the maturity of what it calls a young, hand-rolled engine",
-				probes: [
-					{
-						kind: 'file',
-						repo: 'pglet',
-						path: 'README.md',
-						has: '[ ] Accrued maturity on a young, hand-rolled engine'
+						repo: 'gro',
+						path: 'src/docs/runtime.md',
+						has: "It's bootstrapped on [deno_core]"
 					}
 				]
 			}

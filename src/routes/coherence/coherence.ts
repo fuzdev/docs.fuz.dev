@@ -483,14 +483,15 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Drift checks and twin suites',
 				does: 'Each TypeScript gate fails on a drifted generated file, and shared suites hold the wire-visible names and shapes of the TypeScript and Rust twins equal. The shared case tables of fuz_forge and fuz_schema run on both sides on every change.',
-				gap: "The Rust legs of the cross-backend suites never run on a push. Those of fuz_app, fuz_forge and cord run nightly in CI, less fuz_forge's parity project and fuz_app's swap and both-live projects, which run on demand, as zzz's suites do. Nothing checks internal names.",
+				gap: "The Rust legs of the cross-backend suites never run on a push. Those of fuz_app run nightly in fuz's CI, and those of fuz_forge and cord in their own, less fuz_forge's parity project and fuz_app's swap and both-live projects, which run on demand, as zzz's suites do. Nothing checks internal names.",
 				fails:
 					'When a path is tested on one backend only, and the twins agree on the happy path and drift at the edges.',
 				evidence: [
 					'The twin reference on [enforcement](/skills/fuz-stack/references/twin-impl#enforcement)',
 					"fuz_app's [CI workflow](https://github.com/fuzdev/fuz_app/blob/main/.github/workflows/check.yml), which runs the TypeScript legs and names the ones it leaves to a nightly run",
 					"fuz's [nightly workflow](https://github.com/fuzdev/fuz/blob/main/.github/workflows/cross-contract.yml), which runs fuz_app's Rust legs against the Rust spine",
-					"tsv's [wire-type drift check](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#wire-type-drift-check-checkast-types)"
+					"tsv's [wire-type drift check](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#wire-type-drift-check-checkast-types)",
+					"gro's check of [generated files](https://github.com/fuzdev/gro/blob/main/src/docs/gen.md#checking-generated-files), the drift a TypeScript gate fails on"
 				],
 				inventories: ['oracles', 'gates']
 			},
@@ -579,7 +580,7 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Writer and reviewer loop',
 				does: "In long-running work a writer implements each unit of work and a read-only reviewer reports findings, and a review follows every writer pass until a round surfaces no real finding in the unit's scope. A real finding in scope cannot be declined, whatever severity its reviewer gave it, and one outside it is logged as tracked work.",
-				gap: 'The loop is for long-running work and not for every change, and its reviewer is another agent.',
+				gap: 'The loop is for long-running work and not for every change, and its reviewer is another agent. A unit whose only findings are exact fixes to comments, docs or test-only code closes on those fixes with no further review.',
 				fails:
 					"When the reviewer's own severity grades are accepted, and a loop closes with wrong answers filed as minor.",
 				evidence: [
@@ -885,7 +886,7 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Committed size limits',
 				does: 'Committed limits hold the WebAssembly builds of tsv, pglet, fuz_schema and blake3, the native addon and CLI of tsv, and the binary and startup snapshot of gro.',
-				gap: 'Size is the only axis a gate limits on each change. Speed is graded against a base by hand: tsv fails a row that moves past a committed percentage, before a release and on demand, and gro asks for a written reason.',
+				gap: "Size is the only axis a gate limits on each change, and not every limit runs then: blake3's runs before a release and on demand, and gro's binary limit only on a release build, its snapshot's on each change. Speed is graded against a base by hand: tsv fails a row that moves past a committed percentage, before a release and on demand, and gro asks for a written reason.",
 				fails:
 					'When the gated axis holds and the regression is on another: an instruction count is blind to code size.',
 				evidence: [
@@ -1065,7 +1066,7 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Push deny rule and dry runs',
 				does: 'The docs of the push tool recommend agent settings that deny a raw git push. A new command in a shipped Rust tool whose effect is hard to undo is a dry run until it is given an explicit flag, a real run of zap executes only a plan it has already previewed, and the release scripts of tsv, pglet and blake3 are dry runs by default.',
-				gap: "No gate detects a version change, and a new dependency or package passes nearly every gate: fuz_schema has a test that allows it no runtime dependency, and tsv makes a new crate declare whether it publishes. The recommended deny rule matches a command by its prefix, so a push spelled another way gets past it. gro's publish and deploy tasks, which the TypeScript libraries release with, run for real unless told otherwise, and so do the release task of fuz_forge and the publish command of fuz.",
+				gap: "No gate detects a version change, and a new dependency or package passes nearly every gate: fuz_schema has a test that allows it no runtime dependency, and tsv makes a new crate declare whether it publishes. The recommended deny rule matches a command by its prefix, so a push spelled another way gets past it. gro's publish and deploy tasks, which the TypeScript libraries release with, run for real unless told otherwise, and so do the release task of fuz_forge and the xtask publish of fuz.",
 				fails: 'When a session passes the explicit flag itself.',
 				evidence: [
 					"The repos tool's docs on [what agents push through](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#agents-push-through-repos-push), with the deny rule they recommend and its gap",
@@ -1078,7 +1079,7 @@ export const failures: Array<Failure> = [
 			shape: {
 				status: 'in_places',
 				label: 'A push tool that cannot',
-				does: 'Agents push through a tool that only fast-forwards the remote branch, replaying a diverged local branch onto it first. It has no way to send a tag or a force.',
+				does: 'Agents push through a tool that fast-forwards the remote branch, or creates one only under an explicit flag, replaying a diverged local branch onto it first. It has no way to send a tag or a force.',
 				gap: 'Only pushing goes through such a tool. Publishing and deploying have none, and git itself is still on the machine, where the recommended deny rule is guidance and not a boundary.',
 				evidence: [
 					"The repos tool's docs on [the push gateway](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#repos-push-the-gateway)",
@@ -1895,6 +1896,12 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						repo: 'fuz',
 						file: 'check.yml',
 						has: 'node scripts/semver-diff/gen.mjs'
+					},
+					{
+						kind: 'workflow',
+						repo: 'fuz',
+						file: 'check.yml',
+						has: 'git diff --exit-code -- crates/fuz_npm/tests/semver/'
 					}
 				]
 			}
@@ -2006,7 +2013,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						file: 'check.yml',
 						has: 'cargo xtask check-reproducible'
 					},
-					{ kind: 'check_script', repo: 'gro', lacks: 'check-reproducible' }
+					{ kind: 'file', repo: 'gro', path: 'CLAUDE.md', has: '`check` leaves it to CI' }
 				]
 			}
 		],
@@ -2327,7 +2334,7 @@ export const kept_actions: Array<KeptAction> = [
 	{
 		action: 'Publish a package',
 		held_by: ['default', 'rule'],
-		how: 'The release scripts of tsv, pglet and blake3 change nothing without an explicit flag, which a session could pass. The publish task of gro, the release task of fuz_forge and the publish command of fuz have no such default',
+		how: 'The release scripts of tsv, pglet and blake3 change nothing without an explicit flag, which a session could pass. The publish task of gro, the release task of fuz_forge and the xtask publish of fuz have no such default',
 		source: '[release task](https://github.com/fuzdev/tsv/blob/main/docs/tasks.md#release)'
 	},
 	{
@@ -2340,7 +2347,7 @@ export const kept_actions: Array<KeptAction> = [
 	{
 		action: 'Delete files or data',
 		held_by: ['default', 'rule'],
-		how: "No rule names deletion. The written pattern has a session ask before anything hard to reverse, and in the stack's own Rust tools a new command that is hard to undo is a dry run until it is given an explicit flag",
+		how: "No rule names deletion. In the stack's own Rust tools a new command that is hard to undo is a dry run until it is given an explicit flag",
 		source: '[Rust rules](/skills/fuz-stack#rust-crates)'
 	},
 	{
@@ -2609,7 +2616,7 @@ export const gates: Array<Gate> = [
 		probes: [
 			{ kind: 'workflow', repo: 'gro', file: 'check.yml', has: 'cargo xtask faults' },
 			{ kind: 'file', repo: 'gro', path: 'crates/gro_cli/tests/escape/faults.json' },
-			{ kind: 'check_script', repo: 'gro', lacks: 'faults' }
+			{ kind: 'file', repo: 'gro', path: 'crates/CLAUDE.md', has: "so its gate is CI's" }
 		],
 		source: '[tests](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#tests)'
 	},
@@ -2629,9 +2636,15 @@ export const gates: Array<Gate> = [
 		gate: 'Conformance against committed ledgers',
 		catches: 'A parser or formatter difference that no ledger records',
 		runs: 'release',
-		where: 'tsv',
+		where: 'tsv, whose publish script skips it and the corpus audit under its no-check flag',
 		probes: [
 			{ kind: 'file', repo: 'tsv', path: 'scripts/publish.ts', has: "['run', 'conformance:all']" },
+			{
+				kind: 'file',
+				repo: 'tsv',
+				path: 'scripts/publish.ts',
+				has: 'the Step 3b conformance gates, AND the'
+			},
 			{ kind: 'file', repo: 'tsv', path: 'package.json', has: '"conformance:all"' },
 			{ kind: 'check_script', repo: 'tsv', lacks: 'conformance:all' },
 			{ kind: 'workflow', repo: 'tsv', lacks: 'conformance:all' },

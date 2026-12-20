@@ -394,7 +394,7 @@ describe('project dependencies', () => {
 		}
 	});
 
-	// the case the index once left out: gates that reach a page by a class of repos alone
+	// gates that reach a page by a class of repos alone are in no lens, so they are counted apart
 	test('a page that gates reach only by a class of repos still counts them', () => {
 		const reached = project_pages.filter(
 			(p) => p.class_gates.length > 0 && p.lens.gates.length + p.lens.gate_gaps.length === 0

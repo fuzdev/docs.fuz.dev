@@ -132,7 +132,7 @@ describe('values', () => {
 		}
 	});
 
-	// a shortfall with no link is one nothing resolves, which is how such a line went stale unseen
+	// a shortfall with no link is one nothing resolves
 	test('each says where the stack falls short, a line for each place, each linking what shows it', () => {
 		const entries = values_entries().map((e) => e.content);
 		for (const v of values) {

@@ -93,6 +93,10 @@ describe("the entries that restate this site's own data", () => {
 
 	test('oracle lists every kind of oracle', () => {
 		assert.deepEqual(oracle_kind_ids, ['reference', 'suite', 'twin', 'build', 'law', 'previous']);
+		assert.match(
+			term('oracle').definition,
+			/independent implementation.*outside suite.*twin.*another build.*property.*earlier version/
+		);
 	});
 
 	test('gate names the kind of value the values page has', () => {

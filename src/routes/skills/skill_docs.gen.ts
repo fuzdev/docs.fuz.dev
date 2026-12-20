@@ -24,6 +24,13 @@ const parse_frontmatter = (
 	return { content: raw.slice(end + 3).trimStart(), frontmatter };
 };
 
+/**
+ * Whether a frontmatter value is a block scalar's indicator (`>`, `|`, with its
+ * chomping and indent marks), which puts the text on the lines after, where this
+ * top-level reader skips it.
+ */
+const is_block_scalar = (value: string): boolean => /^[>|][1-9+-]*\s*(#.*)?$/.test(value);
+
 const HEADING_RE = /^#\s+(.+)$/m;
 
 const extract_title = (content: string): string => {
@@ -105,6 +112,11 @@ export const gen: Gen = async ({ origin_path }) => {
 		const { content: skill_content, frontmatter } = parse_frontmatter(skill_raw);
 		const skill_title = extract_title(skill_content);
 		const skill_description = frontmatter.description ?? '';
+		if (is_block_scalar(skill_description)) {
+			throw new Error(
+				`\`description\` in ${skill_dir}/SKILL.md is a block scalar - write it on one line`
+			);
+		}
 
 		// read references if directory exists
 		const refs_dir = `${skill_dir}/references`;
@@ -127,8 +139,7 @@ export const gen: Gen = async ({ origin_path }) => {
 				const raw = await project.read_text(`${refs_dir}/${filename}`);
 				const { content: ref_content, frontmatter: ref_frontmatter } = parse_frontmatter(raw);
 				const description = ref_frontmatter.description;
-				// a block scalar (`>` or `|`) puts the text on the lines after, which are skipped
-				if (!description || /^[>|][+-]?$/.test(description)) {
+				if (!description || is_block_scalar(description)) {
 					throw new Error(
 						`missing \`description\` frontmatter in ${refs_dir}/${filename} - every skill reference needs a one-line description`
 					);

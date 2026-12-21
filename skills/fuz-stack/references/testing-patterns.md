@@ -5,7 +5,8 @@ description: Vitest patterns — file layout, assertions, DB tests, fixtures, te
 # Testing Patterns
 
 Tests run on vitest through `gro test`. They live in `src/test/`, mirroring
-`src/lib/`, never beside the source.
+`src/lib/`, never beside the source. What a test is judged against, and
+whether it can fail, is ./test-strategy.md.
 
 ## Files
 
@@ -81,8 +82,11 @@ src/test/
   (./rust-patterns.md §Testing). When a suite needs a host tool, skip its
   cases where the tool is absent and add one sentinel test that fails naming
   each missing tool unless an explicit `*_ALLOW_NO_<NAME>=1` accepts it. A
-  capability-gated cross-backend skip is declared in `expected_skips`
-  instead, which fails on one nobody listed (§Cross-backend tests).
+  database server or a sibling binary a leg needs is a host tool too: a leg
+  that drops out when its variable is unset reads as green wherever the
+  variable goes missing. A capability-gated cross-backend skip is declared
+  in `expected_skips` instead, which fails on one nobody listed
+  (§Cross-backend tests).
 
 ## Assertions
 
@@ -231,6 +235,12 @@ held together is in ./twin-impl.md. Wire them one way:
   (a latched hasher, a held commit), run the other to completion or into
   the wait, release, and assert the final state (rows, status). The order
   comes from the gate, never from a sleep.
+- **An absence is asserted after a signal, never after a sleep alone.** "It
+  wasn't handled" checked after a fixed wait passes when the event is merely
+  late. Follow the thing that must not happen with one that must (a later
+  message the server answers, a marker the code writes when it is done),
+  wait for that, then assert the first left no trace. Older suites that
+  settle on a timer are not the model.
 - **What only real Postgres can show is said so in the test's doc**: lock
   waits, deadlocks and row order need a second connection, which the
   in-memory drivers don't have. Those cases run under `create_pg_factory`

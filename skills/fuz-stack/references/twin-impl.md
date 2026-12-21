@@ -130,6 +130,9 @@ in ./testing-patterns.md.
   access fragments). The copy sits in the Rust crate that reads it, fuz_app's
   stub project compares the two byte for byte, and a census fails a table
   with neither a twin nor a named exemption, so a row is edited in both.
+  The compare needs both checkouts, so it runs with the Rust-backed cross
+  projects and in neither repo's push CI: a copy edited on one side alone
+  passes that repo's push and fails the next run that has both.
   Each spine runs a table as a unit leg over its own reader, and a
   raw-socket wire leg sends the rows a client library would rewrite. A read
   the unit legs already cover gets no `_testing_*` backdoor.

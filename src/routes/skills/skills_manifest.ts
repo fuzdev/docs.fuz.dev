@@ -158,6 +158,20 @@ export const skills = [
 				}
 			},
 			{
+				slug: 'holds',
+				path: '/skills/fuz-stack/references/holds',
+				file: 'holds',
+				title: 'Holds',
+				description:
+					'Holds — the forms a rule takes below prose (types, lints, boot refusals, censuses, byte copies, drift gates, ledgers, audits), how each fails, how to add one',
+				sections: {
+					'pick-the-lowest-form-that-can-state-the-rule':
+						'Pick the lowest form that can state the rule',
+					'the-forms': 'The forms',
+					'adding-a-hold': 'Adding a hold'
+				}
+			},
+			{
 				slug: 'mdz',
 				path: '/skills/fuz-stack/references/mdz',
 				file: 'mdz',
@@ -308,6 +322,21 @@ export const skills = [
 					'forwarding-args': 'Forwarding args',
 					errors: 'Errors',
 					'the-config-and-genfiles': 'The config and genfiles'
+				}
+			},
+			{
+				slug: 'test-strategy',
+				path: '/skills/fuz-stack/references/test-strategy',
+				file: 'test-strategy',
+				title: 'Test Strategy',
+				description:
+					'Test strategy — what a green run ran, choosing an oracle, proving a test can fail, kept faults, retiring a test',
+				sections: {
+					'what-a-green-run-ran': 'What a green run ran',
+					'choosing-an-oracle': 'Choosing an oracle',
+					'proving-a-test-can-fail': 'Proving a test can fail',
+					'kept-faults': 'Kept faults',
+					'retiring-a-test': 'Retiring a test'
 				}
 			},
 			{

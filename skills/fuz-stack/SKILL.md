@@ -264,6 +264,11 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
 - ./references/testing-patterns.md — writing or splitting tests: layout,
   the quiet logger, assertions, DB and cross-backend tests, pinning a
   change, fixtures, test doubles
+- ./references/test-strategy.md — deciding what a test is judged against,
+  or whether a check can be trusted: what a green run ran, oracles, mutation
+  checks, kept faults, retiring a test
+- ./references/holds.md — turning a written rule into a type, a lint, a
+  census, or a gate: the forms, how each fails, how to add one
 - ./references/db-patterns.md — any SQL: query modules, `*_COLUMNS`
   projections, the drift guard, locks and order (TS and Rust)
 - ./references/twin-impl.md — anything with a Rust twin, and any hash, token,
@@ -341,6 +346,11 @@ Read by task:
 - ./references/twin-impl.md — anything with a TS twin, and any hash,
   token, or secret format: naming parity, the cross-backend harness, request
   input, wire shapes, serde boundary conformance, digests
+- ./references/test-strategy.md — deciding what a test is judged against,
+  or whether a check can be trusted: what a green run ran, oracles, mutation
+  checks, kept faults, retiring a test
+- ./references/holds.md — turning a written rule into a type, a lint, a
+  census, or an audit: the forms, how each fails, how to add one
 - ./references/rust-perf.md — a performance claim or hot path: measuring and
   gating against a base, stores and arenas, hot-path idioms, locks
 - ./references/wasm-patterns.md — WASM, N-API, and C FFI binding crates and

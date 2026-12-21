@@ -251,8 +251,7 @@ ${svelte_banner}
 				content: `${svelte_banner}
 
 <script lang="ts">
-	import {resolve} from '$app/paths';
-
+	import {resolve_skill_route} from '#routes/skills/skill_routes.ts';
 	import {skills} from '#routes/skills/skills_manifest.ts';
 
 	const skill = skills.find((s) => s.name === '${skill_name}')!;
@@ -265,13 +264,13 @@ ${svelte_banner}
 <div class="width_atmost_md">
 	<h1>References</h1>
 	<p>
-		The reference documents of the <a href={resolve(skill.path)}>${skill_name}</a> skill, each read
+		The reference documents of the <a href={resolve_skill_route(skill.path)}>${skill_name}</a> skill, each read
 		when its task comes up.
 	</p>
 	<ul>
 		{#each skill.references as ref (ref.slug)}
 			<li>
-				<a href={resolve(ref.path)}>{ref.title}</a>
+				<a href={resolve_skill_route(ref.path)}>{ref.title}</a>
 				— {ref.description}
 			</li>
 		{/each}
@@ -333,11 +332,42 @@ export interface SkillMeta {
 	}>;
 }
 
-// literal, so a \`path\` is a route \`resolve\` accepts
+// literal, so a \`path\` is a route \`resolve_skill_route\` accepts
 export const skills = ${JSON.stringify(skills_meta)} as const satisfies ReadonlyArray<SkillMeta>;
 
 ${banner}
 `;
 
-	return [{ content: manifest_content, filename: 'skills_manifest.ts' }, ...output_files];
+	// generate skill_routes.ts
+	const routes = skills_meta.flatMap((s) => [
+		s.path,
+		...(s.references_path === null ? [] : [s.references_path]),
+		...s.references.map((r) => r.path)
+	]);
+	const routes_content = `${banner}
+
+import {resolve} from '$app/paths';
+import type {ResolvedPathname} from '$app/types';
+
+/** A route generated from \`skills/\`: a skill, its references index, or one reference. */
+export type SkillRoute = ${routes.map((route) => `'${route}'`).join(' | ')};
+
+/**
+ * Resolves a skill route. Each case hands \`resolve\` one literal, because TypeScript rejects
+ * a union of more than twenty-five routes as its argument.
+ */
+export const resolve_skill_route = (route: SkillRoute): ResolvedPathname => {
+	switch (route) {
+${routes.map((route) => `		case '${route}':\n			return resolve('${route}');`).join('\n')}
+	}
+};
+
+${banner}
+`;
+
+	return [
+		{ content: manifest_content, filename: 'skills_manifest.ts' },
+		{ content: routes_content, filename: 'skill_routes.ts' },
+		...output_files
+	];
 };

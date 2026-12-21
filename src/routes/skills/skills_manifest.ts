@@ -22,7 +22,7 @@ export interface SkillMeta {
 	}>;
 }
 
-// literal, so a `path` is a route `resolve` accepts
+// literal, so a `path` is a route `resolve_skill_route` accepts
 export const skills = [
 	{
 		name: 'fuz-stack',

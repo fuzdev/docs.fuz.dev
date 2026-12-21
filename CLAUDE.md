@@ -171,8 +171,10 @@ target clear of the header.
 - **`PageSections.svelte` gives a page a column of its sections** on wide
   screens; at or below 1000px the sidebar lists them instead.
 - **Routes are typed.** The manifests are literal (`as const`), so
-  `resolve(skill.path)` checks against the routes that exist. Don't cast a
-  path to get past `resolve`; emit or declare the literal.
+  `resolve(family.path)` checks against the routes that exist, as
+  `resolve_skill_route(skill.path)` does for the skills, whose routes are too
+  many for one `resolve` call. Don't cast a path to get past `resolve`; emit
+  or declare the literal.
 - **Where a new page goes**: a view of one section's data is a page in that
   section; a page that reads several sections, as `/projects` does, or
   brings data of its own, is a section of its own. A view is a route, so it

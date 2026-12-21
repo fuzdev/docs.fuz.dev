@@ -16,6 +16,7 @@ skills/                        # source skill markdown
 src/routes/skills/
 ├── skill_docs.gen.ts          # [the gen file] discovers the skills, writes what is marked generated below
 ├── skills_manifest.ts         # [generated] lightweight metadata for nav + index
+├── skill_routes.ts            # [generated] resolves each skill route, one literal `resolve` per route
 ├── skill_doc.ts               # [hand-written] the `SkillDoc` type the data files carry, a skill's documents in order, the Markdown paths
 ├── SkillDocPage.svelte        # [hand-written] one skill document as a page
 ├── skill_backlinks.gen.ts     # [a second gen file] what the data pages cite of each document
@@ -49,8 +50,9 @@ src/routes/skills/
 4. Writes `skills_manifest.ts`: name, title, description, each route's path,
    each document's sections (its second-level headings by anchor), and the
    references' slugs, file names, titles and descriptions. It is emitted
-   `as const`, so a `path` is a literal that `resolve` checks against the
-   routes that exist
+   `as const`, so a `path` is a literal that `resolve_skill_route` accepts.
+   That function, in `skill_routes.ts`, has a literal `resolve` per route,
+   which checks each against the routes that exist
 5. Writes each skill's `skill_data.ts`, its documents as strings (through
    `JSON.stringify`, for safe escaping), each with the path of its source
    file and its headings, parsed with mdz so an id is the one the page

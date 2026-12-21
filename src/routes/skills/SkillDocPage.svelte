@@ -24,6 +24,7 @@
 		skill_page_sections
 	} from './skill_cited.ts';
 	import { skill_doc_sections, skill_docs_in_order, type SkillDoc } from './skill_doc.ts';
+	import { resolve_skill_route } from './skill_routes.ts';
 	import { skills } from './skills_manifest.ts';
 
 	const {
@@ -122,13 +123,13 @@
 				<div>
 					{#if previous}
 						<small class="text_70">previous</small>
-						<div><a href={resolve(previous.path)}>{previous.title}</a></div>
+						<div><a href={resolve_skill_route(previous.path)}>{previous.title}</a></div>
 					{/if}
 				</div>
 				<div class="text-align:right">
 					{#if next}
 						<small class="text_70">next</small>
-						<div><a href={resolve(next.path)}>{next.title}</a></div>
+						<div><a href={resolve_skill_route(next.path)}>{next.title}</a></div>
 					{/if}
 				</div>
 			</nav>

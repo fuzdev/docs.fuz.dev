@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { site_context } from '@fuzdev/fuz_ui/site.svelte.ts';
 
+	import { resolve_skill_route } from './skill_routes.ts';
 	import { skills } from './skills_manifest.ts';
 
 	const site = site_context.get();
@@ -21,9 +22,9 @@
 	<ul>
 		{#each skills as skill (skill.name)}
 			<li>
-				<a href={resolve(skill.path)}>{skill.name}</a> — {skill.title}
+				<a href={resolve_skill_route(skill.path)}>{skill.name}</a> — {skill.title}
 				{#if skill.references_path}
-					<small>(<a href={resolve(skill.references_path)}>references</a>)</small>
+					<small>(<a href={resolve_skill_route(skill.references_path)}>references</a>)</small>
 				{/if}
 			</li>
 		{/each}

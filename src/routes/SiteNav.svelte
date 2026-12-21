@@ -27,6 +27,7 @@
 	import { project_views } from './projects/project_views.ts';
 	import { site_sections, type SiteSectionName } from './site_sections.ts';
 	import { skill_page_sections } from './skills/skill_cited.ts';
+	import { resolve_skill_route } from './skills/skill_routes.ts';
 	import { skills } from './skills/skills_manifest.ts';
 	import { tools } from './tools/tools_manifest.ts';
 	import { values_sections } from './values/values_sections.ts';
@@ -76,7 +77,7 @@
 				{#if section.name === 'skills'}
 					<ul class="unstyled sub">
 						{#each skills as skill (skill.name)}
-							{@const skill_href = resolve(`/skills/${skill.name}`)}
+							{@const skill_href = resolve_skill_route(skill.path)}
 							<li>
 								<MenuLink class="menuitem" href={skill_href} exact>{skill.name}</MenuLink>
 								{#if page.url.pathname === skill_href}
@@ -90,7 +91,7 @@
 								}
 									<ul class="unstyled sub">
 										{#each skill.references as ref (ref.slug)}
-											{@const ref_href = resolve(ref.path)}
+											{@const ref_href = resolve_skill_route(ref.path)}
 											<li>
 												<MenuLink class="menuitem" href={ref_href}>
 													{ref.title}

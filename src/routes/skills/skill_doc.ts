@@ -35,7 +35,7 @@ export const skill_reference_markdown_path = (skill: string, file: string): stri
 
 /**
  * One document of a skill as the manifest lists it: its page's route and its title. The
- * route's type is kept, so a literal one is still a route `resolve` accepts.
+ * route's type is kept, so a literal one is still a route `resolve_skill_route` accepts.
  */
 export interface SkillDocEntry<TPath extends string = string> {
 	/** The route segment, or `overview` for `SKILL.md`. */

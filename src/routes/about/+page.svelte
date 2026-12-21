@@ -20,11 +20,12 @@
 </svelte:head>
 
 <div class="about width_atmost_md pb_xl9">
-	<header>
-		<h1>{library.repo_name}</h1>
-	</header>
 	<section class="panel p_md mb_lg">
-		<LibrarySummary {library} />
+		<LibrarySummary {library}>
+			{#snippet repo_name(name)}
+				<h1>{name}</h1>
+			{/snippet}
+		</LibrarySummary>
 	</section>
 	<p>
 		<a href={resolve('/about/claims')}>What holds this site's claims</a>: the records of the data
@@ -47,7 +48,7 @@
 	.about :global(.library-summary .box) {
 		align-items: flex-start;
 	}
-	.about :global(.library-summary :is(p, .repo-name)) {
+	.about :global(.library-summary p) {
 		text-align: left;
 	}
 </style>

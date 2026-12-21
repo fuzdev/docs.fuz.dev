@@ -51,8 +51,8 @@ src/routes/skills/
    each document's sections (its second-level headings by anchor), and the
    references' slugs, file names, titles and descriptions. It is emitted
    `as const`, so a `path` is a literal that `resolve_skill_route` accepts.
-   That function, in `skill_routes.ts`, has a literal `resolve` per route,
-   which checks each against the routes that exist
+   It also writes that function, in `skill_routes.ts`, with a literal
+   `resolve` per route, which checks each against the routes that exist
 5. Writes each skill's `skill_data.ts`, its documents as strings (through
    `JSON.stringify`, for safe escaping), each with the path of its source
    file and its headings, parsed with mdz so an id is the one the page

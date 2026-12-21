@@ -109,8 +109,8 @@ until the next `gro gen`:
   export const gen = create_blog_gen({ project: fs.project.readonly(), blogs });
   ```
 - **A route tree from content**: docs.fuz.dev's `skill_docs.gen.ts` discovers
-  the skills and returns a manifest, a data file per skill, and the
-  `+page.svelte` routes from one gen.
+  the skills and returns a manifest, a typed resolver for the routes, a data
+  file per skill, and the `+page.svelte` routes from one gen.
 - **A data file** (`foo.gen.json.ts`) computed from other files in the
   repo, with those files as its `inputs`.
 - **A task registry** that types `invoke_task` for a project's own tasks (see

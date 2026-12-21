@@ -10,9 +10,10 @@ operator asks for the method on a task that has no quest. What an arc is, and
 the invariants that hold around one, are in `SKILL.md` § Arcs.
 
 These are defaults, and the quest's doc records an arc's deviations. A
-**slice** is the unit of work that lands as one commit, the **ladder** is the
-quest doc's ordered list of slices, and the **operator** is the person the
-sessions work for.
+**slice** is the unit of work that lands as one commit. The **ladder** is the
+quest doc's ordered list of **rungs**, and a rung lands as one or more
+slices. The **ledger** is the quest doc's list of open and declined items.
+The **operator** is the person the sessions work for.
 
 ## Opening, picking up, closing
 
@@ -21,9 +22,9 @@ sessions work for.
 1. Use the repo's main checkout, on its main branch. A worktree or a feature
    branch is the operator's choice, never a default.
 2. Find the goal's quest, or create one. Its doc holds a Status section (the
-   resume state), the ladder, the open items, and a landed log. List it in
-   the quest index. A quest whose doc lives in lore is also listed in that
-   lore entry's file table.
+   resume state), the ladder, the gates, the ledger, and a landed log. List
+   it in the quest index. A quest whose doc lives in lore is also listed in
+   that lore entry's file index.
 3. Write the quest's `Arc` field and set its status to `active`.
 4. Where the harness keeps memory, leave a pointer to the quest's doc there.
 
@@ -58,10 +59,11 @@ from.
   overlap: disjoint files, normally separate checkouts. A shared file or any
   doubt means one. A mechanical migration with a complete spec may run one
   writer per consuming repo, each confined to its checkout, when no other arc
-  is live there and each repo's gates pass before its commit. A judgment call
-  a writer meets comes back to the orchestrator, not into the commit.
+  is live there (ask the operator when unsure) and each repo's gates pass
+  before its commit. A judgment call a writer meets comes back to the
+  orchestrator, not into the commit.
 - **Reviewers and researchers are read-only**: they never edit the checkout,
-  and a reviewer's mutants run in a copy. Read-only research can fan out in
+  and a reviewer's mutants (see Control cases) run in a copy. Read-only research can fan out in
   parallel.
 - **A brief carries what its subagent needs**: the docs to read, the slice's
   scope, the gates, and any limit on what may run on a shared machine. It
@@ -84,18 +86,20 @@ correctness first and adversarially (inputs beyond the fixtures, malformed
 input, input wrongly accepted), then the design, then whether the docs still
 match. The quest's doc names any checklist of the arc's own.
 
-The slice is not done until one of these holds:
+The slice is not done until a round ends in one of these, or in a mix of the
+last two:
 
 - **An empty round**: a review round surfaces no real finding.
 - **Every finding declined**: each is out of the slice's scope, already
   tracked, owed to other work, or refuted by the source, and each is
-  _logged as tracked work_, never dropped. A finding that is real and in
-  scope is not declinable, whatever severity its reviewer gave it: it gets a
-  writer, and the loop continues.
+  _logged_, as tracked work or with what refuted it, never dropped. A
+  finding that is real and in scope is not declinable, whatever severity its
+  reviewer gave it: it gets a writer, and the loop continues.
 - **Exact fixes**: every finding comes with the exact change, confined to
-  comments, docs, wording, or test-only code, with no change in behavior.
-  The orchestrator applies them verbatim, reruns the gates, and records the
-  slice as closed on exact fixes and not re-reviewed.
+  comments, docs, wording, or test-only code, with no change in behavior and
+  nothing else depending on it. The orchestrator applies them verbatim,
+  reruns the full gates, and records the slice as closed on exact fixes and
+  not re-reviewed.
 
 Around the loop:
 
@@ -105,9 +109,9 @@ Around the loop:
   reviewer specified it.
 - **A reviewer's proposed patch is a lead**, like a writer's work. Ask
   reviewers to lint what they propose, and rerun the gates on it either way.
-- **A fix round is reviewed as a delta.** Snapshot the reviewed state before
-  the fix writer starts; the next round reviews what moved against it, in the
-  context of the whole.
+- **A fix round is reviewed as a delta.** The next round reviews what moved
+  against the snapshot taken before the fix writer started, in the context
+  of the whole.
 - **Treat a clean first round with suspicion.** A review usually finds
   something real.
 
@@ -116,11 +120,18 @@ Around the loop:
 - **One reviewed commit per slice.** The work stays unstaged through its
   review rounds, and the orchestrator commits it once review closes the
   slice. Writers never stage or commit.
+- **Unstaged work keeps a snapshot outside the checkout**, taken before
+  every dispatch: a patch that includes untracked files, and the tree's
+  hash. A wiped tree can then be
+  rebuilt and proven identical, and a writer lost mid-round can be diffed
+  against it.
 - **A writer may take several related slices in one pass** when each still
-  lands as its own commit. It leaves a patch per part: applied in order the
-  patches reproduce the working tree, and each prefix builds on its own. The
-  orchestrator commits from the patches, so an intermediate commit is never a
-  guess, and one reviewer covers the batch.
+  lands as its own commit, since agent rounds are the scarce resource. It
+  keeps each part's edits in files the others don't touch where it can, and
+  leaves a patch per part: applied in order the patches reproduce the working
+  tree, and each prefix builds on its own. The orchestrator commits from the
+  patches through the index, so an intermediate commit is never a guess, and
+  one reviewer covers the batch.
 - **Review continues after the commit**, as it does for any landed work.
 
 ## Gates
@@ -143,14 +154,17 @@ answer: break the behavior on purpose (a mutant) and watch the named test
 fail for the expected reason.
 
 - **Run the mutant in a copy.** In the shared checkout it can be committed,
-  or leave a stale build behind.
+  or leave a stale build behind. A copy of a git worktree keeps its `.git`
+  file, which points at the real repo: leave it out, or a commit made in the
+  copy lands on the real branch.
 - **A mutant that didn't build, a run that died at startup, and a failure for
   some other reason are no evidence.**
 - **A control case checks the break that was tried**, not the guarantee the
   test claims. The reviewer tries breaks the writer did not.
-- **A switch that can't be read stops the run.** Where a flag or a file
-  turns the break on, a run that cannot read the switch fails instead of
-  running the original, or every survivor is a mutant that never ran.
+- **A switch that can't be read stops the run.** Where mutants are built
+  once and turned on at run time by a flag or a file, a run that cannot read
+  the switch fails instead of running the original, or every survivor is a
+  mutant that never ran.
 
 ## Observables
 
@@ -181,12 +195,14 @@ why first.
 ## Reports and ledgers
 
 - **The orchestrator saves each subagent's report** where the next reviewer
-  can read it.
-- **A declined finding goes in the ledger**, the quest doc's list of them,
-  logged by where the work lands (a later slice, another project's lore with
-  a one-line pointer), not by the round that found it.
+  can read it: a scratch directory outside the checkout and the grimoire.
+  Ask for the report as the subagent's final message, since a harness may
+  refuse a subagent's write of a report file.
+- **A declined finding goes in the ledger**, logged by where the work lands
+  (a later slice, another project's lore with a one-line pointer), not by
+  the round that found it.
 - **The quest's doc is the arc's memory**, updated as the session goes: the
-  Status section, the landed log, the open items.
+  Status section, the landed log, the ledger.
 
 ## Forks
 
@@ -197,7 +213,8 @@ agents work and no slice waits on a question.
 
 - **A fork is what is public or hard to reverse**: a public name or a new
   module, a printed text when first proposed, a flag or an environment
-  variable, a dependency, a CI change, a design's shape, a release.
+  variable, a protocol or version constant, a dependency, a vendor patch, a
+  CI change, a design's shape, a release.
 - **An internal call is the session's.** When it moves no public or printed
   surface and the session leans firmly one way, the session makes it and
   lists it in its report as its own call, apart from the operator's rulings.
@@ -212,8 +229,9 @@ agents work and no slice waits on a question.
   idle (the target reached, the ladder exhausted, a handoff, context running
   out), its last act is a question to the operator. The question is how the
   operator learns that the arc stopped.
-- **Bookkeeping comes before the question**: lore committed, reviewed commits
-  landed, the handoff written. Answering "stop" then costs nothing.
+- **Bookkeeping comes before the question**: the quest doc's Status section
+  current, lore and any memory mirror committed, reviewed commits landed.
+  Answering "stop" then costs nothing.
 - **Stopping here is the first option**, and at a handoff it names what the
   operator must decide or do. After it come the continuations that fit the
   state, each naming its work (the next slice, a cleanup of what landed, a
@@ -225,12 +243,12 @@ agents work and no slice waits on a question.
 - **When the operator has said to end the session**, or answers the closing
   question with "stop", do the bookkeeping and close plainly, with no
   question: the operator is present and has already decided.
-- **Hand off through lore.** On a scope-fence hit, a gate failure the review
-  rounds can't close, or context running out: write the precise state, the
-  findings verbatim, the next action, and what sits unstaged into the quest's
-  doc, commit the lore, and stop on the question. Keep that question short,
-  since the doc carries the detail. Unreviewed work stays unstaged for the
-  next session.
+- **Hand off through the quest's doc.** On a scope-fence hit, a gate failure
+  the review rounds can't close, or context running out: bring its Status
+  section current with the precise state, the findings verbatim, the next
+  action, and what sits unstaged, commit the lore, and stop on the question.
+  Keep the question short, since the doc carries the detail.
+  Unreviewed work stays unstaged for the next session.
 
 ## A session prompt
 
@@ -244,10 +262,10 @@ You orchestrate: delegate code edits, keep lore current, own every question.
 
 SETUP: read the checkout's docs, {quest doc} (its Status is the resume state)
   and the subdocs for the first slice. Follow the arc method.
-LADDER: {the slices in order, each with its scope and any decided design points}
+LADDER: {the rungs in order, each with its scope and any decided design points}
 GATES (every slice and review round): {commands, pinned baselines, gates known to be red}
 CHECKPOINTS: ask only at {named forks} and at every stop. Hand off on a
   scope-fence hit, a gate failure review can't close, or context running out.
-CLOSE: full gates, lore updated (Status, landed log, open items), a summary
+CLOSE: full gates, lore updated (Status, landed log, ledger), a summary
   of what moved against {baseline}, then the closing question.
 ```

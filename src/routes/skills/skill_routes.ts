@@ -32,7 +32,8 @@ export type SkillRoute =
 	| '/skills/fuz-stack/references/web-specs'
 	| '/skills/grimoire'
 	| '/skills/grimoire/references'
-	| '/skills/grimoire/references/arc-method';
+	| '/skills/grimoire/references/arc-method'
+	| '/skills/grimoire/references/tooling';
 
 /**
  * Resolves a skill route. Each case hands `resolve` one literal, because TypeScript rejects
@@ -96,6 +97,8 @@ export const resolve_skill_route = (route: SkillRoute): ResolvedPathname => {
 			return resolve('/skills/grimoire/references');
 		case '/skills/grimoire/references/arc-method':
 			return resolve('/skills/grimoire/references/arc-method');
+		case '/skills/grimoire/references/tooling':
+			return resolve('/skills/grimoire/references/tooling');
 	}
 };
 

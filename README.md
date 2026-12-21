@@ -47,7 +47,8 @@ The [grimoire skill](./skills/grimoire/SKILL.md) describes a pattern for a
 personal meta-repo of mostly Markdown that coordinates work across sibling
 repositories: lore (per-repo planning context), quests (tracked goals, in one
 repo or many), and arcs (a quest's open job, run across many sessions), with
-the method for running an arc as a reference document.
+reference documents for the method of running an arc and for the tooling a
+grimoire grows.
 
 ### Installation
 

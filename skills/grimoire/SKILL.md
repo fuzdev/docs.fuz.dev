@@ -1,6 +1,6 @@
 ---
 name: grimoire
-description: Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO and a quest, opening or picking up an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.
+description: Start, navigate, and maintain a grimoire — a private markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when setting up a grimoire, and in a workspace that has one when reading or updating lore and quests, choosing between a lore TODO and a quest, opening, picking up, handing off or closing an arc, running a tending pass over stale docs, or adding a check on what the docs claim.
 license: 0BSD
 metadata:
   author: ryanatkn
@@ -19,10 +19,13 @@ checks, surveys, and a memory sync.
 in implementation repos. A grimoire gives that work a home, and gives
 stateless agent sessions the context to orient across a whole set of repos.
 
-**Patterns, not a spec**: these are patterns a personal grimoire has proved
-out in practice. Adopt what fits, rename or drop what doesn't, invent what's
-missing. Conventions sharpen through use: practice exposes a gap, a mistake
-reveals it, the fix becomes guidance, and existing docs converge on it.
+**Patterns, not a spec**: these are patterns one person's grimoire, spanning
+private and public repos, has proved out in practice. Adopt what fits, rename
+or drop what doesn't, invent what's missing. Conventions sharpen through use:
+practice exposes a gap, a mistake reveals it, the fix becomes guidance, and
+existing docs converge on it. A team's grimoire is a design, not practice:
+each participant would keep their own and negotiate vocabulary at the
+boundary, since taste doesn't merge.
 
 ## Layout
 
@@ -49,7 +52,7 @@ Docs come in layers, and a fact lives in one of them:
   synced into place.
 - **Each repo's own docs** hold implementation context: commands, structure,
   API. They are that repo's content, so in a public repo they never mention
-  the grimoire.
+  the grimoire (the membrane, under Key Concepts).
 - **The grimoire** holds planning, design, and cross-repo strategy.
 
 **Lifecycle**: raw agent memory distills into lore, lore feeds quests and
@@ -60,9 +63,9 @@ the later one doesn't carry.
 
 **Starting one**: create the repo beside the others, write the workspace
 file's project map, give the grimoire a `CLAUDE.md` that says what it is,
-and add `lore/{project}/TODO.md` for the project in hand. Everything below is
-added when a need shows up and not before: a second lore file, a quest when a
-goal outlives a session, a check when a claim keeps drifting.
+and add a lore entry for the project in hand. Everything below is added when
+a need shows up and not before: a split-out lore file, a quest when a goal
+will take more than one session, a check when a claim keeps drifting.
 
 **Landing in one**: read the grimoire's `CLAUDE.md` first. It and the indexes
 describe that grimoire, and they are the authority where they differ from
@@ -80,9 +83,9 @@ next. The test is whether lore adds something the repo doesn't say. Restating
 the repo verbatim is a liability, because the copy drifts; a distilled
 summary that lore's own reasoning needs can stay.
 
-`lore/CLAUDE.md` indexes every entry. A repo with little planning context
-needs no entry, and a reference checkout (a spec fork, a comparison
-codebase) never gets one.
+`lore/CLAUDE.md` indexes every entry, a line each. A repo with little
+planning context needs no entry, and a reference checkout (a spec fork, a
+comparison codebase) never gets one.
 
 **Lore and repo docs** work as a pair. A repo's own `docs/` is the settled
 layer: short reference pages that say what is (the mechanism, the commands,
@@ -91,52 +94,61 @@ reasoning at length, dated decisions, explorations, open questions,
 measurement logs. What settles graduates into the repo's docs, and lore
 keeps the reasoning and history.
 
-**Growth**: start with `TODO.md` alone. Add `CLAUDE.md` when context or
-decisions accumulate. Most active entries settle on the pair, `CLAUDE.md` for
-understanding and `TODO.md` for action. Split out a `TODO_{topic}.md` when a
-topic outgrows its section, and add `DECISIONS.md`, design files, or subdirs
-as the subject demands. Don't build structure speculatively.
+**Growth**: an entry for a repo usually starts as the pair, `CLAUDE.md` for
+understanding and `TODO.md` for action; a seed with nothing decided can be a
+`TODO.md` alone. Split out a `TODO_{topic}.md` when a topic outgrows its
+section, and add the files below as the subject demands. Don't build
+structure speculatively.
 
 **Lore CLAUDE.md** has a predictable shape, every part optional: a title and
 a one-line summary, a line with the repo's path and a freeform status
 (active, design, dormant), and a paragraph on the subject's role among the
 other projects. Then `## Decisions` (why, not what), `## Lore Docs` (a table
-of every file in the entry with a one-line purpose), and `## See Also`
-(related lore, quests, upstream and downstream projects).
+or list of every file and subdirectory in the entry with a one-line purpose;
+an entry may keep that index in its `TODO.md` when `CLAUDE.md` says so), and
+`## See Also` (related lore, quests, upstream and downstream projects).
 
 It never holds build commands, file structure, or API surface (the repo's
 `CLAUDE.md`), nor progress and metrics that go stale (`TODO.md`). A file
 reference meant to be followed is a bare `./` or `../` path, which asserts
 that it resolves, so a check can hold it; backtick a path that only
-illustrates. The fuz-stack skill's path-reference conventions have the rest.
+illustrates.
 
 **TODO.md** is forward-looking: tasks and design exploration at any level of
 progress or speculation. The `TODO_` prefix marks active thinking about the
 future, not strictly a task list. Common sections, all optional: `## Status`
 (where the work stands, for the next session), `## Active` / `## Planned`
-(checkboxes), `## Deferred`, `## Shipped` (brief, dated).
-
-- `- [ ] **Title** — description`; done: `- [x] **Title** — (date) what was done`
-- Sub-bullets for decision branches and design considerations
-- Quest-linked: `- [ ] Item ([quest](../../quests/quest-name.md))`
+(checkboxes), `## Deferred`, `## Shipped` (brief, dated). An item is
+`- [ ] **Title** — description`, done as `- [x]` with a date and what was
+done, and one that belongs to a quest links it.
 
 **Splitting**: move a topic into `TODO_{topic}.md` (`TODO_auth.md`,
 `TODO_release.md`) when it is a separate domain, has grown into a design
 exploration with its own narrative, or serves a different reader (an
 investigation, a release checklist). Split files are self-contained, each
-shaped to its content. The main `TODO.md` keeps the general items and links
-the split files; in a heavily split entry it becomes mostly a routing index.
+shaped to its content, and the entry's file index lists them.
 
-**DECISIONS.md** is created lazily, once an inline `## Decisions` section
-outgrows a few entries. An entry is a dated heading
-(`### Chose X over Y (date)`) over brief reasoning: what made X better and
-what was wrong with Y, naming the rejected option only when it isn't obvious.
-Decisions are scaffolding, not records: delete one when the reasoning is
-obvious from the code or it has become just how things are.
+**DECISIONS.md** is the entry's record of rulings: what was decided, why, and
+who decided it, the operator's ruling or a session's own call. Create it once
+an inline `## Decisions` section outgrows a few entries. An entry is dated
+and states what holds now, naming the rejected option when it isn't obvious.
+When a decision is reversed, fold the reversal into its entry with its date,
+instead of stacking a new entry under it. An entry leaves when the code makes
+its reason obvious, or when it has graduated into the repo's docs; until then
+it stays, so the question isn't reopened blind.
 
-**No handoff files or session prompts in lore.** Lore keeps the state a next
-session resumes from (a `## Status` section), not a prompt to paste. A
-handoff message goes to the operator in the session.
+**Other files an entry grows**, each when the need shows up: `HISTORY.md`
+holds closed efforts, distilled, under dated headings. An archive file holds
+text moved verbatim out of a live doc, its header naming that doc and saying
+it is no resume point. An evidence directory holds the scripts and results
+the entry's docs cite, and the entry's file index lists it.
+
+**No handoff files, session prompts, or session scratch in lore.** Lore keeps
+the state a next session resumes from (a `## Status` section), not a prompt
+to paste. A handoff message goes to the operator in the session. Subagent
+briefs, reports, logs, and patches stay in a scratch directory outside the
+grimoire, and lore gets the result: the number, the verdict, the command.
+What a doc cites as evidence is the exception, kept in an evidence directory.
 
 ### Quests (`quests/`)
 
@@ -163,14 +175,21 @@ A quest is a markdown doc that opens with its fields:
 - **Impact**: low | mid | high
 ```
 
-`Status` is required, and so is `Quest` on a quest outside `quests/`; declare
-the other fields when they say something. Where a check reads a field (a
-dependency graph over `Depends` and `Blocks`), keep it to ids or links: prose
-in a parsed field is skipped silently, which hides the intent. The body has
-`## Goal` (what success looks like), `## Status` (the resume state, once the
-quest has had a job: a fresh session needs nothing else to continue),
-`## Tasks` (checkboxes, or a ladder of rungs), and `## Notes` (decision log,
-observations, blockers).
+The `Status` field is required, and so is `Quest` on a quest outside
+`quests/`. Declare the other fields when they say something: the four
+estimates are optional, and a tool reports a missing one as missing, never as
+a default. Where a check reads a field (a dependency graph over `Depends` and
+`Blocks`), keep it to ids or links: prose in a parsed field is skipped
+silently, which hides the intent.
+
+The body has one shape. `## Goal` always: what success looks like, which is
+what `done` is judged by. `## Tasks` (checkboxes), or in its place a
+`## Ladder` of ordered rungs, each landing as one or more commits.
+`## Notes` (decision log, observations, blockers) when there are any. Once
+the quest has been worked, `## Status`, the resume state: with the docs it
+names, a fresh session needs nothing else to continue. A quest with an arc
+adds `## Gates`, a `## Ledger` of open and declined items, and a `## Landed`
+log.
 
 **Where a quest lives**: a cross-repo quest is `quests/{slug}.md`; a group
 gets a short prefix dir with a `CLAUDE.md` overview and numbered files
@@ -181,8 +200,8 @@ only discovery mechanism: every quest is listed there, wherever its doc
 lives, and a check can hold the index to the files. An index row is a
 pointer. The quest's state stays in its fields.
 
-**Status**: `open` is a quest with no job on it, and one with a Status section
-is parked and can resume. `active` carries an `Arc`, its open job (see Arcs).
+**Status**: `open` is a quest with no job on it; one with a Status section is
+parked and can resume. `active` carries an `Arc`, its open job (see Arcs).
 `checkpoint` is a quest stopped on something only the operator can do (a
 manual check, a deploy, a pick among options, a ruling), and the note says
 what. `blocked` waits on a dependency or on something outside the work.
@@ -190,111 +209,72 @@ what. `blocked` waits on a dependency or on something outside the work.
 **Done**: synthesize what was learned into lore. Update how the lore models
 the domain; don't just append a summary. Add a short `quests/HISTORY.md` entry
 (repos, what was done, key choices), delete the quest file, and fix
-cross-references and the index. Repo-local leftovers stay in lore TODOs, since
-they were never copied into the quest; git holds the rest.
+cross-references and the index. A quest whose doc lives in lore closes the
+same way: its doc is distilled into that entry's docs and deleted.
+Repo-local leftovers stay in lore TODOs, since they were never copied into
+the quest; git holds the rest.
 
 ## Supporting Layers
 
 Each appears when a need does.
 
-**Skills** (`skills/`): conventions an agent loads by task and not in every
-session, as [Agent skills](https://agentskills.io/): a `SKILL.md` with YAML
-frontmatter plus optional `references/`, `scripts/`, and `assets/`
-([spec](https://github.com/anthropics/skills)). A published skill lives in a
-public repo, which is the proved-out case, and a private one in the grimoire.
-Either can have a lore entry for planning context.
+**Skills**: conventions an agent loads by task and not in every session, as
+[Agent skills](https://agentskills.io/). A published skill lives in a public
+repo, and can have a lore entry for its planning context.
 
 **Writing** (`writing/`): philosophy, vision, and frameworks that span the
 projects. "How the auth system works" is lore; "why autonomy matters for
-software design" is writing. Writing may link lore; lore doesn't depend on
-writing for implementation context.
+software design" is writing. Lore doesn't depend on writing for
+implementation context.
 
 **Glossary** (`GLOSSARY.md`): shared definitions for the grimoire's named
-patterns and domain terms, so people and agents read the same meaning. Start
-one only when a term keeps needing re-explanation.
+patterns and domain terms. Start one only when a term keeps needing
+re-explanation.
 
 **Memory** (`memory/`): an agent harness keeps working memory (facts plus an
 index) in a machine-local, unversioned store. Mirroring it into
 `memory/{repo}/` makes it durable and lets it move between machines. Memory
 is raw accumulation one step before lore: a lead, not authority. Keep it
 flat, one fact per file under an index, and graduate finished work into lore
-instead of archiving it in memory. What a sync between store and mirror has
-to get right:
-
-- **It runs on its own**: capture when a session ends, restore when one
-  starts. It never commits, so committing the mirror stays a deliberate
-  act.
-- **The mirrored set comes from the repo registry** (under
-  Self-observation), so no list is kept by hand, and memory found outside
-  the set (a renamed repo, a worktree) is reported, not skipped.
-- **Content decides direction**: each side's hash against the hash the two
-  last shared, not timestamps. Both sides changed is a conflict the sync
-  leaves untouched.
-- **Delete in the mirror.** The mirror is the durable copy and the
-  harness's store is a cache: a memory deleted only from the store comes
-  back on the next sync, or, when its index line went with it, is reported
-  as an orphan and stays in the mirror. Either way the deletion doesn't
-  stick.
-- **Every fact needs its index line.** A file the index doesn't point to is
-  durable and unreachable, so the sync names it.
-- **Memory stays out of the self-observation checks**, beyond checking each
-  index against its files. It names private work freely and isn't prose to
-  lint.
+instead of archiving it in memory. Two rules hold for anyone working with a
+mirror: **delete in the mirror**, since the harness's store is a cache and a
+deletion made only there doesn't stick, and **every fact needs its index
+line**, since a file the index doesn't point to is durable and unreachable.
 
 **Self-observation**: lore and indexes make claims about the repos, so code
 checks them against the repos. Two read verbs, split by what they do with a
 finding:
 
-- **Scrying** can gate: a failing gate-tier scry blocks the run. A
-  cross-repo policy check is a scry when a hit should block. Tiers help: _gate_ (must pass, so
-  any red is actionable) and _watch_ (informational, reported without
-  blocking).
+- **Scrying** can gate: a failing gate-tier scry makes the combined run exit
+  non-zero. A cross-repo policy check is a scry when a hit should block.
+  Tiers help: _gate_ (must pass, so any red is actionable) and _watch_
+  (informational, reported without blocking).
 - **Surveying** never gates: read-only observation across repos, written out
   as structured findings (JSON plus a markdown view generated from it) to
   triage at discretion. Each run overwrites the last and the output isn't
-  committed, so the latest run is the only truth. Nothing blocks on a
-  survey, so it can be broad and tolerate false positives.
+  committed. Nothing blocks on a survey, so it can be broad and tolerate
+  false positives, which makes its rows leads to check.
 
 Both are **deterministic code, not model calls**: fast, offline, repeatable,
 which is what lets a scry gate. Agents do the authoring that needs taste, and
 an invariant a machine can check becomes a check: where a rule depends on an
 agent remembering to keep two things in sync, a gate stays red until they
-are. Checks to write first, each for a claim that otherwise drifts unseen:
-links and paths in the grimoire resolve, the public repos name nothing
-private (see Membrane), the quest index and dependency fields agree with the
-files, and what lore says of a repo (paths, dependencies) matches the repo.
+are.
 
-- **Scope comes from a declarative repo registry**: one file that lists the
-  owned repos and the reference checkouts the work consults (spec forks,
-  comparison codebases). The checks, the surveys, and the memory sync read
-  it in place of lists of their own, and a check's opt-in or opt-out is a
-  flag on the repo's entry, not a list inside the check. The registry is
-  itself a claim the checks validate. Link it at the workspace root, so a
-  tool in a public repo reads it without naming the grimoire.
-- **Adding a repo touches several files together**: the registry, the lore
-  index, the workspace file's map. Keep a checklist, and let the checks
-  catch a missed step.
-- **A check that can't read its subject fails.** A tool that didn't answer,
-  output cut short, a repo that wouldn't list: none of these reads as clean
-  or as empty.
-- **Generate before you check.** Drift between a doc's list and its source is
-  better removed by generating the doc from the source than detected by a
-  check that breaks on every reword.
+Read ./references/tooling.md before building or changing a check, a survey,
+or the memory sync. It has the repo registry they take their scope from,
+what each has to get right, and which checks to write first.
 
-Of the write verbs, only **tending** belongs to the grimoire: it curates the
-grimoire's own docs. Changing the repos is other work. **Converging** is
-deterministic, registry-driven operation across repos (observe against
-desired state, act only where safe by construction, report the rest), and
-**sweeping** is agent-driven code change across repos, one session per repo
-(still a design, not yet proved out). Deterministic or agentic, not scope, is
-what separates the two.
+Both of those read. The verb that writes is **tending**, which curates docs.
+Changing a repo's code is other work.
 
 **Tending** (`tending/`): curation passes over the grimoire's docs, plus a
-standing upkeep backlog. A grimoire-wide pass stays conservative: it makes
-only clearly correct changes and queues the rest for the operator. A focused
-pass over one subject reads the whole scope first. That full read earns
-deeper autonomous rewriting, and the session that did it writes, with
-subagents researching read-only. Either way:
+standing upkeep backlog and a history file with a line per finished pass. A
+grimoire-wide pass stays conservative: it makes only clearly correct changes
+and queues the rest for the operator. A focused pass over one subject reads
+the whole scope first. That full read earns deeper autonomous rewriting, and
+the session that did it writes, with subagents researching read-only. Either
+way:
 
 - research read-only first, and verify each change against the live repo,
   once its checkout is known to be current
@@ -366,15 +346,15 @@ source of truth. Opening one writes the field and sets the status to
 - **One arc ↔ one checkout ↔ at most one live session.** The checkout is
   the repo's main checkout by default, and a worktree or branch only when
   the operator chooses one. Arcs that share a checkout share its one live
-  session, unless the operator says otherwise. Single-threaded by convention, no locks; the operator owns
-  isolation, so a session unsure whether another is live asks.
+  session, unless the operator says otherwise. Single-threaded by
+  convention, no locks; the operator owns isolation, so a session unsure
+  whether another is live asks.
 - **The checkout stays public-repo clean**: no grimoire references and no
   arc narration in the implementation repo. What only the arc needs
   (gates known to be red, deviations from the method) lives in the quest's doc.
 - **Lore is the arc's memory.** The quest's doc holds the resume state (its
-  Status section), the ladder of slices, the open items, and the landed log.
-  Sessions update it as they go; a fresh session needs nothing else to
-  continue.
+  Status section), the ladder, the ledger, and the landed log. Sessions
+  update it as they go.
 - **The board is derived.** The open arcs are the quests that carry an `Arc`
   field, so no list of them is kept by hand.
 
@@ -384,20 +364,21 @@ without the arc apparatus.
 ### The method
 
 Read ./references/arc-method.md before opening, picking up, or closing an
-arc, and when the operator asks for the method on a task that has no quest.
-It has the steps for each, and the rules below in full with the gates,
-control cases, the handoff, and a session prompt. In summary, where a
-**slice** is the unit of work that lands as one commit:
+arc, and when the operator asks for the method on a task that has no quest:
+it also runs on nothing durable, with no quest and no doc, when a task wants
+the loop and not the record. The reference has the steps and the rules in
+full. In summary, where a **slice** is the unit of work that lands as one
+commit, and a quest's **ladder** is its ordered **rungs**, each landing as
+one or more slices:
 
 - **The session orchestrates.** It delegates code edits to writer
-  subagents, keeps lore current between them, and owns every question to
-  the operator. One writer is alive at a time unless the work definitely
-  cannot overlap, and reviewers and researchers are read-only.
-- **The review loop.** A writer implements a slice, a read-only reviewer
-  reports findings, the orchestrator weighs them, and a review follows
-  every writer pass until a round surfaces no real finding in the slice's
-  scope. A finding outside it is logged as tracked work, never dropped. The
-  reference has the stopping rule in full.
+  subagents, one writer alive at a time unless the work definitely cannot
+  overlap, keeps lore current between them, and owns every question to the
+  operator. Reviewers and researchers are read-only.
+- **The review loop.** A review follows every writer pass until a round
+  surfaces no real finding in the slice's scope, or only findings whose
+  exact fixes change no behavior. A finding outside the scope is logged as
+  tracked work, never dropped.
 - **One reviewed commit per slice.** The work stays unstaged through its
   review rounds, each of which runs the arc's pinned gates, and the
   orchestrator commits it once review closes the slice.
@@ -407,13 +388,10 @@ control cases, the handoff, and a session prompt. In summary, where a
   bookkeeping, unless the operator has said to end the session. The
   question is how the operator learns that the arc stopped.
 
-The method also runs on nothing durable, with no quest and no doc, when a
-task wants the loop and not the record.
-
 ## Health
 
-Dense, quality information over volume: agents load a grimoire's docs in
-every session, and noise wastes context and degrades judgment.
+Dense, quality information over volume: agents load a grimoire's context and
+index docs constantly, and noise wastes context and degrades judgment.
 
 - **Distill.** Lore grows, and a burst of exploration can live as a noisy
   TODO doc. The ongoing work is distilling what's learned and removing
@@ -430,7 +408,8 @@ every session, and noise wastes context and degrades judgment.
 - **Revive or delete stalled content.** Content that never graduates is the
   quieter problem: references to docs never written, TODOs untouched for
   months, entries that stopped tracking their repo. It isn't wrong, it's
-  inert, and it still costs context.
+  inert, and it still costs context. An open item leaves by a decision
+  (done, dropped, or moved), never by a pass's silence.
 - **Living and approximate.** Maintained, not correct: a grimoire tries to
   capture more of a body of work than any doc set can represent faithfully.
   Treat it as context, and when current state matters, read the repo.
@@ -458,9 +437,9 @@ every session, and noise wastes context and degrades judgment.
   every "all", "only", "never", and "exactly" in your own replacement text
   and search for what each forbids.
 - **Indexes list everything.** The lore index, the quest index, and each
-  entry's file table leave nothing out, so sprawl is visible and pressures
+  entry's file index leave nothing out, so sprawl is visible and pressures
   the grimoire to stay lean. A dead-link check catches a row whose file is
-  gone.
+  gone; a file no index lists needs a check of its own.
 
 ## Key Concepts
 
@@ -477,13 +456,15 @@ content generalizes until the personal is gone (this skill is an example).
 Keeping the grimoire inert (no runtime, no service, nothing listening) is
 what lets it safely hold the union of a person's work.
 
-**Agent-agnostic substrate**: the interface is "can you read a filesystem":
-markdown plus git, no protocol. Names may be tool-flavored (`CLAUDE.md`); the
-substrate isn't. Compose with filesystem and git semantics (links, reference
-paths, sync scripts, sibling checkouts), not a serving layer, so every edge
-is a claim the checks can validate.
+**Agent-agnostic substrate**: the interface to lore and quests is "can you
+read a filesystem": markdown plus git, no protocol. Names may be
+tool-flavored (`CLAUDE.md`, with `AGENTS.md` linked to it for a harness that
+reads the other name); the substrate isn't. Compose with filesystem and git
+semantics (links, reference paths, sync scripts, sibling checkouts), not a
+serving layer, so every link and path is a claim the checks can validate.
 
-**Private or shared**: what is proved out is one person's grimoire spanning
-private and public repos. A team's grimoire is a design, not practice: the
-expectation is that each participant keeps their own and negotiates
-vocabulary at the boundary, since taste doesn't merge.
+**What leans on the harness**: a context file loaded from a parent directory
+(the workspace file), skills loaded by task, subagents (the arc method), a
+memory store with hooks at a session's start and end (the memory mirror),
+and a notice to the person when a session asks a question (an arc's closing
+question). Without one of these, that part needs another route.

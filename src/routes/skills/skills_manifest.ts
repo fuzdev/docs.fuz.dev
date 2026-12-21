@@ -434,7 +434,7 @@ export const skills = [
 		references_path: '/skills/grimoire/references',
 		title: 'Grimoire',
 		description:
-			"Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO and a quest, opening or picking up an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.",
+			"Start, navigate, and maintain a grimoire — a private markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when setting up a grimoire, and in a workspace that has one when reading or updating lore and quests, choosing between a lore TODO and a quest, opening, picking up, handing off or closing an arc, running a tending pass over stale docs, or adding a check on what the docs claim.",
 		sections: {
 			layout: 'Layout',
 			core: 'Core',
@@ -465,6 +465,19 @@ export const skills = [
 					forks: 'Forks',
 					'stopping-and-handing-off': 'Stopping and handing off',
 					'a-session-prompt': 'A session prompt'
+				}
+			},
+			{
+				slug: 'tooling',
+				path: '/skills/grimoire/references/tooling',
+				file: 'tooling',
+				title: 'Tooling',
+				description:
+					'Tooling — the repo registry, what a memory sync has to get right, designing checks and which to write first, adding a repo',
+				sections: {
+					'the-repo-registry': 'The repo registry',
+					'the-memory-sync': 'The memory sync',
+					checks: 'Checks'
 				}
 			}
 		]

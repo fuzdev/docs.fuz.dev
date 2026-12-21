@@ -287,7 +287,8 @@ frontmatter, and optionally `references/*.md`, each with a one-line
 - `fuz-stack` - coding conventions and patterns for `@fuzdev` TypeScript,
   Svelte 5, and Rust. Its `SKILL.md` lists its references by task.
 - `grimoire` - the grimoire pattern: lore, quests, and arcs for cross-repo
-  coordination, with the method for running an arc as its reference
+  coordination, with the method for running an arc and the tooling rules as
+  its references
 
 The skills are what agents working in the stack actually load, and
 `/coherence` cites them as evidence, so an edit to one is an edit to a rule.

@@ -85,7 +85,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'rungs',
 		definition:
 			"The levels a hold can sit on, from a person's judgment down to the shape of the system, each depending less on anyone remembering than the one before.",
-		also: "The fuz-stack skill has ladders of its own, for styling and for dependency injection, and the grimoire skill calls a quest's milestones a ladder. None is this one.",
+		also: "The fuz-stack skill has ladders of its own, for styling and for dependency injection, and the grimoire skill calls a quest's ordered steps a ladder. None is this one.",
 		source: "This site's [coherence](/coherence) pages"
 	},
 	{
@@ -94,6 +94,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		group: 'rungs',
 		definition:
 			'One level of the ladder. From the top: a person decides each time, a session carries out a procedure, a written rule is loaded, a tool gives a verdict, and the shape of the system rules the failure out.',
+		also: "The grimoire skill calls an entry of a quest's ladder a rung, which is a different sense.",
 		source: "This site's [coherence](/coherence) pages"
 	},
 	{
@@ -378,7 +379,7 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		term: 'writer and reviewer loop',
 		group: 'planning',
 		definition:
-			"An arc's method: a writer implements a piece of work and a read-only reviewer reports findings, in turns. The piece closes on a review round with no real finding in its scope, on findings each declined and logged as tracked work, or on findings whose exact fixes change no behavior.",
+			"An arc's method: a writer implements a piece of work and a read-only reviewer reports findings, in turns. The piece closes on a review round with no real finding in its scope, or on one whose findings are each declined and logged, as tracked work or with what refuted them, or closed by an exact fix that changes no behavior.",
 		also: 'The skill calls it the review loop, and the piece of work a slice.',
 		source:
 			"The grimoire skill's arc method on [the review loop](/skills/grimoire/references/arc-method#the-review-loop)"

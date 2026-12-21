@@ -37,7 +37,7 @@
 	});
 
 	const compute_hash = async (bytes: Uint8Array, algo: Algorithm): Promise<string> => {
-		// cast needed: TS 5.9 Uint8Array<ArrayBufferLike> vs BufferSource's strict ArrayBuffer
+		// cast needed: `Uint8Array<ArrayBufferLike>` isn't a `BufferSource`, which wants an `ArrayBuffer`
 		const buf = bytes as BufferSource;
 		switch (algo) {
 			case 'BLAKE3':

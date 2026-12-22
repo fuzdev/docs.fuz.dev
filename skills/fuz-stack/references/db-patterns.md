@@ -102,7 +102,7 @@ column.
 
 The const is a column-name array, exactly the table's column set, in the
 same order on both spines. It lives in the table's query module, or in the
-table's `*_ddl.ts` when two query modules project the table. SQL text is
+table's `*_sql.ts` when two query modules project the table. SQL text is
 rendered **at the read site** by the helpers in `db/sql_columns.ts`:
 
 | Helper | Use |

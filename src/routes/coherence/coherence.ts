@@ -514,7 +514,7 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Drift checks and twin suites',
 				does: 'Each TypeScript gate fails on a drifted generated file, and shared suites hold the wire-visible names and shapes of the TypeScript and Rust twins equal. The shared case tables of fuz_forge and fuz_schema run on both sides on every change.',
-				gap: "The Rust legs of the cross-backend suites never run on a push. Those of fuz_app run nightly in fuz's CI, and those of fuz_forge and cord in their own, less fuz_forge's parity project and fuz_app's swap and both-live projects, which run on demand, as zzz's suites do. Nothing checks internal names.",
+				gap: "The Rust legs of the cross-backend suites never run on a push. Those of fuz_app run nightly in fuz's CI, and those of fuz_forge, cord and zzz in their own, less fuz_forge's parity project and fuz_app's swap and both-live projects, which run on demand. Nothing checks internal names.",
 				fails:
 					'When a path is tested on one backend only, and the twins agree on the happy path and drift at the edges.',
 				evidence: [
@@ -2113,6 +2113,35 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		source: '[testing](https://github.com/fuzdev/cord/blob/main/CLAUDE.md#testing)'
 	},
 	{
+		project: 'zzz server',
+		against: "fuz_app's shared cross-backend suites",
+		kind: 'suite',
+		how: 'The suites that fuz_app ships run against the zzz server',
+		runs: [
+			{
+				when: 'scheduled',
+				what: "nightly, in zzz's CI",
+				probes: [
+					{
+						kind: 'workflow',
+						repo: 'zzz',
+						file: 'cross-backend.yml',
+						has: 'npm run test:cross'
+					},
+					{
+						kind: 'file',
+						repo: 'zzz',
+						path: 'src/test/cross_backend/spine_suites.cross.test.ts',
+						has: 'describe_spine_cross_suites'
+					},
+					{ kind: 'workflow', repo: 'zzz', file: 'check.yml', lacks: 'test:cross' }
+				]
+			}
+		],
+		source:
+			'[development stage](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage)'
+	},
+	{
 		project: 'tsv parser',
 		against: "The test suites of Svelte's compiler and acorn-typescript",
 		kind: 'suite',
@@ -2245,29 +2274,6 @@ export const oracle_comparisons: Array<OracleComparison> = [
 			{ kind: 'file', repo: 'blake3', path: 'scripts/test_wasm.ts', has: 'test_vectors.json' }
 		],
 		source: '[test vectors](https://github.com/fuzdev/blake3/blob/main/CLAUDE.md#test-vectors)'
-	},
-	{
-		project: 'zzz server',
-		against: "fuz_app's shared cross-backend suites",
-		kind: 'suite',
-		how: 'The suites that fuz_app ships run against the zzz server',
-		runs: [
-			{
-				when: 'on_demand',
-				probes: [
-					{ kind: 'file', repo: 'zzz', path: 'package.json', has: '"test:cross"' },
-					{
-						kind: 'file',
-						repo: 'zzz',
-						path: 'src/test/cross_backend/spine_suites.cross.test.ts',
-						has: 'describe_spine_cross_suites'
-					},
-					{ kind: 'workflow', repo: 'zzz', lacks: 'test:cross' }
-				]
-			}
-		],
-		source:
-			'[development stage](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage)'
 	},
 	{
 		project: "fuz's package resolver",
@@ -2752,7 +2758,6 @@ export const gates: Array<Gate> = [
 
 /** mdz, one link each: where a repo's CI runs less than its local gate, or does not run. */
 export const gate_gaps: Array<string> = [
-	'The cross-backend suites of zzz run only locally: [its CI](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-workflow) runs the TypeScript and Rust gates and not them',
 	"[zervo's CI](https://github.com/fuzdev/zervo/blob/main/.github/workflows/check.yml) builds and tests nothing, because its browser engine is too heavy to build on each push",
 	'[blake3](https://github.com/fuzdev/blake3) has no CI, so its size limits and test vectors run only by hand and before a release',
 	'[tsv-format](https://github.com/fuzdev/vscode-extension-tsv-format) has no CI, so its typecheck, build and tests run only locally',

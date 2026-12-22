@@ -4,7 +4,7 @@
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "1cd2be5f81c25600336be3203c16876cacb187d7",
+			"commit": "8e26c93a4f1bd4ac89de6ea651324102cf6379b7",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -183,7 +183,7 @@
 								},
 								{
 									"name": "Rustdoc",
-									"run": "cargo doc --locked --workspace --no-deps"
+									"run": "cargo doc --locked --workspace --no-deps --document-private-items"
 								}
 							]
 						}
@@ -262,7 +262,7 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "bc1e656221cc87dd15feb6c64d027e4d3ffdeea4",
+			"commit": "3abe90eefb797a82821538037698a9a46aaac181",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -497,6 +497,10 @@
 									"run": "curl --fail --silent --show-error --location --output zig.tar.xz \\\n  \"https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz\"\necho \"${ZIG_SHA256}  zig.tar.xz\" | sha256sum --check\nmkdir zig\ntar -xJf zig.tar.xz -C zig --strip-components=1\necho \"$PWD/zig\" >> \"$GITHUB_PATH\""
 								},
 								{
+									"uses": "actions/cache",
+									"pin": "commit"
+								},
+								{
 									"name": "Build the terminal emulator module",
 									"run": "cargo run --locked --package xtask -- ghostty-vt"
 								},
@@ -573,6 +577,107 @@
 								{
 									"name": "Rustdoc",
 									"run": "cargo doc --locked --workspace --no-deps --document-private-items"
+								}
+							]
+						}
+					]
+				},
+				{
+					"file": "cross-backend.yml",
+					"on": [
+						{
+							"event": "schedule",
+							"cron": [
+								"27 6 * * *"
+							]
+						},
+						{
+							"event": "workflow_dispatch"
+						}
+					],
+					"jobs": [
+						{
+							"id": "cross-backend",
+							"runs_on": "ubuntu-latest",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Install Rust",
+									"run": "rustup toolchain install --no-self-update\nrustup show active-toolchain\ncargo --version"
+								},
+								{
+									"uses": "Swatinem/rust-cache",
+									"pin": "commit"
+								},
+								{
+									"name": "Use Node.js 24.14",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"name": "Install ffmpeg",
+									"run": "sudo apt-get update\nsudo apt-get install --yes --no-install-recommends ffmpeg"
+								},
+								{
+									"uses": "actions/cache/restore",
+									"pin": "commit"
+								},
+								{
+									"name": "Build whisper-cli",
+									"if": "${{ steps.whisper.outputs.cache-hit != 'true' }}",
+									"run": "cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF\ncmake --build build --target whisper-cli --parallel 4"
+								},
+								{
+									"if": "${{ steps.whisper.outputs.cache-hit != 'true' }}",
+									"uses": "actions/cache/save",
+									"pin": "commit"
+								},
+								{
+									"name": "Point the suites at whisper.cpp",
+									"run": "echo \"ZZZ_WHISPER_CPP_BIN=$GITHUB_WORKSPACE/whisper.cpp/build/bin/whisper-cli\" >> \"$GITHUB_ENV\"\necho \"ZZZ_WHISPER_CPP_MODEL=$GITHUB_WORKSPACE/whisper.cpp/models/for-tests-ggml-tiny.en.bin\" >> \"$GITHUB_ENV\""
+								},
+								{
+									"name": "Build the test binaries",
+									"run": "cargo build --locked -p testing_zzz_server --bin testing_zzzd\ncargo build --locked -p pglet_server --bin pglet_server"
+								},
+								{
+									"name": "Install dependencies",
+									"run": "npm ci"
+								},
+								{
+									"run": "cp .env.development.example .env.development"
+								},
+								{
+									"name": "Sync SvelteKit",
+									"run": "npx svelte-kit sync"
+								},
+								{
+									"name": "Cross-backend suite (pglet)",
+									"run": "npm run test:cross"
+								},
+								{
+									"name": "Cross-backend suite (Postgres)",
+									"if": "${{ !cancelled() && steps.ready.outcome == 'success' }}",
+									"run": "npm run test:cross"
 								}
 							]
 						}
@@ -688,7 +793,7 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "c722ca8af6c8513985bb2d11332a914e64d156af",
+			"commit": "e7d135c1522561c9da576d024d19f001b32222bf",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -1003,7 +1108,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "4bfac0c12aff0f4b24e705d74526c04963b42427",
+			"commit": "d40454a8fe5befea9fefa82841d5b3ee68ed83d5",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -1594,7 +1699,7 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "d9c5a84270aceb259405efe1ba3771314c370473",
+			"commit": "d5b4466c839c4307172a31809f67959e1b1e2624",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2014,7 +2119,7 @@
 		{
 			"repo": "fuz_css",
 			"project": "fuz_css",
-			"commit": "6c8053beaa425ae772707c85c55f5f13aeb29393",
+			"commit": "c237221aac20915852453d29512057d1be7a933c",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2122,7 +2227,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "0f088b2b947d82ef0e0abe0c84d1637dab2a0679",
+			"commit": "3795ada34ac3554537fe5140b70982575e011365",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2513,7 +2618,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "8f5bcd6df980193bafc7f7705704b025e5a023c9",
+			"commit": "53a221fc48854fc36184cf10ef05cc0a7d53b4ec",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3991,7 +4096,7 @@
 		{
 			"repo": "tsv.fuz.dev",
 			"project": "tsv",
-			"commit": "0ea86a909dcc7c24fee033970fe6dd49ddadbd8a",
+			"commit": "7cbc94147fa8fd7528675255571697e1cf354ee1",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -4094,14 +4199,14 @@
 		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
-			"commit": "55327d324f057d2a3f113f63bd5192fd5f3b1887",
+			"commit": "9887e68aee603a6386e4d444b4bcc70592f4c3e3",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 881,
+					"line": 885,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check",
 					"before_committing": false
@@ -4367,7 +4472,7 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "72dac2bac0b8fbc3ea80610d3c86ebb5d430e304",
+			"commit": "3c12ee36621121a440f5d3aa63a645821275b4d1",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -4540,7 +4645,7 @@
 		{
 			"repo": "zap",
 			"project": "zap",
-			"commit": "af868548b743985f172a1c74bcde0c7e8f877fa3",
+			"commit": "1c5bfebad6fbd434684ede6376a58b19cf9d90a1",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4824,7 +4929,7 @@
 		{
 			"repo": "pglet",
 			"project": "pglet",
-			"commit": "c97c76590c308cb209b5ed83dcc83f6d4dae3f1e",
+			"commit": "0a7974d9b304c707d9092638748dcd0063e2e6e8",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -5207,7 +5312,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "31e85314eac44caf81ba7b937d9be08de667c863",
+			"commit": "551a610a33bd828adbffef14e82a6da48904414b",
 			"npm": true,
 			"cargo": false,
 			"exports": true,

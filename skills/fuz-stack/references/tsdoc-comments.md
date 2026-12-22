@@ -34,7 +34,7 @@ closes a race, a check that fails closed.
 **An unexported symbol, or a tuned constant, is read by whoever edits it**, so
 the test there is what an editor would get wrong: what else has to change with
 it, what breaks if the value moves, and why it holds. Its comment is `/** */` too,
-so a hover shows it. `//` is for a note about a line or a group.
+so a hover shows it: convert a `//` one. `//` is for a note about a line or a group.
 
 ```typescript
 // before
@@ -62,7 +62,8 @@ A true line still costs a read, and has to be kept true. Cut:
 
 - **A comment that only expands the name**: "Request headers." on `headers`,
   "Options for" and the function's name on its options type,
-  `@param id - the id`. Leave the symbol bare.
+  `@param id - the id`. Leave the symbol bare, unless a test in the repo requires a
+  comment.
 - **A fact said twice**, such as a second paragraph that retells the summary.
   Each kind has one place:
   - the result, and what `null` or empty means: the summary, or `@returns` when
@@ -87,6 +88,8 @@ A true line still costs a read, and has to be kept true. Cut:
   Each other function says its own step, what breaks if it moves, and names the owner:
   "Locks the scope before any offer. The other order can deadlock with a scope teardown
   (`query_scope_lock_shared`)." Copies of the reasoning drift apart.
+- **A bug in this code told as its behavior.** Fix it, or tell the user. Until it's
+  fixed, mention it only where a caller would hit it with no error or warning.
 - **One of a schema and its type of the same name.** They take one comment, on
   either: when both have one, the API docs drop the schema's.
 
@@ -152,14 +155,20 @@ shorten a true one.
 - **Read the body first**, and check each claim that stays: an old comment is no
   evidence that it is true. Run what reading doesn't settle, and compute a figure
   or a range.
-- **"Every", "any", "only", "never", and "safe" are checked at the extremes.**
+- **"Every", "any", "only", "never", "safe", and "once" as a count are checked at the
+  extremes.**
   When one fails there, cut the claim, or qualify it if a reader needs it.
 - **Merging cases is where it goes wrong.** Recheck every case the new sentence
   covers, and keep an exception as its own sentence.
+- **A list of exceptions claims to be whole.** After "unless", "except", or "only
+  when", look in the body for a case it misses. If there is one, state the rule the
+  cases share, or mark them as examples ("such as").
+- **An example's output is pasted from a run**, unless it varies by run.
 - **Widening is a new claim**: a dropped "usually" or "when bundled", an added cause
-  or consequence, an "unless" that names one exception of several.
+  or consequence.
 - **Move before deleting.** A reason with no other copy goes to its home in the
-  table above, or stays.
+  table above, or stays. An edge case with no other copy stays only if a caller would
+  get something wrong without it.
 - **Search for what points at the text you cut**: another comment's "see
   `css_plugin_options.ts`" now leads nowhere.
 
@@ -175,7 +184,7 @@ shorten a true one.
 | `@default` | on an interface field or component prop |
 | `@see` | the reference first, then prose (§Links) |
 | `@cssprop` | `@cssprop --name - description`, in a component's doc comment |
-| `@internal` | not stable API; stays documented |
+| `@internal` | not stable API; stays documented. On a module comment it covers every export: don't repeat it on each |
 | `@nodocs` | removed from docs and from the flat-namespace check (stack-specific) |
 | `@module` | on its own line, required: a file header without it isn't a module comment |
 
@@ -216,6 +225,8 @@ component never reads. **It says nothing about these**:
   is tagged, in order, with the dotted tags last. Other parameters match by name.
 - **`@throws` takes its first word as the type.** `@throws if the file is missing`
   records `if`, and a lone `@throws Error` records none.
+- **A setter's comment is dropped when its getter has one**, tags included. Say what
+  setting does on the getter, and leave the setter bare.
 - **An unknown tag is dropped**, `@typeParam` among them: describe a type
   parameter in the prose.
 - **`@default` is dropped on every top-level declaration but a variable**, and `@nodocs` on a member

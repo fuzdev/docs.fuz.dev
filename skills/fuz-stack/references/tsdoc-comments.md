@@ -290,7 +290,9 @@ A component documents itself in an HTML comment that starts with
 ```
 
 Don't put a component's doc in the script instead: with `@module` it documents the module
-and the component has none, and above the imports it is dropped. Neither warns.
+and the component has none, and above the imports it is dropped. Neither warns. A JSDoc on
+a `const` above `$props()` is read as the component's, so comment one with `//`. And an
+`@example` in an HTML comment can't hold an HTML comment, whose end would end both.
 
 An obvious prop needs no comment. When the props are a union, a prop takes its comment
 from the first branch that declares it, `button?: never` included: put the comment there

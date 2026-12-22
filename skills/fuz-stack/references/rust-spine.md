@@ -449,6 +449,17 @@ fn thing_get_spec() -> ActionSpec {
   serves either backend.
 - Migration names are descriptive (`full_<domain>_schema`, then named
   appends), never `_vN`.
+- **An entry that has run doesn't change; append another.** The runner
+  records each entry's checksum, over its raw SQL, comments included, and a
+  text that no longer matches refuses the boot. A namespace whose entries are
+  edited in place declares `.editable()` and gets a warning instead. The
+  spine's own modes are fixed: `fuz_cell` is editable, `fuz_auth` and
+  `fuz_facts` aren't.
+- **A changed schema regenerates two committed files**: `expected_schema.json`,
+  the column names `/ready` checks, and `schema_description.txt`, everything
+  else (types, defaults, constraints, indexes, collations), written on
+  PostgreSQL and compared by `fuz_testing::assert_schema_description`. A
+  spine schema change does this to every consumer.
 - Query modules and column projections: ./db-patterns.md.
 
 **Internal routes**

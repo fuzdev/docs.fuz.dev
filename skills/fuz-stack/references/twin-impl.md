@@ -64,7 +64,9 @@ spine.
   `stop()` waits it out).
 - **Migration identity is part of parity**: the same namespaces, migration
   names, and per-namespace partitioning, so the `schema_version` trackers
-  match and one database serves either backend.
+  match and one database serves either backend. Each entry's SQL is one text
+  on both sides, byte for byte, since its checksum is compared. The spine's
+  are `.sql` files in fuz_app, copied into fuz.
 
 ## Enforcement
 

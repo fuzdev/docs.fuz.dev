@@ -158,7 +158,7 @@ export const StackRepo = s.object({
 export type StackRepo = s.Infer<typeof StackRepo>;
 
 export const StackSnapshot = s.object({
-	/** The day the repos' files were last read, as an ISO date. */
+	/** The day the repos' files were last read, as an ISO date in UTC. */
 	checked: s.string,
 	/** In `stack_projects` order. */
 	repos: s.array(StackRepo),

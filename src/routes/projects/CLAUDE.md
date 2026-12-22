@@ -11,10 +11,10 @@ A page opens with its heading beside a small drawing of the stack's layers
 with the project picked out (§ The layers drawing), and then a brief: the
 check command as the repo's own `CLAUDE.md` comments it, who uses the
 project, the actions kept with a person that name it, its CI gaps, and how
-much of its files this site reads. Its sections
-follow in the order a session about to change the repo needs them: how it is
-checked and who consumes it, then what the data pages say, and last what
-this site reads of it. A check script that chains many commands is folded.
+much of its files this site reads. Its sections follow in the order a
+session about to change the repo needs them: how it is checked and who
+consumes it, then what the data pages say, and last what this site reads of
+it. A check script that chains many commands is folded.
 
 The rules for reading another repo are in the root `CLAUDE.md` § Reading
 other repos; this file says how the snapshot task applies them.
@@ -97,13 +97,15 @@ whole, or a stack page whose projects are not this site's list.
 A page quotes what the snapshot holds and does not say which command is the
 gate. That is a claim, and belongs on a data page. The sentences a page
 shows about the snapshot's limits are `snapshot_notes`, in
-`stack_snapshot.ts`. The stack-wide pages show them in full; a project's
-page says when its repos were read and links the stack-wide page.
+`stack_snapshot.ts`. The stack-wide pages drawn from the snapshot show them
+in full; a project's page says when its repos were read and links the
+stack-wide page.
 
 ## The stack-wide pages
 
-`project_views.ts` lists them, each a view of the snapshot across every
-repo:
+`project_views.ts` lists them. The layers page is a view of the facets, the
+evidence page of the data files' links and probes, and the rest of the
+snapshot, each across the whole stack:
 
 - `/projects/layers` - each project in the layer the stack page files it
   under, drawn as a garden cut through the ground, then as a list, with the

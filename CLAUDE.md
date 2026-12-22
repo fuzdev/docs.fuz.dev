@@ -29,9 +29,9 @@ Each section is a route and a directory of `src/routes/` by the same name:
   § Verify
 - **`/projects`** - a page per project of the stack, each also served as
   Markdown for an agent to load, and pages across it (layers, dependencies,
-  checks, third-party code, what this site reads of each repo), all computed from
-  the coherence, values and verify data, a committed snapshot of the stack
-  repos' own files, and how the stack page files each project. Rules:
+  checks, third-party code, what this site reads of each repo), all computed
+  from the coherence, values and verify data, a committed snapshot of the
+  stack repos' own files, and how the stack page files each project. Rules:
   `src/routes/projects/CLAUDE.md`
 - **`/glossary`** - the words the site and the stack use in a sense of their
   own, from `glossary/glossary.ts`. Rules: § Glossary

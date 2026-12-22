@@ -79,9 +79,11 @@
 	const label_y = (node: LayerGardenNode): number => node.y + LABEL_DROP;
 </script>
 
-{#snippet mark(node: LayerGardenNode, size: number)}
+{#snippet mark(node: LayerGardenNode)}
 	{@const icon = stack_icons[node.name]}
-	{#if node.name === active}
+	{@const picked = node.name === active}
+	{@const size = picked ? LAYER_GARDEN_MARK_SIZE * 2 : LAYER_GARDEN_MARK_SIZE}
+	{#if picked}
 		<circle class="halo" cx={node.x} cy={node.y} r={size * 0.72} />
 	{:else if node.place === 'soil'}
 		<ellipse class="burrow" cx={node.x} cy={node.y} rx="34" ry="30" />
@@ -166,7 +168,7 @@
 		<path class="soil topsoil" d={band(garden.ground, garden.soil_top + 8, 0, garden.width)} />
 		{#each soil_rows as row (row.layer)}
 			<path
-				class={['soil', `soil-${Math.min(row.depth, 3)}`]}
+				class={['soil', `soil-${Math.min(row.depth, 2)}`]}
 				d={band(row.top, row.bottom + 8, 4, 120, row.depth)}
 			/>
 		{/each}
@@ -206,18 +208,13 @@
 		{/if}
 
 		{#each garden.nodes as node (node.name)}
-			{@const picked = node.name === active}
+			{@const faded = active !== null && node.name !== active}
 			{#if compact}
-				<g class={['node', { faded: active !== null && !picked }]}>
-					{@render mark(node, picked ? LAYER_GARDEN_MARK_SIZE * 2 : LAYER_GARDEN_MARK_SIZE)}
-				</g>
+				<g class={{ faded }}>{@render mark(node)}</g>
 			{:else}
-				<a
-					class={['node', { faded: active !== null && !picked }]}
-					href={resolve('/projects/[name]', { name: node.name })}
-				>
+				<a class={['node', { faded }]} href={resolve('/projects/[name]', { name: node.name })}>
 					<title>{node.name}, in the {node.layer} layer</title>
-					{@render mark(node, LAYER_GARDEN_MARK_SIZE)}
+					{@render mark(node)}
 					<text class="label" x={node.x} y={label_y(node)} text-anchor="middle">{node.name}</text>
 				</a>
 			{/if}
@@ -270,13 +267,13 @@
 		fill: light-dark(var(--palette_f_10), var(--palette_f_30));
 	}
 	.soil-0 {
-		fill: light-dark(var(--palette_f_20), var(--palette_f_20));
+		fill: var(--palette_f_20);
 	}
 	.soil-1 {
 		fill: light-dark(var(--palette_f_30), var(--palette_f_10));
 	}
-	.soil-2,
-	.soil-3 {
+	/* every band deeper than this is drawn the same */
+	.soil-2 {
 		fill: light-dark(var(--palette_f_40), var(--palette_f_05));
 	}
 	.rock-bed {

@@ -52,7 +52,7 @@ export const StackFoundation = s.object({
 export type StackFoundation = s.Infer<typeof StackFoundation>;
 
 export const StackFacets = s.object({
-	/** The day the stack page's data was last read, as an ISO date. */
+	/** The day the stack page's data was last read, as an ISO date in UTC. */
 	checked: s.string,
 	/** The commit of the stack page's repo that it was read at. */
 	commit: s.string,

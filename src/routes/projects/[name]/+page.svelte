@@ -554,6 +554,9 @@
 {/if}
 
 <style>
+	header {
+		margin-bottom: var(--space_md);
+	}
 	.brief {
 		margin-bottom: var(--space_xl);
 	}

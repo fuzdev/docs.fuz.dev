@@ -53,7 +53,10 @@ export const project_views = [
 	}
 ] as const satisfies ReadonlyArray<ProjectView>;
 
+type ProjectViewSlug = (typeof project_views)[number]['path'] extends `/projects/${infer Slug}`
+	? Slug
+	: never;
+
 /** A stack-wide page by the last part of its route. */
-export const project_view = (
-	slug: 'layers' | 'dependencies' | 'checks' | 'third-party' | 'evidence'
-): ProjectView => project_views.find((view) => view.path === `/projects/${slug}`)!;
+export const project_view = (slug: ProjectViewSlug): ProjectView =>
+	project_views.find((view) => view.path === `/projects/${slug}`)!;

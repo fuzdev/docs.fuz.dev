@@ -41,9 +41,9 @@ export interface LayerGardenRow {
 	place: LayerGardenPlace;
 	/** The height its marks are centered on, before a thread's sag. */
 	y: number;
-	/** For a layer in the soil, how deep it is, from 0. */
+	/** For a layer in the soil, how many bands are above its own; 0 for any other. */
 	depth: number;
-	/** For a layer in the soil, the top and bottom of its band. */
+	/** The top and bottom of its marks in the air, of the topsoil on the ground, or of its band of soil. */
 	top: number;
 	bottom: number;
 }

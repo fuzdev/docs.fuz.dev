@@ -1602,7 +1602,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 			},
 			{
 				when: 'scheduled',
-				what: 'suites against each server, nightly',
+				what: 'suites against each server, then the parity project on PostgreSQL, nightly',
 				probes: [
 					{
 						kind: 'workflow',
@@ -1616,13 +1616,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						repo: 'fuz_forge',
 						path: 'package.json',
 						has: '--project cross_backend_ts_node --project cross_backend_rust'
-					}
-				]
-			},
-			{
-				when: 'on_demand',
-				what: 'parity project, on PostgreSQL',
-				probes: [
+					},
 					{ kind: 'file', repo: 'fuz_forge', path: 'package.json', has: '"test:cross:parity"' },
 					{
 						kind: 'file',
@@ -1630,7 +1624,12 @@ export const oracle_comparisons: Array<OracleComparison> = [
 						path: 'vite.config.ts',
 						has: "'cross_backend_parity'"
 					},
-					{ kind: 'workflow', repo: 'fuz_forge', lacks: 'test:cross:parity' }
+					{
+						kind: 'workflow',
+						repo: 'fuz_forge',
+						file: 'cross-backend.yml',
+						has: 'npm run test:cross:parity'
+					}
 				]
 			}
 		],

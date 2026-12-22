@@ -1,17 +1,17 @@
 {
-	"checked": "2026-12-20",
+	"checked": "2026-12-22",
 	"repos": [
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "546da569b7171e7d038e21e17441a6acd2ca6aa6",
+			"commit": "5a8813c18c6678a5d250f5e39e97ee1aba39e02a",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 286,
+					"line": 287,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check",
 					"before_committing": false
@@ -236,7 +236,7 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "40617239d167c8773b9feccff737e8a8a182cda8",
+			"commit": "e6beaeb1b488e2c91b18a3124a3966d44c9b6e70",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -491,7 +491,7 @@
 		{
 			"repo": "zervo",
 			"project": "zervo",
-			"commit": "bc930211a9dd35e968890ef7cd406521985e0493",
+			"commit": "3f5ba72b90f99175ae7b25bb7690c9799ddeb245",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -574,7 +574,7 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "a9392b8a7fb96586a5735416887b302ec5b353e3",
+			"commit": "61fda3f608c2f3240b135510421c35c6e48ccc58",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -836,6 +836,11 @@
 									"name": "Cross-backend suite (Postgres)",
 									"if": "${{ !cancelled() && steps.ready.outcome == 'success' }}",
 									"run": "npm run test:cross"
+								},
+								{
+									"name": "Backend parity suite (Postgres)",
+									"if": "${{ !cancelled() && steps.ready.outcome == 'success' }}",
+									"run": "npm run test:cross:parity"
 								}
 							]
 						}
@@ -846,7 +851,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "11a756e1540a6128d8e7705d226e1a43e37b8a30",
+			"commit": "1a19fa4f03a7947869ec94624888682acc1ee865",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -1351,7 +1356,7 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "65047930f1ddf800e44c2cee4cdb83cf03b0fd72",
+			"commit": "fc62ba014e3b4fb37763d6072e67dfcf96b3651d",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1641,7 +1646,7 @@
 		{
 			"repo": "fuz_css",
 			"project": "fuz_css",
-			"commit": "6a50743ccfff7f6a28e27b330e1de42959967afb",
+			"commit": "b55e7597b83a449b1bd8105aa9a7fec47a658094",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1735,7 +1740,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "294f20748ed84da3d24a19bc3892d3140f121727",
+			"commit": "8825bfdb328ddba3709112e8c991eba7f1bf23e9",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2066,7 +2071,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "7faf3eb531d590f799138cd9c2b78be8677ebd87",
+			"commit": "c3c3e9a2643f464f85c0e15c1b1294ebd675d8aa",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3492,14 +3497,14 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "4a16ff0b10f8ba899ffae6a763caad24236cab99",
+			"commit": "5f55f333ffc3f5539a7c24c465a8fd86a29f1ec8",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 73,
+					"line": 81,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check (run before committing)",
 					"before_committing": true
@@ -3795,14 +3800,14 @@
 		{
 			"repo": "pglet",
 			"project": "pglet",
-			"commit": "86ea998a36eb679c4e95fdd0f79953ba56b3d2bd",
+			"commit": "c97c76590c308cb209b5ed83dcc83f6d4dae3f1e",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "cargo clippy --workspace --all-targets -- -D warnings && npm run check:stripped && npm run check:wasm-features && cargo fmt --check && npm run check:docs && npm run check:ts && npm run check:benches && npm run check:release",
 			"check_lines": [
 				{
-					"line": 587,
+					"line": 600,
 					"command": "npm run check",
 					"comment": "clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit",
 					"before_committing": false
@@ -4072,7 +4077,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "ec116665e3dd12f91d279664034052c599bb7d66",
+			"commit": "188175ea63b1ed5d14cf2c7251c7dd811dd58ed0",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -6068,7 +6073,7 @@
 			"from_repo": "fuz_ui",
 			"to": "svelte-docinfo",
 			"manifest": "npm",
-			"kind": "dev",
+			"kind": "peer_optional",
 			"via": [
 				"svelte-docinfo"
 			]

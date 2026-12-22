@@ -1,0 +1,1 @@
+import{A as e,M as t,Z as n,dt as r,w as i}from"../chunks/bnlvTLUK.js";var a=t(`<div class="width_atmost_md"><!></div>`);function o(t,o){var s=a(),c=n(s);i(c,()=>o.children),r(s),e(t,s)}export{o as component};

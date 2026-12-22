@@ -1,1 +1,0 @@
-import{A as e,M as t,Q as n,ft as r,w as i}from"../chunks/CWJ6q5Y_.js";var a=t(`<div class="width_atmost_md"><!></div>`);function o(t,o){var s=a(),c=n(s);i(c,()=>o.children),r(s),e(t,s)}export{o as component};

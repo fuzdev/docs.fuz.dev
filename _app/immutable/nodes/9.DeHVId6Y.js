@@ -1,0 +1,1 @@
+import"../chunks/bnlvTLUK.js";import{t as e}from"../chunks/BH2rDyQJ.js";function t(t){e(t,{family:`claims`})}export{t as component};

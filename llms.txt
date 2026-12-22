@@ -7,7 +7,7 @@ Each skill is served as the Markdown files an agent loads. A skill's `SKILL.md` 
 ## Skills
 
 - [fuz-stack](https://docs.fuz.dev/skills/fuz-stack/SKILL.md): Coding conventions for the @fuzdev ecosystem's TypeScript, Svelte 5, and Rust projects — naming, file organization, testing, styling, documentation, and tooling. Use when writing or reviewing code in any @fuzdev project: gro tasks and gen files, fuz_css styling, fuz_schema schemas, tests and fixtures, TSDoc, mdz and docs prose, Svelte 5 runes, dependency injection, SQL, and the Rust workspaces (cargo and clippy, errors, CLIs, servers on the spine crates, WASM and native bindings).
-- [grimoire](https://docs.fuz.dev/skills/grimoire/SKILL.md): Navigate and maintain a grimoire — a markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when orienting across repos, reading or updating planning docs, creating lore entries or quests, choosing between a lore TODO and a quest, opening or picking up an arc, pruning stale lore, running a tending pass, adding self-observation checks, or applying grimoire conventions.
+- [grimoire](https://docs.fuz.dev/skills/grimoire/SKILL.md): Start, navigate, and maintain a grimoire — a private markdown meta-repo that coordinates work across sibling repos through lore (per-repo planning context), quests (tracked goals), and arcs (a quest's open job, run across many sessions). Use when setting up a grimoire, and in a workspace that has one when reading or updating lore and quests, choosing between a lore TODO and a quest, opening, picking up, handing off or closing an arc, running a tending pass over stale docs, or adding a check on what the docs claim.
 
 ## fuz-stack references
 
@@ -38,6 +38,36 @@ Each skill is served as the Markdown files an agent loads. A skill's `SKILL.md` 
 ## grimoire references
 
 - [The arc method](https://docs.fuz.dev/skills/grimoire/references/arc-method.md): The arc method — opening, picking up and closing an arc, roles, the review loop and its stopping rule, commits, gates, control cases, forks, stopping and handing off, a session prompt
+- [Tooling](https://docs.fuz.dev/skills/grimoire/references/tooling.md): Tooling — the repo registry, what a memory sync has to get right, designing checks and which to write first, adding a repo
+
+## Projects
+
+Each project of the stack as this site sees it, as Markdown: how its repo is checked, what consumes it, the actions kept with a person, every record of the pages below that names it, and what this site reads of its files. Computed from the repos' own files and this site's data.
+
+- [cord](https://docs.fuz.dev/projects/cord.md): apps · early · TypeScript, Svelte, Rust · https://cord.fuz.dev/
+- [zzz](https://docs.fuz.dev/projects/zzz.md): dev apps · experimental · TypeScript, Svelte, Rust
+- [zervo](https://docs.fuz.dev/projects/zervo.md): dev apps · experimental · Rust
+- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge.md): dev apps · early · Rust, Svelte
+- [fuz](https://docs.fuz.dev/projects/fuz.md): fullstack · early · Rust
+- [fuz_app](https://docs.fuz.dev/projects/fuz_app.md): fullstack · early · TypeScript · https://app.fuz.dev/
+- [fuz_template](https://docs.fuz.dev/projects/fuz_template.md): fullstack · ready · TypeScript, Svelte, Rust · https://template.fuz.dev/
+- [fuz_css](https://docs.fuz.dev/projects/fuz_css.md): frontend · ready · CSS · https://css.fuz.dev/
+- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui.md): frontend · ready · Svelte · https://ui.fuz.dev/
+- [fuz_code](https://docs.fuz.dev/projects/fuz_code.md): frontend · ready · TypeScript · https://code.fuz.dev/
+- [mdz](https://docs.fuz.dev/projects/mdz.md): frontend · ready · TypeScript · https://mdz.fuz.dev/
+- [fuz_blog](https://docs.fuz.dev/projects/fuz_blog.md): frontend · ready · TypeScript, Svelte · https://blog.fuz.dev/
+- [gro](https://docs.fuz.dev/projects/gro.md): tooling · experimental · TypeScript, Rust
+- [tsv](https://docs.fuz.dev/projects/tsv.md): tooling · ready · Rust · https://tsv.fuz.dev/
+- [tsv-format](https://docs.fuz.dev/projects/tsv-format.md): tooling · ready · WASM, TypeScript
+- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo.md): tooling · ready · TypeScript · https://svelte-docinfo.fuz.dev/
+- [fuz_repos](https://docs.fuz.dev/projects/fuz_repos.md): tooling · ready · TypeScript, Rust · https://repos.fuz.dev/
+- [fuz-stack](https://docs.fuz.dev/projects/fuz-stack.md): tooling · ready · https://docs.fuz.dev/skills/fuz-stack
+- [corpora](https://docs.fuz.dev/projects/corpora.md): tooling · ready
+- [zap](https://docs.fuz.dev/projects/zap.md): native and data · early · TypeScript, Rust · https://zap.fuz.dev/
+- [pglet](https://docs.fuz.dev/projects/pglet.md): native and data · early · Rust
+- [fuz_util](https://docs.fuz.dev/projects/fuz_util.md): utilities · ready · TypeScript · https://util.fuz.dev/
+- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema.md): utilities · ready · TypeScript, Rust · https://schema.fuz.dev/
+- [blake3](https://docs.fuz.dev/projects/blake3.md): utilities · ready · Rust, WASM
 
 ## Pages
 
@@ -48,4 +78,4 @@ Each skill is served as the Markdown files an agent loads. A skill's `SKILL.md` 
 - [projects](https://docs.fuz.dev/projects): each project of the stack, as its own files and this site's data show it
 - [glossary](https://docs.fuz.dev/glossary): the words this site and the stack use in a sense of their own
 - [tools](https://docs.fuz.dev/tools): tools that run in the browser
-- [about](https://docs.fuz.dev/about): this site, and links to the rest of Fuz
+- [about](https://docs.fuz.dev/about): this site, and what holds each of its pages' claims

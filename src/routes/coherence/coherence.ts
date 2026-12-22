@@ -14,8 +14,10 @@
  * @module
  */
 
+import { slugify } from '@fuzdev/fuz_util/path.ts';
+
 import type { EvidenceEntry } from '#routes/evidence.ts';
-import type { Probe, ProbeEntry } from '#routes/probe.ts';
+import type { PlacedProbeEntry, Probe } from '#routes/probe.ts';
 import { text_mentions_project } from '#routes/projects/project_mention.ts';
 import type { RepoClassId } from '#routes/projects/repo_classes.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
@@ -235,23 +237,26 @@ export const passages = {
 	gaps: 'Every hold that is in places says what it leaves out, and this page gathers those lines by failure. Where the gap is in a check or a structure, what holds is whatever sits on the rungs above it, where anything does. Listed with them are a rung with nothing aimed at the failure, a rung that cannot hold it, and what is wanted and not built, with the place the docs of a project state the intent. Review after landing and the gate apply to every row, so a blank rung means only that nothing more specific is aimed at the failure.',
 	gaps_actions:
 		'Of the actions kept with a person, these are the ones where no part is refused by a tool or denied by a permission rule. An action left off this list may still have a part that nothing refuses, which its row says.',
+	rungs:
+		'Each rung is a way a failure is held, from a person deciding each time down to a system built so the failure cannot be expressed. A rung says how strong a hold is, and the counts say how many of the failures it holds and how far across the stack.',
+	runs: 'Each row is a project and each column a time a check runs, soonest first. A cell counts the gates that hold the project, by name or through a class of repos it is in, and the parts of the comparisons of its own output that run then.',
 	moved:
-		'Each row is a rule that once depended on being remembered, the lower form it gained, and the rungs that hold it now: a check that holds the rule, or a structure that replaces it.',
+		'Each rule once depended on being remembered and gained a lower form: a check that holds the rule, or a structure that replaces it. A mark is at each rung that holds it now, and the entry of a rule says what it became.',
 	oracles:
-		"Each row is a project checked against an oracle, something its output must agree with: what it is compared against, how, and when each part of the comparison runs. The rows are grouped by project, in the stack page's order, and within a project sorted by how soon a comparison first reports, not by how much it catches.",
+		"Each entry is a project checked against an oracle, something its output must agree with: what it is compared against, how, and when each part of the comparison runs. The entries are grouped by project, in the stack page's order, and within a project sorted by how soon a comparison first reports, not by how much it catches. The table counts the comparisons of each project by when a part of one runs.",
 	disciplines:
-		"Where a project's docs say what keeps a comparison's result meaning what it says, the row lists it by discipline. A discipline a row does not list is not stated either way.",
+		"Where a project's docs say what keeps a comparison's result meaning what it says, the entry lists it by discipline. A discipline an entry does not list is not stated either way.",
 	actions:
-		'Each row is an action the stack keeps with the maintainer, and every mechanism that holds some part of it, hardest to get past first. The row says which part each holds.',
+		'Each row is an action the stack keeps with the maintainer, with a mark for every mechanism that holds some part of it, hardest to get past first. The entry of an action says which part each holds.',
 	gates:
-		'A gate is a check that gives a verdict on a change. These are the kinds the stack runs, sorted by how soon each reports, as the oracles are.',
+		'A gate is a check that gives a verdict on a change. These are the kinds the stack runs, grouped by how soon each reports.',
 	gate_gaps: 'Where CI runs less than the local gate, or does not run:',
 	probes_short:
-		'A row may carry probes: a string that a check script or CI step of a repo must have or must not have, or a file that must exist.',
+		'An entry may carry probes: a string that a check script or CI step of a repo must have or must not have, or a file that must exist.',
 	probes:
-		"A row may carry probes: a string that a check script or CI step of a repo must have or must not have, or a named file that must exist and, where the probe gives a string, have it. This site's tests check the first two against its snapshot of the repos, and the evidence task checks the files. A probe that passes says the text the row depends on is still there, not that the check is sound. A probe reads only the text it names: one that says a step is absent does not see the same thing reached through another script or switched on by an environment variable, and one of a CI step does not read what starts its workflow.",
+		"An entry may carry probes: a string that a check script or CI step of a repo must have or must not have, or a named file that must exist and, where the probe gives a string, have it. This site's tests check the first two against its snapshot of the repos, and the evidence task checks the files. A probe that passes says the text the entry depends on is still there, not that the check is sound. A probe reads only the text it names: one that says a step is absent does not see the same thing reached through another script or switched on by an environment variable, and one of a CI step does not read what starts its workflow.",
 	where_class:
-		"Where a row speaks of a class of repos, the repos under it are the class's members, computed from this site's snapshot of each repo's files. A repo that reaches the same check another way, such as through a script its check script calls, is not a member, so the row names it in words."
+		"Where an entry speaks of a class of repos, the repos under it are the class's members, computed from this site's snapshot of each repo's files. A repo that reaches the same check another way, such as through a script its check script calls, is not a member, so the entry names it in words."
 };
 
 /** In the order the grid groups its rows. */
@@ -388,6 +393,22 @@ export const mechanism_ids = Object.keys(mechanisms) as Array<MechanismId>;
 
 /** A hold's anchor on the page. */
 export const hold_id = (failure: Failure, rung: RungId): string => `${failure.id}-${rung}`;
+
+/** A gate's anchor on the gates page, from its name. */
+export const gate_id = (gate: Pick<Gate, 'gate'>): string => `gate-${slugify(gate.gate)}`;
+
+/** A comparison's anchor on the oracles page, from what is compared and against what. */
+export const oracle_comparison_id = (
+	comparison: Pick<OracleComparison, 'project' | 'against'>
+): string => `oracle-${slugify(comparison.project)}-against-${slugify(comparison.against)}`;
+
+/** A kept action's anchor on the actions page, from the action. */
+export const kept_action_id = (kept: Pick<KeptAction, 'action'>): string =>
+	`action-${slugify(kept.action)}`;
+
+/** A moved rule's anchor on its page, from the rule as it was. */
+export const moved_rule_id = (moved: Pick<MovedRule, 'was'>): string =>
+	`moved-${slugify(moved.was)}`;
 
 /** A failure's holds in ladder order, each with its rung. */
 export const failure_holds = (failure: Failure): Array<{ rung: RungId; hold: Hold }> =>
@@ -2778,14 +2799,15 @@ export const coherence_entries = (): Array<EvidenceEntry> => [
 		record: `moved: ${m.was}`,
 		content: m.source,
 		label: `${coherence_inventory_pages.moved.title}: ${m.was}`,
-		path: coherence_inventory_pages.moved.path
+		path: coherence_inventory_pages.moved.path,
+		anchor: moved_rule_id(m)
 	})),
 	...oracle_comparisons.flatMap((c) => {
 		const record = `oracle: ${c.project} against ${c.against}`;
 		const place = {
 			label: `${coherence_inventory_pages.oracles.title}: ${c.project} against ${c.against}`,
 			path: coherence_inventory_pages.oracles.path,
-			anchor: oracle_comparison_owner(c).name
+			anchor: oracle_comparison_id(c)
 		};
 		return [
 			{ record, content: c.source, ...place },
@@ -2800,13 +2822,15 @@ export const coherence_entries = (): Array<EvidenceEntry> => [
 		record: `action: ${a.action}`,
 		content: a.source,
 		label: `${coherence_inventory_pages.actions.title}: ${a.action}`,
-		path: coherence_inventory_pages.actions.path
+		path: coherence_inventory_pages.actions.path,
+		anchor: kept_action_id(a)
 	})),
 	...gates.map((g) => ({
 		record: `gate: ${g.gate}`,
 		content: g.source,
 		label: `${coherence_inventory_pages.gates.title}: ${g.gate}`,
-		path: coherence_inventory_pages.gates.path
+		path: coherence_inventory_pages.gates.path,
+		anchor: gate_id(g)
 	})),
 	...gate_gaps.map((content) => ({
 		record: 'gate gap',
@@ -2817,19 +2841,36 @@ export const coherence_entries = (): Array<EvidenceEntry> => [
 	}))
 ];
 
-/** Every probe in this data, with its record. */
-export const coherence_probes = (): Array<ProbeEntry> => [
+/** Every probe in this data, with its record and where the record is shown. */
+export const coherence_probes = (): Array<PlacedProbeEntry> => [
 	...oracle_comparisons.flatMap((c) => {
 		const record = `oracle: ${c.project} against ${c.against}`;
+		const place = {
+			label: `${coherence_inventory_pages.oracles.title}: ${c.project} against ${c.against}`,
+			path: coherence_inventory_pages.oracles.path,
+			anchor: oracle_comparison_id(c)
+		};
 		return [
-			...(c.probes ?? []).map((probe) => ({ record, probe })),
+			...(c.probes ?? []).map((probe) => ({ record, probe, ...place })),
 			...(c.disciplines ?? []).flatMap((d) =>
-				(d.probes ?? []).map((probe) => ({ record: `${record}, ${d.discipline}`, probe }))
+				(d.probes ?? []).map((probe) => ({
+					record: `${record}, ${d.discipline}`,
+					probe,
+					...place
+				}))
 			),
 			...c.runs.flatMap((run) =>
-				(run.probes ?? []).map((probe) => ({ record: `${record}, ${run.when}`, probe }))
+				(run.probes ?? []).map((probe) => ({ record: `${record}, ${run.when}`, probe, ...place }))
 			)
 		];
 	}),
-	...gates.flatMap((g) => (g.probes ?? []).map((probe) => ({ record: `gate: ${g.gate}`, probe })))
+	...gates.flatMap((g) =>
+		(g.probes ?? []).map((probe) => ({
+			record: `gate: ${g.gate}`,
+			probe,
+			label: `${coherence_inventory_pages.gates.title}: ${g.gate}`,
+			path: coherence_inventory_pages.gates.path,
+			anchor: gate_id(g)
+		}))
+	)
 ];

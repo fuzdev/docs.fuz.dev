@@ -2,7 +2,7 @@ import { describe, test, assert } from 'vitest';
 
 import { oracle_comparisons } from '#routes/coherence/coherence.ts';
 import { evidence_target_parse, mdz_references } from '#routes/evidence.ts';
-import { record_mentions_project, record_strings } from '#routes/projects/project_lens.ts';
+import { record_mentions_project, record_strings } from '#routes/projects/project_mention.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 import {
 	claims_checked,

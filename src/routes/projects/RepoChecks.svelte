@@ -17,13 +17,30 @@
 
 	// a repo with no workflow says so below, in place of its workflows
 	const class_ids = $derived(repo_class_ids_of(repo).filter((id) => id !== 'no_ci'));
+
+	// a chain longer than this is folded, so a page's other sections stay within reach
+	const LONG_SCRIPT = 8;
+
+	// a chain of commands reads a command to a line, with the script's own text unchanged
+	const script_lines = (script: string): string => script.replaceAll(' && ', ' &&\n');
 </script>
 
 {#if repo.check_script !== null}
-	<p class="width_atmost_md">
-		The <code>check</code> script of its <code>package.json</code>:
-	</p>
-	<pre class="commands">{repo.check_script}</pre>
+	{@const commands = repo.check_script.split(' && ').length}
+	{#if commands > LONG_SCRIPT}
+		<details>
+			<summary>
+				The <code>check</code> script of its <code>package.json</code>, a chain of {commands}
+				commands
+			</summary>
+			<pre class="commands">{script_lines(repo.check_script)}</pre>
+		</details>
+	{:else}
+		<p class="width_atmost_md">
+			The <code>check</code> script of its <code>package.json</code>:
+		</p>
+		<pre class="commands">{script_lines(repo.check_script)}</pre>
+	{/if}
 {:else}
 	<p class="width_atmost_md">
 		{repo.npm ? 'Its package.json has no check script.' : 'It has no package.json.'}
@@ -116,6 +133,10 @@
 	/* a command is read whole, so it wraps and never scrolls sideways */
 	.commands {
 		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	/* a job's or a step's condition is one long expression, which wraps as a command does */
+	code {
 		overflow-wrap: anywhere;
 	}
 </style>

@@ -17,6 +17,8 @@
 import type { FsReadDir } from '@fuzdev/gro/fs.ts';
 import { mdz_parse, type MdzNode } from '@fuzdev/mdz/mdz.ts';
 
+import type { DataPagePath } from '#routes/data_pages.ts';
+
 /** An mdz string from a page's data that carries links, with the record it belongs to. */
 export interface EvidenceEntry {
 	/** The record the entry belongs to, for a failure message. */
@@ -25,7 +27,7 @@ export interface EvidenceEntry {
 	/** The record as a reader would name it, for a link back to it from what it cites. */
 	label: string;
 	/** The route of this site that shows the record. */
-	path: string;
+	path: DataPagePath;
 	/** The record's anchor on that page, when it has one. */
 	anchor?: string;
 }

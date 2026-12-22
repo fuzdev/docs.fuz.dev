@@ -16,7 +16,7 @@
 import type { PaletteVariant } from '@fuzdev/fuz_css/variable_data.ts';
 
 import type { EvidenceEntry } from '#routes/evidence.ts';
-import type { ClaimLine, ProbeEntry } from '#routes/probe.ts';
+import type { ClaimLine, PlacedProbeEntry } from '#routes/probe.ts';
 import type { StackProjectName } from '#routes/stack_projects.ts';
 
 /** A value a design is measured against. Performance is one value with several axes. */
@@ -186,9 +186,9 @@ export const passages = {
 	orders:
 		'Each column is the order one project states, highest first, in its own words. Items side by side share a rank, and a grey item is one this page does not track. Point at an item to find it in the other columns.',
 	contexts:
-		'Each row is an order among the axes of performance: where it holds, why, and the document that states it.',
+		'Each entry is an order among the axes of performance: where it holds, why, and the document that states it.',
 	decisions:
-		'These are recorded decisions where one value, or one axis of performance, won over another, grouped by the pair. A pair decided both ways comes first, and its rows show what the answer turned on: the context, which cost was meant, or a default.'
+		'These are recorded decisions where one value, or one axis of performance, won over another, grouped by the pair. A pair decided both ways comes first, and its entries show what the answer turned on: the context, which cost was meant, or a default.'
 };
 
 /** In rough order of priority, which is the order the page shows them. */
@@ -636,7 +636,7 @@ export const decision_pairs = (list: Array<Decision> = decisions): Array<Decisio
 };
 
 // the page's route, which every entry of this data is shown on
-const VALUES_PATH = '/values';
+const VALUES_PATH = '/values' as const;
 
 /** Every mdz string in this page's data that carries a link, with its record, in page order. */
 export const values_entries = (): Array<EvidenceEntry> => [
@@ -698,10 +698,16 @@ export const values_entries = (): Array<EvidenceEntry> => [
 	}))
 ];
 
-/** Every probe in this page's data, with its record. */
-export const values_probes = (): Array<ProbeEntry> =>
+/** Every probe in this page's data, with its record and where the record is shown. */
+export const values_probes = (): Array<PlacedProbeEntry> =>
 	values.flatMap((v) =>
 		v.shortfalls.flatMap((line) =>
-			(line.probes ?? []).map((probe) => ({ record: `shortfall: ${v.id}`, probe }))
+			(line.probes ?? []).map((probe) => ({
+				record: `shortfall: ${v.id}`,
+				probe,
+				label: `${v.name}, where the stack falls short`,
+				path: VALUES_PATH,
+				anchor: v.id
+			}))
 		)
 	);

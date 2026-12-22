@@ -23,6 +23,7 @@
 
 import type { FsReadDir } from '@fuzdev/gro/fs.ts';
 
+import type { DataPagePath } from '#routes/data_pages.ts';
 import type { StackRepo, StackSnapshot } from '#routes/projects/stack_snapshot.ts';
 import { workflow_commands } from '#routes/projects/workflow_read.ts';
 
@@ -130,6 +131,17 @@ export const probe_check_file = async (
 export interface ProbeEntry {
 	record: string;
 	probe: Probe;
+}
+
+/**
+ * A probe with its record as a page shows it: the record as a reader would name it, the
+ * route of this site that shows it, and its anchor there. The data files list theirs this
+ * way, so a page can lead from a probe of a repo back to the record that carries it.
+ */
+export interface PlacedProbeEntry extends ProbeEntry {
+	label: string;
+	path: DataPagePath;
+	anchor?: string;
 }
 
 /**

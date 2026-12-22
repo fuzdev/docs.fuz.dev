@@ -19,27 +19,28 @@ Each section is a route and a directory of `src/routes/` by the same name:
   served as the Markdown file it is, with `/llms.txt` as the index of those
   files. Rules: `src/routes/skills/CLAUDE.md`
 - **`/coherence`** - how agent-written work goes wrong and what holds each
-  failure: a grid, a page per family of failures, a page per table, and the
-  gaps gathered, all from `coherence/coherence.ts`. Rules:
-  `src/routes/coherence/CLAUDE.md`
+  failure: a grid, a page per family of failures, the ladder with a page per
+  rung, a page per table, the gaps gathered, and what runs when, all from
+  `coherence/coherence.ts`. Rules: `src/routes/coherence/CLAUDE.md`
 - **`/values`** - the values the Fuz stack is measured against,
   from `values/values.ts`. Rules: § Values
 - **`/verify`** - what a reader can check of what the stack publishes,
   without taking the publisher's word, from `verify/verify.ts`. Rules:
   § Verify
-- **`/projects`** - a page per project of the stack and pages across it
-  (dependencies, checks, third-party code), all computed from the coherence,
-  values and verify data, a committed snapshot of the stack repos' own files,
-  and how the stack page files each project. Rules:
+- **`/projects`** - a page per project of the stack, each also served as
+  Markdown for an agent to load, and pages across it (dependencies, checks,
+  third-party code, what this site reads of each repo), all computed from
+  the coherence, values and verify data, a committed snapshot of the stack
+  repos' own files, and how the stack page files each project. Rules:
   `src/routes/projects/CLAUDE.md`
 - **`/glossary`** - the words the site and the stack use in a sense of their
   own, from `glossary/glossary.ts`. Rules: § Glossary
 - **`/tools`** - browser tools, listed in `tools/tools_manifest.ts`;
   `/tools/hash` is BLAKE3 and SHA hashing
-- **`/about`** - this repo's summary and ecosystem links, and
-  `/about/claims`: the records of the data pages counted by what holds each
-  (a probe, a link only, neither), with each page's dates and review state,
-  from `about/claims/claims_summary.ts`
+- **`/about`** - what holds the site's claims: the records of the data pages
+  counted by what holds each (a probe, a link only, neither), with each
+  page's dates and review state, and the records nothing holds by name, from
+  `about/claims_summary.ts`
 
 **A section's `CLAUDE.md` holds its rules.** Read it before changing the
 section's data, its pages, or its tests in `src/test/`. Probes (`probe.ts`,
@@ -57,14 +58,15 @@ story or persuade. An idea that needs an argument is a person's to write
 elsewhere.
 
 How far each section has been reviewed differs. The site says once, on the
-landing page, that it is machine-written and inconsistently reviewed;
-`/coherence`, `/values`, `/verify` and `/glossary` each carry their own review flags and
-the date their claims were checked.
+landing page, that it is machine-written and inconsistently reviewed, with
+the claims counted by what holds each under it; `/coherence`, `/values`,
+`/verify` and `/glossary` each carry their own review flags and the date
+their claims were checked.
 
 What the stack is belongs to [fuz.dev/stack](https://www.fuz.dev/stack), and
 each package's API docs to its own site. This repo keeps no copy of either:
-no aggregated API docs and no description of a project (the about page
-shows fuz_ui's package list). It does keep three things read from
+no aggregated API docs and no description of a project. It does keep three
+things read from
 elsewhere, each written or held by a task where the siblings are checked
 out:
 
@@ -131,20 +133,23 @@ src/
 ├── routes/
 │   ├── +layout.ts        # prerenders every page
 │   ├── +layout.svelte    # the shell every page sits in
-│   ├── +page.svelte      # landing page
-│   ├── llms.txt/         # the index of the skills' Markdown files, for agents
+│   ├── +page.svelte      # landing page: the disclaimer, the claims counted, the sections, the grid in small
+│   ├── +page.server.ts   # what the landing page shows of the data, computed at build
+│   ├── llms.txt/         # the index of the skills' Markdown files and the projects' briefs, for agents
 │   ├── site_sections.ts  # the site's sections: name, emoji, one-line summary
 │   ├── SiteNav.svelte    # the sidebar, built from site_sections
 │   ├── site_nav_manifest.gen.ts  # what the sidebar lists under /coherence, /projects, /glossary and /verify
 │   ├── PageSections.svelte  # a page with a column listing its sections
-│   ├── style.css         # the styles the coherence, values and projects pages share
+│   ├── ClaimLines.svelte # a list of claim lines, each beside the projects it names
+│   ├── data_pages.ts     # the data pages' routes as one literal type
+│   ├── style.css         # the styles the data and projects pages share
 │   ├── stack_projects.ts # the projects the data pages may name, with their repos
 │   ├── evidence.ts       # the evidence link checker
 │   ├── evidence_check.task.ts
-│   ├── probe.ts          # probes: what a file must show for a claim to stand (rules: coherence/CLAUDE.md)
-│   └── library.ts        # this repo's own library metadata
+│   └── probe.ts          # probes: what a file must show for a claim to stand (rules: coherence/CLAUDE.md)
 └── test/                 # tests for the data files, the lens, the snapshot's rules, the probes, the evidence checker,
-                          # the dependency drawing, the skill backlinks, the claims counts, and llms.txt
+                          # the dependency drawing, the skill backlinks, the claims counts, the approved
+                          # dependencies, the project briefs, and llms.txt
 ```
 
 ## Site shell and sections
@@ -161,8 +166,8 @@ target clear of the header.
 - **Under a section the sidebar lists what that section's own data names**:
   the skills and their references (`skills/skills_manifest.ts`), the tools
   (`tools/tools_manifest.ts`), the coherence pages, the stack-wide project
-  pages and the projects, the claims page under `/about`, and for `/values`,
-  `/verify` and `/glossary` the page's sections. A skill document's sections
+  pages and the projects, and for `/values`, `/verify` and `/glossary` the
+  page's sections. A skill document's sections
   come from the skills manifest. The coherence pages, the projects, and the
   sections of `/glossary` and `/verify` come from `site_nav_manifest.ts`,
   generated from the data, so the layout every page shares loads a few names
@@ -179,6 +184,9 @@ target clear of the header.
   section; a page that reads several sections, as `/projects` does, or
   brings data of its own, is a section of its own. A view is a route, so it
   can be linked and read without scripts.
+- **A page that shows only counts of the data loads them on the server**
+  (`+page.server.ts`, as the landing page and `/about` do), so it ships the
+  counts and not the data files they are computed from.
 
 ## The data pages
 
@@ -213,6 +221,21 @@ pages of claims should follow it:
 - **Its prose is claims, not an essay.** An intro or a passage says what
   the data shows and how to read it, as short as lets the page be read, and
   is evidence-linked like any other record.
+- **A record whose fields are sentences is a record under a heading, not a
+  table row**: labelled fields (`record-fields` in `style.css`), one claim
+  to a line, under an anchor of its own. A table is for cells that are
+  short values: counts, marks, names. A page of records opens with a small
+  table or bar that indexes them, computed from the same data.
+- **A record leads to the projects it names**, by the rule a project's page
+  uses to list it (`record_projects` in `projects/project_mention.ts`):
+  `ProjectLinks.svelte` for a record, `ClaimLines.svelte` for a list of
+  lines.
+- **A word the glossary defines is linked from structure**, a heading, a
+  legend or a field's label, with `GlossaryLink.svelte`, whose term id is
+  typed. Prose in the data is not linked word by word.
+- **Every table sits in a scroller and no page scrolls sideways.** A table
+  too wide for a phone scrolls inside its own box, or changes to cards by a
+  container query, as the grid and the projects index do.
 - **Tests in `src/test/`** hold the data's internal consistency.
 - **Only projects the [Fuz stack page](https://www.fuz.dev/stack) announces
   are named.** `stack_projects.ts` is this site's list of them, each with its
@@ -243,7 +266,9 @@ publishes without taking the publisher's word (content addressing, signing,
 reproducible builds, the release log), each with what passing it shows,
 where it is built, and what it leaves out. A project's page shows a `built`
 or `limits` line alone, so each line names its project. A line that states a
-status, or rests on a named audit or CI step, carries a probe. It is its own
+status, or rests on a named audit or CI step, carries a probe. The page
+opens with the checks against the projects their lines name
+(`verify_index`), and each check is a section of its lines. It is its own
 section because it brings its own data: it states no value and weighs none
 against another.
 
@@ -254,7 +279,8 @@ with the public place the stack defines or most clearly uses the word, or
 marked as this site's own usage. Where the sources use a word in more than
 one sense, `also` names the others. A definition is a claim: its source is
 resolved by the evidence task with the rest, and the page carries its own
-`claims_checked` and `reviewed`.
+`claims_checked` and `reviewed`. The terms are a literal list, so
+`GlossaryTermId` types a link to one.
 
 ### Evidence check
 
@@ -301,13 +327,13 @@ skill Markdown, are in `src/routes/skills/CLAUDE.md`.
 
 - Svelte 5 and SvelteKit, with the static adapter
 - fuz_css (@fuzdev/fuz_css) - styling and the design system
-- fuz_ui (@fuzdev/fuz_ui) - the app shell, theming, and the about page's components
+- fuz_ui (@fuzdev/fuz_ui) - the app shell, theming, and the stack's logos
 - mdz (@fuzdev/mdz) - renders the skill docs and the evidence links
 - fuz_code (@fuzdev/fuz_code) - syntax highlighting in the skill docs
 - fuz_schema (@fuzdev/fuz_schema) - the tasks' `Args`, and the schema the snapshot is parsed with
-- fuz_util (@fuzdev/fuz_util) - the SHA hashes and byte helpers of `/tools/hash`, path helpers, and the about page's library metadata
+- fuz_util (@fuzdev/fuz_util) - the SHA hashes and byte helpers of `/tools/hash`, and path helpers
 - blake3 (@fuzdev/blake3-wasm) - hashing for `/tools/hash`
-- svelte-docinfo - analyzes this repo for the about page's summary
+- svelte-docinfo - its Vite plugin analyzes `src/lib` as Vite starts, and fails on an exported name two of its modules share
 - Gro (@fuzdev/gro) - task runner and toolchain
 
 ## Project standards

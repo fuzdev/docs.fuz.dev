@@ -1,6 +1,8 @@
 import { describe, test, assert } from 'vitest';
 
-import { claim_hold_of, claim_holds, claim_sections } from '#routes/about/claims/claims_summary.ts';
+import { about_data_pages, about_sections } from '#routes/about/about_sections.ts';
+import { claim_holds } from '#routes/about/claim_holds.ts';
+import { claim_hold_of, claim_sections, claim_totals } from '#routes/about/claims_summary.ts';
 import { failures, failure_holds } from '#routes/coherence/coherence.ts';
 import { glossary_terms } from '#routes/glossary/glossary.ts';
 import { site_sections } from '#routes/site_sections.ts';
@@ -85,6 +87,57 @@ describe('claim_sections', () => {
 			checks.reduce((sum, check) => sum + check.built.length + check.limits.length, 0)
 		);
 		assert.strictEqual(section_of('glossary').total, glossary_terms.length);
+	});
+
+	test('the totals are the sum of the sections, with review as the grid counts it', () => {
+		const totals = claim_totals();
+		assert.strictEqual(
+			totals.total,
+			claim_sections.reduce((sum, section) => sum + section.total, 0)
+		);
+		for (const hold of claim_holds) {
+			assert.strictEqual(
+				totals.counts[hold],
+				claim_sections.reduce((sum, section) => sum + section.counts[hold], 0),
+				hold
+			);
+		}
+		assert.strictEqual(totals.reviewed.of, failures.length);
+	});
+
+	// the sidebar lists the page's sections from a module that loads no data, so its names are held here
+	test("the about page's sections are the claims, each data page counted, and the unheld records", () => {
+		const names = claim_sections.map((section) => section.name);
+		assert.deepEqual([...about_data_pages], names);
+		assert.deepEqual(Object.keys(about_sections), ['claims', ...names, 'unheld']);
+	});
+
+	test('review of the pages with one flag each is counted apart from the grid rows', () => {
+		const totals = claim_totals();
+		const whole = claim_sections.filter((section) => section.reviewed.of === 1);
+		assert.strictEqual(totals.pages_reviewed.of, whole.length);
+		assert.strictEqual(
+			totals.pages_reviewed.done,
+			whole.filter((section) => section.reviewed.done === 1).length
+		);
+		assert.strictEqual(totals.pages_reviewed.of + 1, claim_sections.length);
+	});
+
+	test('every record that nothing holds is listed by a name of plain words', () => {
+		let listed = 0;
+		for (const section of claim_sections) {
+			for (const kind of section.kinds) {
+				assert.strictEqual(kind.unheld.length, kind.counts.none, `${section.name}: ${kind.label}`);
+				for (const record of kind.unheld) {
+					listed++;
+					assert.ok(record.label.trim(), kind.label);
+					assert.notInclude(record.label, '](', kind.label);
+					assert.notInclude(record.label, '`', kind.label);
+					if (record.anchor !== undefined) assert.match(record.anchor, /^[\w-]+$/, record.label);
+				}
+			}
+		}
+		assert.strictEqual(listed, claim_totals().counts.none);
 	});
 
 	test('review is counted in the units the page keeps its flags in', () => {

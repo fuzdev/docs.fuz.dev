@@ -87,17 +87,17 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 				{
 					label: 'Actions kept with a person: Change a version or a changelog',
 					path: '/coherence/actions',
-					anchor: null
+					anchor: 'action-change-a-version-or-a-changelog'
 				},
 				{
 					label: 'Actions kept with a person: Add or upgrade a dependency',
 					path: '/coherence/actions',
-					anchor: null
+					anchor: 'action-add-or-upgrade-a-dependency'
 				},
 				{
 					label: 'Actions kept with a person: Create a package or a crate',
 					path: '/coherence/actions',
-					anchor: null
+					anchor: 'action-create-a-package-or-a-crate'
 				},
 				{ label: 'Glossary: maintainer', path: '/glossary', anchor: 'maintainer' },
 				{ label: 'Glossary: planning layer', path: '/glossary', anchor: 'planning-layer' }
@@ -152,7 +152,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 				{
 					label: 'Actions kept with a person: Delete files or data',
 					path: '/coherence/actions',
-					anchor: null
+					anchor: 'action-delete-files-or-data'
 				}
 			]
 		}
@@ -169,7 +169,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 				{
 					label: "Rules that moved down: Keep each table's column list in step with its schema",
 					path: '/coherence/moved',
-					anchor: null
+					anchor: 'moved-keep-each-tables-column-list-in-step-with-its-schema'
 				}
 			]
 		},
@@ -280,7 +280,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 				{
 					label: 'Rules that moved down: Keep test-only code out of a release build',
 					path: '/coherence/moved',
-					anchor: null
+					anchor: 'moved-keep-test-only-code-out-of-a-release-build'
 				}
 			]
 		}
@@ -317,7 +317,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 				{
 					label: 'Gates: Format, lints as errors, tests and doc links',
 					path: '/coherence/gates',
-					anchor: null
+					anchor: 'gate-format-lints-as-errors-tests-and-doc-links'
 				}
 			]
 		},
@@ -354,7 +354,8 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 					label:
 						"Rules that moved down: Copy the workspace's whole lint table into a crate that must differ on one lint",
 					path: '/coherence/moved',
-					anchor: null
+					anchor:
+						'moved-copy-the-workspaces-whole-lint-table-into-a-crate-that-must-differ-on-one-lint'
 				}
 			]
 		},
@@ -370,9 +371,13 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 					label:
 						'Rules that moved down: Add a crate to the CI list by hand when it gains a database suite',
 					path: '/coherence/moved',
-					anchor: null
+					anchor: 'moved-add-a-crate-to-the-ci-list-by-hand-when-it-gains-a-database-suite'
 				},
-				{ label: 'Gates: Required programs and suites', path: '/coherence/gates', anchor: null }
+				{
+					label: 'Gates: Required programs and suites',
+					path: '/coherence/gates',
+					anchor: 'gate-required-programs-and-suites'
+				}
 			]
 		},
 		{
@@ -391,7 +396,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 				{
 					label: 'Rules that moved down: Look up the home directory one way',
 					path: '/coherence/moved',
-					anchor: null
+					anchor: 'moved-look-up-the-home-directory-one-way'
 				}
 			]
 		}
@@ -408,7 +413,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 				{
 					label: 'Gates: Wall time and instruction counts against a base',
 					path: '/coherence/gates',
-					anchor: null
+					anchor: 'gate-wall-time-and-instruction-counts-against-a-base'
 				},
 				{ label: 'Performance, a decision that passes it', path: '/values', anchor: 'performance' }
 			]
@@ -423,7 +428,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 					path: '/coherence/design',
 					anchor: 'average-tool'
 				},
-				{ label: 'Gates: Release audit', path: '/coherence/gates', anchor: null },
+				{ label: 'Gates: Release audit', path: '/coherence/gates', anchor: 'gate-release-audit' },
 				{ label: 'Glossary: release audit', path: '/glossary', anchor: 'release-audit' }
 			]
 		},

@@ -5,10 +5,9 @@
  * not read.
  *
  * A record is searched whole, every string in it, so no field can be left
- * out. A record that speaks of a class of repos ("the TypeScript repos")
- * names no project and is in no lens. A record's probes are the exception:
- * their strings are commands and paths, where a project's name is only a
- * word in a command, so a probe counts by the repo it is of and nothing else.
+ * out, and a probe counts by the repo it is of (`project_mention.ts`). A
+ * record that speaks of a class of repos ("the TypeScript repos") names no
+ * project and is in no lens.
  *
  * @module
  */
@@ -30,7 +29,7 @@ import {
 	type OracleComparison,
 	type RungId
 } from '#routes/coherence/coherence.ts';
-import type { ClaimLine, Probe } from '#routes/probe.ts';
+import type { ClaimLine } from '#routes/probe.ts';
 import type { StackProject } from '#routes/stack_projects.ts';
 import {
 	contexts,
@@ -46,7 +45,7 @@ import {
 } from '#routes/values/values.ts';
 import { checks, type VerificationCheck } from '#routes/verify/verify.ts';
 
-import { text_mentions_project } from './project_mention.ts';
+import { record_mentions_project } from './project_mention.ts';
 
 /** The values page's passages that cite evidence: how a claim is made, what efficiency means. */
 export type ValuesPassageId = 'method' | 'efficiency';
@@ -79,44 +78,6 @@ export interface ProjectLens {
 	/** What a check of the verify page says of it: a line of where the check is built, or a limit of it. */
 	verifications: Array<{ check: VerificationCheck; entry: ClaimLine; limit: boolean }>;
 }
-
-/** The key a record keeps its probes under, at any depth. */
-const PROBES_KEY = 'probes';
-
-/** Every string in a record, however deep, leaving out its probes. */
-export const record_strings = (record: unknown, strings: Array<string> = []): Array<string> => {
-	if (typeof record === 'string') {
-		strings.push(record);
-	} else if (Array.isArray(record)) {
-		for (const item of record) record_strings(item, strings);
-	} else if (typeof record === 'object' && record !== null) {
-		for (const [key, value] of Object.entries(record)) {
-			if (key !== PROBES_KEY) record_strings(value, strings);
-		}
-	}
-	return strings;
-};
-
-/** The repo of every probe in a record, however deep. */
-export const record_probe_repos = (record: unknown, repos: Array<string> = []): Array<string> => {
-	if (Array.isArray(record)) {
-		for (const item of record) record_probe_repos(item, repos);
-	} else if (typeof record === 'object' && record !== null) {
-		for (const [key, value] of Object.entries(record)) {
-			if (key === PROBES_KEY && Array.isArray(value)) {
-				for (const probe of value as Array<Probe>) repos.push(probe.repo);
-			} else {
-				record_probe_repos(value, repos);
-			}
-		}
-	}
-	return repos;
-};
-
-/** Whether any string in a record names a project or links it, or a probe in it is of one of its repos. */
-export const record_mentions_project = (record: unknown, project: StackProject): boolean =>
-	record_strings(record).some((text) => text_mentions_project(text, project)) ||
-	record_probe_repos(record).some((repo) => project.repos.includes(repo));
 
 /** Everything the data pages say of a project. */
 export const project_lens = (project: StackProject): ProjectLens => {

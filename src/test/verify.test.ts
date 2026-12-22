@@ -2,9 +2,15 @@ import { describe, test, assert } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { text_mentions_project } from '#routes/projects/project_mention.ts';
-import { stack_projects } from '#routes/stack_projects.ts';
-import { checks, claims_checked, intro, verify_sections } from '#routes/verify/verify.ts';
+import { record_projects, text_mentions_project } from '#routes/projects/project_mention.ts';
+import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
+import {
+	checks,
+	claims_checked,
+	intro,
+	verify_index,
+	verify_sections
+} from '#routes/verify/verify.ts';
 
 // an mdz link or code span, which a field the page prints as plain text would show raw
 const MDZ_MARKUP = /`|\]\(/;
@@ -50,6 +56,47 @@ describe('checks', () => {
 					stack_projects.some((p) => text_mentions_project(words, p)),
 					`${c.id}: "${text}" names no project`
 				);
+			}
+		}
+	});
+});
+
+// the page opens with this, so a line it drops is a check that looks unbuilt
+describe('verify_index', () => {
+	const index = verify_index();
+
+	test("its projects are the ones the lines name, in the stack page's order", () => {
+		const projects: ReadonlyArray<StackProject> = stack_projects;
+		const named = new Set(
+			checks.flatMap((check) => [...check.built, ...check.limits].flatMap(record_projects))
+		);
+		assert.deepEqual(
+			index.projects,
+			projects.filter((project) => named.has(project))
+		);
+	});
+
+	test('a row counts each line under every project it names, and no line is in none', () => {
+		assert.deepEqual(
+			index.rows.map((row) => row.check),
+			checks
+		);
+		for (const { check, cells } of index.rows) {
+			assert.strictEqual(cells.length, index.projects.length, check.name);
+			const count = (lines: typeof check.built): number =>
+				lines.reduce((total, line) => total + record_projects(line).length, 0);
+			assert.strictEqual(
+				cells.reduce((total, cell) => total + cell.built, 0),
+				count(check.built),
+				check.name
+			);
+			assert.strictEqual(
+				cells.reduce((total, cell) => total + cell.limits, 0),
+				count(check.limits),
+				check.name
+			);
+			for (const line of [...check.built, ...check.limits]) {
+				assert.ok(record_projects(line).length > 0, line.text);
 			}
 		}
 	});

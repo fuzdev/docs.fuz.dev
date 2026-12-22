@@ -27,6 +27,7 @@ describe('llms_txt', () => {
 		description: 'what the site is',
 		origin: 'https://example.com/',
 		skills: [skill('first', ['one_two', 'three']), skill('second', [])],
+		projects: [{ name: 'alpha', path: '/projects/alpha.md', summary: 'tooling · ready' }],
 		sections: site_sections
 	});
 	const lines = text.split('\n');
@@ -60,6 +61,24 @@ describe('llms_txt', () => {
 
 	test('a skill with no references gets no list of them', () => {
 		assert.notInclude(lines, '## second references');
+	});
+
+	test("links each project's brief with how the stack page files it, under one heading", () => {
+		assert.include(lines, '## Projects');
+		assert.include(lines, '- [alpha](https://example.com/projects/alpha.md): tooling · ready');
+		assert.ok(lines.indexOf('## Projects') < lines.indexOf('## Pages'));
+	});
+
+	test('a site with no project briefs gets no heading for them', () => {
+		const bare = llms_txt({
+			name: 'a site',
+			description: 'what the site is',
+			origin: 'https://example.com',
+			skills: [],
+			projects: [],
+			sections: site_sections
+		});
+		assert.notInclude(bare, '## Projects');
 	});
 
 	test('lists every section of the site with its summary', () => {

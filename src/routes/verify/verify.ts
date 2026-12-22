@@ -12,7 +12,9 @@
  */
 
 import type { EvidenceEntry } from '#routes/evidence.ts';
-import type { ClaimLine, ProbeEntry } from '#routes/probe.ts';
+import type { ClaimLine, PlacedProbeEntry } from '#routes/probe.ts';
+import { record_projects } from '#routes/projects/project_mention.ts';
+import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 
 /** A check a reader can run on what the stack publishes, without taking the publisher's word. */
 export interface VerificationCheck {
@@ -288,6 +290,44 @@ export const verify_sections: Record<string, string> = Object.fromEntries(
 	checks.map((c) => [c.id, c.name])
 );
 
+/** How many lines of one check name one project: where it is built, and what it leaves out. */
+export interface VerifyCell {
+	built: number;
+	limits: number;
+}
+
+/** The checks against the projects their lines name, for the page's index. */
+export interface VerifyIndex {
+	/** Every project some line names, in the stack page's order. */
+	projects: Array<StackProject>;
+	/** A row for each check, in page order, with a cell for each of `projects`. */
+	rows: Array<{ check: VerificationCheck; cells: Array<VerifyCell> }>;
+}
+
+/**
+ * The checks against the projects their lines name. A line that names two projects
+ * counts under each, as each project's page lists it.
+ */
+export const verify_index = (list: Array<VerificationCheck> = checks): VerifyIndex => {
+	const named = list.map((check) => ({
+		check,
+		built: check.built.map((line) => record_projects(line)),
+		limits: check.limits.map((line) => record_projects(line))
+	}));
+	const all = new Set(named.flatMap((row) => [...row.built, ...row.limits].flat()));
+	const projects = stack_projects.filter((project) => all.has(project));
+	return {
+		projects,
+		rows: named.map(({ check, built, limits }) => ({
+			check,
+			cells: projects.map((project) => ({
+				built: built.filter((line) => line.includes(project)).length,
+				limits: limits.filter((line) => line.includes(project)).length
+			}))
+		}))
+	};
+};
+
 /** Every mdz string in this page's data that carries a link, with its record, in page order. */
 export const verify_entries = (): Array<EvidenceEntry> =>
 	checks.flatMap((c) =>
@@ -300,10 +340,16 @@ export const verify_entries = (): Array<EvidenceEntry> =>
 		}))
 	);
 
-/** Every probe in this page's data, with its record. */
-export const verify_probes = (): Array<ProbeEntry> =>
+/** Every probe in this page's data, with its record and where the record is shown. */
+export const verify_probes = (): Array<PlacedProbeEntry> =>
 	checks.flatMap((c) =>
 		[...c.built, ...c.limits].flatMap((line) =>
-			(line.probes ?? []).map((probe) => ({ record: `verify: ${c.id}`, probe }))
+			(line.probes ?? []).map((probe) => ({
+				record: `verify: ${c.id}`,
+				probe,
+				label: `What a reader can verify: ${c.name}`,
+				path: '/verify',
+				anchor: c.id
+			}))
 		)
 	);

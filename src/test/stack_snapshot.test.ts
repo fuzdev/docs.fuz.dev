@@ -7,10 +7,13 @@ import { CHECK_COMMANDS } from '#routes/projects/check_lines.ts';
 import { project_lens_sections, project_lens_size } from '#routes/projects/project_lens.ts';
 import {
 	label_in_sentence,
+	project_columns,
 	project_counts_text,
 	project_pages,
+	project_row,
 	type ProjectPage
 } from '#routes/projects/project_page.ts';
+import { reads_place_count } from '#routes/projects/site_reads.ts';
 import { project_views } from '#routes/projects/project_views.ts';
 import { repo_class_ids, repo_classes } from '#routes/projects/repo_classes.ts';
 import {
@@ -364,9 +367,46 @@ describe('project dependencies', () => {
 		verify: lens.verifications.length
 	});
 
+	// the index's table has a cell for each column, so a count is never dropped between the two
+	test("a project's row of the index is its counts by section, and what the site reads of it", () => {
+		const ids = project_columns.map((column) => column.id);
+		assert.strictEqual(new Set(ids).size, ids.length);
+		for (const page of project_pages) {
+			const name = page.project.name;
+			const row = project_row(page);
+			assert.deepEqual(Object.keys(row), ids, name);
+			let from_counts = 0;
+			for (const column of project_columns) {
+				const cell = row[column.id]!;
+				if (column.section === 'reads') continue;
+				from_counts += cell.count;
+				assert.ok((cell.dev ?? 0) <= cell.count, `${name}: ${column.id}`);
+				// a column leads to a section the page has, where it counts anything
+				if (cell.count > 0) assert.ok(page.sections[column.section], `${name}: ${column.id}`);
+			}
+			assert.strictEqual(
+				from_counts,
+				page.counts.reduce((sum, c) => sum + c.count, 0),
+				name
+			);
+			assert.strictEqual(
+				row.cited!.count,
+				page.reads.reduce((sum, reads) => sum + reads_place_count(reads), 0),
+				name
+			);
+			assert.strictEqual(
+				row.probes!.count,
+				page.reads.reduce((sum, reads) => sum + reads.probes.length, 0),
+				name
+			);
+			assert.strictEqual(page.reads.length > 0, page.sections.reads !== undefined, name);
+		}
+	});
+
 	// the index shows these counts, so each is held to what the project's page lists
 	test("a page's counts are what its sections list, with none left out", () => {
-		const uncounted = new Set(['third_party', 'commands']);
+		// what the site reads of a repo is counted apart, in the row's own two columns
+		const uncounted = new Set(['third_party', 'commands', 'reads']);
 		for (const page of project_pages) {
 			const name = page.project.name;
 			const counted: Record<string, number> = {};

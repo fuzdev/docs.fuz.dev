@@ -1,6 +1,7 @@
 /**
  * The pages of the `/coherence` section: its index, a page per family of
- * failures, a page per inventory, and the page of gaps. The sidebar, the index and every link
+ * failures, the ladder and a page per rung, a page per inventory, the page of
+ * gaps, and the page of what runs when. The sidebar, the index and every link
  * between the pages read these, and each path is literal so `resolve` checks
  * it against the routes that exist.
  *
@@ -10,7 +11,7 @@
 import type { FamilyId, InventoryId } from './coherence.ts';
 
 /** The section's index, which holds the opening and the grid. */
-export const coherence_index_path = '/coherence';
+export const coherence_index_path = '/coherence' as const;
 
 /** Each family's page, where its failures' holds are. */
 export const coherence_family_paths = {
@@ -34,4 +35,20 @@ export const coherence_inventory_ids = Object.keys(coherence_inventory_pages) as
 export const coherence_gaps_page = {
 	path: '/coherence/gaps',
 	title: 'What the holds leave out'
+} as const;
+
+/**
+ * The page of the ladder: every rung with how many failures it holds. A rung's own page
+ * is under it, at `/coherence/rungs/[rung]`, since a rung and a family share a word
+ * (`session`, `sessions`) and the two would sit one letter apart.
+ */
+export const coherence_rungs_page = {
+	path: '/coherence/rungs',
+	title: 'The ladder'
+} as const;
+
+/** The page that sets the gates and the oracle comparisons on one axis of time. */
+export const coherence_runs_page = {
+	path: '/coherence/runs',
+	title: 'What runs when'
 } as const;

@@ -3,7 +3,9 @@
 	import Mdz from '@fuzdev/mdz/Mdz.svelte';
 	import { site_context } from '@fuzdev/fuz_ui/site.svelte.ts';
 
-	import Probes from '#routes/coherence/Probes.svelte';
+	import ClaimLines from '#routes/ClaimLines.svelte';
+	import GlossaryLink from '#routes/glossary/GlossaryLink.svelte';
+	import ProjectLinks from '#routes/projects/ProjectLinks.svelte';
 	import {
 		claims_checked,
 		contexts,
@@ -91,8 +93,8 @@
 		{@render section_heading('values')}
 		<p class="width_atmost_md">
 			{passages.values} A falls-short line may carry
-			<a href="{resolve('/glossary')}#probe">probes</a>: what a file or a CI step of a repo must
-			show for the line to still stand. {passages.kinds}
+			<GlossaryLink term="probe">probes</GlossaryLink>: what a file or a CI step of a repo must show
+			for the line to still stand. {passages.kinds}
 		</p>
 		<ul class="unstyled column gap_xs mb_lg">
 			{#each value_kind_ids as kind_id (kind_id)}
@@ -108,7 +110,7 @@
 			{/each}
 		</ul>
 		{#each values as value (value.id)}
-			<article id={value.id} class="py_md">
+			<article id={value.id} class="record">
 				<h3>{value.name}</h3>
 				<dl class="record-fields">
 					<dt>Ranked as</dt>
@@ -123,24 +125,9 @@
 					<dt>Asks</dt>
 					<dd>{value.question}</dd>
 					<dt>Passes</dt>
-					<dd>
-						<ul class="unstyled">
-							{#each value.passes as passes (passes)}
-								<li>{@render source(passes)}</li>
-							{/each}
-						</ul>
-					</dd>
+					<dd><ClaimLines lines={value.passes} /></dd>
 					<dt>Falls short</dt>
-					<dd>
-						<ul class="unstyled">
-							{#each value.shortfalls as shortfall (shortfall.text)}
-								<li>
-									{@render source(shortfall.text)}
-									<Probes probes={shortfall.probes ?? []} />
-								</li>
-							{/each}
-						</ul>
-					</dd>
+					<dd><ClaimLines lines={value.shortfalls} /></dd>
 				</dl>
 			</article>
 		{/each}
@@ -152,7 +139,9 @@
 		<div class="orders">
 			{#each stated_orders as order (order.project)}
 				<section class="order">
-					<h3>{order.project}</h3>
+					<h3>
+						<a href={resolve('/projects/[name]', { name: order.project })}>{order.project}</a>
+					</h3>
 					<ol class="unstyled column gap_xs">
 						{#each order.ranks as rank, index (index)}
 							<li class="rank-row">
@@ -180,36 +169,28 @@
 	<section>
 		{@render section_heading('contexts')}
 		<p class="width_atmost_md">{passages.contexts}</p>
-		<div class="overflow-x:auto">
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Where</th>
-						<th scope="col">Order</th>
-						<th scope="col">Why</th>
-						<th scope="col">Source</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each contexts as context (context.id)}
-						<tr>
-							<th scope="row" class="text-align:left">{context.name}</th>
-							<td class="white-space:nowrap">
-								{#each context.order as rank, rank_index (rank_index)}
-									{#if rank_index > 0}{' '}<span class="text_70">&gt;</span>{' '}{/if}
-									{#each rank as axis, axis_index (axis)}
-										{#if axis_index > 0}{' '}<span class="text_70">=</span>{' '}{/if}
-										{@render term_chip(axis)}
-									{/each}
-								{/each}
-							</td>
-							<td>{context.why}</td>
-							<td>{@render source(context.source)}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<dl class="contexts">
+			{#each contexts as context (context.id)}
+				<dt>{context.name}</dt>
+				<dd>
+					<div>
+						{#each context.order as rank, rank_index (rank_index)}
+							{#if rank_index > 0}{' '}<span class="text_70">&gt;</span>{' '}{/if}
+							{#each rank as axis, axis_index (axis)}
+								{#if axis_index > 0}{' '}<span class="text_70">=</span>{' '}{/if}
+								{@render term_chip(axis)}
+							{/each}
+						{/each}
+					</div>
+					<div>{context.why}</div>
+					<small>
+						{@render source(context.source)}
+						<span class="text_70">·</span>
+						<ProjectLinks record={context} />
+					</small>
+				</dd>
+			{/each}
+		</dl>
 		<h3>Efficiency</h3>
 		<p class="width_atmost_md">{efficiency.text}</p>
 		<ul class="unstyled">
@@ -222,44 +203,38 @@
 	<section>
 		{@render section_heading('decisions')}
 		<p class="width_atmost_md">{passages.decisions}</p>
-		<div class="overflow-x:auto">
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Project</th>
-						<th scope="col">Won</th>
-						<th scope="col">Over</th>
-						<th scope="col">Chose</th>
-						<th scope="col">Cost</th>
-						<th scope="col">Source</th>
-					</tr>
-				</thead>
-				{#each pairs as pair (pair.terms.join('|'))}
-					<tbody>
-						<tr>
-							<th scope="rowgroup" colspan="6" class="text-align:left">
-								{@render term_chip(pair.terms[0])}
-								<span class="text_70">and</span>
-								{@render term_chip(pair.terms[1])}
-								<small class="text_70">
-									{pair.both_ways ? 'decided both ways' : 'decided one way'}
-								</small>
-							</th>
-						</tr>
-						{#each pair.decisions as decision (`${decision.project}|${decision.chose}`)}
-							<tr>
-								<th scope="row" class="text-align:left">{decision.project}</th>
-								<td>{@render term_chip(decision.won)}</td>
-								<td>{@render term_chip(decision.lost)}</td>
-								<td>{decision.chose}</td>
-								<td>{decision.cost}</td>
-								<td>{@render source(decision.source)}</td>
-							</tr>
-						{/each}
-					</tbody>
+		{#each pairs as pair (pair.terms.join('|'))}
+			<section class="pair">
+				<h3>
+					{@render term_chip(pair.terms[0])}
+					<span class="text_70">and</span>
+					{@render term_chip(pair.terms[1])}
+					<small class="text_70">
+						{pair.both_ways ? 'decided both ways' : 'decided one way'}
+					</small>
+				</h3>
+				{#each pair.decisions as decision (`${decision.project}|${decision.chose}`)}
+					<article class="record">
+						<h4>
+							<a href={resolve('/projects/[name]', { name: decision.project })}>
+								{decision.project}
+							</a>
+							{@render term_chip(decision.won)}
+							<small class="text_70">over</small>
+							{@render term_chip(decision.lost)}
+						</h4>
+						<dl class="record-fields">
+							<dt>Chose</dt>
+							<dd>{decision.chose}</dd>
+							<dt>Cost</dt>
+							<dd>{decision.cost}</dd>
+							<dt>Source</dt>
+							<dd>{@render source(decision.source)}</dd>
+						</dl>
+					</article>
 				{/each}
-			</table>
-		</div>
+			</section>
+		{/each}
 	</section>
 </div>
 
@@ -279,6 +254,31 @@
 		display: grid;
 		grid-template-columns: var(--space_md) minmax(0, 1fr);
 		align-items: baseline;
+	}
+	/* a context beside its order and the reason for it, and above them where there is no room */
+	.contexts {
+		display: grid;
+		grid-template-columns: minmax(0, var(--distance_xs)) minmax(0, 1fr);
+		gap: var(--space_md) var(--space_lg);
+	}
+	.contexts > dt {
+		font-weight: bold;
+	}
+	.contexts > dd {
+		margin: 0;
+	}
+	@media (max-width: 600px) {
+		.contexts {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space_xs);
+		}
+		.contexts > dd {
+			margin-bottom: var(--space_md);
+		}
+	}
+	.pair {
+		padding-top: var(--space_sm);
+		border-top: var(--border_width) solid var(--border_color);
 	}
 	/* set apart from the ranks, since it is on none of them */
 	.overarching {

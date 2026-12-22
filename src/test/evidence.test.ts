@@ -7,8 +7,16 @@ import {
 	failure_reached_holds,
 	family_failures,
 	family_ids,
+	gate_id,
+	gates,
 	hold_id,
-	intro as coherence_intro
+	intro as coherence_intro,
+	kept_action_id,
+	kept_actions,
+	moved_rule_id,
+	moved_rules,
+	oracle_comparison_id,
+	oracle_comparisons
 } from '#routes/coherence/coherence.ts';
 import {
 	coherence_family_paths,
@@ -489,7 +497,13 @@ describe("the pages' data", () => {
 					)
 				])
 			),
-			[coherence_inventory_pages.oracles.path]: Object.keys(oracle_sections),
+			[coherence_inventory_pages.oracles.path]: [
+				...Object.keys(oracle_sections),
+				...oracle_comparisons.map(oracle_comparison_id)
+			],
+			[coherence_inventory_pages.gates.path]: gates.map(gate_id),
+			[coherence_inventory_pages.actions.path]: kept_actions.map(kept_action_id),
+			[coherence_inventory_pages.moved.path]: moved_rules.map(moved_rule_id),
 			'/values': [...Object.keys(values_sections), ...values.map((value) => value.id)],
 			'/verify': checks.map((check) => check.id),
 			'/glossary': glossary_terms.map((term) => term.id)

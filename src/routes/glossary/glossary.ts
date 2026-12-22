@@ -54,8 +54,8 @@ export const glossary_groups: Record<GlossaryGroupId, string> = {
 
 export const glossary_group_ids = Object.keys(glossary_groups) as Array<GlossaryGroupId>;
 
-/** Grouped, and within a group in the order the page shows them. */
-export const glossary_terms: Array<GlossaryTerm> = [
+// literal, so a link to a term is checked against the ids that exist
+const term_list = [
 	{
 		id: 'coherence',
 		term: 'coherence',
@@ -384,7 +384,17 @@ export const glossary_terms: Array<GlossaryTerm> = [
 		source:
 			"The grimoire skill's arc method on [the review loop](/skills/grimoire/references/arc-method#the-review-loop)"
 	}
-];
+] as const satisfies ReadonlyArray<GlossaryTerm>;
+
+/** A term's id, which a page that links a word to its definition is typed with. */
+export type GlossaryTermId = (typeof term_list)[number]['id'];
+
+/** Grouped, and within a group in the order the page shows them. */
+export const glossary_terms: ReadonlyArray<GlossaryTerm> = term_list;
+
+/** One term by its id. */
+export const glossary_term = (id: GlossaryTermId): GlossaryTerm =>
+	glossary_terms.find((t) => t.id === id)!;
 
 /** A group's terms, in page order. */
 export const glossary_group_terms = (group: GlossaryGroupId): Array<GlossaryTerm> =>

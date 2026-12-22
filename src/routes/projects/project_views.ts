@@ -37,9 +37,16 @@ export const project_views = [
 		path: '/projects/third-party',
 		summary: 'what each repo declares from outside the stack',
 		sections: { packages: 'By package', repos: 'By repo' }
+	},
+	{
+		title: 'Evidence',
+		path: '/projects/evidence',
+		summary: "the files and headings this site's records cite in each repo, and its probes",
+		sections: { counts: 'Counted by repo', repos: 'By repo' }
 	}
 ] as const satisfies ReadonlyArray<ProjectView>;
 
 /** A stack-wide page by the last part of its route. */
-export const project_view = (slug: 'dependencies' | 'checks' | 'third-party'): ProjectView =>
-	project_views.find((view) => view.path === `/projects/${slug}`)!;
+export const project_view = (
+	slug: 'dependencies' | 'checks' | 'third-party' | 'evidence'
+): ProjectView => project_views.find((view) => view.path === `/projects/${slug}`)!;

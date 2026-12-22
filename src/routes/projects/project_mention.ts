@@ -1,14 +1,21 @@
 /**
- * Whether a text names a stack project or links it: the one rule the project
- * lens, the oracle groups and the tests share. It reads the list of projects
- * and none of the data pages, so a page can ask it without loading them.
+ * Whether a text or a record names a stack project or links it: the one rule
+ * the project lens, the oracle groups, the pages that link a line to its
+ * projects, and the tests share. It reads the list of projects and none of
+ * the data pages, so a page can ask it without loading them.
+ *
+ * A record is searched whole, every string in it, so no field can be left
+ * out. A record's probes are the exception: their strings are commands and
+ * paths, where a project's name is only a word in a command, so a probe
+ * counts by the repo it is of and nothing else.
  *
  * @module
  */
 
 import { escape_regexp } from '@fuzdev/fuz_util/regexp.ts';
 
-import { STACK_OWNER, type StackProject } from '#routes/stack_projects.ts';
+import type { Probe } from '#routes/probe.ts';
+import { STACK_OWNER, stack_projects, type StackProject } from '#routes/stack_projects.ts';
 
 // the url of an mdz link, which is searched for a repo and never for a name
 const LINK_URL = /\]\(([^)\s]*)\)/g;
@@ -58,5 +65,59 @@ export const text_mentions_project = (text: string, project: StackProject): bool
 		(url) =>
 			matcher.repos.some((repo) => repo.test(url)) ||
 			matcher.routes.some((route) => url === route || url.startsWith(`${route}/`))
+	);
+};
+
+/** The key a record keeps its probes under, at any depth. */
+const PROBES_KEY = 'probes';
+
+/** Every string in a record, however deep, leaving out its probes. */
+export const record_strings = (record: unknown, strings: Array<string> = []): Array<string> => {
+	if (typeof record === 'string') {
+		strings.push(record);
+	} else if (Array.isArray(record)) {
+		for (const item of record) record_strings(item, strings);
+	} else if (typeof record === 'object' && record !== null) {
+		for (const [key, value] of Object.entries(record)) {
+			if (key !== PROBES_KEY) record_strings(value, strings);
+		}
+	}
+	return strings;
+};
+
+/** The repo of every probe in a record, however deep. */
+export const record_probe_repos = (record: unknown, repos: Array<string> = []): Array<string> => {
+	if (Array.isArray(record)) {
+		for (const item of record) record_probe_repos(item, repos);
+	} else if (typeof record === 'object' && record !== null) {
+		for (const [key, value] of Object.entries(record)) {
+			if (key === PROBES_KEY && Array.isArray(value)) {
+				for (const probe of value as Array<Probe>) repos.push(probe.repo);
+			} else {
+				record_probe_repos(value, repos);
+			}
+		}
+	}
+	return repos;
+};
+
+/** Whether any string in a record names a project or links it, or a probe in it is of one of its repos. */
+export const record_mentions_project = (record: unknown, project: StackProject): boolean =>
+	record_strings(record).some((text) => text_mentions_project(text, project)) ||
+	record_probe_repos(record).some((repo) => project.repos.includes(repo));
+
+/**
+ * The projects a record names or links, in the stack page's order: the ones whose
+ * pages list the record, so a link from a record to its projects and a project's
+ * page never disagree.
+ */
+export const record_projects = (record: unknown): Array<StackProject> => {
+	const strings = record_strings(record);
+	const repos = record_probe_repos(record);
+	const projects: ReadonlyArray<StackProject> = stack_projects;
+	return projects.filter(
+		(project) =>
+			strings.some((text) => text_mentions_project(text, project)) ||
+			repos.some((repo) => project.repos.includes(repo))
 	);
 };

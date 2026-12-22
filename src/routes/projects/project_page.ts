@@ -17,6 +17,7 @@ import {
 	type ProjectLens
 } from './project_lens.ts';
 import { repo_classes } from './repo_classes.ts';
+import { project_reads, reads_place_count, site_reads, type RepoReads } from './site_reads.ts';
 import { project_facets, project_repos, project_used_by, project_uses } from './stack_data.ts';
 import type { StackProjectFacets } from './stack_facets.ts';
 import {
@@ -57,6 +58,8 @@ export interface ProjectPage {
 	 */
 	class_gates: Array<{ gate: Gate; repos: Array<StackRepo> }>;
 	lens: ProjectLens;
+	/** What this site's data cites and probes in its repos, leaving out a repo with neither. */
+	reads: Array<RepoReads>;
 	/** Each section's title by its anchor, in page order, leaving out an empty one. */
 	sections: Record<string, string>;
 	/**
@@ -68,12 +71,16 @@ export interface ProjectPage {
 	counts: Array<ProjectCount>;
 }
 
-/** The anchors of a project page's sections, in page order. */
+/**
+ * The anchors of a project page's sections, in page order: how the repo is checked and
+ * who consumes it first, since a session about to change the repo needs those, then what
+ * the data pages say of it, and last what this site reads of its files.
+ */
 const PROJECT_SECTIONS = [
+	'commands',
 	'used_by',
 	'uses',
 	'third_party',
-	'commands',
 	'opening',
 	'holds',
 	'oracles',
@@ -81,25 +88,12 @@ const PROJECT_SECTIONS = [
 	'actions',
 	'moved',
 	'values',
-	'verify'
+	'verify',
+	'reads'
 ] as const;
 
 /** A section of a project's page, by its anchor. */
 export type ProjectSectionId = (typeof PROJECT_SECTIONS)[number];
-
-/**
- * How many of the projects at the other end of a list of edges are declared only for
- * development or a build: a project that any edge declares more strongly is not one.
- */
-const dev_only_projects = (edges: Array<StackDepEdge>, side: 'from' | 'to'): number => {
-	const declared = new Set(
-		dep_edge_projects(
-			edges.filter((e) => !dep_edge_is_dev(e)),
-			side
-		)
-	);
-	return dep_edge_projects(edges, side).filter((project) => !declared.has(project)).length;
-};
 
 /**
  * What a project's page lists, counted. A dependency side counts projects, so a project
@@ -116,14 +110,14 @@ export const project_counts = (
 			count: dep_edge_projects(page.used_by, 'from').length,
 			one: 'consumer',
 			many: 'consumers',
-			dev: dev_only_projects(page.used_by, 'from')
+			dev: dep_side_projects(page.used_by, 'from').dev.length
 		},
 		{
 			section: 'uses',
 			count: dep_edge_projects(page.uses, 'to').length,
 			one: 'dependency',
 			many: 'dependencies',
-			dev: dev_only_projects(page.uses, 'to')
+			dev: dep_side_projects(page.uses, 'to').dev.length
 		}
 	];
 	// kinds that share a noun are one count
@@ -159,12 +153,154 @@ export const project_counts_text = (counts: Array<ProjectCount>): string =>
 export const label_in_sentence = (label: string): string =>
 	/^[A-Z]{2}/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
 
+/** The projects at the other end of a list of edges, those declared only for development or a build apart. */
+export interface DepSideProjects {
+	/** Declared in a table a release uses: runtime, peer or optional. */
+	declared: Array<string>;
+	/** Declared only for development or a build. */
+	dev: Array<string>;
+}
+
+/** The projects on one side of a list of edges, each once, split by whether any edge declares it for more than development. */
+export const dep_side_projects = (
+	edges: Array<StackDepEdge>,
+	side: 'from' | 'to'
+): DepSideProjects => {
+	const declared = dep_edge_projects(
+		edges.filter((e) => !dep_edge_is_dev(e)),
+		side
+	);
+	return {
+		declared,
+		dev: dep_edge_projects(edges, side).filter((project) => !declared.includes(project))
+	};
+};
+
+/** A column of the index's table of projects: what it counts, and where a project's page lists them. */
+export interface ProjectColumn {
+	id: string;
+	label: string;
+	/** What the column counts, for the header's title. */
+	meaning: string;
+	section: ProjectSectionId;
+}
+
+/**
+ * The columns of the index's table, in the order of a project page's sections: one for
+ * each section a count belongs to, and two for what this site reads of the project's repos.
+ */
+export const project_columns: Array<ProjectColumn> = [
+	{
+		id: 'used_by',
+		label: 'Used by',
+		meaning: 'Stack projects whose manifests declare a dependency on it',
+		section: 'used_by'
+	},
+	{
+		id: 'uses',
+		label: 'Uses',
+		meaning: 'Stack projects its manifests declare a dependency on',
+		section: 'uses'
+	},
+	{
+		id: 'opening',
+		label: 'Opening',
+		meaning: 'Paragraphs of the coherence opening that name it',
+		section: 'opening'
+	},
+	{
+		id: 'holds',
+		label: 'Holds',
+		meaning: 'Failures and holds of the coherence grid that name it',
+		section: 'holds'
+	},
+	{
+		id: 'oracles',
+		label: 'Comparisons',
+		meaning: 'Oracle comparisons that name it',
+		section: 'oracles'
+	},
+	{
+		id: 'gates',
+		label: 'Gates',
+		meaning: 'Gates and CI gaps that name it, or reach it through a class of repos',
+		section: 'gates'
+	},
+	{
+		id: 'actions',
+		label: 'Kept actions',
+		meaning: 'Actions kept with a person that name it',
+		section: 'actions'
+	},
+	{
+		id: 'moved',
+		label: 'Moved rules',
+		meaning: 'Rules that moved down that name it',
+		section: 'moved'
+	},
+	{
+		id: 'values',
+		label: 'Values',
+		meaning: 'Records of the values page that name it',
+		section: 'values'
+	},
+	{
+		id: 'verify',
+		label: 'Verify',
+		meaning: 'Lines of the verify page that name it',
+		section: 'verify'
+	},
+	{
+		id: 'cited',
+		label: 'Cited',
+		meaning: 'Files and headings of its repos that a record of this site cites',
+		section: 'reads'
+	},
+	{
+		id: 'probes',
+		label: 'Probes',
+		meaning: 'Probes this site holds its repos to',
+		section: 'reads'
+	}
+];
+
+/** One cell of the index's table: a count, and for a side of the dependencies how many of it are for development only. */
+export interface ProjectCell {
+	count: number;
+	dev?: number;
+}
+
+/** A project's row of the index's table, a cell for each of `project_columns`. */
+export const project_row = (
+	page: Pick<ProjectPage, 'counts' | 'reads'>
+): Record<string, ProjectCell> => {
+	const row: Record<string, ProjectCell> = {};
+	for (const column of project_columns) {
+		if (column.id === 'cited') {
+			row[column.id] = { count: page.reads.reduce((sum, r) => sum + reads_place_count(r), 0) };
+		} else if (column.id === 'probes') {
+			row[column.id] = { count: page.reads.reduce((sum, r) => sum + r.probes.length, 0) };
+		} else {
+			const counted = page.counts.filter((c) => c.section === column.section);
+			row[column.id] = {
+				count: counted.reduce((sum, c) => sum + c.count, 0),
+				dev: counted.reduce((sum, c) => sum + (c.dev ?? 0), 0)
+			};
+		}
+	}
+	return row;
+};
+
+// every project's page asks, so the data's links and probes are grouped once
+const all_reads = site_reads();
+
 /** Builds a project's page from the snapshot and the data pages. */
 export const project_page = (project: StackProject): ProjectPage => {
 	const used_by = project_used_by(project);
 	const uses = project_uses(project);
 	const repos = project_repos(project);
 	const lens = project_lens(project);
+	const reads = project_reads(project, all_reads);
 	const class_gates = gates.flatMap((gate) => {
 		if (gate.where_class === undefined || lens.gates.includes(gate)) return [];
 		const members = repos.filter(repo_classes[gate.where_class].has);
@@ -178,6 +314,7 @@ export const project_page = (project: StackProject): ProjectPage => {
 	}
 	if (repos.length > 0) titles.commands = 'Its check script and CI';
 	if (class_gates.length > 0) titles.gates = 'Gates';
+	if (reads.length > 0) titles.reads = 'What this site reads of it';
 	const sections: Record<string, string> = {};
 	for (const id of PROJECT_SECTIONS) {
 		if (titles[id] !== undefined) sections[id] = titles[id];
@@ -190,6 +327,7 @@ export const project_page = (project: StackProject): ProjectPage => {
 		repos,
 		class_gates,
 		lens,
+		reads,
 		sections,
 		counts: project_counts({ used_by, uses, class_gates, lens })
 	};

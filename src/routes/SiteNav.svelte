@@ -17,8 +17,10 @@
 	import MenuLink from '@fuzdev/fuz_ui/MenuLink.svelte';
 	import { href_contains_current_page } from '@fuzdev/fuz_ui/page_helpers.ts';
 
+	import { about_sections } from './about/about_sections.ts';
 	import {
 		nav_coherence_families,
+		nav_coherence_rungs,
 		nav_coherence_tables,
 		nav_glossary_sections,
 		nav_projects,
@@ -36,7 +38,8 @@
 	const page_sections: Partial<Record<SiteSectionName, Record<string, string>>> = {
 		values: values_sections,
 		verify: nav_verify_sections,
-		glossary: nav_glossary_sections
+		glossary: nav_glossary_sections,
+		about: about_sections
 	};
 </script>
 
@@ -68,8 +71,7 @@
 					exact={section.name === 'skills' ||
 						section.name === 'tools' ||
 						section.name === 'coherence' ||
-						section.name === 'projects' ||
-						section.name === 'about'}
+						section.name === 'projects'}
 				>
 					{section.icon}
 					{section.name}
@@ -109,12 +111,6 @@
 							</li>
 						{/each}
 					</ul>
-				{:else if section.name === 'about'}
-					<ul class="unstyled sub">
-						<li>
-							<MenuLink class="menuitem" href={resolve('/about/claims')}>claims</MenuLink>
-						</li>
-					</ul>
 				{:else if section.name === 'tools'}
 					<ul class="unstyled sub">
 						{#each tools as tool (tool.name)}
@@ -149,6 +145,35 @@
 								{/if}
 							</li>
 						{/each}
+						<li>
+							<MenuLink class="menuitem" href={resolve(nav_coherence_rungs.path)} exact>
+								{nav_coherence_rungs.title}
+							</MenuLink>
+							{#if href_contains_current_page(resolve(nav_coherence_rungs.path), page.url)}
+								<ul class="unstyled sub">
+									{#each nav_coherence_rungs.rungs as rung (rung.id)}
+										{@const rung_href = resolve('/coherence/rungs/[rung]', { rung: rung.id })}
+										<li>
+											<MenuLink class="menuitem" href={rung_href}>{rung.label}</MenuLink>
+											{#if page.url.pathname === rung_href}
+												<ul class="unstyled sub narrow-only">
+													{#each Object.entries(rung.sections) as [id, title] (id)}
+														<li>
+															<a
+																class={['menuitem', { selected: id === page.url.hash.slice(1) }]}
+																href="{rung_href}#{id}"
+															>
+																{title}
+															</a>
+														</li>
+													{/each}
+												</ul>
+											{/if}
+										</li>
+									{/each}
+								</ul>
+							{/if}
+						</li>
 						{#each nav_coherence_tables as table (table.path)}
 							{@const table_href = resolve(table.path)}
 							<li>

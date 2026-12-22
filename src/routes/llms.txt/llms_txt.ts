@@ -1,7 +1,8 @@
 /**
  * The text of the site's index for agents, in the `llms.txt` form: a title
  * and a summary, the skills as the Markdown files an agent loads, each with
- * its description, and then the site's sections.
+ * its description, each project's brief as Markdown, and then the site's
+ * sections.
  *
  * @module
  */
@@ -18,6 +19,8 @@ export interface LlmsTxtOptions {
 	/** The site's origin, which every link starts with. A trailing slash is dropped. */
 	origin: string;
 	skills: ReadonlyArray<SkillMeta>;
+	/** Each project with a brief: its name, the brief's path, and how the stack page files it, in a line. */
+	projects: ReadonlyArray<{ name: string; path: string; summary: string }>;
 	sections: ReadonlyArray<SiteSection>;
 }
 
@@ -27,6 +30,7 @@ export const llms_txt = ({
 	description,
 	origin,
 	skills,
+	projects,
 	sections
 }: LlmsTxtOptions): string => {
 	const base = origin.replace(/\/+$/, '');
@@ -54,6 +58,18 @@ export const llms_txt = ({
 					reference.description
 				)
 			);
+		}
+	}
+	if (projects.length > 0) {
+		lines.push(
+			'',
+			'## Projects',
+			'',
+			"Each project of the stack as this site sees it, as Markdown: how its repo is checked, what consumes it, the actions kept with a person, every record of the pages below that names it, and what this site reads of its files. Computed from the repos' own files and this site's data.",
+			''
+		);
+		for (const project of projects) {
+			lines.push(link(project.name, project.path, project.summary));
 		}
 	}
 	lines.push('', '## Pages', '');

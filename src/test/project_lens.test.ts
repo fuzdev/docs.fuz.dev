@@ -10,12 +10,15 @@ import {
 	project_lens,
 	project_lens_sections,
 	project_lens_size,
-	record_mentions_project,
-	record_strings,
 	type LensRecordKey,
 	type ProjectLens
 } from '#routes/projects/project_lens.ts';
-import { text_mentions_project } from '#routes/projects/project_mention.ts';
+import {
+	record_mentions_project,
+	record_projects,
+	record_strings,
+	text_mentions_project
+} from '#routes/projects/project_mention.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 import { efficiency, method } from '#routes/values/values.ts';
 
@@ -265,6 +268,23 @@ describe('project_lenses', () => {
 		// a repo that is a project's second one, or is named apart from its project
 		const site = { probes: [{ kind: 'file', repo: 'docs.fuz.dev', path: 'x' }] };
 		assert.ok(record_mentions_project(site, project('fuz-stack')));
+	});
+
+	// a page links a record to these, so they must be the projects whose pages list it
+	test('record_projects are the projects a record mentions, in the stack order', () => {
+		const record = {
+			text: 'zap and gro',
+			probes: [{ kind: 'file', repo: 'mdz', path: 'x' }]
+		};
+		const found = record_projects(record);
+		assert.deepEqual(
+			found.map((p) => p.name),
+			['mdz', 'gro', 'zap']
+		);
+		for (const p of stack_projects) {
+			assert.strictEqual(found.includes(p), record_mentions_project(record, p), p.name);
+		}
+		assert.deepEqual(record_projects('nothing named here'), []);
 	});
 
 	// what the lens does not read must name no project, or a lens would miss it

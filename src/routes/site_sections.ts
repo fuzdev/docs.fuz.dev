@@ -55,7 +55,7 @@ export const site_sections = [
 	{
 		name: 'about',
 		icon: '🔮',
-		summary: 'this site, and links to the rest of Fuz'
+		summary: "this site, and what holds each of its pages' claims"
 	}
 ] as const satisfies ReadonlyArray<SiteSection>;
 

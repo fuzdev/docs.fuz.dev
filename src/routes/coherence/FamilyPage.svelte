@@ -7,22 +7,20 @@
 	 */
 
 	import { resolve } from '$app/paths';
-	import Mdz from '@fuzdev/mdz/Mdz.svelte';
 
+	import GlossaryLink from '#routes/glossary/GlossaryLink.svelte';
 	import PageSections from '#routes/PageSections.svelte';
 	import {
 		failure_holds,
 		failures,
 		families,
 		family_failures,
-		hold_id,
-		hold_statuses,
 		rungs,
 		type FamilyId
 	} from './coherence.ts';
-	import { coherence_index_path, coherence_inventory_pages } from './coherence_pages.ts';
+	import { coherence_index_path } from './coherence_pages.ts';
+	import HoldEntry from './HoldEntry.svelte';
 	import HoldLegend from './HoldLegend.svelte';
-	import HoldMark from './HoldMark.svelte';
 
 	const { family }: { family: FamilyId } = $props();
 
@@ -44,8 +42,9 @@
 		<p class="width_atmost_md">{families[family].summary}</p>
 		<p class="width_atmost_md">
 			<small>
-				Each failure below is a row of <a href={resolve(coherence_index_path)}>the grid</a>, with
-				what holds it at each rung.
+				Each <GlossaryLink term="failure" /> below is a row of
+				<a href="{resolve(coherence_index_path)}#grid">the grid</a>, with the
+				<GlossaryLink term="hold" /> at each <GlossaryLink term="rung" /> that has one.
 			</small>
 		</p>
 		<HoldLegend />
@@ -64,65 +63,7 @@
 				{/if}
 			</p>
 			{#each failure_holds(failure) as { rung, hold } (rung)}
-				<article id={hold_id(failure, rung)} class="py_md">
-					<h3>{rungs[rung].label}: {hold.label}</h3>
-					<dl class="record-fields">
-						<dt>{hold.status === 'unreachable' ? 'Status' : 'Coverage'}</dt>
-						<dd><HoldMark status={hold.status} /> {hold_statuses[hold.status].label}</dd>
-						{#if hold.status === 'unreachable'}
-							<dt>Why</dt>
-							<dd>{hold.why}</dd>
-						{:else}
-							<dt>Does</dt>
-							<dd>{hold.does}</dd>
-							{#if hold.gap}
-								<dt>Leaves out</dt>
-								<dd>{hold.gap}</dd>
-							{/if}
-							{#if hold.fails}
-								<dt>Fails</dt>
-								<dd>{hold.fails}</dd>
-							{/if}
-							{#if hold.cost}
-								<dt>Cost</dt>
-								<dd>{hold.cost}</dd>
-							{/if}
-							{#if hold.wanted}
-								<dt>Wanted</dt>
-								<dd>
-									<HoldMark status="wanted" />
-									{hold.wanted.what}
-									<div>
-										<span class="text_70">Source:</span>
-										<Mdz content={hold.wanted.source} inline />
-									</div>
-								</dd>
-							{/if}
-							<dt>Evidence</dt>
-							<dd>
-								<ul class="unstyled">
-									{#each hold.evidence as evidence (evidence)}
-										<li><Mdz content={evidence} inline /></li>
-									{/each}
-								</ul>
-							</dd>
-							{#if hold.inventories}
-								<dt>Listed in</dt>
-								<dd>
-									<ul class="unstyled">
-										{#each hold.inventories as inventory (inventory)}
-											<li>
-												<a href={resolve(coherence_inventory_pages[inventory].path)}>
-													{coherence_inventory_pages[inventory].title}
-												</a>
-											</li>
-										{/each}
-									</ul>
-								</dd>
-							{/if}
-						{/if}
-					</dl>
-				</article>
+				<HoldEntry {failure} {rung} {hold} heading="{rungs[rung].label}: {hold.label}" />
 			{/each}
 		</section>
 	{/each}

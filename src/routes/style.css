@@ -14,3 +14,23 @@
 .record-fields > dd {
 	margin: 0;
 }
+
+/* a record of a data page under a heading of its own, set apart from the next by its padding */
+.record {
+	padding: var(--space_md) 0;
+}
+.record > :is(h3, h4):first-child {
+	margin-top: 0;
+}
+
+/* a small table that indexes the page under it, set apart from the text above */
+.page-index {
+	margin-top: var(--space_lg);
+}
+
+/* a scroller is the containing block of what it scrolls, so a visually hidden label in a
+table wider than the page is clipped with its cell and does not widen the document */
+/* TODO upstream */
+[class~='overflow-x:auto'] {
+	position: relative;
+}

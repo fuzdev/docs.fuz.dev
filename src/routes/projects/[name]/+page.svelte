@@ -4,9 +4,13 @@
 	import Svg from '@fuzdev/fuz_ui/Svg.svelte';
 
 	import {
+		gate_id,
 		hold_id,
 		hold_statuses,
+		kept_action_id,
 		mechanisms,
+		moved_rule_id,
+		oracle_comparison_id,
 		oracle_kinds,
 		passages,
 		rungs,
@@ -19,11 +23,18 @@
 	import HoldMark from '#routes/coherence/HoldMark.svelte';
 	import PageSections from '#routes/PageSections.svelte';
 	import DepEdges from '#routes/projects/DepEdges.svelte';
-	import { label_in_sentence, project_pages } from '#routes/projects/project_page.ts';
-	import { project_lens_size, type ValuesPassageId } from '#routes/projects/project_lens.ts';
+	import {
+		dep_side_projects,
+		label_in_sentence,
+		project_pages
+	} from '#routes/projects/project_page.ts';
+	import { BRIEF_SCRIPT_LENGTH, PASSAGE_LABELS } from '#routes/projects/project_brief.ts';
+	import { project_lens_size } from '#routes/projects/project_lens.ts';
 	import ProjectFacets from '#routes/projects/ProjectFacets.svelte';
 	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
 	import RepoChecks from '#routes/projects/RepoChecks.svelte';
+	import RepoReadsList from '#routes/projects/RepoReadsList.svelte';
+	import { reads_place_count } from '#routes/projects/site_reads.ts';
 	import { repo_classes } from '#routes/projects/repo_classes.ts';
 	import { stack_snapshot } from '#routes/projects/stack_data.ts';
 	import { dep_kind_labels, dep_kinds } from '#routes/projects/stack_snapshot.ts';
@@ -39,11 +50,19 @@
 	const lens = $derived(project_page?.lens);
 	const sections = $derived(project_page?.sections ?? {});
 
-	// what each of the values page's passages cites its evidence for
-	const passage_labels: Record<ValuesPassageId, string> = {
-		method: 'Cited for how a claim is made',
-		efficiency: 'Cited for what efficiency means'
-	};
+	// who a change to the project has to be carried through, for the brief
+	const consumers = $derived(dep_side_projects(project_page?.used_by ?? [], 'from'));
+	const cited_count = $derived(
+		(project_page?.reads ?? []).reduce((sum, reads) => sum + reads_place_count(reads), 0)
+	);
+	const probe_count = $derived(
+		(project_page?.reads ?? []).reduce((sum, reads) => sum + reads.probes.length, 0)
+	);
+
+	const gates_href = resolve(coherence_inventory_pages.gates.path);
+	const oracles_href = resolve(coherence_inventory_pages.oracles.path);
+	const actions_href = resolve(coherence_inventory_pages.actions.path);
+	const moved_href = resolve(coherence_inventory_pages.moved.path);
 </script>
 
 <svelte:head>
@@ -76,6 +95,11 @@
 				<a href={resolve('/verify')}>verify</a> pages that names it or links it. This page is
 				computed and adds nothing of its own. For what the project is, see the
 				<a href="https://www.fuz.dev/stack">Fuz stack page</a>.
+				<small>
+					<a href={resolve('/projects/[name].md', { name: project.name })}>
+						This page as Markdown
+					</a>, for an agent to load.
+				</small>
 			</p>
 			{#if project_lens_size(lens) === 0}
 				<p class="width_atmost_md">
@@ -90,6 +114,97 @@
 				</p>
 			{/if}
 		</header>
+
+		<section class="brief panel p_md width_atmost_md" aria-label="in brief">
+			<dl class="record-fields">
+				{#each project_page.repos as repo (repo.repo)}
+					<dt>
+						Check{#if project_page.repos.length > 1}
+							<span class="display:block">{repo.repo}</span>
+						{/if}
+					</dt>
+					<dd>
+						{#if repo.check_lines && repo.check_lines.length > 0}
+							{#each repo.check_lines as line (line.line)}
+								<div><code>{line.command}</code> <small class="text_70">{line.comment}</small></div>
+							{/each}
+						{:else if repo.check_script !== null}
+							{#if repo.check_script.length <= BRIEF_SCRIPT_LENGTH}
+								<code>{repo.check_script}</code>
+								<small class="text_70">its <code>check</code> script</small>
+							{:else}
+								A <code>check</code> script of {repo.check_script.split(' && ').length} commands.
+							{/if}
+						{:else}
+							{repo.npm ? 'No check script.' : 'No package.json, so no check script.'}
+						{/if}
+						<small><a href="#commands">its check script and CI</a></small>
+					</dd>
+				{/each}
+				<dt>Used by</dt>
+				<dd>
+					{#if consumers.declared.length + consumers.dev.length === 0}
+						No stack repo declares a dependency on it.
+					{:else}
+						{#each consumers.declared as name, index (name)}
+							{#if index > 0},{' '}{/if}<a href={resolve('/projects/[name]', { name })}>{name}</a>
+						{/each}
+						{#if consumers.dev.length > 0}
+							<small class="text_70">
+								{consumers.declared.length > 0 ? 'and' : ''} {consumers.dev.length}
+								{consumers.declared.length > 0 ? 'more' : ''} for development or a build
+							</small>
+						{/if}
+						<small><a href="#used_by">every consumer</a></small>
+					{/if}
+				</dd>
+				{#if lens.kept_actions.length > 0}
+					<dt>Kept with a person</dt>
+					<dd>
+						<ul class="unstyled">
+							{#each lens.kept_actions as kept (kept.action)}
+								<li><a href="{actions_href}#{kept_action_id(kept)}">{kept.action}</a></li>
+							{/each}
+						</ul>
+					</dd>
+				{/if}
+				{#if lens.gate_gaps.length > 0}
+					<dt>CI gaps</dt>
+					<dd>
+						<ul class="unstyled">
+							{#each lens.gate_gaps as gap (gap)}
+								<li><Mdz content={gap} inline /></li>
+							{/each}
+						</ul>
+					</dd>
+				{/if}
+				{#if project_page.reads.length > 0}
+					<dt>Read by this site</dt>
+					<dd>
+						{cited_count} {cited_count === 1 ? 'place' : 'places'} in its files cited, and
+						{probe_count} {probe_count === 1 ? 'probe' : 'probes'}:
+						<a href="#reads">what a change there would break here</a>
+					</dd>
+				{/if}
+			</dl>
+		</section>
+
+		{#if project_page.repos.length > 0}
+			<section>
+				<h2 id="commands">{sections.commands}</h2>
+				{#each project_page.repos as repo (repo.repo)}
+					{#if project_page.repos.length > 1}<h3>{repo.repo}</h3>{/if}
+					<RepoChecks {repo} />
+				{/each}
+				<p class="width_atmost_md">
+					<small>
+						Read from the repo on
+						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What is quoted,
+						and what is left out: <a href={resolve('/projects/checks')}>every repo's checks</a>.
+					</small>
+				</p>
+			</section>
+		{/if}
 
 		{#if project_page.used_by.length > 0}
 			<section>
@@ -156,23 +271,6 @@
 			</section>
 		{/if}
 
-		{#if project_page.repos.length > 0}
-			<section>
-				<h2 id="commands">{sections.commands}</h2>
-				{#each project_page.repos as repo (repo.repo)}
-					{#if project_page.repos.length > 1}<h3>{repo.repo}</h3>{/if}
-					<RepoChecks {repo} />
-				{/each}
-				<p class="width_atmost_md">
-					<small>
-						Read from the repo on
-						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What is quoted,
-						and what is left out: <a href={resolve('/projects/checks')}>every repo's checks</a>.
-					</small>
-				</p>
-			</section>
-		{/if}
-
 		{#if lens.intro.length > 0}
 			<section>
 				<h2 id="opening">{sections.opening}</h2>
@@ -215,37 +313,24 @@
 		{#if lens.comparisons.length > 0}
 			<section>
 				<h2 id="oracles">{sections.oracles}</h2>
-				<div class="overflow-x:auto">
-					<table>
-						<thead>
-							<tr>
-								<th scope="col">Compared</th>
-								<th scope="col">Against</th>
-								<th scope="col">Kind</th>
-								<th scope="col">Runs</th>
-								<th scope="col">Source</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each lens.comparisons as comparison (`${comparison.project}|${comparison.against}`)}
-								<tr>
-									<th scope="row" class="text-align:left">{comparison.project}</th>
-									<td>{comparison.against}</td>
-									<td>{oracle_kinds[comparison.kind].label}</td>
-									<td>
-										{#each comparison.runs as run (run.when)}
-											<div class="white-space:nowrap">
-												<strong>{run_whens[run.when].label}</strong
-												>{#if run.what}<span class="text_70">: {run.what}</span>{/if}
-											</div>
-										{/each}
-									</td>
-									<td><Mdz content={comparison.source} inline /></td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
+				<ul class="unstyled">
+					{#each lens.comparisons as comparison (oracle_comparison_id(comparison))}
+						<li class="mb_sm">
+							<a href="{oracles_href}#{oracle_comparison_id(comparison)}">
+								{comparison.project} against {comparison.against}
+							</a>
+							<span class="text_70">
+								({label_in_sentence(oracle_kinds[comparison.kind].label)})
+							</span>:
+							{#each comparison.runs as run, index (run.when)}
+								{#if index > 0}<span class="text_70">;</span>{' '}{/if}{label_in_sentence(
+									run_whens[run.when].label
+								)}{#if run.what}<span class="text_70">, {run.what}</span>{/if}
+							{/each}.
+							<Mdz content={comparison.source} inline />
+						</li>
+					{/each}
+				</ul>
 				<p>
 					<small>
 						From
@@ -264,7 +349,7 @@
 					<ul class="unstyled">
 						{#each project_page.class_gates as { gate, repos } (gate.gate)}
 							<li class="mb_sm">
-								<strong>{gate.gate}</strong>
+								<a href="{gates_href}#{gate_id(gate)}">{gate.gate}</a>
 								<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>:
 								{gate.catches}.
 								<span class="text_70">
@@ -279,7 +364,7 @@
 					<ul class="unstyled">
 						{#each lens.gates as gate (gate.gate)}
 							<li class="mb_sm">
-								<strong>{gate.gate}</strong>
+								<a href="{gates_href}#{gate_id(gate)}">{gate.gate}</a>
 								<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>:
 								{gate.catches}. <span class="text_70">Where:</span>
 								{gate.where}.
@@ -312,7 +397,7 @@
 				<ul class="unstyled">
 					{#each lens.kept_actions as kept (kept.action)}
 						<li class="mb_sm">
-							<strong>{kept.action}</strong>
+							<a href="{actions_href}#{kept_action_id(kept)}">{kept.action}</a>
 							<span class="text_70">
 								({kept.held_by.map((id) => label_in_sentence(mechanisms[id].label)).join(', ')})
 							</span>: {kept.how}.
@@ -336,7 +421,7 @@
 				<ul class="unstyled">
 					{#each lens.moved_rules as moved (moved.was)}
 						<li class="mb_sm">
-							<strong>{moved.was}</strong>
+							<a href="{moved_href}#{moved_rule_id(moved)}">{moved.was}</a>
 							<span class="text_70">became:</span>
 							{moved.became}.
 						</li>
@@ -404,7 +489,7 @@
 					{/each}
 					{#each lens.passage_evidence as { passage, evidence } (`${passage}|${evidence}`)}
 						<li class="mb_sm">
-							<span class="text_70">{passage_labels[passage]}:</span>
+							<span class="text_70">{PASSAGE_LABELS[passage]}:</span>
 							<Mdz content={evidence} inline />
 						</li>
 					{/each}
@@ -433,5 +518,29 @@
 				</p>
 			</section>
 		{/if}
+
+		{#if project_page.reads.length > 0}
+			<section>
+				<h2 id="reads">{sections.reads}</h2>
+				<p class="width_atmost_md">
+					The files and headings of its repos that a record of this site cites, and the probes this
+					site holds them to, each with the records that rest on it. A record names a heading by its
+					fragment and a probe names a string, so renaming the heading or changing the string breaks
+					the record beside it. Across every repo:
+					<a href={resolve('/projects/evidence')}>what this site reads of the stack</a>.
+				</p>
+				{#each project_page.reads as reads (reads.repo)}
+					{@const named = project_page.reads.length > 1 || reads.repo !== project.name}
+					{#if named}<h3>{reads.repo}</h3>{/if}
+					<RepoReadsList {reads} level={named ? 4 : 3} />
+				{/each}
+			</section>
+		{/if}
 	</PageSections>
 {/if}
+
+<style>
+	.brief {
+		margin-bottom: var(--space_xl);
+	}
+</style>

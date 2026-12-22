@@ -7,6 +7,13 @@ the coherence, values and verify data. None adds a claim. A sentence about a
 project is written on a data page, and a project the data never names has a
 page that says so.
 
+A page opens with a brief: the check command as the repo's own `CLAUDE.md`
+comments it, who uses the project, the actions kept with a person that name
+it, its CI gaps, and how much of its files this site reads. Its sections
+follow in the order a session about to change the repo needs them: how it is
+checked and who consumes it, then what the data pages say, and last what
+this site reads of it. A check script that chains many commands is folded.
+
 The rules for reading another repo are in the root `CLAUDE.md` § Reading
 other repos; this file says how the snapshot task applies them.
 
@@ -101,10 +108,55 @@ repo:
 - `/projects/checks` - every repo's check script, how its `CLAUDE.md`
   comments it, the classes of repos with their members, its CI workflows,
   and the actions they use
-- `/projects/third-party` - what each repo declares from outside the stack
+- `/projects/third-party` - what each repo declares from outside the stack,
+  and whether the fuz-stack skill's lists of approved dependencies name each
+- `/projects/evidence` - what this site reads of every repo
 
 `repo_classes.ts` computes the classes of repos from the snapshot. A gate row
 that speaks of one names it in `where_class`.
+
+## What the site reads of a repo
+
+`site_reads.ts` groups the data files' own links and probes by the repo each
+is of: every file and heading a record cites, and every probe, with the
+records that rest on it. A project's page lists its repos' under "What this
+site reads of it", and `/projects/evidence` lists every repo's. A session
+working in another repo cannot see this site from there, so this is where a
+renamed heading or a changed command can be checked against what it would
+break here.
+
+- **A record is placed**: an evidence entry and a probe entry each name the
+  record as a reader would, its page and its anchor (`EvidenceEntry`,
+  `PlacedProbeEntry`), with the page's path typed as `DataPagePath`, so a
+  link back to a record goes through `resolve`.
+- **A link counts when it leads to a file of a repo under the stack's
+  owner.** A link to a page of this site, or to another site, is no repo's
+  file.
+
+## The approved dependencies
+
+`approved_deps.ts` reads the names the fuz-stack skill's two references give
+in their list sections and sets them against what each repo declares.
+
+- **The Rust list says it mirrors the manifests**, so a crate a repo declares
+  outside its dev tables that the list does not name fails
+  `src/test/approved_deps.test.ts`: name it in the reference, where the list
+  is kept. A repo whose workspace the list leaves to a list of its own is
+  named in `approved_list_exempt`, with the list's words for why.
+- **The npm list says it leaves out what only one repo's domain needs**, so a
+  package it does not name is shown on the page and fails nothing.
+- **Named is weaker than approved.** A name is any backticked word of the
+  list section shaped like a package or crate, so a feature flag a note
+  mentions is read as a name too. It catches a dependency the list has never
+  heard of, not one the list argues against.
+
+## A project as Markdown
+
+`/projects/{name}.md` serves a project's page as Markdown
+(`project_brief.ts`), and `/llms.txt` lists every one. It is built from the
+same `ProjectPage` as the page: a test holds its headings to the page's
+sections, and every link in it is absolute, since the file is read apart
+from the site.
 
 ## The lens
 
@@ -132,11 +184,17 @@ lives. The glossary is not read.
   A gate row of that kind reaches a member's page through `project_page.ts`,
   when the snapshot puts one of the project's repos in the class.
 
-## The index's counts
+## The index's table
 
-`/projects` shows a line of counts under each project. `project_counts` in
-`project_page.ts` computes it from what the project's page lists: the
-projects on each side of its dependencies, with those declared only for
-development or a build said apart, and every record the lens and the class
-gates bring, by kind. Third-party code and the check script and CI are not
-counted. A test holds each count to the page's sections.
+`/projects` is a table: a row for each project, by layer, and a column for
+each thing its page lists (`project_columns`), each cell leading to that
+section of the page. `project_counts` in `project_page.ts` computes the
+counts from what the project's page lists: the projects on each side of its
+dependencies, with those declared only for development or a build said
+apart, and every record the lens and the class gates bring, by kind.
+`project_row` sets them in the columns and adds what the site reads of the
+project's repos, as places cited and probes. Third-party code and the check
+script and CI are not counted. A test holds each count to the page's
+sections and each row to its counts. A cell is shaded by its count against
+the largest in its column, and on a narrow screen a project is a card of
+the counts it has.

@@ -118,7 +118,7 @@
 			that reaches the same check another way, such as through a script its check script calls, is
 			not a member.
 		</p>
-		<dl class="record-fields">
+		<dl class="classes width_atmost_md">
 			{#each repo_class_ids as id (id)}
 				{@const members = class_repos(id)}
 				<dt>The repos {repo_classes[id].label}</dt>
@@ -255,6 +255,14 @@
 	/* a long check script takes the row's width, and what the docs say still needs a line's worth */
 	.said {
 		min-width: var(--distance_sm);
+	}
+	/* a class's phrase is a sentence long, so its members sit under it and not beside */
+	.classes > dt {
+		color: var(--text_70);
+		font-size: var(--font_size_sm);
+	}
+	.classes > dd {
+		margin: 0 0 var(--space_md);
 	}
 	/* a command is read whole, so it wraps and never widens its cell */
 	.command {

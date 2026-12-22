@@ -289,6 +289,9 @@ A component documents itself in an HTML comment that starts with
 </script>
 ```
 
+Don't put a component's doc in the script instead: with `@module` it documents the module
+and the component has none, and above the imports it is dropped. Neither warns.
+
 An obvious prop needs no comment. For a prop with a destructuring default,
 the generated docs show the code's default and ignore the tag, so a
 `@default` beside it is for readers of the source and must be kept matching.

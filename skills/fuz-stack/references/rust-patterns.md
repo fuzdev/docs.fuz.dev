@@ -121,10 +121,10 @@ unwrap_used = "warn"
 - **`#[allow]` is for a lint that fires in only some builds of the item**:
   under one `cfg`, feature, target, or toolchain; in the lib build and not
   the test build; in some of the test binaries that compile a shared
-  `tests/common` module (`dead_code` there goes on each helper, not on the
-  module); or inside macro output (an `expect` on a `#[wasm_bindgen]` item
-  never registers as fulfilled). It carries a lead comment saying which,
-  opening "`allow`, not `expect`:".
+  `tests/common` module (`dead_code` there goes on each helper, and a crate
+  with one test binary needs none: §Testing); or inside macro output (an
+  `expect` on a `#[wasm_bindgen]` item never registers as fulfilled). It
+  carries a lead comment saying which, opening "`allow`, not `expect`:".
 - **The `clippy.toml` test carve-out covers `#[test]` fns and `#[cfg(test)]`
   modules**, so a suppression of `unwrap_used`, `expect_used`, or `panic`
   there is dead. A helper outside a `#[test]` fn in `tests/*.rs`, and a
@@ -455,6 +455,18 @@ Rules along the way:
   set, so they run in plain `cargo test`, in parallel; with
   `FUZ_TEST_POSTGRES_URL` set, each creates and drops a PostgreSQL database
   of its own.
+- **A crate whose many test files link the spine builds one test binary.**
+  Cargo links one per file in `tests/`. Set `autotests = false` and declare
+  one `[[test]]` at `tests/main.rs` with a `mod` line per file. A file with
+  no `mod` line silently never runs, so a test holds each `main.rs` to its
+  directory (fuz's `test_modules.rs`). A test that changes process-wide
+  state keeps a binary of its own.
+- **Optimize the dependencies the tests spend their time in**, by name, in
+  `[profile.dev.package]` (fuz: pglet and Argon2), and keep
+  `debug = "line-tables-only"`: a panic still names its line.
+- **A `Drop` that blocks a test's runtime waits a bounded time.** What it
+  waits for can depend on a task of that runtime by a path nobody sees: a
+  `DROP DATABASE` waits on a login that the blocked runtime was answering.
 - **A green `cargo test` hasn't run the Postgres-only tests.** A test of
   what only PostgreSQL has takes `TestEngine::Postgres` and
   `#[ignore = "postgres-only: <why>"]` (one waiting on pglet,

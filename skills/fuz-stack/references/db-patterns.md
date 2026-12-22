@@ -78,7 +78,7 @@ export const query_cell_grant_get = async (
 Every read, `SELECT` and `RETURNING` alike, projects through the table's
 exported column const. Never `SELECT *` or `RETURNING *` in a statement's
 final projection; a `*` inside a CTE whose outer select projects through
-the const is fine.
+the const is fine. A census in each spine holds it (`sql_star_census`).
 
 ```ts
 export const CELL_GRANT_COLUMNS = [

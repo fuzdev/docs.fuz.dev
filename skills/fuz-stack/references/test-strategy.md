@@ -20,12 +20,29 @@ runs. It applies to TypeScript and Rust alike.
   only it shows, and name the leg in the claim: "green on PostgreSQL", not
   "green".
 - **A check too slow for the gate still has a gate**: a CI job of its own
-  (gro's kept faults), a scheduled workflow (the Rust-backed cross suites),
-  or a named run before a release. A check that runs only when someone
-  remembers it is a review signal.
+  (gro's kept faults), a scheduled workflow (the Rust-backed cross suites,
+  fuz_app's fault replay), or a named run before a release. A check that runs
+  only when someone remembers it is a review signal.
 - **Test the build that ships where the difference can matter.** A test
   binary built with test features or another profile shows that build's
   behavior. gro checks its shipped file from a run off the build tree.
+
+### What the time buys
+
+A slow leg is measured before it is cut: read the log for what is building,
+what is running, and what is waiting.
+
+- **Building**: link less (./rust-patterns.md §Testing has the Rust side),
+  keep what a rerun rebuilds incremental, and leave out debug information
+  nothing reads.
+- **Waiting**: tests that each take a round minute are blocked on a timeout,
+  not slow.
+- **Running**: ask the narrowest question that settles it. A full fault pass
+  runs every suite to learn which tests kill a fault; whether the recorded
+  one still does takes one file.
+
+Never by dropping a case: what a cut stops checking is named, and something
+else holds it.
 
 ## Choosing an oracle
 
@@ -121,9 +138,13 @@ What both do:
   failure begins with; fuz_app names the test files and the direction of the
   wrong answer (too much, too little). A failure for another reason is no
   catch: another check failing first, a statement the edit broke, a throw in
-  the planted code.
+  the planted code. So the line named is one only that check prints: a bare
+  `left: None` needs a message on its assertion first.
 - **The clean tree goes first.** The named test must run and pass unplanted,
   and an ignored or filtered test is a miss.
+- **It plants in a copy** of the repo with build output of its own, synced
+  from the working tree as a run starts. A killed run leaves nothing to
+  recover, and the checkout stays free.
 - **The run is a gate**: non-zero on a survivor, a catch for the wrong
   reason, or an error.
 
@@ -132,19 +153,16 @@ What one does, and the other could:
 - **Equivalent faults are marked before the run, with the reason**
   (fuz_app), and one that a test kills fails the run: the reasoning was
   wrong. A promise with no fault says why (gro).
-- **The outcome is committed** (fuz_app): which tests kill each fault. A run
-  diffs against it, and it is what retiring a test reads.
+- **The outcome is committed** (fuz_app): which tests kill each fault. A full
+  run diffs against it, retiring a test reads it, and a replay runs each
+  fault against its cheapest recorded killer alone, cheap enough to schedule.
 - **The checks are faulted too** (gro's `suite_` faults): a census, a floor,
   or a read-back that is dropped must fail something.
 - **Each promise has a fault** (gro), held by a census.
-- **Plant in a copy** of the repo (fuz_app), with its own build output. A
-  run in place, under a lock with crash recovery (gro), is for CI and a
-  quiet checkout.
 
-A fault is one mistake. Where a rule is stated in more than one text, a
-shared fault plants the same mistake in each at once, the mistake a
-comparison between the texts can't see. Before planting one, ask whether an
-outside witness can be held to the rule's statement instead.
+A fault is one mistake. Where a rule is stated in more than one text, one
+fault plants it in all of them at once, which is what a comparison between the
+texts can't see.
 
 ## Retiring a test
 

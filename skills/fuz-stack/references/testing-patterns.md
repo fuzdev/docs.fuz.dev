@@ -44,20 +44,15 @@ src/test/
 
 - `describe` blocks and `test()`, not `it()`.
 - **A repo's test setup turns the logger off, so a run's output is the
-  tests'.** fuz_util's `log.ts` reads no environment, so a logger nothing
-  configured prints at `'debug'` in dev, which a vitest run is. A setup
-  module calls `configure_log_level('off')` from `@fuzdev/fuz_util/log.ts`
-  at its top level (`src/test/log_off.ts` in fuz_app and fuz_forge), and
-  `vite.config.ts` lists it in `setupFiles`: the `unit` and `db` projects'
-  where the config has projects. The call sets the process-wide default,
-  which every `Logger` with no `level` of its own or an ancestor's follows,
-  one made before the call included.
-- **A test that asserts on log output passes its own logger and leaves the
-  default off**: a `Logger` built with a `level` and a recording `console`
-  (`new Logger('x', {level: 'info', console})`), which the default doesn't
-  reach, or `create_mock_logger()` (§Assertions). A test whose code
-  configures the default itself, as a root's `configure_log_from_env` does,
-  sets `'off'` back after. Off hides nothing from fuz_app's logged-error
+  tests'.** An unconfigured logger prints at `'debug'` in a vitest run. A
+  module in each project's `setupFiles` calls `configure_log_level('off')`
+  from `@fuzdev/fuz_util/log.ts` (`src/test/log_off.ts` in fuz_app and
+  fuz_forge), the process-wide default for every `Logger` with no `level` of
+  its own.
+- **A test that asserts on log output passes its own logger**: one built with
+  a `level` and a recording `console`, or `create_mock_logger()`
+  (§Assertions). A test whose code configures the default itself sets `'off'`
+  back after. Off hides nothing from fuz_app's logged-error
   gate (`testing/logged_errors.ts`) where a repo installs it: an error
   logged at any level fails its test unless the test declared it with
   `expect_logged_error` or `allow_logged_error`.
@@ -84,7 +79,8 @@ src/test/
   each missing tool unless an explicit `*_ALLOW_NO_<NAME>=1` accepts it. A
   database server or a sibling binary a leg needs is a host tool too: a leg
   that drops out when its variable is unset reads as green wherever the
-  variable goes missing. A capability-gated cross-backend skip is declared
+  variable goes missing, so a test that runs under `CI` alone fails on its
+  absence (fuz_app's `ci_legs.test.ts`). A capability-gated cross-backend skip is declared
   in `expected_skips` instead, which fails on one nobody listed
   (§Cross-backend tests).
 
@@ -295,12 +291,10 @@ fakes are in ./dependency-injection.md §Testing.
 to add one:
 
 - **gro's task and plugin tests mock gro's own host modules**
-  (`#lib/spawn.ts`, `#lib/fs.ts`) through shared mock modules, because the
-  builtins that declare no grants (`build`, `deploy`, `publish`) import those
-  modules directly, and many of gro's internal modules too. A new root avoids
-  this by keeping its body in an exported function that takes deps (see
-  ./dependency-injection.md §Roots), as gro's `check` does: its `run` is one
-  call to `run_check` over deps picked from its `host`.
+  (`#lib/spawn.ts`, `#lib/fs.ts`), which the builtins that declare no grants
+  import directly. A new root avoids this by keeping its body in an exported
+  function that takes deps (./dependency-injection.md §Roots), as gro's
+  `check` does.
 - **fuz_app's bearer-auth test helpers mock the auth query modules**, which
   the middleware calls by name. The `vi.mock` calls sit in the shipped
   `testing/middleware.ts` and are hoisted, so a test file that imports it,
@@ -311,14 +305,10 @@ to add one:
   build-time flag have no parameter to pass.
 
 **A module mock is the better pattern as a tripwire**, for a module the test
-must never reach. A test that drives a root whose imports are its wiring by
-design (a CLI's main loading its commands) mocks a module that must not load
-to throw when it does, so a setup that silently fails fails the test instead
-of running the real thing. gro's closure differential runs its CLI over every
-enumerated command line with each command's body replaced by a recorder, and
-mocks the bodies of the commands holding no grants (`publish`, `deploy`) to
-throw on load, since for those the replacement is otherwise the only barrier.
-A mock that supplies behavior the code under test relies on is still the
+must never reach: mocked to throw on load, it fails the test instead of
+running the real thing when a setup silently fails. gro's closure
+differential, which runs its CLI over every enumerated command line, mocks
+the bodies of `publish` and `deploy` this way. A mock that supplies behavior the code under test relies on is still the
 missing seam above.
 
 Helpers local to a repo go in `src/test/test_helpers.ts`; a library whose

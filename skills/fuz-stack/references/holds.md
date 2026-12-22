@@ -96,7 +96,7 @@ Exemplars: each `*_COLUMNS` const against the live table (./db-patterns.md);
 every module under `testing/` carrying the production guard; every
 side-effecting method with a rate class; every suite module registered or
 stated standalone; a CI job's package list against the crates that have such
-tests (fuz's `db_suite_lists.rs`); the import closure of gro's embedded
+tests (`fuz_audit`'s `test_targets.rs`); the import closure of gro's embedded
 modules; each of gro's box promises with a test and a kept fault.
 
 ### Byte-equal copy

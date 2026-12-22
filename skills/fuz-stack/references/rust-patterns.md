@@ -457,13 +457,16 @@ Rules along the way:
   of its own.
 - **A crate whose many test files link the spine builds one test binary.**
   Cargo links one per file in `tests/`. Set `autotests = false` and declare
-  one `[[test]]` at `tests/main.rs` with a `mod` line per file. A file with
-  no `mod` line silently never runs, so a test holds each `main.rs` to its
-  directory (fuz's `test_modules.rs`). A test that changes process-wide
-  state keeps a binary of its own.
+  one `[[test]]`, `suite`, at `tests/main.rs` with a `mod` line per file. A
+  file with no `mod` line silently never runs, so `cargo xtask check-release`
+  refuses one. The files share a process: a test that changes process-wide
+  state (a panic hook, the environment) or measures it keeps a target of its
+  own.
 - **Optimize the dependencies the tests spend their time in**, by name, in
-  `[profile.dev.package]` (fuz: pglet and Argon2), and keep
-  `debug = "line-tables-only"`: a panic still names its line.
+  `[profile.dev.package]` (pglet and Argon2), and keep
+  `debug = "line-tables-only"`: a panic still names its line. Cargo reads
+  profiles from the workspace being built alone, so each server's repeats
+  fuz's.
 - **A `Drop` that blocks a test's runtime waits a bounded time.** What it
   waits for can depend on a task of that runtime by a path nobody sees: a
   `DROP DATABASE` waits on a login that the blocked runtime was answering.
@@ -475,8 +478,9 @@ Rules along the way:
   Run it locally.
 - **A test holds a CI job's package list to the tree.** A crate that gains
   DB tests joins the Postgres job's `-p` list by hand, and a missing entry
-  leaves the job green with the suite never run (fuz's `db_suite_lists.rs`).
-  A workspace with such a job has one.
+  leaves the job green with the suite never run. `cargo xtask check-release`
+  is that test for a workspace on the spine: the list is the crates that
+  dev-depend on `fuz_testing`.
 - **A race is made exact, not hammered**
   (./testing-patterns.md §Tests that pin a change): a lock wait is observed
   with `fuz_testing`'s `until_lock_waiters` or `until_blocked_by`

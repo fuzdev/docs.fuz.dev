@@ -232,11 +232,12 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
   taking `QueryDeps`, and every read projected through the table's `*_COLUMNS`
   const, never `SELECT *`. A query never opens its own transaction, and
   locks are taken in the one order the reference gives.
-- **TSDoc** — say why, not what. Backtick every identifier; on API pages
-  they become links. A URL is bare or a markdown link, never `{@link}`.
-  `@param name - description`, `@returns`,
-  `@throws ErrorType description`, and `@mutates target - description` for a
-  mutation a reader wouldn't guess.
+- **TSDoc** — for the caller: keep a line only if a caller would get
+  something wrong without it. No comment that only expands the name, no fact
+  in both prose and a tag, one claim to a sentence. Backtick every
+  identifier; on API pages they become links. A URL is bare or a markdown
+  link, never `{@link}`. `@param name - description`,
+  `@throws ErrorType description`, `@mutates target - description`.
 - **Docs prose** — a bare `./` or `../` path is a promise that it resolves on
   disk and renders as a link; backtick an illustrative one. A module is its
   backticked `src/lib`-relative path. mdz is not GFM: single `*` is literal,
@@ -274,8 +275,8 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
 - ./references/twin-impl.md — anything with a Rust twin, and any hash, token,
   or secret format: naming parity, the cross-backend harness, request input,
   wire shapes, digests
-- ./references/tsdoc-comments.md — writing doc comments: tag forms, links,
-  where tags are dropped, drift
+- ./references/tsdoc-comments.md — writing doc comments: what earns a line,
+  what to cut, where other text goes, tag forms, links, drift
 - ./references/path-references.md — paths in docs and comments, import
   specifiers in source, and case-sensitive path patterns
 - ./references/mdz.md — writing mdz content or wiring its renderer

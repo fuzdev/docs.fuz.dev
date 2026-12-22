@@ -7,6 +7,9 @@
 	 * color scheme, day in light and night in dark. The list under the drawing
 	 * on the layers page holds the same as text.
 	 *
+	 * Drawn `compact` it is a small picture with no words and no links, for a
+	 * page to show where its `active` project sits.
+	 *
 	 * @module
 	 */
 
@@ -19,10 +22,21 @@
 		type LayerGardenNode
 	} from './layer_garden.ts';
 
-	const { garden }: { garden: LayerGarden } = $props();
+	const {
+		garden,
+		active = null,
+		compact = false
+	}: {
+		garden: LayerGarden;
+		/** The project to pick out: its mark is drawn larger and ringed, and the others fade. */
+		active?: string | null;
+		/** Whether to draw no names, no links and no motion, for a drawing too small to read. */
+		compact?: boolean;
+	} = $props();
 
-	const HALF_MARK = LAYER_GARDEN_MARK_SIZE / 2;
-	const LABEL_DROP = HALF_MARK + 17;
+	const active_node = $derived(garden.nodes.find((node) => node.name === active));
+
+	const LABEL_DROP = LAYER_GARDEN_MARK_SIZE / 2 + 17;
 
 	// a line across the drawing at `y` that rises and falls by `amp`, each `length` along
 	const wave = (y: number, amp: number, length: number, phase = 0): string => {
@@ -65,144 +79,166 @@
 	const label_y = (node: LayerGardenNode): number => node.y + LABEL_DROP;
 </script>
 
-<div class="overflow-x:auto">
-	<figure class="garden">
-		<svg viewBox="0 0 {garden.width} {garden.height}">
-			<title>The layers of the stack, drawn as a garden cut through the ground</title>
-			<defs>
-				<linearGradient id="layer-garden-sky" x1="0" y1="0" x2="0" y2="1">
-					<stop class="sky-high" offset="0" />
-					<stop class="sky-low" offset="1" />
-				</linearGradient>
-			</defs>
+{#snippet mark(node: LayerGardenNode, size: number)}
+	{@const icon = stack_icons[node.name]}
+	{#if node.name === active}
+		<circle class="halo" cx={node.x} cy={node.y} r={size * 0.72} />
+	{:else if node.place === 'soil'}
+		<ellipse class="burrow" cx={node.x} cy={node.y} rx="34" ry="30" />
+	{/if}
+	{#if icon === undefined || typeof icon === 'string'}
+		<text
+			class="glyph"
+			style:font-size="{(size * 2) / 3}px"
+			x={node.x}
+			y={node.y}
+			text-anchor="middle"
+			dominant-baseline="central"
+			aria-hidden="true"
+		>
+			{icon ?? '•'}
+		</text>
+	{:else}
+		<svg
+			class="mark"
+			x={node.x - size / 2}
+			y={node.y - size / 2}
+			width={size}
+			height={size}
+			viewBox={icon.viewBox ?? '0 0 100 100'}
+			aria-hidden="true"
+		>
+			{#if icon.gradients}
+				<defs>
+					{#each icon.gradients as gradient (gradient.id)}
+						{#if gradient.type === 'radial'}
+							<radialGradient id={gradient.id} {...gradient.attrs}>
+								{#each gradient.stops as stop (stop)}
+									<stop offset={stop.offset} stop-color={stop.color} stop-opacity={stop.opacity} />
+								{/each}
+							</radialGradient>
+						{:else}
+							<linearGradient id={gradient.id} {...gradient.attrs}>
+								{#each gradient.stops as stop (stop)}
+									<stop offset={stop.offset} stop-color={stop.color} stop-opacity={stop.opacity} />
+								{/each}
+							</linearGradient>
+						{/if}
+					{/each}
+				</defs>
+			{/if}
+			<!-- a logo's own style turns it about the middle of its view box -->
+			<g class="mark-paths" style={icon.style}>
+				{#each icon.paths ?? [] as path (path)}
+					<path fill={icon.fill ?? 'currentColor'} {...path} />
+				{/each}
+			</g>
+		</svg>
+	{/if}
+{/snippet}
 
-			<rect class="sky" x="0" y="0" width={garden.width} height={garden.ground} />
-			{#each garden.stars as star (`${star.x}|${star.y}`)}
-				<circle
-					class="star"
-					cx={star.x}
-					cy={star.y}
-					r={star.r}
-					style:--star_delay="{-star.delay * 6}s"
-				/>
-			{/each}
-			<circle class="sun" cx={garden.width - 64} cy="46" r="19" />
+{#snippet drawing()}
+	<svg viewBox="0 0 {garden.width} {garden.height}">
+		<title>
+			{active_node
+				? `${active_node.name} in the ${active_node.layer} layer of the stack`
+				: 'The layers of the stack, drawn as a garden cut through the ground'}
+		</title>
+		<defs>
+			<linearGradient id="layer-garden-sky" x1="0" y1="0" x2="0" y2="1">
+				<stop class="sky-high" offset="0" />
+				<stop class="sky-low" offset="1" />
+			</linearGradient>
+		</defs>
 
-			<path class="soil topsoil" d={band(garden.ground, garden.soil_top + 8, 0, garden.width)} />
-			{#each soil_rows as row (row.layer)}
-				<path
-					class={['soil', `soil-${Math.min(row.depth, 3)}`]}
-					d={band(row.top, row.bottom + 8, 4, 120, row.depth)}
-				/>
-			{/each}
-			<rect
-				class="rock-bed"
-				x="0"
-				y={garden.rock_top}
-				width={garden.width}
-				height={garden.height - garden.rock_top}
+		<rect class="sky" x="0" y="0" width={garden.width} height={garden.ground} />
+		{#each garden.stars as star (`${star.x}|${star.y}`)}
+			<circle
+				class="star"
+				cx={star.x}
+				cy={star.y}
+				r={star.r}
+				style:--star_delay="{-star.delay * 6}s"
 			/>
-			{#each garden.rocks as rock (rock.name)}
-				<path class="rock" d={rock_path(rock)} />
+		{/each}
+		<circle class="sun" cx={garden.width - 64} cy="46" r="19" />
+
+		<path class="soil topsoil" d={band(garden.ground, garden.soil_top + 8, 0, garden.width)} />
+		{#each soil_rows as row (row.layer)}
+			<path
+				class={['soil', `soil-${Math.min(row.depth, 3)}`]}
+				d={band(row.top, row.bottom + 8, 4, 120, row.depth)}
+			/>
+		{/each}
+		<rect
+			class="rock-bed"
+			x="0"
+			y={garden.rock_top}
+			width={garden.width}
+			height={garden.height - garden.rock_top}
+		/>
+		{#each garden.rocks as rock (rock.name)}
+			<path class="rock" d={rock_path(rock)} />
+			{#if !compact}
 				<text class="rock-name" x={rock.x + 14} y={rock.y + 22}>{rock.name}</text>
 				{#each rock.lines as line, index (line)}
 					<text class="rock-line" x={rock.x + 14} y={rock.y + 44 + index * 18}>{line}</text>
 				{/each}
-			{/each}
+			{/if}
+		{/each}
 
-			{#each garden.stems as stem, index (stem.x)}
-				<path class="stem" d={stem_path(stem, index === 0 ? -9 : 9)} />
-			{/each}
-			{#each garden.threads as thread (thread.layer)}
-				<path class="thread" d={thread_path(thread)} />
-			{/each}
+		{#each garden.stems as stem, index (stem.x)}
+			<path class="stem" d={stem_path(stem, index === 0 ? -9 : 9)} />
+		{/each}
+		{#each garden.threads as thread (thread.layer)}
+			<path class="thread" d={thread_path(thread)} />
+		{/each}
 
-			<path class="moss" d={band(garden.ground - 3, garden.ground + 7, 3, 17)} />
-			{#each garden.tufts as tuft (tuft.x)}
-				<path
-					class="tuft"
-					d={tuft_path(tuft.x, tuft.height)}
-					style:--tuft_delay="{-(tuft.x % 5)}s"
-				/>
-			{/each}
+		<path class="moss" d={band(garden.ground - 3, garden.ground + 7, 3, 17)} />
+		{#each garden.tufts as tuft (tuft.x)}
+			<path class="tuft" d={tuft_path(tuft.x, tuft.height)} style:--tuft_delay="{-(tuft.x % 5)}s" />
+		{/each}
 
+		{#if !compact}
 			{#each garden.rows as row (row.layer)}
 				<text class="layer" x="14" y={row.y} dominant-baseline="central">{row.layer}</text>
 			{/each}
+		{/if}
 
-			{#each garden.nodes as node (node.name)}
-				{@const icon = stack_icons[node.name]}
-				<a class="node" href={resolve('/projects/[name]', { name: node.name })}>
+		{#each garden.nodes as node (node.name)}
+			{@const picked = node.name === active}
+			{#if compact}
+				<g class={['node', { faded: active !== null && !picked }]}>
+					{@render mark(node, picked ? LAYER_GARDEN_MARK_SIZE * 2 : LAYER_GARDEN_MARK_SIZE)}
+				</g>
+			{:else}
+				<a
+					class={['node', { faded: active !== null && !picked }]}
+					href={resolve('/projects/[name]', { name: node.name })}
+				>
 					<title>{node.name}, in the {node.layer} layer</title>
-					{#if node.place === 'soil'}
-						<ellipse class="burrow" cx={node.x} cy={node.y} rx="34" ry="30" />
-					{/if}
-					{#if icon === undefined || typeof icon === 'string'}
-						<text
-							class="glyph"
-							x={node.x}
-							y={node.y}
-							text-anchor="middle"
-							dominant-baseline="central"
-							aria-hidden="true"
-						>
-							{icon ?? '•'}
-						</text>
-					{:else}
-						<svg
-							class="mark"
-							x={node.x - HALF_MARK}
-							y={node.y - HALF_MARK}
-							width={LAYER_GARDEN_MARK_SIZE}
-							height={LAYER_GARDEN_MARK_SIZE}
-							viewBox={icon.viewBox ?? '0 0 100 100'}
-							aria-hidden="true"
-						>
-							{#if icon.gradients}
-								<defs>
-									{#each icon.gradients as gradient (gradient.id)}
-										{#if gradient.type === 'radial'}
-											<radialGradient id={gradient.id} {...gradient.attrs}>
-												{#each gradient.stops as stop (stop)}
-													<stop
-														offset={stop.offset}
-														stop-color={stop.color}
-														stop-opacity={stop.opacity}
-													/>
-												{/each}
-											</radialGradient>
-										{:else}
-											<linearGradient id={gradient.id} {...gradient.attrs}>
-												{#each gradient.stops as stop (stop)}
-													<stop
-														offset={stop.offset}
-														stop-color={stop.color}
-														stop-opacity={stop.opacity}
-													/>
-												{/each}
-											</linearGradient>
-										{/if}
-									{/each}
-								</defs>
-							{/if}
-							<!-- a logo's own style turns it about the middle of its view box -->
-							<g class="mark-paths" style={icon.style}>
-								{#each icon.paths ?? [] as path (path)}
-									<path fill={icon.fill ?? 'currentColor'} {...path} />
-								{/each}
-							</g>
-						</svg>
-					{/if}
+					{@render mark(node, LAYER_GARDEN_MARK_SIZE)}
 					<text class="label" x={node.x} y={label_y(node)} text-anchor="middle">{node.name}</text>
 				</a>
-			{/each}
-		</svg>
-	</figure>
-</div>
+			{/if}
+		{/each}
+	</svg>
+{/snippet}
+
+{#if compact}
+	<figure class="garden compact">{@render drawing()}</figure>
+{:else}
+	<div class="overflow-x:auto">
+		<figure class="garden full">{@render drawing()}</figure>
+	</div>
+{/if}
 
 <style>
 	.garden {
-		margin: 0 0 var(--space_lg);
+		margin: 0;
+	}
+	.garden.full {
+		margin-bottom: var(--space_lg);
 		max-width: 960px;
 		/* narrower than this the names are too small to read, so the drawing scrolls in its box */
 		min-width: 640px;
@@ -289,6 +325,14 @@
 		fill: var(--shade_00);
 		opacity: 0.55;
 	}
+	.halo {
+		fill: var(--shade_00);
+		stroke: var(--link_color);
+		stroke-width: 5;
+	}
+	.faded {
+		opacity: 0.4;
+	}
 	.mark {
 		color: var(--text_color);
 		overflow: visible;
@@ -298,7 +342,6 @@
 	}
 	.glyph {
 		fill: var(--text_color);
-		font-size: 32px;
 	}
 	.label {
 		fill: var(--link_color);
@@ -310,11 +353,11 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.star {
+		.full .star {
 			animation: twinkle 6s ease-in-out infinite;
 			animation-delay: var(--star_delay);
 		}
-		.tuft {
+		.full .tuft {
 			animation: sway 5s ease-in-out infinite alternate;
 			animation-delay: var(--tuft_delay);
 		}

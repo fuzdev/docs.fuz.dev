@@ -29,6 +29,8 @@
 		project_pages
 	} from '#routes/projects/project_page.ts';
 	import { BRIEF_SCRIPT_LENGTH, PASSAGE_LABELS } from '#routes/projects/project_brief.ts';
+	import { layer_garden } from '#routes/projects/layer_garden.ts';
+	import LayerGarden from '#routes/projects/LayerGarden.svelte';
 	import { project_lens_size } from '#routes/projects/project_lens.ts';
 	import ProjectFacets from '#routes/projects/ProjectFacets.svelte';
 	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
@@ -36,7 +38,7 @@
 	import RepoReadsList from '#routes/projects/RepoReadsList.svelte';
 	import { reads_place_count } from '#routes/projects/site_reads.ts';
 	import { repo_classes } from '#routes/projects/repo_classes.ts';
-	import { stack_snapshot } from '#routes/projects/stack_data.ts';
+	import { stack_facets, stack_snapshot } from '#routes/projects/stack_data.ts';
 	import { dep_kind_labels, dep_kinds } from '#routes/projects/stack_snapshot.ts';
 	import { STACK_OWNER } from '#routes/stack_projects.ts';
 	import { terms } from '#routes/values/values.ts';
@@ -59,6 +61,8 @@
 		(project_page?.reads ?? []).reduce((sum, reads) => sum + reads.probes.length, 0)
 	);
 
+	const garden = layer_garden(stack_facets);
+
 	const gates_href = resolve(coherence_inventory_pages.gates.path);
 	const oracles_href = resolve(coherence_inventory_pages.oracles.path);
 	const actions_href = resolve(coherence_inventory_pages.actions.path);
@@ -74,6 +78,16 @@
 	{@const icon = stack_icons[project.name]}
 	<PageSections {sections}>
 		<header>
+			{#if project_page.facets}
+				<!-- before the heading so it floats beside it; a narrow screen orders the heading first -->
+				<a
+					class="locator"
+					href={resolve('/projects/layers')}
+					aria-label="{project.name} in the layers of the stack"
+				>
+					<LayerGarden {garden} active={project.name} compact />
+				</a>
+			{/if}
 			<h1 class="row gap_md">
 				<span class="row" aria-hidden="true">
 					{#if typeof icon === 'string'}
@@ -542,5 +556,31 @@
 <style>
 	.brief {
 		margin-bottom: var(--space_xl);
+	}
+	@media (max-width: 699px) {
+		header {
+			display: flex;
+			flex-direction: column;
+		}
+		header > h1 {
+			order: -1;
+		}
+	}
+	/* where the project sits in the stack, beside the page's opening on a wide screen */
+	.locator {
+		display: block;
+		width: 240px;
+		max-width: 100%;
+		margin-bottom: var(--space_md);
+	}
+	@media (min-width: 700px) {
+		.locator {
+			float: right;
+			margin-left: var(--space_lg);
+		}
+		/* a formatting context of its own, so the brief narrows beside the drawing and does not run under it */
+		.brief {
+			display: flow-root;
+		}
 	}
 </style>

@@ -7,9 +7,11 @@ the coherence, values and verify data. None adds a claim. A sentence about a
 project is written on a data page, and a project the data never names has a
 page that says so.
 
-A page opens with a brief: the check command as the repo's own `CLAUDE.md`
-comments it, who uses the project, the actions kept with a person that name
-it, its CI gaps, and how much of its files this site reads. Its sections
+A page opens with its heading beside a small drawing of the stack's layers
+with the project picked out (§ The layers drawing), and then a brief: the
+check command as the repo's own `CLAUDE.md` comments it, who uses the
+project, the actions kept with a person that name it, its CI gaps, and how
+much of its files this site reads. Its sections
 follow in the order a session about to change the repo needs them: how it is
 checked and who consumes it, then what the data pages say, and last what
 this site reads of it. A check script that chains many commands is folded.
@@ -143,6 +145,11 @@ stems, moss on a ground line, bands of soil, and rock.
   same picture as the last.
 - **Narrower than its smallest readable width, the drawing scrolls inside
   its own box.**
+- **A project's page shows where it sits**: the same drawing `compact`,
+  with no names, no links and no motion, the page's project drawn larger
+  and ringed and the others faded, linked whole to `/projects/layers`. It
+  floats beside the heading on a wide screen and follows it on a narrow
+  one.
 
 ## What the site reads of a repo
 

@@ -35,6 +35,8 @@ closes a race, a check that fails closed.
 the test there is what an editor would get wrong: what else has to change with
 it, what breaks if the value moves, and why it holds. Its comment is `/** */` too,
 so a hover shows it: convert a `//` one. `//` is for a note about a line or a group.
+A value in data, such as a theme's, gets one when the result rests on it in a way an
+edit could break.
 
 ```typescript
 // before
@@ -64,7 +66,8 @@ A true line still costs a read, and has to be kept true. Cut:
   "Options for" and the function's name on its options type,
   `@param id - the id`. Leave the symbol bare, unless a test in the repo requires a
   comment.
-- **A fact said twice**, such as a second paragraph that retells the summary.
+- **A fact said twice**, such as a second paragraph that retells the summary, or a `//`
+  in the body that retells the doc comment.
   Each kind has one place:
   - the result, and what `null` or empty means: the summary, or `@returns` when
     it doesn't fit there
@@ -163,7 +166,9 @@ shorten a true one.
 - **A list of exceptions claims to be whole.** After "unless", "except", or "only
   when", look in the body for a case it misses. If there is one, state the rule the
   cases share, or mark them as examples ("such as").
-- **An example's output is pasted from a run**, unless it varies by run.
+- **An example's output is pasted from a run**, unless it varies by run. An example in
+  the prose ("`keyof A` prints its keys", "pass `'1'` instead") is a claim too: run it, as
+  the case that comes to mind is often the exception.
 - **Widening is a new claim**: a dropped "usually" or "when bundled", an added cause
   or consequence.
 - **Move before deleting.** A reason with no other copy goes to its home in the
@@ -220,7 +225,7 @@ component never reads. **It says nothing about these**:
   backtick, quote, or paren is safe (`@returns`, `'@scope/x'`), and one after a space is
   not (`npm i @scope/x`, `// @ts-expect-error`). In a module or `@component` comment only a line-leading `@` does this.
 - **A destructured parameter takes the `@param` at its position**, whatever the tag's
-  name, and dotted tags count as positions. So `(a, {x}, c)` tagged for `a` and `c`
+  name, and a dotted tag counts as a position too unless its parent is typed `{object}`. So `(a, {x}, c)` tagged for `a` and `c`
   alone puts `c`'s text on both. Tag a later parameter only when every one before it
   is tagged, in order, with the dotted tags last. Other parameters match by name.
 - **`@throws` takes its first word as the type.** `@throws if the file is missing`

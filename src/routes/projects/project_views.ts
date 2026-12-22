@@ -16,6 +16,13 @@ export interface ProjectView {
 
 export const project_views = [
 	{
+		title: 'Layers',
+		path: '/projects/layers',
+		summary:
+			'each project in its layer of the stack page, drawn as a garden cut through the ground',
+		sections: { garden: 'Drawn as a garden', list: 'By layer', foundations: 'Foundations' }
+	},
+	{
 		title: 'Dependencies',
 		path: '/projects/dependencies',
 		summary: 'each project with its consumers, drawn and listed',
@@ -48,5 +55,5 @@ export const project_views = [
 
 /** A stack-wide page by the last part of its route. */
 export const project_view = (
-	slug: 'dependencies' | 'checks' | 'third-party' | 'evidence'
+	slug: 'layers' | 'dependencies' | 'checks' | 'third-party' | 'evidence'
 ): ProjectView => project_views.find((view) => view.path === `/projects/${slug}`)!;

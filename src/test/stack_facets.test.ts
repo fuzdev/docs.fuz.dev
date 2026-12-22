@@ -12,6 +12,10 @@ const data: StackPageData = {
 		},
 		{ name: 'tools', pieces: [{ name: 'beta', languages: [], status: 'early' }] }
 	],
+	foundation_groups: [
+		{ name: 'languages', items: ['TypeScript', 'Rust'] },
+		{ name: 'OS', items: ['Linux'] }
+	],
 	STACK_STATUSES: {
 		ready: { label: 'ready', description: 'usable' },
 		early: { label: 'early', description: 'expect gaps' }
@@ -42,6 +46,10 @@ describe('build_stack_facets', () => {
 					site: 'https://a.test/'
 				},
 				{ name: 'beta', layer: 'tools', status: 'early', languages: [], site: null }
+			],
+			foundations: [
+				{ name: 'languages', items: ['TypeScript', 'Rust'] },
+				{ name: 'OS', items: ['Linux'] }
 			]
 		});
 	});

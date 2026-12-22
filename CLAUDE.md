@@ -28,8 +28,8 @@ Each section is a route and a directory of `src/routes/` by the same name:
   without taking the publisher's word, from `verify/verify.ts`. Rules:
   § Verify
 - **`/projects`** - a page per project of the stack, each also served as
-  Markdown for an agent to load, and pages across it (dependencies, checks,
-  third-party code, what this site reads of each repo), all computed from
+  Markdown for an agent to load, and pages across it (layers, dependencies,
+  checks, third-party code, what this site reads of each repo), all computed from
   the coherence, values and verify data, a committed snapshot of the stack
   repos' own files, and how the stack page files each project. Rules:
   `src/routes/projects/CLAUDE.md`
@@ -71,8 +71,8 @@ elsewhere, each written or held by a task where the siblings are checked
 out:
 
 - the stack page's project names and repos, in `stack_projects.ts`
-- how the stack page files each project (layer, status, languages, site), in
-  `projects/stack_facets.json`
+- how the stack page files each project (layer, status, languages, site), and
+  the foundations it names, in `projects/stack_facets.json`
 - what each repo's own files declare, in `projects/stack_snapshot.json`
 
 ## Gro commands
@@ -148,7 +148,7 @@ src/
 │   ├── evidence_check.task.ts
 │   └── probe.ts          # probes: what a file must show for a claim to stand (rules: coherence/CLAUDE.md)
 └── test/                 # tests for the data files, the lens, the snapshot's rules, the probes, the evidence checker,
-                          # the dependency drawing, the skill backlinks, the claims counts, the approved
+                          # the dependency and layers drawings, the skill backlinks, the claims counts, the approved
                           # dependencies, the project briefs, and llms.txt
 ```
 

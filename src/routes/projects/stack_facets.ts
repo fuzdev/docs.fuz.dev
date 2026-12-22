@@ -1,12 +1,13 @@
 /**
  * What the Fuz stack page says of each project besides what it is: the layer
  * it sits in, how far along it is, the languages it is written in, and its
- * site. Read from the stack page's data by `stack_snapshot.task.ts` and
- * committed as `stack_facets.json`, so a page here can group and mark the
- * projects in the stack page's terms without restating them.
+ * site, with the foundations the page says the stack is built on. Read from
+ * the stack page's data by `stack_snapshot.task.ts` and committed as
+ * `stack_facets.json`, so a page here can group and mark the projects in the
+ * stack page's terms without restating them.
  *
- * A project's tagline and a layer's blurb are left on the stack page, which
- * is where a project is described.
+ * A project's tagline and the blurb of a layer or a foundation group are
+ * left on the stack page, which is where each is described.
  *
  * @module
  */
@@ -42,6 +43,14 @@ export const StackProjectFacets = s.object({
 });
 export type StackProjectFacets = s.Infer<typeof StackProjectFacets>;
 
+/** One group of what the stack page says the stack is built on. */
+export const StackFoundation = s.object({
+	name: s.string,
+	/** What the group names, in the stack page's order. */
+	items: s.array(s.string)
+});
+export type StackFoundation = s.Infer<typeof StackFoundation>;
+
 export const StackFacets = s.object({
 	/** The day the stack page's data was last read, as an ISO date. */
 	checked: s.string,
@@ -53,7 +62,9 @@ export const StackFacets = s.object({
 	statuses: s.array(StackStatus),
 	languages: s.array(StackLanguage),
 	/** In the stack page's order. */
-	projects: s.array(StackProjectFacets)
+	projects: s.array(StackProjectFacets),
+	/** In the stack page's order. */
+	foundations: s.array(StackFoundation)
 });
 export type StackFacets = s.Infer<typeof StackFacets>;
 
@@ -72,6 +83,7 @@ export const StackPageData = s.loose_object({
 			)
 		})
 	),
+	foundation_groups: s.array(s.loose_object({ name: s.string, items: s.array(s.string) })),
 	STACK_STATUSES: s.record(s.loose_object({ label: s.string, description: s.string })),
 	STACK_LANGUAGES: s.record(s.loose_object({ label: s.string }))
 });
@@ -132,7 +144,11 @@ export const build_stack_facets = (
 			layers: data.stack_layers.map((layer) => layer.name),
 			statuses,
 			languages,
-			projects
+			projects,
+			foundations: data.foundation_groups.map((group) => ({
+				name: group.name,
+				items: group.items
+			}))
 		},
 		problems
 	};

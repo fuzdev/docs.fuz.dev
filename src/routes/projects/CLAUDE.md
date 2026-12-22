@@ -40,7 +40,9 @@ other repos; this file says how the snapshot task applies them.
 
 The same task reads the stack page's data into `stack_facets.json`: each
 project's layer, status, languages and site, with the page's own gloss of
-each status. A tagline or a layer's blurb stays on the stack page.
+each status, and the foundations the page says the stack is built on, each
+group with its items. A tagline, and the blurb of a layer or a foundation
+group, stays on the stack page.
 
 ### Modules
 
@@ -101,6 +103,9 @@ page says when its repos were read and links the stack-wide page.
 `project_views.ts` lists them, each a view of the snapshot across every
 repo:
 
+- `/projects/layers` - each project in the layer the stack page files it
+  under, drawn as a garden cut through the ground, then as a list, with the
+  stack page's foundations (§ The layers drawing)
 - `/projects/dependencies` - every dependency between the stack's projects:
   a drawing of the ones declared outside the dev tables (`dep_graph.ts`
   lays it out, each project below what it depends on, and `DepGraph.svelte`
@@ -114,6 +119,30 @@ repo:
 
 `repo_classes.ts` computes the classes of repos from the snapshot. A gate row
 that speaks of one names it in `where_class`.
+
+## The layers drawing
+
+`layer_garden.ts` lays the stack page's layers out top down in the page's
+order, and `LayerGarden.svelte` draws them: sky, threads strung between two
+stems, moss on a ground line, bands of soil, and rock.
+
+- **The drawing is computed from the facets**, so a project or a layer the
+  stack page adds takes its place with no edit, and nothing is placed by
+  hand. The one rule that is this site's is which layer sits on the ground
+  (`LAYER_GARDEN_SURFACE`): the layers listed before it hang in the air and
+  the ones after it are soil. A stack page without that layer fails the
+  layout, and a test holds the committed facets to having it.
+- **Each project is its logo** from fuz_ui's `stack_icons`, linked to its
+  page. The drawing names nothing the list under it does not.
+- **Colors are fuz_css tokens**, so the drawing follows the theme, and the
+  sky follows the color scheme through `light-dark()`: day in light, night
+  with stars in dark.
+- **What moves is decoration**: the stars and the tufts of grass, and only
+  where the reader has not asked for reduced motion.
+- **Stars and tufts are placed by a seeded generator**, so a build draws the
+  same picture as the last.
+- **Narrower than its smallest readable width, the drawing scrolls inside
+  its own box.**
 
 ## What the site reads of a repo
 

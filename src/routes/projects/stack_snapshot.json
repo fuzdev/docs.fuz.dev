@@ -4,14 +4,14 @@
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "5a8813c18c6678a5d250f5e39e97ee1aba39e02a",
+			"commit": "1cd2be5f81c25600336be3203c16876cacb187d7",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 287,
+					"line": 288,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check",
 					"before_committing": false
@@ -262,7 +262,7 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "e6beaeb1b488e2c91b18a3124a3966d44c9b6e70",
+			"commit": "bc1e656221cc87dd15feb6c64d027e4d3ffdeea4",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -563,6 +563,10 @@
 									"run": "cargo test --locked --workspace"
 								},
 								{
+									"name": "Test (Postgres)",
+									"run": "cargo test --locked -p zzz_server -- --include-ignored --skip filer::"
+								},
+								{
 									"name": "Release dep-graph audit",
 									"run": "cargo xtask check-release"
 								},
@@ -684,7 +688,7 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "61fda3f608c2f3240b135510421c35c6e48ccc58",
+			"commit": "c722ca8af6c8513985bb2d11332a914e64d156af",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -999,7 +1003,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "1a19fa4f03a7947869ec94624888682acc1ee865",
+			"commit": "4bfac0c12aff0f4b24e705d74526c04963b42427",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -1590,7 +1594,7 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "fc62ba014e3b4fb37763d6072e67dfcf96b3651d",
+			"commit": "d9c5a84270aceb259405efe1ba3771314c370473",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -1723,6 +1727,52 @@
 				}
 			],
 			"workflows": [
+				{
+					"file": "cell-faults.yml",
+					"on": [
+						{
+							"event": "push",
+							"branches": [
+								"main"
+							]
+						},
+						{
+							"event": "pull_request",
+							"branches": [
+								"**"
+							]
+						},
+						{
+							"event": "workflow_dispatch"
+						}
+					],
+					"jobs": [
+						{
+							"id": "replay",
+							"runs_on": "ubuntu-latest",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Use Node.js 24.14",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"run": "npm ci"
+								},
+								{
+									"run": "npx svelte-kit sync"
+								},
+								{
+									"run": "npm run test:faults -- --replay --jobs=2"
+								}
+							]
+						}
+					]
+				},
 				{
 					"file": "check.yml",
 					"on": [
@@ -1964,7 +2014,7 @@
 		{
 			"repo": "fuz_css",
 			"project": "fuz_css",
-			"commit": "b55e7597b83a449b1bd8105aa9a7fec47a658094",
+			"commit": "6c8053beaa425ae772707c85c55f5f13aeb29393",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2072,7 +2122,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "8825bfdb328ddba3709112e8c991eba7f1bf23e9",
+			"commit": "0f088b2b947d82ef0e0abe0c84d1637dab2a0679",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2165,7 +2215,7 @@
 		{
 			"repo": "fuz_code",
 			"project": "fuz_code",
-			"commit": "5350507b647fc303446a3b6a41d45d437bfd153f",
+			"commit": "5c30c759d49a76813ae9a4f5e3629c1d8b1d8713",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2263,7 +2313,7 @@
 		{
 			"repo": "mdz",
 			"project": "mdz",
-			"commit": "f78e88a1043cad19fa4ea441a9ab87df22dcf5f5",
+			"commit": "374329df59887bf4d3046788a351b781794def54",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2463,7 +2513,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "c3c3e9a2643f464f85c0e15c1b1294ebd675d8aa",
+			"commit": "8f5bcd6df980193bafc7f7705704b025e5a023c9",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4044,14 +4094,14 @@
 		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
-			"commit": "9bdd1fb06c1958c1985009bfed82b43ce84eb844",
+			"commit": "55327d324f057d2a3f113f63bd5192fd5f3b1887",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 869,
+					"line": 881,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check",
 					"before_committing": false
@@ -4165,7 +4215,7 @@
 		{
 			"repo": "fuz_repos",
 			"project": "fuz_repos",
-			"commit": "fe76337fb9f0c8efd218fd0a0491c39e40dd1b4d",
+			"commit": "d793fb9fccd40a3020a59d316d945a4aec4bd123",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4317,7 +4367,7 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "5196e29772192ee37c0b2133fe838f2cb7172395",
+			"commit": "72dac2bac0b8fbc3ea80610d3c86ebb5d430e304",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -4490,7 +4540,7 @@
 		{
 			"repo": "zap",
 			"project": "zap",
-			"commit": "55af7c8ef30a67ef8f25965d85e08662be986965",
+			"commit": "af868548b743985f172a1c74bcde0c7e8f877fa3",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4731,7 +4781,7 @@
 								},
 								{
 									"name": "Install BusyBox and acl",
-									"run": "if ! command -v busybox >/dev/null || ! command -v setfacl >/dev/null; then\n  sudo apt-get update\n  sudo apt-get install -y busybox acl\nfi\nbusybox true\ngetfacl --version"
+									"run": "sudo apt-get update\nsudo apt-get install -y busybox acl\nbusybox true\ngetfacl --version"
 								},
 								{
 									"name": "Format",
@@ -5157,7 +5207,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "188175ea63b1ed5d14cf2c7251c7dd811dd58ed0",
+			"commit": "31e85314eac44caf81ba7b937d9be08de667c863",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -5259,7 +5309,7 @@
 		{
 			"repo": "fuz_schema",
 			"project": "fuz_schema",
-			"commit": "9f4663031aefb25bec0892ab2d4892254c197ada",
+			"commit": "7d1b2c115841bd0383825a0dc9ff5df980d57152",
 			"npm": true,
 			"cargo": true,
 			"exports": true,

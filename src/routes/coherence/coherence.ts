@@ -2651,6 +2651,25 @@ export const gates: Array<Gate> = [
 		source: '[tests](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#tests)'
 	},
 	{
+		gate: 'Fault replay',
+		catches:
+			'A cell test that no longer catches the mistake it is recorded as catching, planted in a cell rule',
+		runs: 'ci',
+		where: 'fuz_app',
+		probes: [
+			{
+				kind: 'workflow',
+				repo: 'fuz_app',
+				file: 'cell-faults.yml',
+				has: 'test:faults -- --replay'
+			},
+			{ kind: 'file', repo: 'fuz_app', path: 'src/test/auth/cell_faults_replay.ts' },
+			{ kind: 'check_script', repo: 'fuz_app', lacks: 'test:faults' }
+		],
+		source:
+			'[cell fault list](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cell-fault-list-authcell_faultsts)'
+	},
+	{
 		gate: 'A snapshot that reproduces from its pins',
 		catches:
 			'A committed collection that differs by any byte from its upstream at the pinned commit, a lock entry that differs, or a license that does not read as the manifest declares it',
@@ -2694,19 +2713,6 @@ export const gates: Array<Gate> = [
 			{ kind: 'workflow', repo: 'fuz_schema', lacks: 'mutate' }
 		],
 		source: '[mutants](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#mutants)'
-	},
-	{
-		gate: 'Fault run',
-		catches: 'A mistake planted in a cell rule that none of the tests named for it catches',
-		runs: 'on_demand',
-		where: 'fuz_app',
-		probes: [
-			{ kind: 'file', repo: 'fuz_app', path: 'package.json', has: '"test:faults"' },
-			{ kind: 'file', repo: 'fuz_app', path: 'src/test/auth/cell_faults_run.ts' },
-			{ kind: 'workflow', repo: 'fuz_app', lacks: 'test:faults' }
-		],
-		source:
-			'[cell fault list](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cell-fault-list-authcell_faultsts)'
 	},
 	{
 		gate: 'Evidence links and file probes on this site',

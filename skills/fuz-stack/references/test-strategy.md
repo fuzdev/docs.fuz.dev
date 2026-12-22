@@ -20,8 +20,8 @@ runs. It applies to TypeScript and Rust alike.
   only it shows, and name the leg in the claim: "green on PostgreSQL", not
   "green".
 - **A check too slow for the gate still has a gate**: a CI job of its own
-  (gro's kept faults), a scheduled workflow (the Rust-backed cross suites,
-  fuz_app's fault replay), or a named run before a release. A check that runs
+  (gro's kept faults, fuz_app's fault replay), a scheduled workflow (the
+  Rust-backed cross suites), or a named run before a release. A check that runs
   only when someone remembers it is a review signal.
 - **Test the build that ships where the difference can matter.** A test
   binary built with test features or another profile shows that build's
@@ -155,7 +155,7 @@ What one does, and the other could:
   wrong. A promise with no fault says why (gro).
 - **The outcome is committed** (fuz_app): which tests kill each fault. A full
   run diffs against it, retiring a test reads it, and a replay runs each
-  fault against its cheapest recorded killer alone, cheap enough to schedule.
+  fault against its cheapest recorded killer alone, cheap enough for every push.
 - **The checks are faulted too** (gro's `suite_` faults): a census, a floor,
   or a read-back that is dropped must fail something.
 - **Each promise has a fault** (gro), held by a census.

@@ -47,8 +47,8 @@ src/test/
   tests'.** An unconfigured logger prints at `'debug'` in a vitest run. A
   module in each project's `setupFiles` calls `configure_log_level('off')`
   from `@fuzdev/fuz_util/log.ts` (`src/test/log_off.ts` in fuz_app and
-  fuz_forge), the process-wide default for every `Logger` with no `level` of
-  its own.
+  the apps on it), the process-wide default for every `Logger` with no `level`
+  of its own.
 - **A test that asserts on log output passes its own logger**: one built with
   a `level` and a recording `console`, or `create_mock_logger()`
   (§Assertions). A test whose code configures the default itself sets `'off'`

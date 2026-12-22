@@ -2499,9 +2499,10 @@ export const gates: Array<Gate> = [
 	{
 		gate: 'Required programs and suites',
 		catches:
-			'A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list',
+			'A suite that passes by skipping: a program a test needs is missing, a database suite is left off the CI list, or a test file is in no test binary',
 		runs: 'every_change',
-		where: 'zap and fuz for programs, and fuz, fuz_forge and cord for the CI list',
+		where:
+			'zap and fuz for programs, and the release audit for the lists and files of fuz, fuz_forge, cord and zzz',
 		probes: [
 			{ kind: 'workflow', repo: 'zap', has: 'cargo test' },
 			{
@@ -2523,10 +2524,15 @@ export const gates: Array<Gate> = [
 				path: 'crates/xtask/tests/db_suite_lists.rs',
 				has: '.github/workflows/check.yml'
 			},
-			{ kind: 'workflow', repo: 'fuz_forge', has: 'cargo test' },
-			{ kind: 'file', repo: 'fuz_forge', path: 'crates/xtask/tests/db_suite_lists.rs' },
-			{ kind: 'workflow', repo: 'cord', has: 'cargo test' },
-			{ kind: 'file', repo: 'cord', path: 'crates/xtask/tests/db_suite_lists.rs' }
+			{
+				kind: 'file',
+				repo: 'fuz',
+				path: 'crates/fuz_audit/src/test_targets.rs',
+				has: '.github/workflows/check.yml'
+			},
+			{ kind: 'workflow', repo: 'fuz_forge', has: 'cargo xtask check-release' },
+			{ kind: 'workflow', repo: 'cord', has: 'cargo xtask check-release' },
+			{ kind: 'workflow', repo: 'zzz', has: 'cargo xtask check-release' }
 		],
 		source: '[testing rules](/skills/fuz-stack/references/rust-patterns#testing)'
 	},

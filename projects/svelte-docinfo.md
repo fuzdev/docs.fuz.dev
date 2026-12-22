@@ -23,7 +23,13 @@ How its `CLAUDE.md` comments its check command:
 
 - `gro check`: typecheck, test, gen --check, format --check (line 869)
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
 
 Its CI workflows:
 
@@ -31,35 +37,39 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What uses it
 
 - [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): optional peer, in package.json, through svelte-docinfo
 - [fuz_util](https://docs.fuz.dev/projects/fuz_util): optional peer, in package.json, through svelte-docinfo
 - [gro](https://docs.fuz.dev/projects/gro): optional peer, in package.json, through svelte-docinfo
-- [fuz-stack](https://docs.fuz.dev/projects/fuz-stack) (docs.fuz.dev): dev, in package.json, through svelte-docinfo
-- [fuz_app](https://docs.fuz.dev/projects/fuz_app): dev, in package.json, through svelte-docinfo
-- [fuz_blog](https://docs.fuz.dev/projects/fuz_blog): dev, in package.json, through svelte-docinfo
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through svelte-docinfo
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through svelte-docinfo
-- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge): dev, in package.json, through svelte-docinfo
-- [fuz_repos](https://docs.fuz.dev/projects/fuz_repos): dev, in package.json, through svelte-docinfo
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through svelte-docinfo
-- [fuz_template](https://docs.fuz.dev/projects/fuz_template): dev, in package.json, through svelte-docinfo
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through svelte-docinfo
-- [tsv](https://docs.fuz.dev/projects/tsv) (tsv.fuz.dev): dev, in package.json, through svelte-docinfo
-- [zap](https://docs.fuz.dev/projects/zap): dev, in package.json, through svelte-docinfo
-- [zzz](https://docs.fuz.dev/projects/zzz): dev, in package.json, through svelte-docinfo
+- only for development or a build: fuz-stack, fuz_app, fuz_blog, fuz_code, fuz_css, fuz_forge, fuz_repos, fuz_schema, fuz_template, mdz, tsv, zap, zzz
+
+Through another project:
+
+- fuz_app, through fuz_ui, by an optional dependency
+- fuz_blog, through fuz_ui, by an optional dependency
+- fuz_code, through fuz_util, by an optional dependency
+- fuz_css, through fuz_util, by an optional dependency
+- fuz_repos, through fuz_ui, by an optional dependency
+- mdz, through fuz_util, by an optional dependency
+- zzz, through fuz_ui, by an optional dependency
+
+By one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.
 
 ## What it uses
 
 - [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): peer, in package.json, through @fuzdev/fuz_schema
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/blake3-wasm
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_ui
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/fuz_util
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
+- only for development or a build: blake3, fuz_code, fuz_css, fuz_ui, fuz_util, gro, mdz
 
 ## What it declares from outside the stack
 
@@ -69,8 +79,4 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. svelte-docinfo is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. svelte-docinfo is among the repos whose check script runs gro's check.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. svelte-docinfo is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. svelte-docinfo is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. svelte-docinfo is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
+- svelte-docinfo, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)

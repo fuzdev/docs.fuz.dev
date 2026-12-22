@@ -20,13 +20,48 @@ The `check` script of its `package.json`:
 gro check
 ```
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint; with a Cargo workspace at the root.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
 - `.github/workflows/check.yml` runs on push (branches main), pull_request (branches **), workflow_dispatch
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
+
+## Its own docs
+
+At the root:
+
+- `README.md`: Zzz
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+In its docs directory:
+
+- `docs/architecture.md`: Architecture
+- `docs/backend.md`: Backend internals
+- `docs/development.md`: Development
+- `docs/files.md`: Files
+- `docs/fuz_terminal.md`: fuz_terminal
+- `docs/media.md`: Media
+- `docs/projects.md`: Projects, Roots, and the Filer
+- `docs/providers.md`: AI Providers
+- `docs/reference.md`: Reference
+- `docs/terminals.md`: Terminals
+- `docs/workbench.md`: Workbench
+
+For one directory:
+
+- `crates/CLAUDE.md`: zzz Rust Backend
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
 
 ## What it uses
 
@@ -37,11 +72,7 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 - [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): peer, in package.json, through @fuzdev/fuz_schema
 - [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): peer, in package.json, through @fuzdev/fuz_ui
 - [fuz_util](https://docs.fuz.dev/projects/fuz_util): peer, in package.json, through @fuzdev/fuz_util
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_css
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through svelte-docinfo
+- only for development or a build: fuz_code, fuz_css, gro, mdz, svelte-docinfo
 
 ## What it declares from outside the stack
 
@@ -64,13 +95,8 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. zzz is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. zzz is among the repos whose check script runs gro's check.
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. zzz is among the repos with a Cargo workspace at the root.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. zzz is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. zzz is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. zzz is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
+- zzz, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 Where CI runs less than the local gate, or does not run:
 
@@ -78,13 +104,25 @@ Where CI runs less than the local gate, or does not run:
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`CLAUDE.md#development-stage`](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage), by [Oracles in use: zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites)
-- cited: [`CLAUDE.md#development-workflow`](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-workflow), by [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
-- cited: [`docs/projects.md#projects`](https://github.com/fuzdev/zzz/blob/main/docs/projects.md#projects), by [The opening of the coherence section](https://docs.fuz.dev/coherence)
-- probed: zzz/package.json has "test:cross", by [Oracles in use: zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites)
-- probed: zzz/src/test/cross_backend/spine_suites.cross.test.ts has describe_spine_cross_suites, by [Oracles in use: zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites)
-- probed: zzz's workflows lacks test:cross, by [Oracles in use: zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites)
-- probed: zzz's workflows has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: zzz/CLAUDE.md has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+- `CLAUDE.md`
+  - cited at `#development-stage`: 1
+  - cited at `#development-workflow`: 2
+  - probed, has `cargo xtask check-release`: 3
+- `docs/projects.md`
+  - cited at `#projects`: 4
+- `package.json`
+  - probed, has `"test:cross"`: 1
+- `src/test/cross_backend/spine_suites.cross.test.ts`
+  - probed, has `describe_spine_cross_suites`: 1
+- any CI workflow
+  - probed, lacks `test:cross`: 1
+  - probed, has `cargo xtask check-release`: 3
+
+Records:
+
+1. [Oracles in use: zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites)
+2. [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
+3. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+4. [The opening of the coherence section](https://docs.fuz.dev/coherence)

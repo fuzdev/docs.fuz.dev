@@ -23,7 +23,13 @@ How its `CLAUDE.md` comments its check command:
 
 - `gro check`: typecheck, test, gen check, format check (run before committing) (line 16, marked as the command to run before committing)
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
 
 Its CI workflows:
 
@@ -31,36 +37,35 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`: @fuzdev/fuz_code
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What uses it
 
 - [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): optional peer, in package.json, through @fuzdev/fuz_code
-- [cord](https://docs.fuz.dev/projects/cord): dev, in package.json, through @fuzdev/fuz_code
-- [fuz-stack](https://docs.fuz.dev/projects/fuz-stack) (docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_app](https://docs.fuz.dev/projects/fuz_app): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_blog](https://docs.fuz.dev/projects/fuz_blog): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_repos](https://docs.fuz.dev/projects/fuz_repos): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_template](https://docs.fuz.dev/projects/fuz_template): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/fuz_code
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/fuz_code
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/fuz_code
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through @fuzdev/fuz_code
-- [tsv](https://docs.fuz.dev/projects/tsv) (tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_code
-- [zap](https://docs.fuz.dev/projects/zap): dev, in package.json, through @fuzdev/fuz_code
-- [zzz](https://docs.fuz.dev/projects/zzz): dev, in package.json, through @fuzdev/fuz_code
+- only for development or a build: cord, fuz-stack, fuz_app, fuz_blog, fuz_css, fuz_forge, fuz_repos, fuz_schema, fuz_template, fuz_util, gro, mdz, svelte-docinfo, tsv, zap, zzz
+
+Through another project:
+
+- fuz_app, through fuz_ui, by an optional dependency
+- fuz_blog, through fuz_ui, by an optional dependency
+- fuz_repos, through fuz_ui, by an optional dependency
+- zzz, through fuz_ui, by an optional dependency
+
+By one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.
 
 ## What it uses
 
 - [fuz_util](https://docs.fuz.dev/projects/fuz_util): peer, in package.json, through @fuzdev/fuz_util
 - [fuz_css](https://docs.fuz.dev/projects/fuz_css): optional peer, in package.json, through @fuzdev/fuz_css
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/blake3-wasm
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_ui
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through svelte-docinfo
+- only for development or a build: blake3, fuz_schema, fuz_ui, gro, mdz, svelte-docinfo
 
 ## What it declares from outside the stack
 
@@ -70,11 +75,7 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. fuz_code is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. fuz_code is among the repos whose check script runs gro's check.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. fuz_code is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. fuz_code is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. fuz_code is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
+- fuz_code, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 ## Values
 
@@ -90,8 +91,15 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`CLAUDE.md#cost-model`](https://github.com/fuzdev/fuz_code/blob/main/CLAUDE.md#cost-model), by [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
-- cited: [`CLAUDE.md#development-guidelines`](https://github.com/fuzdev/fuz_code/blob/main/CLAUDE.md#development-guidelines), by [The order fuz_code states](https://docs.fuz.dev/values#orders); [A decision of fuz_code: correctness over speed](https://docs.fuz.dev/values#decisions)
-- probed: fuz_code/CLAUDE.md has hand-pasted from the browser benchmark UI, by [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
+- `CLAUDE.md`
+  - cited at `#cost-model`: 1
+  - cited at `#development-guidelines`: 2, 3
+  - probed, has `hand-pasted from the browser benchmark UI`: 1
+
+Records:
+
+1. [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
+2. [The order fuz_code states](https://docs.fuz.dev/values#orders)
+3. [A decision of fuz_code: correctness over speed](https://docs.fuz.dev/values#decisions)

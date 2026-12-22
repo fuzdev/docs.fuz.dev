@@ -20,7 +20,14 @@ The `check` script of its `package.json`:
 gro check
 ```
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint; with a Cargo workspace at the root.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
@@ -29,21 +36,32 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+- `SECURITY.md`: Security Policy
+
+In its docs directory:
+
+- `docs/auth_walkthrough.md`: Auth Walkthrough Checklist
+- `docs/deploy.md`: Deploy
+- `docs/distribution.md`: Distribution
+- `docs/forge.md`: Forge
+
+For one directory:
+
+- `src/test/CLAUDE.md`: Test Infrastructure
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What it uses
 
 - [fuz](https://docs.fuz.dev/projects/fuz): runtime, in Cargo.toml (path), through fuz_actions, fuz_artifact, fuz_auth, fuz_cell, fuz_cell_actions, fuz_crypto, fuz_db, fuz_db_admin, fuz_fact, fuz_fact_serving, fuz_http, fuz_realtime, fuz_release, fuz_sign, fuz_storage, fuz_sys
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/blake3-wasm
-- [fuz_app](https://docs.fuz.dev/projects/fuz_app): dev, in package.json, through @fuzdev/fuz_app
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_ui
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/fuz_util
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
-- [pglet](https://docs.fuz.dev/projects/pglet): dev, in package.json, through @fuzdev/pglet-wasm
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through svelte-docinfo
-- [zap](https://docs.fuz.dev/projects/zap): dev, in package.json, through @fuzdev/zap
+- only for development or a build: blake3, fuz_app, fuz_code, fuz_css, fuz_schema, fuz_ui, fuz_util, gro, mdz, pglet, svelte-docinfo, zap
 
 ## What it declares from outside the stack
 
@@ -68,14 +86,9 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. fuz_forge is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. fuz_forge is among the repos whose check script runs gro's check.
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. fuz_forge is among the repos with a Cargo workspace at the root.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. fuz_forge is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. fuz_forge is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. fuz_forge is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
 - [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list. Where: zap and fuz for programs, and fuz, fuz_forge and cord for the CI list.
+- fuz_forge, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 ## Actions kept with a person
 
@@ -103,33 +116,60 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`CLAUDE.md#overview`](https://github.com/fuzdev/fuz_forge/blob/main/CLAUDE.md#overview), by [A decision of fuz_forge: correctness over simplicity](https://docs.fuz.dev/values#decisions)
-- cited: [`docs/distribution.md#file-store-contract`](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), by [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-- cited: [`docs/distribution.md#signed-tool-artifacts`](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#signed-tool-artifacts), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- cited: [`docs/distribution.md#installing-from-a-release`](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#installing-from-a-release), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- cited: [`docs/forge.md#initial-focus`](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#initial-focus), by [The opening of the coherence section](https://docs.fuz.dev/coherence); [Green but wrong, Person: Review after landing](https://docs.fuz.dev/coherence/checks#green-person)
-- cited: [`docs/forge.md#not-built`](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#not-built), by [Green but wrong, Person: Review after landing](https://docs.fuz.dev/coherence/checks#green-person); [A stale statement is trusted, Written: Mark built from designed](https://docs.fuz.dev/coherence/claims#stale-written)
-- cited: [`README.md`](https://github.com/fuzdev/fuz_forge/blob/main/README.md), by [Security, where the stack falls short](https://docs.fuz.dev/values#security)
-- cited: [`src/test/CLAUDE.md#parity-fixtures-fixturesparity`](https://github.com/fuzdev/fuz_forge/blob/main/src/test/CLAUDE.md#parity-fixtures-fixturesparity), by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge/src/test/fixtures/parity/load.ts exists, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's check script has gro check, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge/src/test/fixtures/parity/parity_fixtures.meta.test.ts exists, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge/crates/fuz_forge_server/tests/parity_fixture_census.rs exists, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's check.yml has cargo test --locked --workspace, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's check.yml has gro check, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's cross-backend.yml has npm run test:cross, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's check.yml lacks test:cross, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge/package.json has --project cross_backend_ts_node --project cross_backend_rust, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge/package.json has "test:cross:parity", by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge/vite.config.ts has 'cross_backend_parity', by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's cross-backend.yml has npm run test:cross:parity, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's workflows has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: fuz_forge/CLAUDE.md has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: fuz_forge's workflows has cargo test, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-- probed: fuz_forge/crates/xtask/tests/db_suite_lists.rs exists, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-- probed: fuz_forge/README.md has its security is not ready to be trusted, by [Security, where the stack falls short](https://docs.fuz.dev/values#security)
-- probed: fuz_forge/docs/distribution.md has streams a disk-backed file without re-hashing it, by [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-- probed: fuz_forge/docs/distribution.md has No release is published yet, by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- probed: fuz_forge/docs/distribution.md has sha512sum -c fuzf-linux-x86_64.sha512, by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
+- `.github/workflows/check.yml`
+  - probed, has `cargo test --locked --workspace`: 1
+  - probed, has `gro check`: 1
+  - probed, lacks `test:cross`: 1
+- `.github/workflows/cross-backend.yml`
+  - probed, has `npm run test:cross`: 1
+  - probed, has `npm run test:cross:parity`: 1
+- `CLAUDE.md`
+  - cited at `#overview`: 2
+  - probed, has `cargo xtask check-release`: 3
+- `crates/fuz_forge_server/tests/parity_fixture_census.rs`
+  - probed, exists: 1
+- `crates/xtask/tests/db_suite_lists.rs`
+  - probed, exists: 4
+- `docs/distribution.md`
+  - cited at `#file-store-contract`: 5
+  - cited at `#signed-tool-artifacts`: 6
+  - cited at `#installing-from-a-release`: 6
+  - probed, has `streams a disk-backed file without re-hashing it`: 5
+  - probed, has `No release is published yet`: 6
+  - probed, has `sha512sum -c fuzf-linux-x86_64.sha512`: 6
+- `docs/forge.md`
+  - cited at `#initial-focus`: 7, 8
+  - cited at `#not-built`: 8, 9
+- `package.json`
+  - probed, the `check` script has `gro check`: 1
+  - probed, has `--project cross_backend_ts_node --project cross_backend_rust`: 1
+  - probed, has `"test:cross:parity"`: 1
+- `README.md`
+  - cited: 10
+  - probed, has `its security is not ready to be trusted`: 10
+- `src/test/CLAUDE.md`
+  - cited at `#parity-fixtures-fixturesparity`: 1
+- `src/test/fixtures/parity/load.ts`
+  - probed, exists: 1
+- `src/test/fixtures/parity/parity_fixtures.meta.test.ts`
+  - probed, exists: 1
+- `vite.config.ts`
+  - probed, has `'cross_backend_parity'`: 1
+- any CI workflow
+  - probed, has `cargo xtask check-release`: 3
+  - probed, has `cargo test`: 4
+
+Records:
+
+1. [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
+2. [A decision of fuz_forge: correctness over simplicity](https://docs.fuz.dev/values#decisions)
+3. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+4. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+5. [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
+6. [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
+7. [The opening of the coherence section](https://docs.fuz.dev/coherence)
+8. [Green but wrong, Person: Review after landing](https://docs.fuz.dev/coherence/checks#green-person)
+9. [A stale statement is trusted, Written: Mark built from designed](https://docs.fuz.dev/coherence/claims#stale-written)
+10. [Security, where the stack falls short](https://docs.fuz.dev/values#security)

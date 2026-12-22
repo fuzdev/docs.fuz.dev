@@ -25,7 +25,14 @@ How its `CLAUDE.md` comments its check command:
 
 - `gro check`: typecheck, test, gen --check, format check (run before committing) (line 102, marked as the command to run before committing)
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint; with a Cargo workspace at the root.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
@@ -33,23 +40,54 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`: zap ↯
+- `CLAUDE.md`: zap ↯
+- `CONTRIBUTING.md`: Contributing to Fuz
+- `SECURITY.md`: Security Policy
+
+In its docs directory:
+
+- `docs/cli.md`: CLI reference
+- `docs/comparison.md`: How Zap compares
+- `docs/concepts.md`: Concepts
+- `docs/configs.md`: Writing configs
+- `docs/contributing.md`: Contributing
+- `docs/deploy.md`: Deploy
+- `docs/detection.md`: Detection
+- `docs/differential.md`: The differential harness
+- `docs/env.md`: Environment and secrets
+- `docs/faq.md`: FAQ
+- `docs/getting-started.md`: Getting started
+- `docs/glossary.md`: Glossary
+- `docs/install.md`: Install
+- `docs/introduction.md`: Introduction
+- `docs/lock.md`: The lock file and Zap's state
+- `docs/recipes.md`: Recipes
+- `docs/resources.md`: Resources
+- `docs/security.md`: Security model
+- `docs/stability.md`: What you can rely on
+- `docs/targets.md`: Targets, SSH, and privilege
+- `docs/testing.md`: Testing against real targets
+
+For one directory:
+
+- `crates/zap_core/CLAUDE.md`
+- `crates/zap_types/CLAUDE.md`
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What uses it
 
-- [cord](https://docs.fuz.dev/projects/cord): dev, in package.json, through @fuzdev/zap
-- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge): dev, in package.json, through @fuzdev/zap
+- only for development or a build: cord, fuz_forge
 
 ## What it uses
 
 - [fuz](https://docs.fuz.dev/projects/fuz): runtime, in Cargo.toml (path), through fuz_eval
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/blake3-wasm
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_ui
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/fuz_util
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through svelte-docinfo
+- only for development or a build: blake3, fuz_code, fuz_css, fuz_schema, fuz_ui, fuz_util, gro, mdz, svelte-docinfo
 
 ## What it declares from outside the stack
 
@@ -70,14 +108,9 @@ Agents write much of the Fuz stack's code. The READMEs of [fuz_app](https://gith
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. zap is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. zap is among the repos whose check script runs gro's check.
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. zap is among the repos with a Cargo workspace at the root.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. zap is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. zap is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. zap is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
 - [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list. Where: zap and fuz for programs, and fuz, fuz_forge and cord for the CI list.
+- zap, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 Where CI runs less than the local gate, or does not run:
 
@@ -102,24 +135,48 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`.github/workflows/check.yml`](https://github.com/fuzdev/zap/blob/main/.github/workflows/check.yml), by [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
-- cited: [`docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed`](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed), by [An unattended session does something irreversible, Tool: Push deny rule and dry runs](https://docs.fuz.dev/coherence/sessions#irreversible-tool); [Actions kept with a person: Deploy a site or a server](https://docs.fuz.dev/coherence/actions#action-deploy-a-site-or-a-server); [Controllability, a decision that passes it](https://docs.fuz.dev/values#controllability)
-- cited: [`docs/concepts.md#dry-run-and-wetrun`](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#dry-run-and-wetrun), by [Glossary: dry run and wetrun](https://docs.fuz.dev/glossary#dry-run)
-- cited: [`docs/differential.md#the-differential-harness`](https://github.com/fuzdev/zap/blob/main/docs/differential.md#the-differential-harness), by [Oracles in use: zap, working tree against zap, previous main build](https://docs.fuz.dev/coherence/oracles#oracle-zap-working-tree-against-zap-previous-main-build)
-- cited: [`docs/differential.md#reading-the-output`](https://github.com/fuzdev/zap/blob/main/docs/differential.md#reading-the-output), by [Oracles in use: zap, working tree against zap, previous main build](https://docs.fuz.dev/coherence/oracles#oracle-zap-working-tree-against-zap-previous-main-build)
-- cited: [`docs/differential.md#intended-divergences`](https://github.com/fuzdev/zap/blob/main/docs/differential.md#intended-divergences), by [Oracles in use: zap, working tree against zap, previous main build](https://docs.fuz.dev/coherence/oracles#oracle-zap-working-tree-against-zap-previous-main-build)
-- cited: [`docs/lock.md#two-kinds-of-fetched-content`](https://github.com/fuzdev/zap/blob/main/docs/lock.md#two-kinds-of-fetched-content), by [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-- cited: [`docs/lock.md#verification`](https://github.com/fuzdev/zap/blob/main/docs/lock.md#verification), by [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-- cited: [`docs/lock.md#the-toolchain-pin`](https://github.com/fuzdev/zap/blob/main/docs/lock.md#the-toolchain-pin), by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- cited: [`README.md`](https://github.com/fuzdev/zap/blob/main/README.md), by [The opening of the coherence section](https://docs.fuz.dev/coherence)
-- probed: zap/crates/xtask/src/differential/mod.rs exists, by [Oracles in use: zap, working tree against zap, previous main build](https://docs.fuz.dev/coherence/oracles#oracle-zap-working-tree-against-zap-previous-main-build)
-- probed: zap/crates/xtask/src/main.rs has differential, by [Oracles in use: zap, working tree against zap, previous main build](https://docs.fuz.dev/coherence/oracles#oracle-zap-working-tree-against-zap-previous-main-build)
-- probed: zap's workflows lacks differential, by [Oracles in use: zap, working tree against zap, previous main build](https://docs.fuz.dev/coherence/oracles#oracle-zap-working-tree-against-zap-previous-main-build)
-- probed: zap's workflows has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: zap/CLAUDE.md has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: zap's workflows has cargo test, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-- probed: zap/crates/zap/tests/required_programs.rs has the_programs_the_gated_tests_run_are_installed, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-- probed: zap/docs/lock.md has A `build` source that declares `verify` (minisign) has its signature checked, by [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-- probed: zap/docs/lock.md has A build of gro is not reproducible across machines, by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
+- `.github/workflows/check.yml`
+  - cited: 1
+- `CLAUDE.md`
+  - probed, has `cargo xtask check-release`: 2
+- `crates/xtask/src/differential/mod.rs`
+  - probed, exists: 3
+- `crates/xtask/src/main.rs`
+  - probed, has `differential`: 3
+- `crates/zap/tests/required_programs.rs`
+  - probed, has `the_programs_the_gated_tests_run_are_installed`: 4
+- `docs/concepts.md`
+  - cited at `#a-wetrun-executes-only-the-plan-you-reviewed`: 5, 6, 7
+  - cited at `#dry-run-and-wetrun`: 8
+- `docs/differential.md`
+  - cited at `#the-differential-harness`: 3
+  - cited at `#reading-the-output`: 3
+  - cited at `#intended-divergences`: 3
+- `docs/lock.md`
+  - cited at `#two-kinds-of-fetched-content`: 9
+  - cited at `#verification`: 9
+  - cited at `#the-toolchain-pin`: 10
+  - probed, has `` A `build` source that declares `verify` (minisign) has its signature checked ``: 9
+  - probed, has `A build of gro is not reproducible across machines`: 10
+- `README.md`
+  - cited: 11
+- any CI workflow
+  - probed, lacks `differential`: 3
+  - probed, has `cargo xtask check-release`: 2
+  - probed, has `cargo test`: 4
+
+Records:
+
+1. [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
+2. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+3. [Oracles in use: zap, working tree against zap, previous main build](https://docs.fuz.dev/coherence/oracles#oracle-zap-working-tree-against-zap-previous-main-build)
+4. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+5. [An unattended session does something irreversible, Tool: Push deny rule and dry runs](https://docs.fuz.dev/coherence/sessions#irreversible-tool)
+6. [Actions kept with a person: Deploy a site or a server](https://docs.fuz.dev/coherence/actions#action-deploy-a-site-or-a-server)
+7. [Controllability, a decision that passes it](https://docs.fuz.dev/values#controllability)
+8. [Glossary: dry run and wetrun](https://docs.fuz.dev/glossary#dry-run)
+9. [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
+10. [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
+11. [The opening of the coherence section](https://docs.fuz.dev/coherence)

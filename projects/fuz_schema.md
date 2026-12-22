@@ -24,13 +24,40 @@ How its `CLAUDE.md` comments its check command:
 
 - `gro check`: typecheck, test, format check (run before committing) (line 19, marked as the command to run before committing)
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint; with a Cargo workspace at the root.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
 - `.github/workflows/check.yml` runs on push (branches main), pull_request (branches **), workflow_dispatch
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
+
+## Its own docs
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+In its docs directory:
+
+- `docs/benchmarks.md`: Benchmarks
+- `docs/declined.md`: Measured and declined
+- `docs/design.md`: Design
+- `docs/formats.md`: Formats
+- `docs/grading.md`: Grading a change
+- `docs/rust.md`: The Rust side
+- `docs/testing.md`: Testing
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
 
 ## What uses it
 
@@ -42,29 +69,19 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 - [gro](https://docs.fuz.dev/projects/gro): peer, in package.json, through @fuzdev/fuz_schema
 - [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): peer, in package.json, through @fuzdev/fuz_schema
 - [zzz](https://docs.fuz.dev/projects/zzz): peer, in package.json, through @fuzdev/fuz_schema
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/fuz_schema
-- [cord](https://docs.fuz.dev/projects/cord): dev, in package.json, through @fuzdev/fuz_schema
-- [corpora](https://docs.fuz.dev/projects/corpora): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz-stack](https://docs.fuz.dev/projects/fuz-stack) (docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_template](https://docs.fuz.dev/projects/fuz_template): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_schema
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/fuz_schema
-- [tsv](https://docs.fuz.dev/projects/tsv): dev, in package.json, through @fuzdev/fuz_schema
-- [tsv](https://docs.fuz.dev/projects/tsv) (tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_schema
-- [zap](https://docs.fuz.dev/projects/zap): dev, in package.json, through @fuzdev/fuz_schema
+- only for development or a build: blake3, cord, corpora, fuz-stack, fuz_code, fuz_forge, fuz_template, fuz_ui, mdz, tsv, zap
+
+Through another project:
+
+- fuz_code, through fuz_util
+- fuz_ui, through fuz_css
+- mdz, through fuz_util
+
+By one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.
 
 ## What it uses
 
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/blake3-wasm
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_ui
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/fuz_util
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through svelte-docinfo
+- only for development or a build: blake3, fuz_code, fuz_css, fuz_ui, fuz_util, gro, mdz, svelte-docinfo
 
 ## What it declares from outside the stack
 
@@ -88,14 +105,9 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. fuz_schema is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. fuz_schema is among the repos whose check script runs gro's check.
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. fuz_schema is among the repos with a Cargo workspace at the root.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. fuz_schema is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. fuz_schema is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. fuz_schema is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
 - [Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci) (CI): A WebAssembly bundle, native addon or native CLI of tsv outside its committed size band, and a WebAssembly build of fuz_schema over its committed ceiling. Where: tsv and fuz_schema.
 - [Mutation run](https://docs.fuz.dev/coherence/gates#gate-mutation-run) (on demand): A test that passes whether or not the code is right. Where: fuz_schema.
+- fuz_schema, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 ## Actions kept with a person
 
@@ -127,32 +139,70 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`.github/workflows/check.yml`](https://github.com/fuzdev/fuz_schema/blob/main/.github/workflows/check.yml), by [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
-- cited: [`docs/declined.md`](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md), by [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session); [The values, on how a claim is made](https://docs.fuz.dev/values)
-- cited: [`docs/declined.md#the-unknown-key-check-by-counting-the-keys`](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#the-unknown-key-check-by-counting-the-keys), by [A decision of fuz_schema: correctness over speed](https://docs.fuz.dev/values#decisions)
-- cited: [`docs/declined.md#a-prefix-that-copies-the-path`](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#a-prefix-that-copies-the-path), by [A decision of fuz_schema: worst case over size](https://docs.fuz.dev/values#decisions)
-- cited: [`docs/declined.md#to_lower_case-returning-an-input-already-lowercase`](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#to_lower_case-returning-an-input-already-lowercase), by [A decision of fuz_schema: speed over memory](https://docs.fuz.dev/values#decisions)
-- cited: [`docs/declined.md#a-map-from-each-key-to-its-position`](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#a-map-from-each-key-to-its-position), by [A decision of fuz_schema: memory over speed](https://docs.fuz.dev/values#decisions)
-- cited: [`docs/design.md#behavior-that-differs-from-valibot-and-zod`](https://github.com/fuzdev/fuz_schema/blob/main/docs/design.md#behavior-that-differs-from-valibot-and-zod), by [Oracles in use: fuz_schema against Zod and Valibot](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-against-zod-and-valibot)
-- cited: [`docs/grading.md`](https://github.com/fuzdev/fuz_schema/blob/main/docs/grading.md), by [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
-- cited: [`docs/grading.md#rules`](https://github.com/fuzdev/fuz_schema/blob/main/docs/grading.md#rules), by [A predicted speedup that is not one, Written: Measure before claiming](https://docs.fuz.dev/coherence/claims#speedup-written); [Performance, where the stack falls short](https://docs.fuz.dev/values#performance); [Performance by context: A library in a bundle](https://docs.fuz.dev/values#contexts)
-- cited: [`docs/rust.md#fixtures`](https://github.com/fuzdev/fuz_schema/blob/main/docs/rust.md#fixtures), by [Oracles in use: fuz_schema, Rust side against The TypeScript library](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-rust-side-against-the-typescript-library)
-- cited: [`docs/rust.md#declared-divergences`](https://github.com/fuzdev/fuz_schema/blob/main/docs/rust.md#declared-divergences), by [Oracles in use: fuz_schema, Rust side against The TypeScript library](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-rust-side-against-the-typescript-library)
-- cited: [`docs/testing.md#mutants`](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#mutants), by [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool); [Gates: Mutation run](https://docs.fuz.dev/coherence/gates#gate-mutation-run); [Glossary: mutant](https://docs.fuz.dev/glossary#mutant)
-- cited: [`docs/testing.md#the-differential`](https://github.com/fuzdev/fuz_schema/blob/main/docs/testing.md#the-differential), by [Oracles in use: fuz_schema against Zod and Valibot](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-against-zod-and-valibot)
-- cited: [`README.md`](https://github.com/fuzdev/fuz_schema/blob/main/README.md), by [Two copies drift apart, Shape: One schema, one library](https://docs.fuz.dev/coherence/design#copies-shape); [The values, on how a claim is made](https://docs.fuz.dev/values)
-- cited: [`README.md#measurements`](https://github.com/fuzdev/fuz_schema/blob/main/README.md#measurements), by [A wrong claim gets acted on, Tool: Figures computed from reports](https://docs.fuz.dev/coherence/claims#claim-tool)
-- cited: [`README.md#priorities`](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), by [The values, on efficiency](https://docs.fuz.dev/values#contexts); [Correctness, a decision that passes it](https://docs.fuz.dev/values#correctness); [The order fuz_schema states](https://docs.fuz.dev/values#orders); [Performance by context: Input a remote party wrote](https://docs.fuz.dev/values#contexts)
-- probed: fuz_schema/crates/fuz_schema/tests/fixtures.rs exists, by [Oracles in use: fuz_schema, Rust side against The TypeScript library](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-rust-side-against-the-typescript-library)
-- probed: fuz_schema/src/test/json.fixtures.test.ts exists, by [Oracles in use: fuz_schema, Rust side against The TypeScript library](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-rust-side-against-the-typescript-library)
-- probed: fuz_schema's check.yml has cargo test --workspace, by [Oracles in use: fuz_schema, Rust side against The TypeScript library](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-rust-side-against-the-typescript-library)
-- probed: fuz_schema's check script has gro check, by [Oracles in use: fuz_schema against Zod and Valibot](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-against-zod-and-valibot)
-- probed: fuz_schema/src/test/schema.differential.test.ts exists, by [Oracles in use: fuz_schema against Zod and Valibot](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-against-zod-and-valibot)
-- probed: fuz_schema's check.yml has gro check, by [Oracles in use: fuz_schema against Zod and Valibot](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-against-zod-and-valibot)
-- probed: fuz_schema's workflows has wasm_size_ceiling.txt, by [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)
-- probed: fuz_schema/package.json has "mutate", by [Gates: Mutation run](https://docs.fuz.dev/coherence/gates#gate-mutation-run)
-- probed: fuz_schema/src/test/mutants.ts exists, by [Gates: Mutation run](https://docs.fuz.dev/coherence/gates#gate-mutation-run)
-- probed: fuz_schema's workflows lacks mutate, by [Gates: Mutation run](https://docs.fuz.dev/coherence/gates#gate-mutation-run)
-- probed: fuz_schema/docs/grading.md has lists what allocates more, retains, by [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
+- `.github/workflows/check.yml`
+  - cited: 1
+  - probed, has `cargo test --workspace`: 2
+  - probed, has `gro check`: 3
+- `crates/fuz_schema/tests/fixtures.rs`
+  - probed, exists: 2
+- `docs/declined.md`
+  - cited: 4, 5
+  - cited at `#the-unknown-key-check-by-counting-the-keys`: 6
+  - cited at `#a-prefix-that-copies-the-path`: 7
+  - cited at `#to_lower_case-returning-an-input-already-lowercase`: 8
+  - cited at `#a-map-from-each-key-to-its-position`: 9
+- `docs/design.md`
+  - cited at `#behavior-that-differs-from-valibot-and-zod`: 3
+- `docs/grading.md`
+  - cited: 4
+  - cited at `#rules`: 10, 11, 12
+  - probed, has `lists what allocates more, retains`: 11
+- `docs/rust.md`
+  - cited at `#fixtures`: 2
+  - cited at `#declared-divergences`: 2
+- `docs/testing.md`
+  - cited at `#mutants`: 13, 14, 15
+  - cited at `#the-differential`: 3
+- `package.json`
+  - probed, the `check` script has `gro check`: 3
+  - probed, has `"mutate"`: 14
+- `README.md`
+  - cited: 16, 5
+  - cited at `#measurements`: 17
+  - cited at `#priorities`: 18, 19, 20, 21
+- `src/test/json.fixtures.test.ts`
+  - probed, exists: 2
+- `src/test/mutants.ts`
+  - probed, exists: 14
+- `src/test/schema.differential.test.ts`
+  - probed, exists: 3
+- any CI workflow
+  - probed, has `wasm_size_ceiling.txt`: 22
+  - probed, lacks `mutate`: 14
+
+Records:
+
+1. [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
+2. [Oracles in use: fuz_schema, Rust side against The TypeScript library](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-rust-side-against-the-typescript-library)
+3. [Oracles in use: fuz_schema against Zod and Valibot](https://docs.fuz.dev/coherence/oracles#oracle-fuz_schema-against-zod-and-valibot)
+4. [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
+5. [The values, on how a claim is made](https://docs.fuz.dev/values)
+6. [A decision of fuz_schema: correctness over speed](https://docs.fuz.dev/values#decisions)
+7. [A decision of fuz_schema: worst case over size](https://docs.fuz.dev/values#decisions)
+8. [A decision of fuz_schema: speed over memory](https://docs.fuz.dev/values#decisions)
+9. [A decision of fuz_schema: memory over speed](https://docs.fuz.dev/values#decisions)
+10. [A predicted speedup that is not one, Written: Measure before claiming](https://docs.fuz.dev/coherence/claims#speedup-written)
+11. [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
+12. [Performance by context: A library in a bundle](https://docs.fuz.dev/values#contexts)
+13. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
+14. [Gates: Mutation run](https://docs.fuz.dev/coherence/gates#gate-mutation-run)
+15. [Glossary: mutant](https://docs.fuz.dev/glossary#mutant)
+16. [Two copies drift apart, Shape: One schema, one library](https://docs.fuz.dev/coherence/design#copies-shape)
+17. [A wrong claim gets acted on, Tool: Figures computed from reports](https://docs.fuz.dev/coherence/claims#claim-tool)
+18. [The values, on efficiency](https://docs.fuz.dev/values#contexts)
+19. [Correctness, a decision that passes it](https://docs.fuz.dev/values#correctness)
+20. [The order fuz_schema states](https://docs.fuz.dev/values#orders)
+21. [Performance by context: Input a remote party wrote](https://docs.fuz.dev/values#contexts)
+22. [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)

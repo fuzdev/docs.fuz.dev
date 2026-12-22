@@ -23,13 +23,33 @@ How its `CLAUDE.md` comments its check command:
 
 - `gro check`: typecheck, test, format check (run before committing) (line 14, marked as the command to run before committing)
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
 
 Its CI workflows:
 
 - `.github/workflows/check.yml` runs on push (branches main), pull_request (branches **), workflow_dispatch
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
+
+## Its own docs
+
+At the root:
+
+- `README.md`: @fuzdev/fuz_util
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+In its docs directory:
+
+- `docs/benchmark.md`: Benchmark Library
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
 
 ## What uses it
 
@@ -42,29 +62,14 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 - [gro](https://docs.fuz.dev/projects/gro): peer, in package.json, through @fuzdev/fuz_util
 - [mdz](https://docs.fuz.dev/projects/mdz): peer, in package.json, through @fuzdev/fuz_util
 - [zzz](https://docs.fuz.dev/projects/zzz): peer, in package.json, through @fuzdev/fuz_util
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/fuz_util
-- [cord](https://docs.fuz.dev/projects/cord): dev, in package.json, through @fuzdev/fuz_util
-- [corpora](https://docs.fuz.dev/projects/corpora): dev, in package.json, through @fuzdev/fuz_util
-- [fuz-stack](https://docs.fuz.dev/projects/fuz-stack) (docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_util
-- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge): dev, in package.json, through @fuzdev/fuz_util
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through @fuzdev/fuz_util
-- [fuz_template](https://docs.fuz.dev/projects/fuz_template): dev, in package.json, through @fuzdev/fuz_util
-- [pglet](https://docs.fuz.dev/projects/pglet): dev, in package.json, through @fuzdev/fuz_util
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through @fuzdev/fuz_util
-- [tsv](https://docs.fuz.dev/projects/tsv): dev, in package.json, through @fuzdev/fuz_util
-- [tsv](https://docs.fuz.dev/projects/tsv) (tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_util
-- [zap](https://docs.fuz.dev/projects/zap): dev, in package.json, through @fuzdev/fuz_util
+- only for development or a build: blake3, cord, corpora, fuz-stack, fuz_forge, fuz_schema, fuz_template, pglet, svelte-docinfo, tsv, zap
 
 ## What it uses
 
 - [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): peer, in package.json, through @fuzdev/fuz_schema
 - [blake3](https://docs.fuz.dev/projects/blake3): optional peer, in package.json, through @fuzdev/blake3-wasm
 - [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): optional peer, in package.json, through svelte-docinfo
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_ui
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
+- only for development or a build: fuz_code, fuz_css, fuz_ui, gro, mdz
 
 ## What it declares from outside the stack
 
@@ -73,8 +78,4 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. fuz_util is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. fuz_util is among the repos whose check script runs gro's check.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. fuz_util is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. fuz_util is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. fuz_util is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
+- fuz_util, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)

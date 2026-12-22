@@ -21,7 +21,14 @@ The `check` script of its `package.json`:
 ./dist/gro.js check
 ```
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint; with a Cargo workspace at the root.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with an exports map in package.json, and a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
@@ -31,29 +38,63 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`: Gro architecture reference
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+In its docs directory:
+
+- `src/docs/authority.md`: authority
+- `src/docs/box.md`: box
+- `src/docs/build.md`: build
+- `src/docs/checks.md`: checks
+- `src/docs/comparison.md`: comparison
+- `src/docs/config.md`: config
+- `src/docs/deploy.md`: deploy
+- `src/docs/dev.md`: dev
+- `src/docs/eval.md`: eval
+- `src/docs/gen.md`: gen
+- `src/docs/glossary.md`: glossary
+- `src/docs/gro_plugin_server.md`: server plugin
+- `src/docs/gro_plugin_sveltekit_app.md`: SvelteKit app plugin
+- `src/docs/gro_plugin_sveltekit_library.md`: SvelteKit library plugin
+- `src/docs/host_modules.md`: host modules
+- `src/docs/plugin.md`: plugin
+- `src/docs/publish.md`: publish
+- `src/docs/quickstart.md`: quickstart
+- `src/docs/README.md`
+- `src/docs/resolver.md`: resolver
+- `src/docs/run.md`: run
+- `src/docs/runtime.md`: runtime
+- `src/docs/status.md`: status
+- `src/docs/task.md`: task
+- `src/docs/tasks.md`: tasks
+- `src/docs/test.md`: test
+- `src/docs/typescript.md`: typescript
+
+For one directory:
+
+- `crates/CLAUDE.md`: crates/
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What uses it
 
 - [fuz_blog](https://docs.fuz.dev/projects/fuz_blog): peer, in package.json, through @fuzdev/gro
 - [fuz_repos](https://docs.fuz.dev/projects/fuz_repos): peer, in package.json, through @fuzdev/gro
 - [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): optional peer, in package.json, through @fuzdev/gro
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/gro
-- [cord](https://docs.fuz.dev/projects/cord): dev, in package.json, through @fuzdev/gro
-- [corpora](https://docs.fuz.dev/projects/corpora): dev, in package.json, through @fuzdev/gro
-- [fuz-stack](https://docs.fuz.dev/projects/fuz-stack) (docs.fuz.dev): dev, in package.json, through @fuzdev/gro
-- [fuz_app](https://docs.fuz.dev/projects/fuz_app): dev, in package.json, through @fuzdev/gro
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/gro
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/gro
-- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge): dev, in package.json, through @fuzdev/gro
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through @fuzdev/gro
-- [fuz_template](https://docs.fuz.dev/projects/fuz_template): dev, in package.json, through @fuzdev/gro
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/gro
-- [pglet](https://docs.fuz.dev/projects/pglet): dev, in package.json, through @fuzdev/gro
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): dev, in package.json, through @fuzdev/gro
-- [tsv](https://docs.fuz.dev/projects/tsv): dev, in package.json, through @fuzdev/gro
-- [tsv](https://docs.fuz.dev/projects/tsv) (tsv.fuz.dev): dev, in package.json, through @fuzdev/gro
-- [zap](https://docs.fuz.dev/projects/zap): dev, in package.json, through @fuzdev/gro
-- [zzz](https://docs.fuz.dev/projects/zzz): dev, in package.json, through @fuzdev/gro
+- only for development or a build: blake3, cord, corpora, fuz-stack, fuz_app, fuz_code, fuz_css, fuz_forge, fuz_schema, fuz_template, fuz_util, mdz, pglet, svelte-docinfo, tsv, zap, zzz
+
+Through another project:
+
+- zzz, through fuz_repos
+- fuz_app, through fuz_ui, by an optional dependency
+
+By one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.
 
 ## What it uses
 
@@ -63,10 +104,7 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 - [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): peer, in package.json, through @fuzdev/fuz_schema
 - [fuz_util](https://docs.fuz.dev/projects/fuz_util): peer, in package.json, through @fuzdev/fuz_util
 - [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo): optional peer, in package.json, through svelte-docinfo
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through @fuzdev/fuz_ui
-- [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through @fuzdev/mdz
+- only for development or a build: fuz_code, fuz_css, fuz_ui, mdz
 
 ## What it declares from outside the stack
 
@@ -98,7 +136,6 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. gro is among the repos with a Cargo workspace at the root.
 - [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. Where: The repos whose check script runs gro's check. pglet's reaches it through a script of its own, for its TypeScript.
 - [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. Where: The repos whose check script runs gro's check. pglet's reaches it through a script of its own, for its TypeScript.
 - [A budget for the startup snapshot](https://docs.fuz.dev/coherence/gates#gate-a-budget-for-the-startup-snapshot) (every change): A startup snapshot that has grown past its committed budget. Where: gro.
@@ -107,6 +144,7 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 - [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. Where: The repos whose CI runs gro's check with its workspace flag. The flag checks the tree, and the TODO check runs on any CI run of the check.
 - [Kept faults, each planted in turn](https://docs.fuz.dev/coherence/gates#gate-kept-faults-each-planted-in-turn) (CI): A test that still passes with a kept fault planted. Each fault names the test that must fail with it. Where: gro.
 - [Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base) (on demand): A performance regression: tsv fails a row past a committed percentage, and gro asks for a written reason. Where: gro and tsv.
+- gro, by the classes of repos above: [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change)
 
 Where CI runs less than the local gate, or does not run:
 
@@ -157,55 +195,120 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`.github/workflows/check.yml`](https://github.com/fuzdev/gro/blob/main/.github/workflows/check.yml), by [A slow check gets skipped, Tool: CI reruns the gate](https://docs.fuz.dev/coherence/checks#slow-tool)
-- cited: [`CLAUDE.md#rust-workspace`](https://github.com/fuzdev/gro/blob/main/CLAUDE.md#rust-workspace), by [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
-- cited: [`crates/CLAUDE.md#tests`](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#tests), by [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool); [Gates: Kept faults, each planted in turn](https://docs.fuz.dev/coherence/gates#gate-kept-faults-each-planted-in-turn)
-- cited: [`crates/CLAUDE.md#builtin-modules`](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#builtin-modules), by [Oracles in use: gro's builtin modules against Their Node implementations](https://docs.fuz.dev/coherence/oracles#oracle-gros-builtin-modules-against-their-node-implementations)
-- cited: [`crates/CLAUDE.md#reproducible-builds`](https://github.com/fuzdev/gro/blob/main/crates/CLAUDE.md#reproducible-builds), by [Oracles in use: gro's release binary against The same commit built at another path](https://docs.fuz.dev/coherence/oracles#oracle-gros-release-binary-against-the-same-commit-built-at-another-path); [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- cited: [`crates/gro_bench/suites/baseline/suite.json`](https://github.com/fuzdev/gro/blob/main/crates/gro_bench/suites/baseline/suite.json), by [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool); [Gates: A budget for the startup snapshot](https://docs.fuz.dev/coherence/gates#gate-a-budget-for-the-startup-snapshot)
-- cited: [`crates/gro_cli/tests/verb_differential.rs`](https://github.com/fuzdev/gro/blob/main/crates/gro_cli/tests/verb_differential.rs), by [Oracles in use: gro's commands against The Node gro](https://docs.fuz.dev/coherence/oracles#oracle-gros-commands-against-the-node-gro)
-- cited: [`crates/xtask/src/reproducible.rs`](https://github.com/fuzdev/gro/blob/main/crates/xtask/src/reproducible.rs), by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- cited: [`crates/xtask/src/v8_archive.rs`](https://github.com/fuzdev/gro/blob/main/crates/xtask/src/v8_archive.rs), by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- cited: [`src/docs/authority.md#imports-or-globals`](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), by [Security, a decision that passes it](https://docs.fuz.dev/values#security)
-- cited: [`src/docs/authority.md#open-questions`](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#open-questions), by [Security, where the stack falls short](https://docs.fuz.dev/values#security)
-- cited: [`src/docs/authority.md#the-policy-file`](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file), by [Controllability, where the stack falls short](https://docs.fuz.dev/values#controllability)
-- cited: [`src/docs/box.md`](https://github.com/fuzdev/gro/blob/main/src/docs/box.md), by [A stale statement is trusted, Written: Mark built from designed](https://docs.fuz.dev/coherence/claims#stale-written)
-- cited: [`src/docs/gen.md#checking-generated-files`](https://github.com/fuzdev/gro/blob/main/src/docs/gen.md#checking-generated-files), by [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool); [A stale statement is trusted, Tool: Link and drift checks](https://docs.fuz.dev/coherence/claims#stale-tool)
-- cited: [`src/docs/host_modules.md#where-to-import-them`](https://github.com/fuzdev/gro/blob/main/src/docs/host_modules.md#where-to-import-them), by [Controllability, a decision that passes it](https://docs.fuz.dev/values#controllability)
-- cited: [`src/docs/resolver.md#departures-from-node`](https://github.com/fuzdev/gro/blob/main/src/docs/resolver.md#departures-from-node), by [Oracles in use: gro's module resolver against Node's resolution](https://docs.fuz.dev/coherence/oracles#oracle-gros-module-resolver-against-nodes-resolution)
-- cited: [`src/docs/runtime.md#design`](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), by [The values, on efficiency](https://docs.fuz.dev/values#contexts); [Simplicity, a decision that passes it](https://docs.fuz.dev/values#simplicity); [Simplicity, where the stack falls short](https://docs.fuz.dev/values#simplicity); [The order gro states](https://docs.fuz.dev/values#orders); [Performance by context: A short command, called in a loop](https://docs.fuz.dev/values#contexts); [A decision of gro: speed over security](https://docs.fuz.dev/values#decisions)
-- cited: [`src/docs/task.md#differences-from-the-node-gro`](https://github.com/fuzdev/gro/blob/main/src/docs/task.md#differences-from-the-node-gro), by [Oracles in use: gro's commands against The Node gro](https://docs.fuz.dev/coherence/oracles#oracle-gros-commands-against-the-node-gro)
-- cited: [`src/lib/check.task.ts`](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts), by [A known mistake comes back, Tool: The gate](https://docs.fuz.dev/coherence/sessions#recurs-tool); [Private content reaches a public repo, Tool: Checks at the edges](https://docs.fuz.dev/coherence/sessions#leak-tool); [Gates: Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install); [Gates: Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map); [Gates: Build](https://docs.fuz.dev/coherence/gates#gate-build); [Gates: Lints](https://docs.fuz.dev/coherence/gates#gate-lints); [Gates: A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root)
-- cited: [`src/lib/publish.task.ts`](https://github.com/fuzdev/gro/blob/main/src/lib/publish.task.ts), by [An unattended session does something irreversible, Tool: Push deny rule and dry runs](https://docs.fuz.dev/coherence/sessions#irreversible-tool)
-- cited: [`src/test/package_module_closure.test.ts`](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts), by [Controllability, where the stack falls short](https://docs.fuz.dev/values#controllability)
-- probed: gro/crates/gro_cli/tests/host/differential.rs has expected.json, by [Oracles in use: gro's builtin modules against Their Node implementations](https://docs.fuz.dev/coherence/oracles#oracle-gros-builtin-modules-against-their-node-implementations)
-- probed: gro/crates/gro_cli/tests/fixtures/host/oracle.js exists, by [Oracles in use: gro's builtin modules against Their Node implementations](https://docs.fuz.dev/coherence/oracles#oracle-gros-builtin-modules-against-their-node-implementations)
-- probed: gro's check.yml has cargo xtask check-rust, by [Oracles in use: gro's builtin modules against Their Node implementations](https://docs.fuz.dev/coherence/oracles#oracle-gros-builtin-modules-against-their-node-implementations); [Oracles in use: gro's commands against The Node gro](https://docs.fuz.dev/coherence/oracles#oracle-gros-commands-against-the-node-gro); [Oracles in use: gro's module resolver against Node's resolution](https://docs.fuz.dev/coherence/oracles#oracle-gros-module-resolver-against-nodes-resolution)
-- probed: gro/crates/gro_cli/tests/verb_differential.rs has expected.json, by [Oracles in use: gro's commands against The Node gro](https://docs.fuz.dev/coherence/oracles#oracle-gros-commands-against-the-node-gro)
-- probed: gro/crates/gro_cli/tests/fixtures/verb_differential/oracle.js exists, by [Oracles in use: gro's commands against The Node gro](https://docs.fuz.dev/coherence/oracles#oracle-gros-commands-against-the-node-gro)
-- probed: gro/crates/xtask/src/snapshot.rs has "verb_differential", by [Oracles in use: gro's commands against The Node gro](https://docs.fuz.dev/coherence/oracles#oracle-gros-commands-against-the-node-gro)
-- probed: gro/crates/gro_runtime/src/resolver/tests/node_differential.rs exists, by [Oracles in use: gro's module resolver against Node's resolution](https://docs.fuz.dev/coherence/oracles#oracle-gros-module-resolver-against-nodes-resolution)
-- probed: gro/crates/gro_runtime/tests/fixtures/resolution/expected.json exists, by [Oracles in use: gro's module resolver against Node's resolution](https://docs.fuz.dev/coherence/oracles#oracle-gros-module-resolver-against-nodes-resolution)
-- probed: gro/src/test/resolution_differential.test.ts exists, by [Oracles in use: gro's module resolver against Node's resolution](https://docs.fuz.dev/coherence/oracles#oracle-gros-module-resolver-against-nodes-resolution)
-- probed: gro's check.yml has cargo xtask check-reproducible, by [Oracles in use: gro's release binary against The same commit built at another path](https://docs.fuz.dev/coherence/oracles#oracle-gros-release-binary-against-the-same-commit-built-at-another-path); [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- probed: gro/CLAUDE.md has `check` leaves it to CI, by [Oracles in use: gro's release binary against The same commit built at another path](https://docs.fuz.dev/coherence/oracles#oracle-gros-release-binary-against-the-same-commit-built-at-another-path)
-- probed: gro/src/lib/check.task.ts has invoke_task('gen', { check: true }), by [Gates: Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map)
-- probed: gro/src/lib/check.task.ts has package_json_sync(fs_paths, map_package_json, false), by [Gates: Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map)
-- probed: gro's workflows has cargo xtask check-rust, by [Gates: A budget for the startup snapshot](https://docs.fuz.dev/coherence/gates#gate-a-budget-for-the-startup-snapshot)
-- probed: gro/crates/xtask/src/snapshot.rs has suites/baseline/suite.json, by [Gates: A budget for the startup snapshot](https://docs.fuz.dev/coherence/gates#gate-a-budget-for-the-startup-snapshot)
-- probed: gro/crates/gro_bench/suites/baseline/suite.json has "snapshot_bytes", by [Gates: A budget for the startup snapshot](https://docs.fuz.dev/coherence/gates#gate-a-budget-for-the-startup-snapshot)
-- probed: gro/src/lib/internal/publish_task_run.ts has invoke_task('check', { workspace: true, lint: true }), by [Gates: Lints](https://docs.fuz.dev/coherence/gates#gate-lints)
-- probed: gro/src/lib/check.task.ts has env.get('CI') === 'true', by [Gates: A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root)
-- probed: gro's check.yml has cargo xtask faults, by [Gates: Kept faults, each planted in turn](https://docs.fuz.dev/coherence/gates#gate-kept-faults-each-planted-in-turn)
-- probed: gro/crates/gro_cli/tests/escape/faults.json exists, by [Gates: Kept faults, each planted in turn](https://docs.fuz.dev/coherence/gates#gate-kept-faults-each-planted-in-turn)
-- probed: gro/crates/CLAUDE.md has so its gate is CI's, by [Gates: Kept faults, each planted in turn](https://docs.fuz.dev/coherence/gates#gate-kept-faults-each-planted-in-turn)
-- probed: gro/crates/xtask/src/bench/base.rs has --base, by [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
-- probed: gro's workflows lacks xtask bench, by [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
-- probed: gro/src/docs/authority.md has Security is the north star, and it isn't finished, by [Security, where the stack falls short](https://docs.fuz.dev/values#security)
-- probed: gro/src/test/package_module_closure.test.ts has const PACKAGE_MODULES = [, by [Controllability, where the stack falls short](https://docs.fuz.dev/values#controllability)
-- probed: gro/crates/gro_runtime/src/policy.rs has Capability::Env | Capability::Spawn => false, by [Controllability, where the stack falls short](https://docs.fuz.dev/values#controllability)
-- probed: gro/src/docs/runtime.md has It's bootstrapped on [deno_core], by [Simplicity, where the stack falls short](https://docs.fuz.dev/values#simplicity)
-- probed: gro/crates/xtask/src/reproducible.rs has What it can't see: a build on another machine, by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- probed: gro/crates/xtask/src/v8_archive.rs has Upstream publishes no checksum, by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
+- `.github/workflows/check.yml`
+  - cited: 1
+  - probed, has `cargo xtask check-rust`: 2, 3, 4
+  - probed, has `cargo xtask check-reproducible`: 5, 6
+  - probed, has `cargo xtask faults`: 7
+- `CLAUDE.md`
+  - cited at `#rust-workspace`: 8
+  - probed, has `` `check` leaves it to CI ``: 5
+- `crates/CLAUDE.md`
+  - cited at `#tests`: 9, 7
+  - cited at `#builtin-modules`: 2
+  - cited at `#reproducible-builds`: 5, 6
+  - probed, has `so its gate is CI's`: 7
+- `crates/gro_bench/suites/baseline/suite.json`
+  - cited: 10, 11
+  - probed, has `"snapshot_bytes"`: 11
+- `crates/gro_cli/tests/escape/faults.json`
+  - probed, exists: 7
+- `crates/gro_cli/tests/fixtures/host/oracle.js`
+  - probed, exists: 2
+- `crates/gro_cli/tests/fixtures/verb_differential/oracle.js`
+  - probed, exists: 3
+- `crates/gro_cli/tests/host/differential.rs`
+  - probed, has `expected.json`: 2
+- `crates/gro_cli/tests/verb_differential.rs`
+  - cited: 3
+  - probed, has `expected.json`: 3
+- `crates/gro_runtime/src/policy.rs`
+  - probed, has `Capability::Env | Capability::Spawn => false`: 12
+- `crates/gro_runtime/src/resolver/tests/node_differential.rs`
+  - probed, exists: 4
+- `crates/gro_runtime/tests/fixtures/resolution/expected.json`
+  - probed, exists: 4
+- `crates/xtask/src/bench/base.rs`
+  - probed, has `--base`: 13
+- `crates/xtask/src/reproducible.rs`
+  - cited: 6
+  - probed, has `What it can't see: a build on another machine`: 6
+- `crates/xtask/src/snapshot.rs`
+  - probed, has `"verb_differential"`: 3
+  - probed, has `suites/baseline/suite.json`: 11
+- `crates/xtask/src/v8_archive.rs`
+  - cited: 6
+  - probed, has `Upstream publishes no checksum`: 6
+- `src/docs/authority.md`
+  - cited at `#imports-or-globals`: 14
+  - cited at `#open-questions`: 15
+  - cited at `#the-policy-file`: 12
+  - probed, has `Security is the north star, and it isn't finished`: 15
+- `src/docs/box.md`
+  - cited: 16
+- `src/docs/gen.md`
+  - cited at `#checking-generated-files`: 17, 18
+- `src/docs/host_modules.md`
+  - cited at `#where-to-import-them`: 19
+- `src/docs/resolver.md`
+  - cited at `#departures-from-node`: 4
+- `src/docs/runtime.md`
+  - cited at `#design`: 20, 21, 22, 23, 24, 25
+  - probed, has `It's bootstrapped on [deno_core]`: 22
+- `src/docs/task.md`
+  - cited at `#differences-from-the-node-gro`: 3
+- `src/lib/check.task.ts`
+  - cited: 26, 27, 28, 29, 30, 31, 32
+  - probed, has `invoke_task('gen', { check: true })`: 29
+  - probed, has `package_json_sync(fs_paths, map_package_json, false)`: 29
+  - probed, has `env.get('CI') === 'true'`: 32
+- `src/lib/internal/publish_task_run.ts`
+  - probed, has `invoke_task('check', { workspace: true, lint: true })`: 31
+- `src/lib/publish.task.ts`
+  - cited: 33
+- `src/test/package_module_closure.test.ts`
+  - cited: 12
+  - probed, has `const PACKAGE_MODULES = [`: 12
+- `src/test/resolution_differential.test.ts`
+  - probed, exists: 4
+- any CI workflow
+  - probed, has `cargo xtask check-rust`: 11
+  - probed, lacks `xtask bench`: 13
+
+Records:
+
+1. [A slow check gets skipped, Tool: CI reruns the gate](https://docs.fuz.dev/coherence/checks#slow-tool)
+2. [Oracles in use: gro's builtin modules against Their Node implementations](https://docs.fuz.dev/coherence/oracles#oracle-gros-builtin-modules-against-their-node-implementations)
+3. [Oracles in use: gro's commands against The Node gro](https://docs.fuz.dev/coherence/oracles#oracle-gros-commands-against-the-node-gro)
+4. [Oracles in use: gro's module resolver against Node's resolution](https://docs.fuz.dev/coherence/oracles#oracle-gros-module-resolver-against-nodes-resolution)
+5. [Oracles in use: gro's release binary against The same commit built at another path](https://docs.fuz.dev/coherence/oracles#oracle-gros-release-binary-against-the-same-commit-built-at-another-path)
+6. [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
+7. [Gates: Kept faults, each planted in turn](https://docs.fuz.dev/coherence/gates#gate-kept-faults-each-planted-in-turn)
+8. [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
+9. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
+10. [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
+11. [Gates: A budget for the startup snapshot](https://docs.fuz.dev/coherence/gates#gate-a-budget-for-the-startup-snapshot)
+12. [Controllability, where the stack falls short](https://docs.fuz.dev/values#controllability)
+13. [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
+14. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
+15. [Security, where the stack falls short](https://docs.fuz.dev/values#security)
+16. [A stale statement is trusted, Written: Mark built from designed](https://docs.fuz.dev/coherence/claims#stale-written)
+17. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
+18. [A stale statement is trusted, Tool: Link and drift checks](https://docs.fuz.dev/coherence/claims#stale-tool)
+19. [Controllability, a decision that passes it](https://docs.fuz.dev/values#controllability)
+20. [The values, on efficiency](https://docs.fuz.dev/values#contexts)
+21. [Simplicity, a decision that passes it](https://docs.fuz.dev/values#simplicity)
+22. [Simplicity, where the stack falls short](https://docs.fuz.dev/values#simplicity)
+23. [The order gro states](https://docs.fuz.dev/values#orders)
+24. [Performance by context: A short command, called in a loop](https://docs.fuz.dev/values#contexts)
+25. [A decision of gro: speed over security](https://docs.fuz.dev/values#decisions)
+26. [A known mistake comes back, Tool: The gate](https://docs.fuz.dev/coherence/sessions#recurs-tool)
+27. [Private content reaches a public repo, Tool: Checks at the edges](https://docs.fuz.dev/coherence/sessions#leak-tool)
+28. [Gates: Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install)
+29. [Gates: Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map)
+30. [Gates: Build](https://docs.fuz.dev/coherence/gates#gate-build)
+31. [Gates: Lints](https://docs.fuz.dev/coherence/gates#gate-lints)
+32. [Gates: A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root)
+33. [An unattended session does something irreversible, Tool: Push deny rule and dry runs](https://docs.fuz.dev/coherence/sessions#irreversible-tool)

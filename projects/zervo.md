@@ -16,13 +16,30 @@ In brief:
 
 Its `package.json` has no `check` script.
 
-It is among the repos with a Cargo workspace at the root.
+It is among the repos:
+
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
 - `.github/workflows/check.yml` runs on push (branches main), pull_request (branches **), workflow_dispatch
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
+
+## Its own docs
+
+At the root:
+
+- `README.md`: Zervo
+- `CLAUDE.md`: Zervo
+- `CONTRIBUTING.md`: Contributing to Fuz
+- `SECURITY.md`: Security Policy
+
+In its docs directory:
+
+- `docs/compat.md`: Servo compat
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
 
 ## What it declares from outside the stack
 
@@ -42,7 +59,14 @@ Where CI runs less than the local gate, or does not run:
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`.github/workflows/check.yml`](https://github.com/fuzdev/zervo/blob/main/.github/workflows/check.yml), by [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
-- probed: zervo/Cargo.toml has all = { level = "warn", by [Gates: Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links)
+- `.github/workflows/check.yml`
+  - cited: 1
+- `Cargo.toml`
+  - probed, has `all = { level = "warn"`: 2
+
+Records:
+
+1. [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
+2. [Gates: Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links)

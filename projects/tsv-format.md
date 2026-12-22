@@ -26,6 +26,16 @@ It has no CI workflow.
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`: fuzdev.tsv-format
+- `CLAUDE.md`: fuzdev.tsv-format
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What it uses
 
 - [tsv](https://docs.fuz.dev/projects/tsv) (declared by vscode-extension-tsv-format): runtime, in package.json, through @fuzdev/tsv-format-wasm
@@ -38,8 +48,13 @@ Where CI runs less than the local gate, or does not run:
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
 ### vscode-extension-tsv-format
 
-- cited: [`README.md`](https://github.com/fuzdev/vscode-extension-tsv-format/blob/main/README.md), by [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
+- `README.md`
+  - cited: 1
+
+Records:
+
+1. [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)

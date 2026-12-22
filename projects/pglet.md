@@ -32,7 +32,9 @@ How its `CLAUDE.md` comments its check command:
 
 - `npm run check`: clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit (line 600)
 
-It is among the repos with a Cargo workspace at the root.
+It is among the repos:
+
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
@@ -40,16 +42,59 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to pglet
+- `EDGES.md`: Known divergences from PostgreSQL 18.6
+- `PLAN.md`: pglet plan
+- `TRADEOFFS.md`: Tradeoffs
+
+In its docs directory:
+
+- `docs/arrays.md`: Arrays — `text[]` / `uuid[]` + `@>`, `ANY`, `unnest`
+- `docs/coercion.md`: Coercion and operand legality — correct-or-loud
+- `docs/compatibility.md`: SQL compatibility
+- `docs/ddl.md`: DDL gates, dependencies, and error precedence
+- `docs/declared_types.md`: Declared column types — the two walkers
+- `docs/deparse.md`: Deparsing a stored expression
+- `docs/encoding.md`: Text entering the engine, in the server encoding
+- `docs/enums.md`: ENUM types — `CREATE TYPE … AS ENUM`
+- `docs/errors.md`: Errors on the wire — the structured `ErrorResponse` fields
+- `docs/indexes.md`: Indexes and the acceleration profile
+- `docs/insert.md`: INSERT cluster — named-column binding + DEFAULTs + SERIAL
+- `docs/names.md`: Object names — rendering, columns, constraints, indexes, sequences, row types
+- `docs/numeric.md`: NUMERIC / DECIMAL — an in-house exact decimal
+- `docs/param_binding.md`: Prepared-statement parameter binding
+- `docs/parser.md`: SQL parser — pglet's own native, Postgres-only front-end
+- `docs/scope.md`: Column-reference scope and binding
+- `docs/sequences.md`: Sequences — the catalog record, ownership, and the dump
+- `docs/storage.md`: Storage engine
+- `docs/temporal.md`: Temporal types — DATE, TIME, INTERVAL, timestamps
+
+For one directory:
+
+- `crates/pglet_storage/src/btree/CLAUDE.md`: B+tree Storage
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What uses it
 
 - [fuz_app](https://docs.fuz.dev/projects/fuz_app): optional peer, in package.json, through @fuzdev/pglet-wasm
-- [fuz](https://docs.fuz.dev/projects/fuz): dev, in Cargo.toml (path), through pglet, pglet_server
-- [fuz_forge](https://docs.fuz.dev/projects/fuz_forge): dev, in package.json, through @fuzdev/pglet-wasm
+- only for development or a build: fuz, fuz_forge
+
+Through another project:
+
+- zzz, through fuz_app, by an optional dependency
+
+By one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.
 
 ## What it uses
 
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/fuz_util
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
+- only for development or a build: fuz_util, gro
 
 ## What it declares from outside the stack
 
@@ -70,12 +115,12 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. pglet is among the repos with a Cargo workspace at the root.
 - [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. Where: The repos whose check script runs gro's check. pglet's reaches it through a script of its own, for its TypeScript.
 - [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. Where: The repos whose check script runs gro's check. pglet's reaches it through a script of its own, for its TypeScript.
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
 - [Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts) (every change): Conformance coverage that quietly shrinks or shifts. Where: pglet, and tsv's fixture validation.
 - [Size limits in the gate set](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-the-gate-set) (every change): A WebAssembly build, raw or gzipped, that has grown past the margin over its recorded baseline or past its hard cap. Where: pglet.
+- pglet, by the classes of repos above: [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change)
 
 Where CI runs less than the local gate, or does not run:
 
@@ -99,26 +144,55 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`.github/workflows/check.yml`](https://github.com/fuzdev/pglet/blob/main/.github/workflows/check.yml), by [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool); [A gate stops gating, Shape: One gate definition](https://docs.fuz.dev/coherence/checks#gate-shape)
-- cited: [`CLAUDE.md#the-gate-runner`](https://github.com/fuzdev/pglet/blob/main/CLAUDE.md#the-gate-runner), by [Gates: Size limits in the gate set](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-the-gate-set); [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
-- cited: [`PLAN.md#1-size-and-startup--benchmarking--size-lock-in`](https://github.com/fuzdev/pglet/blob/main/PLAN.md#1-size-and-startup--benchmarking--size-lock-in), by [Performance by context: A database for tests](https://docs.fuz.dev/values#contexts)
-- cited: [`README.md#size-and-startup`](https://github.com/fuzdev/pglet/blob/main/README.md#size-and-startup), by [A slow check gets skipped, Shape: Fast tools](https://docs.fuz.dev/coherence/checks#slow-shape); [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
-- cited: [`tests/README.md#fixtures-fixtures`](https://github.com/fuzdev/pglet/blob/main/tests/README.md#fixtures-fixtures), by [Oracles in use: pglet against Postgres](https://docs.fuz.dev/coherence/oracles#oracle-pglet-against-postgres)
-- cited: [`TRADEOFFS.md`](https://github.com/fuzdev/pglet/blob/main/TRADEOFFS.md), by [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
-- cited: [`TRADEOFFS.md#simplified-behaviors-differ-from-postgres`](https://github.com/fuzdev/pglet/blob/main/TRADEOFFS.md#simplified-behaviors-differ-from-postgres), by [Oracles in use: pglet against Postgres](https://docs.fuz.dev/coherence/oracles#oracle-pglet-against-postgres)
-- cited: [`TRADEOFFS.md#tradeoffs`](https://github.com/fuzdev/pglet/blob/main/TRADEOFFS.md#tradeoffs), by [The order pglet states](https://docs.fuz.dev/values#orders)
-- cited: [`TRADEOFFS.md#float-text-186s-digits-at-a-measured-cost`](https://github.com/fuzdev/pglet/blob/main/TRADEOFFS.md#float-text-186s-digits-at-a-measured-cost), by [A decision of pglet: correctness over speed](https://docs.fuz.dev/values#decisions)
-- probed: pglet/crates/xtask/src/gates.rs has Gate::new("test:fixtures", by [Oracles in use: pglet against Postgres](https://docs.fuz.dev/coherence/oracles#oracle-pglet-against-postgres)
-- probed: pglet/package.json has pglet_tests --bin test_fixtures, by [Oracles in use: pglet against Postgres](https://docs.fuz.dev/coherence/oracles#oracle-pglet-against-postgres)
-- probed: pglet's check.yml has test:fixtures, by [Oracles in use: pglet against Postgres](https://docs.fuz.dev/coherence/oracles#oracle-pglet-against-postgres)
-- probed: pglet's check script has npm run check:ts, by [Gates: Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install); [Gates: Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map)
-- probed: pglet/package.json has "check:ts": "gro check, by [Gates: Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install); [Gates: Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map)
-- probed: pglet's check script has npm run check:release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: pglet's workflows has npm run check, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: pglet/crates/xtask/src/release.rs has FORBIDDEN_CRATES: &[&str] = &["pglet_testing"], by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: pglet's workflows has cargo xtask gates --check, by [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
-- probed: pglet/tests/gates_baseline.txt has fixtures.passed, by [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
-- probed: pglet/crates/xtask/src/gates.rs has size:check, by [Gates: Size limits in the gate set](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-the-gate-set)
-- probed: pglet's workflows has npm run size:check, by [Gates: Size limits in the gate set](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-the-gate-set)
+- `.github/workflows/check.yml`
+  - cited: 1, 2
+  - probed, has `test:fixtures`: 3
+- `CLAUDE.md`
+  - cited at `#the-gate-runner`: 4, 5
+- `crates/xtask/src/gates.rs`
+  - probed, has `Gate::new("test:fixtures"`: 3
+  - probed, has `size:check`: 4
+- `crates/xtask/src/release.rs`
+  - probed, has `FORBIDDEN_CRATES: &[&str] = &["pglet_testing"]`: 6
+- `package.json`
+  - probed, has `pglet_tests --bin test_fixtures`: 3
+  - probed, the `check` script has `npm run check:ts`: 7, 8
+  - probed, has `"check:ts": "gro check`: 7, 8
+  - probed, the `check` script has `npm run check:release`: 6
+- `PLAN.md`
+  - cited at `#1-size-and-startup--benchmarking--size-lock-in`: 9
+- `README.md`
+  - cited at `#size-and-startup`: 10, 11
+- `tests/gates_baseline.txt`
+  - probed, has `fixtures.passed`: 12
+- `tests/README.md`
+  - cited at `#fixtures-fixtures`: 3
+- `TRADEOFFS.md`
+  - cited: 13
+  - cited at `#simplified-behaviors-differ-from-postgres`: 3
+  - cited at `#tradeoffs`: 14
+  - cited at `#float-text-186s-digits-at-a-measured-cost`: 15
+- any CI workflow
+  - probed, has `npm run check`: 6
+  - probed, has `cargo xtask gates --check`: 12
+  - probed, has `npm run size:check`: 4
+
+Records:
+
+1. [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool)
+2. [A gate stops gating, Shape: One gate definition](https://docs.fuz.dev/coherence/checks#gate-shape)
+3. [Oracles in use: pglet against Postgres](https://docs.fuz.dev/coherence/oracles#oracle-pglet-against-postgres)
+4. [Gates: Size limits in the gate set](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-the-gate-set)
+5. [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
+6. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+7. [Gates: Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install)
+8. [Gates: Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map)
+9. [Performance by context: A database for tests](https://docs.fuz.dev/values#contexts)
+10. [A slow check gets skipped, Shape: Fast tools](https://docs.fuz.dev/coherence/checks#slow-shape)
+11. [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
+12. [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
+13. [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
+14. [The order pglet states](https://docs.fuz.dev/values#orders)
+15. [A decision of pglet: correctness over speed](https://docs.fuz.dev/values#decisions)

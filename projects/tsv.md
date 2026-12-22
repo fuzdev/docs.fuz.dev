@@ -73,7 +73,9 @@ How its `CLAUDE.md` comments its check command:
 
 - `npm run check`: full committed-tree gate: fmt, audits, typecheck, tests, clippy; runs no Deno task (line 111)
 
-It is among the repos with a Cargo workspace at the root.
+It is among the repos:
+
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
@@ -92,7 +94,12 @@ How its `CLAUDE.md` comments its check command:
 
 - `gro check`: typecheck, test, gen --check, format check (run before committing) (line 12, marked as the command to run before committing)
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
 
 Its CI workflows:
 
@@ -100,28 +107,107 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+### tsv
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+In its docs directory:
+
+- `docs/architecture.md`: Architecture
+- `docs/audits.md`: Audit Gates
+- `docs/benchmarks.md`: Benchmarks
+- `docs/blank_audit.md`: Blank-Line Injection Audit
+- `docs/checklist_css.md`: CSS Language Support
+- `docs/checklist_svelte_compiler.md`: Svelte Compiler Support (tsv_svelte_compile)
+- `docs/checklist_svelte.md`: Svelte Language Support
+- `docs/checklist_typescript.md`: TypeScript Language Support
+- `docs/cli.md`: CLI Architecture
+- `docs/comments.md`: Comment Handling: The Detached Model
+- `docs/compile_tooling.md`: Compiler Tooling
+- `docs/compile_validation_ratchet.md`: Validation-Suite Ratchet
+- `docs/conformance_prettier_css.md`: Prettier Conformance: CSS
+- `docs/conformance_prettier_ignore.md`: Prettier Conformance: format-ignore / prettier-ignore
+- `docs/conformance_prettier_svelte.md`: Prettier Conformance: Svelte
+- `docs/conformance_prettier_ts_comments.md`: Prettier Conformance: TypeScript Comments
+- `docs/conformance_prettier_ts.md`: Prettier Conformance: TypeScript
+- `docs/conformance_prettier.md`: Prettier Conformance
+- `docs/conformance_svelte_compiler.md`: Svelte Compiler Conformance
+- `docs/conformance_svelte_ts.md`: Svelte Conformance: TypeScript
+- `docs/conformance_svelte.md`: Svelte Conformance
+- `docs/conformance_test262.md`: test262 Integration for Parser Testing
+- `docs/conformance_tsc.md`: TypeScript Compiler Corpus Conformance
+- `docs/directives.md`: Directives
+- `docs/divergence_detector.md`: Divergence Detector
+- `docs/fixture_naming.md`: Fixture Content Naming Conventions
+- `docs/fixture_overview.md`: Fixture Validation and Patterns Guide
+- `docs/fixture_workflow.md`: Fixture Creation Workflow
+- `docs/gap_audit.md`: Gap-Injection Audit
+- `docs/gate_counts.md`: Pinned Gate Counts
+- `docs/imports.md`: Import Records
+- `docs/performance_method.md`: Performance: the measurement process
+- `docs/performance.md`: Performance
+- `docs/strip.md`: The Type Strip
+- `docs/tape_format.md`: The tape: tsv's binary parse wire
+- `docs/tasks.md`: Tasks
+- `docs/typechecker.md`: Typechecker (experimental)
+- `docs/workflow_corpus.md`: Corpus-Driven Formatting Conformance Workflow
+- `docs/workflow_test262.md`: test262 Conformance Workflow
+
+For one directory:
+
+- `benches/js/CLAUDE.md`: Benchmarking & Corpus Comparison Infrastructure
+- `crates/tsv_binding/CLAUDE.md`
+- `crates/tsv_check/CLAUDE.md`
+- `crates/tsv_cli/CLAUDE.md`
+- `crates/tsv_css/CLAUDE.md`
+- `crates/tsv_debug/CLAUDE.md`
+- `crates/tsv_discover/CLAUDE.md`
+- `crates/tsv_ffi/CLAUDE.md`
+- `crates/tsv_html/CLAUDE.md`
+- `crates/tsv_ignore/CLAUDE.md`
+- `crates/tsv_lang/CLAUDE.md`
+- `crates/tsv_napi/CLAUDE.md`
+- `crates/tsv_svelte_compile/CLAUDE.md`
+- `crates/tsv_svelte/CLAUDE.md`
+- `crates/tsv_ts/CLAUDE.md`
+- `crates/tsv_wasm/CLAUDE.md`
+
+### tsv.fuz.dev
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What uses it
 
 - [gro](https://docs.fuz.dev/projects/gro): runtime, in Cargo.toml (registry), through tsv_css, tsv_ignore, tsv_svelte, tsv_ts
 - [gro](https://docs.fuz.dev/projects/gro): runtime, in package.json, through @fuzdev/tsv
 - [tsv-format](https://docs.fuz.dev/projects/tsv-format) (vscode-extension-tsv-format): runtime, in package.json, through @fuzdev/tsv-format-wasm
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/tsv
+- only for development or a build: blake3
+
+Through another project:
+
+- fuz_blog, through gro
+- fuz_repos, through gro
+- zzz, through fuz_repos, then gro
+- fuz_ui, through gro, by an optional dependency
+- fuz_app, through fuz_ui, then gro, by an optional dependency
+
+By one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.
 
 ## What it uses
 
-- [blake3](https://docs.fuz.dev/projects/blake3): dev, in package.json, through @fuzdev/blake3-wasm
-- [blake3](https://docs.fuz.dev/projects/blake3) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/blake3-wasm
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_ui
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util): dev, in package.json, through @fuzdev/fuz_util
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/fuz_util
-- [gro](https://docs.fuz.dev/projects/gro): dev, in package.json, through @fuzdev/gro
-- [gro](https://docs.fuz.dev/projects/gro) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz) (declared by tsv.fuz.dev): dev, in package.json, through @fuzdev/mdz
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo) (declared by tsv.fuz.dev): dev, in package.json, through svelte-docinfo
+- only for development or a build: blake3, fuz_code, fuz_css, fuz_schema, fuz_ui, fuz_util, gro, mdz, svelte-docinfo
 
 ## What it declares from outside the stack
 
@@ -173,17 +259,13 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. tsv.fuz.dev is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. tsv.fuz.dev is among the repos whose check script runs gro's check.
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. tsv is among the repos with a Cargo workspace at the root.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. tsv.fuz.dev is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. tsv.fuz.dev is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. tsv.fuz.dev is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
 - [Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts) (every change): Conformance coverage that quietly shrinks or shifts. Where: pglet, and tsv's fixture validation.
 - [Links and anchors in Markdown](https://docs.fuz.dev/coherence/gates#gate-links-and-anchors-in-markdown) (every change): A dead relative link or anchor in any Markdown file of the repo. Where: tsv.
 - [Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci) (CI): A WebAssembly bundle, native addon or native CLI of tsv outside its committed size band, and a WebAssembly build of fuz_schema over its committed ceiling. Where: tsv and fuz_schema.
 - [Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers) (release): A parser or formatter difference that no ledger records. Where: tsv, whose publish script skips it and the corpus audit under its no-check flag.
 - [Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base) (on demand): A performance regression: tsv fails a row past a committed percentage, and gro asks for a written reason. Where: gro and tsv.
+- tsv.fuz.dev, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
+- tsv, by the classes of repos above: [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change)
 
 Where CI runs less than the local gate, or does not run:
 
@@ -220,120 +302,201 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
 ### tsv
 
-- cited: [`.github/workflows/check.yml`](https://github.com/fuzdev/tsv/blob/main/.github/workflows/check.yml), by [A gate stops gating, Shape: One gate definition](https://docs.fuz.dev/coherence/checks#gate-shape); [A slow check gets skipped, Tool: CI reruns the gate](https://docs.fuz.dev/coherence/checks#slow-tool); [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
-- cited: [`benches/js/CLAUDE.md#conformancesvelte-fixtures`](https://github.com/fuzdev/tsv/blob/main/benches/js/CLAUDE.md#conformancesvelte-fixtures), by [Oracles in use: tsv parser against The test suites of Svelte's compiler and acorn-typescript](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-the-test-suites-of-sveltes-compiler-and-acorn-typescript)
-- cited: [`crates/tsv_ignore/tests/git_oracle.rs`](https://github.com/fuzdev/tsv/blob/main/crates/tsv_ignore/tests/git_oracle.rs), by [Oracles in use: tsv ignore matcher against git check-ignore](https://docs.fuz.dev/coherence/oracles#oracle-tsv-ignore-matcher-against-git-check-ignore)
-- cited: [`docs/audits.md#wire-type-drift-check-checkast-types`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#wire-type-drift-check-checkast-types), by [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
-- cited: [`docs/audits.md#conformance-audit-conformanceaudit`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#conformance-audit-conformanceaudit), by [A stale statement is trusted, Tool: Link and drift checks](https://docs.fuz.dev/coherence/claims#stale-tool); [Gates: Links and anchors in Markdown](https://docs.fuz.dev/coherence/gates#gate-links-and-anchors-in-markdown)
-- cited: [`docs/audits.md#raw-find-scan-audit-scanaudit`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#raw-find-scan-audit-scanaudit), by [A known mistake comes back, Tool: The gate](https://docs.fuz.dev/coherence/sessions#recurs-tool); [Rules that moved down: Scan source for a delimiter with the cursor that skips comments and strings](https://docs.fuz.dev/coherence/moved#moved-scan-source-for-a-delimiter-with-the-cursor-that-skips-comments-and-strings)
-- cited: [`docs/audits.md#canonical-pin-agreement-audit-pinsaudit`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#canonical-pin-agreement-audit-pinsaudit), by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier)
-- cited: [`docs/audits.md#the-corpus-bundle-auditcorpus`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#the-corpus-bundle-auditcorpus), by [Oracles in use: tsv formatter against Itself](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself)
-- cited: [`docs/audits.md#formatreparse-round-trip-audit-roundtripaudit`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#formatreparse-round-trip-audit-roundtripaudit), by [Oracles in use: tsv formatter against Its input, reparsed](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-reparsed)
-- cited: [`docs/audits.md#render-equivalence-audit-renderaudit`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#render-equivalence-audit-renderaudit), by [Oracles in use: tsv formatter against Its input, rendered](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-rendered)
-- cited: [`docs/audits.md#strip-fixture-validation-stripfixturesvalidate`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#strip-fixture-validation-stripfixturesvalidate), by [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check)
-- cited: [`docs/audits.md#import-corpus-differential-importscorpus`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#import-corpus-differential-importscorpus), by [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
-- cited: [`docs/audits.md#compile-fixture-validation-compilefixturesvalidate`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#compile-fixture-validation-compilefixturesvalidate), by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- cited: [`docs/audits.md#seeded-mutational-fuzzer-fuzzaudit`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#seeded-mutational-fuzzer-fuzzaudit), by [Oracles in use: tsv formatter against Itself, on mutated input](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself-on-mutated-input)
-- cited: [`docs/audits.md#loc-cross-grade-checkloc`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#loc-cross-grade-checkloc), by [Oracles in use: tsv location wire against The reconstruction its npm package ships](https://docs.fuz.dev/coherence/oracles#oracle-tsv-location-wire-against-the-reconstruction-its-npm-package-ships)
-- cited: [`docs/audits.md#engine-parity-audit-enginesaudit`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#engine-parity-audit-enginesaudit), by [Oracles in use: tsv WebAssembly build against tsv native build](https://docs.fuz.dev/coherence/oracles#oracle-tsv-webassembly-build-against-tsv-native-build)
-- cited: [`docs/audits.md#overview`](https://github.com/fuzdev/tsv/blob/main/docs/audits.md#overview), by [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- cited: [`docs/conformance_prettier.md#prettier-bug-index`](https://github.com/fuzdev/tsv/blob/main/docs/conformance_prettier.md#prettier-bug-index), by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier)
-- cited: [`docs/conformance_test262.md#current-results`](https://github.com/fuzdev/tsv/blob/main/docs/conformance_test262.md#current-results), by [Oracles in use: tsv parser against test262](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-test262)
-- cited: [`docs/conformance_test262.md#what-we-skip`](https://github.com/fuzdev/tsv/blob/main/docs/conformance_test262.md#what-we-skip), by [Oracles in use: tsv parser against test262](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-test262)
-- cited: [`docs/conformance_tsc.md#the-oracle`](https://github.com/fuzdev/tsv/blob/main/docs/conformance_tsc.md#the-oracle), by [Oracles in use: tsv TypeScript parser against The TypeScript compiler's recorded baselines](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typescript-parser-against-the-typescript-compilers-recorded-baselines)
-- cited: [`docs/conformance_tsc.md#scope`](https://github.com/fuzdev/tsv/blob/main/docs/conformance_tsc.md#scope), by [Oracles in use: tsv TypeScript parser against The TypeScript compiler's recorded baselines](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typescript-parser-against-the-typescript-compilers-recorded-baselines)
-- cited: [`docs/conformance_tsc.md#the-ledgers`](https://github.com/fuzdev/tsv/blob/main/docs/conformance_tsc.md#the-ledgers), by [Oracles in use: tsv TypeScript parser against The TypeScript compiler's recorded baselines](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typescript-parser-against-the-typescript-compilers-recorded-baselines)
-- cited: [`docs/divergence_detector.md#overmatching-audit`](https://github.com/fuzdev/tsv/blob/main/docs/divergence_detector.md#overmatching-audit), by [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
-- cited: [`docs/divergence_detector.md#classification`](https://github.com/fuzdev/tsv/blob/main/docs/divergence_detector.md#classification), by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier)
-- cited: [`docs/fixture_overview.md#all-validation-rules`](https://github.com/fuzdev/tsv/blob/main/docs/fixture_overview.md#all-validation-rules), by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser)
-- cited: [`docs/fixture_workflow.md#golden-rules`](https://github.com/fuzdev/tsv/blob/main/docs/fixture_workflow.md#golden-rules), by [A check is silenced instead of satisfied, Written: Fix the code, not the expectation](https://docs.fuz.dev/coherence/checks#silenced-written)
-- cited: [`docs/fixture_workflow.md#steps-3-4-see-it-fail--approval-gate`](https://github.com/fuzdev/tsv/blob/main/docs/fixture_workflow.md#steps-3-4-see-it-fail--approval-gate), by [A wrong claim gets acted on, Person: Approval before code, in tsv](https://docs.fuz.dev/coherence/claims#claim-person)
-- cited: [`docs/fixture_workflow.md#22-parser-verification`](https://github.com/fuzdev/tsv/blob/main/docs/fixture_workflow.md#22-parser-verification), by [A wrong claim gets acted on, Session: Check the claim against the code](https://docs.fuz.dev/coherence/claims#claim-session)
-- cited: [`docs/fixture_workflow.md#common-mistakes`](https://github.com/fuzdev/tsv/blob/main/docs/fixture_workflow.md#common-mistakes), by [A known mistake comes back, Written: The correction is written down](https://docs.fuz.dev/coherence/sessions#recurs-written)
-- cited: [`docs/gate_counts.md#pinned-gate-counts`](https://github.com/fuzdev/tsv/blob/main/docs/gate_counts.md#pinned-gate-counts), by [A check is silenced instead of satisfied, Tool: Suppressions that expire](https://docs.fuz.dev/coherence/checks#silenced-tool); [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool); [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts); [Glossary: pinned count](https://docs.fuz.dev/glossary#pinned-count)
-- cited: [`docs/performance_method.md#after-an-optimization`](https://github.com/fuzdev/tsv/blob/main/docs/performance_method.md#after-an-optimization), by [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
-- cited: [`docs/performance_method.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask`](https://github.com/fuzdev/tsv/blob/main/docs/performance_method.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask), by [A decision of tsv: speed over simplicity](https://docs.fuz.dev/values#decisions)
-- cited: [`docs/performance.md#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair`](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair), by [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
-- cited: [`docs/performance.md#profile-guided-builds`](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#profile-guided-builds), by [A decision of tsv: speed over size](https://docs.fuz.dev/values#decisions)
-- cited: [`docs/tasks.md#validateartifacts`](https://github.com/fuzdev/tsv/blob/main/docs/tasks.md#validateartifacts), by [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool); [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)
-- cited: [`docs/tasks.md#validatenapi`](https://github.com/fuzdev/tsv/blob/main/docs/tasks.md#validatenapi), by [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
-- cited: [`docs/tasks.md#release`](https://github.com/fuzdev/tsv/blob/main/docs/tasks.md#release), by [An unattended session does something irreversible, Person: The maintainer releases](https://docs.fuz.dev/coherence/sessions#irreversible-person); [Actions kept with a person: Publish a package](https://docs.fuz.dev/coherence/actions#action-publish-a-package)
-- cited: [`docs/typechecker.md#gating-status`](https://github.com/fuzdev/tsv/blob/main/docs/typechecker.md#gating-status), by [Oracles in use: tsv typechecker against The recorded error baselines of TypeScript's Go port](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typechecker-against-the-recorded-error-baselines-of-typescripts-go-port)
-- cited: [`README.md`](https://github.com/fuzdev/tsv/blob/main/README.md), by [A slow check gets skipped, Shape: Fast tools](https://docs.fuz.dev/coherence/checks#slow-shape)
-- cited: [`README.md#tsv`](https://github.com/fuzdev/tsv/blob/main/README.md#tsv), by [The order tsv states](https://docs.fuz.dev/values#orders)
-- cited: [`README.md#design`](https://github.com/fuzdev/tsv/blob/main/README.md#design), by [Performance by context: By default](https://docs.fuz.dev/values#contexts)
-- cited: [`tests/fixtures_tests.rs`](https://github.com/fuzdev/tsv/blob/main/tests/fixtures_tests.rs), by [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser)
-- probed: tsv/tests/fixtures_tests.rs has sidecar::check().await, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Oracles in use: tsv formatter against Its input, rendered](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-rendered); [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser)
-- probed: tsv's check script has npm run pins:audit, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier)
-- probed: tsv's check script has npm run test &&, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Oracles in use: tsv formatter against Itself](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself); [Oracles in use: tsv formatter against Its input, rendered](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-rendered); [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser); [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check); [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record); [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler); [Oracles in use: tsv ignore matcher against git check-ignore](https://docs.fuz.dev/coherence/oracles#oracle-tsv-ignore-matcher-against-git-check-ignore); [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
-- probed: tsv/package.json has "test": "cargo test --workspace &&, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier)
-- probed: tsv's check.yml has npm run check, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Oracles in use: tsv ignore matcher against git check-ignore](https://docs.fuz.dev/coherence/oracles#oracle-tsv-ignore-matcher-against-git-check-ignore)
-- probed: tsv's check.yml has npm ci --prefix crates/tsv_debug/sidecar, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser)
-- probed: tsv/scripts/publish.ts has ['run', 'conformance:all'], by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Oracles in use: tsv formatter against Its input, rendered](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-rendered); [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser); [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check); [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record); [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler); [Oracles in use: tsv parser against The test suites of Svelte's compiler and acorn-typescript](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-the-test-suites-of-sveltes-compiler-and-acorn-typescript); [Oracles in use: tsv TypeScript parser against The TypeScript compiler's recorded baselines](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typescript-parser-against-the-typescript-compilers-recorded-baselines); [Oracles in use: tsv parser against test262](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-test262); [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- probed: tsv/benches/js/conformance.ts has run_corpus_compare_format, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier)
-- probed: tsv's check script lacks conformance:all, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- probed: tsv's workflows lacks conformance:all, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- probed: tsv's check script lacks corpus:compare, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- probed: tsv's workflows lacks corpus:compare, by [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier); [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- probed: tsv/crates/tsv_debug/src/fixtures/validation/mod.rs has validate_formatter_idempotent, by [Oracles in use: tsv formatter against Itself](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself)
-- probed: tsv/scripts/publish.ts has ['run', 'audit:corpus'], by [Oracles in use: tsv formatter against Itself](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself); [Oracles in use: tsv formatter against Its input, reparsed](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-reparsed)
-- probed: tsv's check script lacks audit:corpus, by [Oracles in use: tsv formatter against Itself](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself)
-- probed: tsv's workflows lacks audit:corpus, by [Oracles in use: tsv formatter against Itself](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself)
-- probed: tsv's check script has npm run roundtrip:audit &&, by [Oracles in use: tsv formatter against Its input, reparsed](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-reparsed)
-- probed: tsv/benches/js/corpus_audit.ts has 'roundtrip_audit', by [Oracles in use: tsv formatter against Its input, reparsed](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-reparsed)
-- probed: tsv/crates/tsv_debug/src/fixtures/validation/errors.rs has RenderEquivalenceMismatch, by [Oracles in use: tsv formatter against Its input, rendered](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-rendered)
-- probed: tsv/benches/js/conformance.ts has 'render:audit (pinned checkouts)', by [Oracles in use: tsv formatter against Its input, rendered](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-rendered)
-- probed: tsv/benches/js/conformance.ts has run_corpus_compare_parse, by [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser)
-- probed: tsv/tests/strip_fixtures_tests.rs exists, by [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check)
-- probed: tsv/package.json has npm run strip:corpus:run && npm run imports:corpus:run, by [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check); [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
-- probed: tsv/package.json has "strip:fixtures:oracle", by [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check)
-- probed: tsv/benches/js/strip_fixtures.ts has stripTypeScriptTypes, by [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check)
-- probed: tsv's check script lacks strip:fixtures:oracle, by [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check)
-- probed: tsv's workflows lacks strip:fixtures:oracle, by [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check)
-- probed: tsv/tests/imports_fixtures_tests.rs exists, by [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
-- probed: tsv/tests/imports_self_check_tests.rs exists, by [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
-- probed: tsv/package.json has "imports:fixtures:validate", by [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
-- probed: tsv's check script lacks imports:fixtures:validate, by [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
-- probed: tsv's workflows lacks imports:fixtures:validate, by [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
-- probed: tsv/tests/compile_fixtures_tests.rs has compare_canonical, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv/package.json has npm run compile:fixtures:validate &&, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv's check script lacks compile:fixtures:validate, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv's workflows lacks compile:fixtures:validate, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv/package.json has "compile:corpus:compare", by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv/package.json has "compile:validation", by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv's check script lacks compile:corpus:compare, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv's workflows lacks compile:corpus:compare, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv's check script lacks compile:validation, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv's workflows lacks compile:validation, by [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
-- probed: tsv's check script has npm run fuzz:audit &&, by [Oracles in use: tsv formatter against Itself, on mutated input](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself-on-mutated-input)
-- probed: tsv's check script has npm run check:loc, by [Oracles in use: tsv location wire against The reconstruction its npm package ships](https://docs.fuz.dev/coherence/oracles#oracle-tsv-location-wire-against-the-reconstruction-its-npm-package-ships)
-- probed: tsv/crates/tsv_ignore/tests/git_oracle.rs has check-ignore, by [Oracles in use: tsv ignore matcher against git check-ignore](https://docs.fuz.dev/coherence/oracles#oracle-tsv-ignore-matcher-against-git-check-ignore)
-- probed: tsv/scripts/engine_parity.ts exists, by [Oracles in use: tsv WebAssembly build against tsv native build](https://docs.fuz.dev/coherence/oracles#oracle-tsv-webassembly-build-against-tsv-native-build)
-- probed: tsv's check.yml has npm run engines:audit, by [Oracles in use: tsv WebAssembly build against tsv native build](https://docs.fuz.dev/coherence/oracles#oracle-tsv-webassembly-build-against-tsv-native-build)
-- probed: tsv's check script lacks engines:audit, by [Oracles in use: tsv WebAssembly build against tsv native build](https://docs.fuz.dev/coherence/oracles#oracle-tsv-webassembly-build-against-tsv-native-build)
-- probed: tsv/benches/js/conformance.ts has SVELTE_FIXTURES_GATE, by [Oracles in use: tsv parser against The test suites of Svelte's compiler and acorn-typescript](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-the-test-suites-of-sveltes-compiler-and-acorn-typescript)
-- probed: tsv/benches/js/conformance.ts has TS_FIXTURES_GATE, by [Oracles in use: tsv parser against The test suites of Svelte's compiler and acorn-typescript](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-the-test-suites-of-sveltes-compiler-and-acorn-typescript)
-- probed: tsv/benches/js/conformance.ts has run_ts_repo_compare, by [Oracles in use: tsv TypeScript parser against The TypeScript compiler's recorded baselines](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typescript-parser-against-the-typescript-compilers-recorded-baselines)
-- probed: tsv/package.json has "conformance:all": "npm run conformance:test262, by [Oracles in use: tsv parser against test262](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-test262)
-- probed: tsv/package.json has "conformance:tsc-check", by [Oracles in use: tsv typechecker against The recorded error baselines of TypeScript's Go port](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typechecker-against-the-recorded-error-baselines-of-typescripts-go-port)
-- probed: tsv's check script lacks conformance:tsc-, by [Oracles in use: tsv typechecker against The recorded error baselines of TypeScript's Go port](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typechecker-against-the-recorded-error-baselines-of-typescripts-go-port)
-- probed: tsv's workflows lacks conformance:tsc-, by [Oracles in use: tsv typechecker against The recorded error baselines of TypeScript's Go port](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typechecker-against-the-recorded-error-baselines-of-typescripts-go-port)
-- probed: tsv's workflows has npm run check, by [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts); [Gates: Links and anchors in Markdown](https://docs.fuz.dev/coherence/gates#gate-links-and-anchors-in-markdown)
-- probed: tsv/tests/fixtures_tests.rs has FIXTURES_MIN, by [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
-- probed: tsv's check script has npm run conformance:audit, by [Gates: Links and anchors in Markdown](https://docs.fuz.dev/coherence/gates#gate-links-and-anchors-in-markdown)
-- probed: tsv's workflows has npm run validate:artifacts, by [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)
-- probed: tsv's workflows has npm run validate:napi, by [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)
-- probed: tsv/scripts/publish.ts has the Step 3b conformance gates, AND the, by [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- probed: tsv/package.json has "conformance:all", by [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
-- probed: tsv/package.json has "perf:ab", by [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
-- probed: tsv's check script lacks perf:ab, by [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
-- probed: tsv's workflows lacks perf:ab, by [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
-- probed: tsv/docs/performance.md has those pin the few widths a change must not move, by [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
+- `.github/workflows/check.yml`
+  - cited: 1, 2, 3, 4
+  - probed, has `npm run check`: 3, 5
+  - probed, has `npm ci --prefix crates/tsv_debug/sidecar`: 3, 6
+  - probed, has `npm run engines:audit`: 7
+- `benches/js/CLAUDE.md`
+  - cited at `#conformancesvelte-fixtures`: 8
+- `benches/js/conformance.ts`
+  - probed, has `run_corpus_compare_format`: 3
+  - probed, has `'render:audit (pinned checkouts)'`: 9
+  - probed, has `run_corpus_compare_parse`: 6
+  - probed, has `SVELTE_FIXTURES_GATE`: 8
+  - probed, has `TS_FIXTURES_GATE`: 8
+  - probed, has `run_ts_repo_compare`: 10
+- `benches/js/corpus_audit.ts`
+  - probed, has `'roundtrip_audit'`: 11
+- `benches/js/strip_fixtures.ts`
+  - probed, has `stripTypeScriptTypes`: 12
+- `crates/tsv_debug/src/fixtures/validation/errors.rs`
+  - probed, has `RenderEquivalenceMismatch`: 9
+- `crates/tsv_debug/src/fixtures/validation/mod.rs`
+  - probed, has `validate_formatter_idempotent`: 13
+- `crates/tsv_ignore/tests/git_oracle.rs`
+  - cited: 5
+  - probed, has `check-ignore`: 5
+- `docs/audits.md`
+  - cited at `#wire-type-drift-check-checkast-types`: 14
+  - cited at `#conformance-audit-conformanceaudit`: 15, 16
+  - cited at `#raw-find-scan-audit-scanaudit`: 17, 18
+  - cited at `#canonical-pin-agreement-audit-pinsaudit`: 3
+  - cited at `#the-corpus-bundle-auditcorpus`: 13
+  - cited at `#formatreparse-round-trip-audit-roundtripaudit`: 11
+  - cited at `#render-equivalence-audit-renderaudit`: 9
+  - cited at `#strip-fixture-validation-stripfixturesvalidate`: 12
+  - cited at `#import-corpus-differential-importscorpus`: 19
+  - cited at `#compile-fixture-validation-compilefixturesvalidate`: 20
+  - cited at `#seeded-mutational-fuzzer-fuzzaudit`: 21
+  - cited at `#loc-cross-grade-checkloc`: 22
+  - cited at `#engine-parity-audit-enginesaudit`: 7
+  - cited at `#overview`: 23
+- `docs/conformance_prettier.md`
+  - cited at `#prettier-bug-index`: 3
+- `docs/conformance_test262.md`
+  - cited at `#current-results`: 24
+  - cited at `#what-we-skip`: 24
+- `docs/conformance_tsc.md`
+  - cited at `#the-oracle`: 10
+  - cited at `#scope`: 10
+  - cited at `#the-ledgers`: 10
+- `docs/divergence_detector.md`
+  - cited at `#overmatching-audit`: 25
+  - cited at `#classification`: 3
+- `docs/fixture_overview.md`
+  - cited at `#all-validation-rules`: 3, 6
+- `docs/fixture_workflow.md`
+  - cited at `#golden-rules`: 26
+  - cited at `#steps-3-4-see-it-fail--approval-gate`: 27
+  - cited at `#22-parser-verification`: 28
+  - cited at `#common-mistakes`: 29
+- `docs/gate_counts.md`
+  - cited at `#pinned-gate-counts`: 30, 31, 32, 33
+- `docs/performance_method.md`
+  - cited at `#after-an-optimization`: 34
+  - cited at `#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask`: 35
+- `docs/performance.md`
+  - cited at `#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair`: 36
+  - cited at `#profile-guided-builds`: 37
+  - probed, has `those pin the few widths a change must not move`: 36
+- `docs/tasks.md`
+  - cited at `#validateartifacts`: 38, 39
+  - cited at `#validatenapi`: 38
+  - cited at `#release`: 40, 41
+- `docs/typechecker.md`
+  - cited at `#gating-status`: 42
+- `package.json`
+  - probed, the `check` script has `npm run pins:audit`: 3
+  - probed, the `check` script has `npm run test &&`: 3, 13, 9, 6, 12, 19, 20, 5, 32
+  - probed, has `"test": "cargo test --workspace &&`: 3
+  - probed, the `check` script lacks `conformance:all`: 3, 23
+  - probed, the `check` script lacks `corpus:compare`: 3, 23
+  - probed, the `check` script lacks `audit:corpus`: 13
+  - probed, the `check` script has `npm run roundtrip:audit &&`: 11
+  - probed, has `npm run strip:corpus:run && npm run imports:corpus:run`: 12, 19
+  - probed, has `"strip:fixtures:oracle"`: 12
+  - probed, the `check` script lacks `strip:fixtures:oracle`: 12
+  - probed, has `"imports:fixtures:validate"`: 19
+  - probed, the `check` script lacks `imports:fixtures:validate`: 19
+  - probed, has `npm run compile:fixtures:validate &&`: 20
+  - probed, the `check` script lacks `compile:fixtures:validate`: 20
+  - probed, has `"compile:corpus:compare"`: 20
+  - probed, has `"compile:validation"`: 20
+  - probed, the `check` script lacks `compile:corpus:compare`: 20
+  - probed, the `check` script lacks `compile:validation`: 20
+  - probed, the `check` script has `npm run fuzz:audit &&`: 21
+  - probed, the `check` script has `npm run check:loc`: 22
+  - probed, the `check` script lacks `engines:audit`: 7
+  - probed, has `"conformance:all": "npm run conformance:test262`: 24
+  - probed, has `"conformance:tsc-check"`: 42
+  - probed, the `check` script lacks `conformance:tsc-`: 42
+  - probed, the `check` script has `npm run conformance:audit`: 16
+  - probed, has `"conformance:all"`: 23
+  - probed, has `"perf:ab"`: 43
+  - probed, the `check` script lacks `perf:ab`: 43
+- `README.md`
+  - cited: 44
+  - cited at `#tsv`: 45
+  - cited at `#design`: 46
+- `scripts/engine_parity.ts`
+  - probed, exists: 7
+- `scripts/publish.ts`
+  - probed, has `['run', 'conformance:all']`: 3, 9, 6, 12, 19, 20, 8, 10, 24, 23
+  - probed, has `['run', 'audit:corpus']`: 13, 11
+  - probed, has `the Step 3b conformance gates, AND the`: 23
+- `tests/compile_fixtures_tests.rs`
+  - probed, has `compare_canonical`: 20
+- `tests/fixtures_tests.rs`
+  - cited: 6
+  - probed, has `sidecar::check().await`: 3, 9, 6
+  - probed, has `FIXTURES_MIN`: 32
+- `tests/imports_fixtures_tests.rs`
+  - probed, exists: 19
+- `tests/imports_self_check_tests.rs`
+  - probed, exists: 19
+- `tests/strip_fixtures_tests.rs`
+  - probed, exists: 12
+- any CI workflow
+  - probed, lacks `conformance:all`: 3, 23
+  - probed, lacks `corpus:compare`: 3, 23
+  - probed, lacks `audit:corpus`: 13
+  - probed, lacks `strip:fixtures:oracle`: 12
+  - probed, lacks `imports:fixtures:validate`: 19
+  - probed, lacks `compile:fixtures:validate`: 20
+  - probed, lacks `compile:corpus:compare`: 20
+  - probed, lacks `compile:validation`: 20
+  - probed, lacks `conformance:tsc-`: 42
+  - probed, has `npm run check`: 32, 16
+  - probed, has `npm run validate:artifacts`: 39
+  - probed, has `npm run validate:napi`: 39
+  - probed, lacks `perf:ab`: 43
 
 ### tsv.fuz.dev
 
-- cited: [`CLAUDE.md#benchmarks`](https://github.com/fuzdev/tsv.fuz.dev/blob/main/CLAUDE.md#benchmarks), by [A wrong claim gets acted on, Tool: Figures computed from reports](https://docs.fuz.dev/coherence/claims#claim-tool)
+- `CLAUDE.md`
+  - cited at `#benchmarks`: 47
+
+Records:
+
+1. [A gate stops gating, Shape: One gate definition](https://docs.fuz.dev/coherence/checks#gate-shape)
+2. [A slow check gets skipped, Tool: CI reruns the gate](https://docs.fuz.dev/coherence/checks#slow-tool)
+3. [Oracles in use: tsv formatter against Prettier](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-prettier)
+4. [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
+5. [Oracles in use: tsv ignore matcher against git check-ignore](https://docs.fuz.dev/coherence/oracles#oracle-tsv-ignore-matcher-against-git-check-ignore)
+6. [Oracles in use: tsv parser against Svelte's parser, acorn-typescript and Svelte's CSS parser](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-sveltes-parser-acorn-typescript-and-sveltes-css-parser)
+7. [Oracles in use: tsv WebAssembly build against tsv native build](https://docs.fuz.dev/coherence/oracles#oracle-tsv-webassembly-build-against-tsv-native-build)
+8. [Oracles in use: tsv parser against The test suites of Svelte's compiler and acorn-typescript](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-the-test-suites-of-sveltes-compiler-and-acorn-typescript)
+9. [Oracles in use: tsv formatter against Its input, rendered](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-rendered)
+10. [Oracles in use: tsv TypeScript parser against The TypeScript compiler's recorded baselines](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typescript-parser-against-the-typescript-compilers-recorded-baselines)
+11. [Oracles in use: tsv formatter against Its input, reparsed](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-its-input-reparsed)
+12. [Oracles in use: tsv type stripping against ts-blank-space, with Node's type stripping as a cross-check](https://docs.fuz.dev/coherence/oracles#oracle-tsv-type-stripping-against-ts-blank-space-with-nodes-type-stripping-as-a-cross-check)
+13. [Oracles in use: tsv formatter against Itself](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself)
+14. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
+15. [A stale statement is trusted, Tool: Link and drift checks](https://docs.fuz.dev/coherence/claims#stale-tool)
+16. [Gates: Links and anchors in Markdown](https://docs.fuz.dev/coherence/gates#gate-links-and-anchors-in-markdown)
+17. [A known mistake comes back, Tool: The gate](https://docs.fuz.dev/coherence/sessions#recurs-tool)
+18. [Rules that moved down: Scan source for a delimiter with the cursor that skips comments and strings](https://docs.fuz.dev/coherence/moved#moved-scan-source-for-a-delimiter-with-the-cursor-that-skips-comments-and-strings)
+19. [Oracles in use: tsv import scanner against The canonical parsers' trees, and oxc-parser's module record](https://docs.fuz.dev/coherence/oracles#oracle-tsv-import-scanner-against-the-canonical-parsers-trees-and-oxc-parsers-module-record)
+20. [Oracles in use: tsv Svelte compiler against Svelte's compiler](https://docs.fuz.dev/coherence/oracles#oracle-tsv-svelte-compiler-against-sveltes-compiler)
+21. [Oracles in use: tsv formatter against Itself, on mutated input](https://docs.fuz.dev/coherence/oracles#oracle-tsv-formatter-against-itself-on-mutated-input)
+22. [Oracles in use: tsv location wire against The reconstruction its npm package ships](https://docs.fuz.dev/coherence/oracles#oracle-tsv-location-wire-against-the-reconstruction-its-npm-package-ships)
+23. [Gates: Conformance against committed ledgers](https://docs.fuz.dev/coherence/gates#gate-conformance-against-committed-ledgers)
+24. [Oracles in use: tsv parser against test262](https://docs.fuz.dev/coherence/oracles#oracle-tsv-parser-against-test262)
+25. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
+26. [A check is silenced instead of satisfied, Written: Fix the code, not the expectation](https://docs.fuz.dev/coherence/checks#silenced-written)
+27. [A wrong claim gets acted on, Person: Approval before code, in tsv](https://docs.fuz.dev/coherence/claims#claim-person)
+28. [A wrong claim gets acted on, Session: Check the claim against the code](https://docs.fuz.dev/coherence/claims#claim-session)
+29. [A known mistake comes back, Written: The correction is written down](https://docs.fuz.dev/coherence/sessions#recurs-written)
+30. [A check is silenced instead of satisfied, Tool: Suppressions that expire](https://docs.fuz.dev/coherence/checks#silenced-tool)
+31. [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool)
+32. [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
+33. [Glossary: pinned count](https://docs.fuz.dev/glossary#pinned-count)
+34. [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
+35. [A decision of tsv: speed over simplicity](https://docs.fuz.dev/values#decisions)
+36. [Performance, where the stack falls short](https://docs.fuz.dev/values#performance)
+37. [A decision of tsv: speed over size](https://docs.fuz.dev/values#decisions)
+38. [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
+39. [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)
+40. [An unattended session does something irreversible, Person: The maintainer releases](https://docs.fuz.dev/coherence/sessions#irreversible-person)
+41. [Actions kept with a person: Publish a package](https://docs.fuz.dev/coherence/actions#action-publish-a-package)
+42. [Oracles in use: tsv typechecker against The recorded error baselines of TypeScript's Go port](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typechecker-against-the-recorded-error-baselines-of-typescripts-go-port)
+43. [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
+44. [A slow check gets skipped, Shape: Fast tools](https://docs.fuz.dev/coherence/checks#slow-shape)
+45. [The order tsv states](https://docs.fuz.dev/values#orders)
+46. [Performance by context: By default](https://docs.fuz.dev/values#contexts)
+47. [A wrong claim gets acted on, Tool: Figures computed from reports](https://docs.fuz.dev/coherence/claims#claim-tool)

@@ -24,7 +24,12 @@ How its `CLAUDE.md` comments its check command:
 
 - `gro check`: typecheck, test, gen --check, format --check (run before committing) (line 81, marked as the command to run before committing)
 
-It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint.
+It is among the repos:
+
+- whose check script runs gro's check
+- with a CI step, on a push or a pull request, that runs gro's check with --workspace
+- with a CI step, on a push or a pull request, that runs gro's check with --build
+- with a CI step, on a push or a pull request, that runs gro's check with --lint
 
 Its CI workflows:
 
@@ -32,17 +37,27 @@ Its CI workflows:
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
+## Its own docs
+
+At the root:
+
+- `README.md`
+- `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
+
+For one directory:
+
+- `skills/fuz-stack/SKILL.md`: Fuz stack conventions
+- `skills/grimoire/SKILL.md`: Grimoire
+- `src/routes/coherence/CLAUDE.md`: Coherence section
+- `src/routes/projects/CLAUDE.md`: Projects section
+- `src/routes/skills/CLAUDE.md`: Skill docs routes
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
+
 ## What it uses
 
-- [blake3](https://docs.fuz.dev/projects/blake3) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/blake3-wasm
-- [fuz_code](https://docs.fuz.dev/projects/fuz_code) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_code
-- [fuz_css](https://docs.fuz.dev/projects/fuz_css) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_css
-- [fuz_schema](https://docs.fuz.dev/projects/fuz_schema) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_schema
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_ui
-- [fuz_util](https://docs.fuz.dev/projects/fuz_util) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/fuz_util
-- [gro](https://docs.fuz.dev/projects/gro) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/gro
-- [mdz](https://docs.fuz.dev/projects/mdz) (declared by docs.fuz.dev): dev, in package.json, through @fuzdev/mdz
-- [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo) (declared by docs.fuz.dev): dev, in package.json, through svelte-docinfo
+- only for development or a build: blake3, fuz_code, fuz_css, fuz_schema, fuz_ui, fuz_util, gro, mdz, svelte-docinfo
 
 ## In the opening of the coherence section
 
@@ -89,16 +104,12 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 
 ## Gates
 
-- [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change): Type errors, regressions, style drift, and an install that no longer matches the lockfile. docs.fuz.dev is among the repos whose check script runs gro's check.
-- [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change): A generated file that no longer matches its source, and in a library a package exports map that no longer matches its source files. docs.fuz.dev is among the repos whose check script runs gro's check.
-- [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI): A broken build. docs.fuz.dev is among the repos with a CI step, on a push or a pull request, that runs gro's check with --build.
-- [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI): Lint errors. docs.fuz.dev is among the repos with a CI step, on a push or a pull request, that runs gro's check with --lint.
-- [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI): Uncommitted output and a TODO Markdown file at the repo root. docs.fuz.dev is among the repos with a CI step, on a push or a pull request, that runs gro's check with --workspace.
 - [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. Where: The repos with a Cargo workspace, less the CI gaps listed under the gates table, and less zervo, whose lints only warn and which checks no doc links.
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
 - [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list. Where: zap and fuz for programs, and fuz, fuz_forge and cord for the CI list.
 - [Evidence links and file probes on this site](https://docs.fuz.dev/coherence/gates#gate-evidence-links-and-file-probes-on-this-site) (on demand): A link in this site's data whose file or heading is gone, and a file probe that no longer holds. Where: This site.
 - [Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base) (on demand): A performance regression: tsv fails a row past a committed percentage, and gro asks for a written reason. Where: gro and tsv.
+- docs.fuz.dev, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 ## Actions kept with a person
 
@@ -127,11 +138,21 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
 ### docs.fuz.dev
 
-- cited: [`CLAUDE.md#evidence-check`](https://github.com/fuzdev/docs.fuz.dev/blob/main/CLAUDE.md#evidence-check), by [A stale statement is trusted, Tool: Link and drift checks](https://docs.fuz.dev/coherence/claims#stale-tool); [Gates: Evidence links and file probes on this site](https://docs.fuz.dev/coherence/gates#gate-evidence-links-and-file-probes-on-this-site)
-- cited: [`src/routes/skills/CLAUDE.md#gen-file-pattern`](https://github.com/fuzdev/docs.fuz.dev/blob/main/src/routes/skills/CLAUDE.md#gen-file-pattern), by [A stale statement is trusted, Shape: Docs generated from source](https://docs.fuz.dev/coherence/claims#stale-shape)
-- probed: docs.fuz.dev/src/routes/evidence_check.task.ts exists, by [Gates: Evidence links and file probes on this site](https://docs.fuz.dev/coherence/gates#gate-evidence-links-and-file-probes-on-this-site)
-- probed: docs.fuz.dev's workflows lacks evidence_check, by [Gates: Evidence links and file probes on this site](https://docs.fuz.dev/coherence/gates#gate-evidence-links-and-file-probes-on-this-site)
+- `CLAUDE.md`
+  - cited at `#evidence-check`: 1, 2
+- `src/routes/evidence_check.task.ts`
+  - probed, exists: 2
+- `src/routes/skills/CLAUDE.md`
+  - cited at `#gen-file-pattern`: 3
+- any CI workflow
+  - probed, lacks `evidence_check`: 2
+
+Records:
+
+1. [A stale statement is trusted, Tool: Link and drift checks](https://docs.fuz.dev/coherence/claims#stale-tool)
+2. [Gates: Evidence links and file probes on this site](https://docs.fuz.dev/coherence/gates#gate-evidence-links-and-file-probes-on-this-site)
+3. [A stale statement is trusted, Shape: Docs generated from source](https://docs.fuz.dev/coherence/claims#stale-shape)

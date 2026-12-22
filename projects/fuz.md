@@ -16,7 +16,9 @@ In brief:
 
 It has no `package.json`.
 
-It is among the repos with a Cargo workspace at the root.
+It is among the repos:
+
+- with a Cargo workspace at the root
 
 Its CI workflows:
 
@@ -24,6 +26,37 @@ Its CI workflows:
 - `.github/workflows/cross-contract.yml` runs on schedule (at 43 5 * * *), workflow_dispatch
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
+
+## Its own docs
+
+At the root:
+
+- `README.md`: Fuz
+- `CLAUDE.md`: Fuz
+- `CONTRIBUTING.md`: Contributing to Fuz
+- `SECURITY.md`: Security Policy
+
+In its docs directory:
+
+- `docs/artifacts.md`: Artifacts
+- `docs/crates.md`: Crates
+- `docs/daemon_lifecycle.md`: Daemon Lifecycle
+- `docs/deferred_security.md`: Deferred Security
+- `docs/deferred.md`: Deferred Items
+- `docs/fuz_home.md`: FUZ_HOME
+- `docs/fuzi.md`: fuzi
+- `docs/platform_support.md`: Platform Support
+- `docs/release_format.md`: Release Format
+- `docs/release_log_check.md`: Release Log Check
+- `docs/release_log.md`: Release Log
+- `docs/release_workflow.md`: Release Workflow
+- `docs/security-model.md`: Security Model
+- `docs/sidecars.md`: Sidecars
+- `docs/signing.md`: Signing
+- `docs/storage_backends.md`: Storage Backends
+- `docs/testing.md`: Testing
+
+Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
 
 ## What uses it
 
@@ -34,7 +67,7 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## What it uses
 
-- [pglet](https://docs.fuz.dev/projects/pglet): dev, in Cargo.toml (path), through pglet, pglet_server
+- only for development or a build: pglet
 
 ## What it declares from outside the stack
 
@@ -56,10 +89,10 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## Gates
 
-- [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. fuz is among the repos with a Cargo workspace at the root.
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
 - [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list. Where: zap and fuz for programs, and fuz, fuz_forge and cord for the CI list.
 - [Mutation gate](https://docs.fuz.dev/coherence/gates#gate-mutation-gate) (CI): A test that passes whether or not the code is right. Where: fuz's install script.
+- fuz, by the classes of repos above: [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change)
 
 ## Actions kept with a person
 
@@ -102,55 +135,100 @@ From the [values](https://docs.fuz.dev/values) page.
 
 ## What this site reads of it
 
-The files and headings of its repos that a record of this site cites, and the probes this site holds them to. Renaming a heading or changing a string below breaks the record beside it.
+The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
-- cited: [`.github/workflows/cross-contract.yml`](https://github.com/fuzdev/fuz/blob/main/.github/workflows/cross-contract.yml), by [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
-- cited: [`CLAUDE.md#values-and-policy`](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), by [The values, on how a claim is made](https://docs.fuz.dev/values); [Security, a decision that passes it](https://docs.fuz.dev/values#security); [The order fuz states](https://docs.fuz.dev/values#orders)
-- cited: [`CLAUDE.md#status`](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#status), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- cited: [`docs/artifacts.md#two-hashes`](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#two-hashes), by [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-- cited: [`docs/artifacts.md#build-and-verification`](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#build-and-verification), by [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-- cited: [`docs/artifacts.md#cli-commands`](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#cli-commands), by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- cited: [`docs/deferred_security.md#generic-hardening`](https://github.com/fuzdev/fuz/blob/main/docs/deferred_security.md#generic-hardening), by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- cited: [`docs/release_format.md#verification-flow`](https://github.com/fuzdev/fuz/blob/main/docs/release_format.md#verification-flow), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- cited: [`docs/release_log_check.md`](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md), by [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
-- cited: [`docs/release_log_check.md#what-it-adds`](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#what-it-adds), by [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
-- cited: [`docs/release_log_check.md#limits`](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#limits), by [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
-- cited: [`docs/release_log.md#recording-a-release`](https://github.com/fuzdev/fuz/blob/main/docs/release_log.md#recording-a-release), by [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
-- cited: [`docs/security-model.md#trust-model`](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#trust-model), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- cited: [`docs/security-model.md#first-binary-bootstrap`](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#first-binary-bootstrap), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- cited: [`docs/security-model.md#key-compromise-response`](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#key-compromise-response), by [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
-- cited: [`docs/signing.md#architecture`](https://github.com/fuzdev/fuz/blob/main/docs/signing.md#architecture), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- cited: [`scripts/fuzi-gate/README.md#what-it-asserts-per-fixture-both-libcs`](https://github.com/fuzdev/fuz/blob/main/scripts/fuzi-gate/README.md#what-it-asserts-per-fixture-both-libcs), by [Oracles in use: fuz's package installer against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-installer-against-npm)
-- cited: [`scripts/fuzi-resolve-gate/README.md#fuzi-resolution-gate`](https://github.com/fuzdev/fuz/blob/main/scripts/fuzi-resolve-gate/README.md#fuzi-resolution-gate), by [Oracles in use: fuz's package resolver against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-resolver-against-npm)
-- cited: [`scripts/install-test/README.md#mutation-gate`](https://github.com/fuzdev/fuz/blob/main/scripts/install-test/README.md#mutation-gate), by [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool); [Gates: Mutation gate](https://docs.fuz.dev/coherence/gates#gate-mutation-gate)
-- cited: [`scripts/install-test/README.md#run`](https://github.com/fuzdev/fuz/blob/main/scripts/install-test/README.md#run), by [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool)
-- cited: [`scripts/semver-diff/README.md#what-is-compared`](https://github.com/fuzdev/fuz/blob/main/scripts/semver-diff/README.md#what-is-compared), by [Oracles in use: fuz's reader of npm versions and ranges against The semver and npm-package-arg that npm bundles](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-reader-of-npm-versions-and-ranges-against-the-semver-and-npm-package-arg-that-npm-bundles)
-- probed: fuz/crates/fuz_npm/tests/semver_diff.rs exists, by [Oracles in use: fuz's reader of npm versions and ranges against The semver and npm-package-arg that npm bundles](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-reader-of-npm-versions-and-ranges-against-the-semver-and-npm-package-arg-that-npm-bundles)
-- probed: fuz/crates/fuz_npm/tests/semver/expected.json exists, by [Oracles in use: fuz's reader of npm versions and ranges against The semver and npm-package-arg that npm bundles](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-reader-of-npm-versions-and-ranges-against-the-semver-and-npm-package-arg-that-npm-bundles)
-- probed: fuz's check.yml has cargo test --locked --workspace, by [Oracles in use: fuz's reader of npm versions and ranges against The semver and npm-package-arg that npm bundles](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-reader-of-npm-versions-and-ranges-against-the-semver-and-npm-package-arg-that-npm-bundles)
-- probed: fuz's check.yml has node scripts/semver-diff/gen.mjs, by [Oracles in use: fuz's reader of npm versions and ranges against The semver and npm-package-arg that npm bundles](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-reader-of-npm-versions-and-ranges-against-the-semver-and-npm-package-arg-that-npm-bundles)
-- probed: fuz's check.yml has git diff --exit-code -- crates/fuz_npm/tests/semver/, by [Oracles in use: fuz's reader of npm versions and ranges against The semver and npm-package-arg that npm bundles](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-reader-of-npm-versions-and-ranges-against-the-semver-and-npm-package-arg-that-npm-bundles)
-- probed: fuz's check.yml has scripts/fuzi-gate.sh --glibc-only, by [Oracles in use: fuz's package installer against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-installer-against-npm)
-- probed: fuz/scripts/fuzi-gate.sh exists, by [Oracles in use: fuz's package installer against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-installer-against-npm)
-- probed: fuz/scripts/fuzi-gate/Dockerfile.musl exists, by [Oracles in use: fuz's package installer against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-installer-against-npm)
-- probed: fuz's workflows lacks musl, by [Oracles in use: fuz's package installer against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-installer-against-npm)
-- probed: fuz's cross-contract.yml has npm run test:cross:rust-spine-stub, by [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
-- probed: fuz's cross-contract.yml has npm run test:cross:parity, by [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
-- probed: fuz's check.yml lacks test:cross, by [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
-- probed: fuz's workflows lacks test:cross:swap, by [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
-- probed: fuz's workflows lacks test:cross:both-live, by [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
-- probed: fuz/scripts/fuzi-resolve-gate/run.mjs exists, by [Oracles in use: fuz's package resolver against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-resolver-against-npm)
-- probed: fuz's workflows lacks fuzi-resolve-gate, by [Oracles in use: fuz's package resolver against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-resolver-against-npm)
-- probed: fuz's workflows has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: fuz/CLAUDE.md has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-- probed: fuz's workflows has cargo test, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-- probed: fuz/crates/fuz/tests/required_programs.rs has the_mkfifo_the_fifo_tests_run_is_installed, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-- probed: fuz/crates/xtask/tests/db_suite_lists.rs has .github/workflows/check.yml, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-- probed: fuz's workflows has scripts/install-test-mutants.sh, by [Gates: Mutation gate](https://docs.fuz.dev/coherence/gates#gate-mutation-gate)
-- probed: fuz/crates/xtask/src/check_release.rs has extra_forbidden: &["fuz_sign"], by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- probed: fuz's check.yml has cargo xtask check-release, by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- probed: fuz/CLAUDE.md has the hosted install channel (nothing published to fetch), by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- probed: fuz/scripts/install.sh has the `.sha512` sidecar beside the binary, on the same host, by [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
-- probed: fuz/crates/fuz/src/build.rs has fn verify_reproducibility, by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- probed: fuz/docs/deferred_security.md has Reproducible builds + rebuilder attestations, by [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-- probed: fuz/docs/release_log_check.md has Status: implemented, inactive by default, by [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
+- `.github/workflows/check.yml`
+  - probed, has `cargo test --locked --workspace`: 1
+  - probed, has `node scripts/semver-diff/gen.mjs`: 1
+  - probed, has `git diff --exit-code -- crates/fuz_npm/tests/semver/`: 1
+  - probed, has `scripts/fuzi-gate.sh --glibc-only`: 2
+  - probed, lacks `test:cross`: 3
+  - probed, has `cargo xtask check-release`: 4
+- `.github/workflows/cross-contract.yml`
+  - cited: 5
+  - probed, has `npm run test:cross:rust-spine-stub`: 3
+  - probed, has `npm run test:cross:parity`: 3
+- `CLAUDE.md`
+  - cited at `#values-and-policy`: 6, 7, 8
+  - cited at `#status`: 4
+  - probed, has `cargo xtask check-release`: 9
+  - probed, has `the hosted install channel (nothing published to fetch)`: 4
+- `crates/fuz_npm/tests/semver_diff.rs`
+  - probed, exists: 1
+- `crates/fuz_npm/tests/semver/expected.json`
+  - probed, exists: 1
+- `crates/fuz/src/build.rs`
+  - probed, has `fn verify_reproducibility`: 10
+- `crates/fuz/tests/required_programs.rs`
+  - probed, has `the_mkfifo_the_fifo_tests_run_is_installed`: 11
+- `crates/xtask/src/check_release.rs`
+  - probed, has `extra_forbidden: &["fuz_sign"]`: 4
+- `crates/xtask/tests/db_suite_lists.rs`
+  - probed, has `.github/workflows/check.yml`: 11
+- `docs/artifacts.md`
+  - cited at `#two-hashes`: 12
+  - cited at `#build-and-verification`: 12
+  - cited at `#cli-commands`: 10
+- `docs/deferred_security.md`
+  - cited at `#generic-hardening`: 10
+  - probed, has `Reproducible builds + rebuilder attestations`: 10
+- `docs/release_format.md`
+  - cited at `#verification-flow`: 4
+- `docs/release_log_check.md`
+  - cited: 13
+  - cited at `#what-it-adds`: 13
+  - cited at `#limits`: 13
+  - probed, has `Status: implemented, inactive by default`: 13
+- `docs/release_log.md`
+  - cited at `#recording-a-release`: 13
+- `docs/security-model.md`
+  - cited at `#trust-model`: 4
+  - cited at `#first-binary-bootstrap`: 4
+  - cited at `#key-compromise-response`: 13
+- `docs/signing.md`
+  - cited at `#architecture`: 4
+- `scripts/fuzi-gate.sh`
+  - probed, exists: 2
+- `scripts/fuzi-gate/Dockerfile.musl`
+  - probed, exists: 2
+- `scripts/fuzi-gate/README.md`
+  - cited at `#what-it-asserts-per-fixture-both-libcs`: 2
+- `scripts/fuzi-resolve-gate/README.md`
+  - cited at `#fuzi-resolution-gate`: 14
+- `scripts/fuzi-resolve-gate/run.mjs`
+  - probed, exists: 14
+- `scripts/install-test/README.md`
+  - cited at `#mutation-gate`: 15, 16
+  - cited at `#run`: 17
+- `scripts/install.sh`
+  - probed, has `` the `.sha512` sidecar beside the binary, on the same host ``: 4
+- `scripts/semver-diff/README.md`
+  - cited at `#what-is-compared`: 1
+- any CI workflow
+  - probed, lacks `musl`: 2
+  - probed, lacks `test:cross:swap`: 3
+  - probed, lacks `test:cross:both-live`: 3
+  - probed, lacks `fuzi-resolve-gate`: 14
+  - probed, has `cargo xtask check-release`: 9
+  - probed, has `cargo test`: 11
+  - probed, has `scripts/install-test-mutants.sh`: 16
+
+Records:
+
+1. [Oracles in use: fuz's reader of npm versions and ranges against The semver and npm-package-arg that npm bundles](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-reader-of-npm-versions-and-ranges-against-the-semver-and-npm-package-arg-that-npm-bundles)
+2. [Oracles in use: fuz's package installer against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-installer-against-npm)
+3. [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
+4. [What a reader can verify: Signing](https://docs.fuz.dev/verify#signing)
+5. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
+6. [The values, on how a claim is made](https://docs.fuz.dev/values)
+7. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
+8. [The order fuz states](https://docs.fuz.dev/values#orders)
+9. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+10. [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
+11. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+12. [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
+13. [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
+14. [Oracles in use: fuz's package resolver against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-resolver-against-npm)
+15. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
+16. [Gates: Mutation gate](https://docs.fuz.dev/coherence/gates#gate-mutation-gate)
+17. [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool)

@@ -33,10 +33,13 @@ closes a race, a check that fails closed.
 
 **An unexported symbol, or a tuned constant, is read by whoever edits it**, so
 the test there is what an editor would get wrong: what else has to change with
-it, what breaks if the value moves, and why it holds. Its comment is `/** */` too,
-so a hover shows it: convert a `//` one. `//` is for a note about a line or a group.
-A value in data, such as a theme's, gets one when the result rests on it in a way an
-edit could break.
+it, what breaks if the value moves, and why it holds. A value in data, such as a
+theme's, gets a comment when the result rests on it in a way an edit could break.
+
+**`/** */` or `//`**: a top-level declaration, a member, and a named inner function
+take `/** */`, exported or not, so a hover shows it. Convert a `//` one. A local, a row
+of a constant table, a `const` in a component's script, and a note about a line or a
+group take `//`.
 
 ```typescript
 // before
@@ -92,9 +95,10 @@ A true line still costs a read, and has to be kept true. Cut:
   "Locks the scope before any offer. The other order can deadlock with a scope teardown
   (`query_scope_lock_shared`)." Copies of the reasoning drift apart.
 - **A bug in this code told as its behavior.** Fix it, or tell the user. Until it's
-  fixed, mention it only where a caller would hit it with no error or warning. A
-  security hole goes in no comment: tell the maintainer privately, and don't claim the
-  safety it breaks.
+  fixed, mention it only where a caller would hit it with no error or warning, on the
+  function they call: what happens today, and the workaround if there is one. On an
+  internal helper it is a `// TODO`. A security hole goes in no comment: tell the
+  maintainer privately, and don't claim the safety it breaks.
 - **One of a schema and its type of the same name.** They take one comment, on
   either: when both have one, the API docs drop the schema's.
 
@@ -135,7 +139,7 @@ Two things look like repeats and stay:
 | The derivation behind a figure | the test or the docs, or a `//` comment at the value when neither has it; the doc comment keeps the conclusion |
 | How to fix a failure | the error's message |
 | A rule the type can state | the type, and then no comment |
-| What a CLI user reads in the help | the schema's `description` and the task's `summary`, not repeated in a doc comment |
+| Help and reference text that ships: a flag, a field, an action | the `description` of the schema or the action spec, and a task's `summary`, not repeated in a doc comment |
 | Who calls it, which tests hold it | nowhere: both go stale |
 | Status, plans, history | a `// TODO`, a changeset, the commit |
 
@@ -157,6 +161,8 @@ signature changes, reread the comment of every symbol touched. Start with
 A rewrite is a new set of claims, and the common way to add a false one is to
 shorten a true one.
 
+- **A `description` is held to all of this too.** It is often the only text a field or an
+  action has.
 - **Read the body first**, and check each claim that stays: an old comment is no
   evidence that it is true. Run what reading doesn't settle, and compute a figure
   or a range.
@@ -191,7 +197,7 @@ shorten a true one.
 | `@throws` | `@throws ErrorType description`, the type first even when it is `Error`, bare or backticked, in braces when it isn't one word: `@throws {Failure<Reason>} when …` |
 | `@mutates` | `@mutates target - description`, for a mutation a reader wouldn't guess (stack-specific) |
 | `@example` | a fenced code block, the common case first, with `// =>` comments for results |
-| `@default` | on an interface field or component prop |
+| `@default` | on an interface field or component prop, as a bare expression: `@default 'repos'`. The docs print it as code, so backticks would show. A short phrase when no expression says it |
 | `@see` | the reference first, then prose (§Links) |
 | `@cssprop` | `@cssprop --name - description`, in a component's doc comment |
 | `@internal` | not stable API; stays documented. On a module comment it covers every export: don't repeat it on each |
@@ -201,49 +207,49 @@ shorten a true one.
 - **`@mutates` names the columns, the cascade, the side channel.**
 
   ```typescript
-  /** @mutates `permit_offer` siblings - stamps `superseded_at` on every other pending offer for the tuple */
+  /** @mutates `permit_offer` siblings - stamps `superseded_at` on the tuple's other pending offers */
   ```
 
   On a class, `add`, `remove`, and `set` mutate by design and need no tag.
 - **`@nodocs` is for exports the docs shouldn't list**: plumbing exported
   only because modules import by path, and the `task`, `Args`, and `gen`
-  exports every task and genfile shares. Never put it on a symbol consumers
-  import, since it also leaves the flat-namespace check: rename one side of
-  a collision. It works on top-level declarations and export statements only.
-  To leave a module out, use the analyzer's `exclude` patterns.
+  exports. Never put it on a symbol consumers import (the skill's `SKILL.md`
+  §Flat namespace). It works on top-level declarations and export statements
+  only. To leave a module out, use the analyzer's `exclude` patterns.
 - **On an overloaded `function`, symbol-level tags go on the first overload
   signature** (`@example`, `@throws`, `@see`, and the rest). `@param` and
   `@returns` are per signature, and a comment on the implementation is hidden.
   On a `const` typed with call signatures and set to a function literal, symbol-level
-  tags go on the const's own comment. With a single signature everything does: what is inside the type is lost
-  silently.
+  tags go on the const's own comment. With a single signature everything does: what is
+  inside the type is lost silently.
 - **A module comment keeps prose, `@example`, `@see`, `@deprecated`,
   `@since`, and `@internal`**, and no other tag.
 
 After editing comments, run `node_modules/.bin/svelte-docinfo -o /dev/null` where
-the repo installs it, and read the output, since it exits 0 with warnings. It reports misplaced tags, hidden
-implementation comments, `@param` names that match nothing, and a `@cssprop` the
-component never reads. **It says nothing about these**:
+the repo installs it, and read the output, since it exits 0 with warnings. **It says
+nothing about these**:
 
 - **An `@` after whitespace starts a tag, even mid-sentence, in a code span in the
   prose, or in an `@example` fence**, and the text after it is lost. One right after a
   backtick, quote, or paren is safe (`@returns`, `'@scope/x'`), and one after a space is
-  not (`npm i @scope/x`, `// @ts-expect-error`). In a module or `@component` comment only a line-leading `@` does this.
+  not (`npm i @scope/x`, `// @ts-expect-error`). In a module or `@component` comment only
+  a line-leading `@` does this.
 - **A code span that runs onto the next line shows as plain text on the docs**, backticks
   included, and so does one in double backticks. Break the line before the span, and name
   a backtick in words.
 - **A destructured parameter takes the `@param` at its position**, whatever the tag's
-  name, and a dotted tag counts as a position too unless its parent is typed `{object}`. So `(a, {x}, c)` tagged for `a` and `c`
-  alone puts `c`'s text on both. Tag a later parameter only when every one before it
-  is tagged, in order, with the dotted tags last. Other parameters match by name.
+  name, and a dotted tag counts as a position too unless its parent is typed
+  `{object}`. So `(a, {x}, c)` tagged for `a` and `c` alone puts `c`'s text on both. Tag a
+  later parameter only when every one before it is tagged, in order, with the dotted
+  tags last. Other parameters match by name.
 - **`@throws` takes its first word as the type.** `@throws if the file is missing`
   records `if`, and a lone `@throws Error` records none.
 - **A setter's comment is dropped when its getter has one**, tags included. Say what
   setting does on the getter, and leave the setter bare.
 - **An unknown tag is dropped**, `@typeParam` among them: describe a type
   parameter in the prose.
-- **`@default` is dropped on every top-level declaration but a variable**, and `@nodocs` on a member
-  or a prop.
+- **`@default` is dropped on every top-level declaration but a variable**, and `@nodocs`
+  on a member or a prop.
 
 ## Links
 
@@ -269,8 +275,7 @@ name: `foo`, not `foo()`.
 - **A page in the repo's docs is its backticked path from the repo root**,
   with the section outside the backticks: `docs/security.md` §Body size
   limiting.
-- **Never point outside the repo.** Published API docs stand alone, so a
-  `../other-repo` path is dead: credit outside work in prose or with a URL
+- **Never point outside the repo**: credit outside work in prose or with a URL
   (see ./path-references.md §Other repos).
 
 ## Components

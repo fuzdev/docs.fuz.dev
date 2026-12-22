@@ -224,6 +224,9 @@ component never reads. **It says nothing about these**:
   prose, or in an `@example` fence**, and the text after it is lost. One right after a
   backtick, quote, or paren is safe (`@returns`, `'@scope/x'`), and one after a space is
   not (`npm i @scope/x`, `// @ts-expect-error`). In a module or `@component` comment only a line-leading `@` does this.
+- **A code span that runs onto the next line shows as plain text on the docs**, backticks
+  included, and so does one in double backticks. Break the line before the span, and name
+  a backtick in words.
 - **A destructured parameter takes the `@param` at its position**, whatever the tag's
   name, and a dotted tag counts as a position too unless its parent is typed `{object}`. So `(a, {x}, c)` tagged for `a` and `c`
   alone puts `c`'s text on both. Tag a later parameter only when every one before it

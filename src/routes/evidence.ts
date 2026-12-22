@@ -132,17 +132,20 @@ const heading_text = (raw: string): string =>
 		.replace(/(^|[\s(])_{1,2}(?=\S)([^_]*?\S)_{1,2}(?=$|[\s).,:;!?])/g, '$1$2')
 		.trim();
 
+/** One heading of a Markdown file. */
+export interface MarkdownHeading {
+	/** How many `#` it opens with. */
+	level: number;
+	/** Its text, without inline HTML, a link's url, or the underscores of emphasis. */
+	text: string;
+}
+
 /**
- * The fragment ids GitHub gives a Markdown file's headings: lowercased, punctuation
- * dropped, each space a hyphen, and a repeated heading numbered from the second on,
- * skipping a number an earlier heading already took.
- *
- * Reads `#` headings only, so a setext heading (underlined with `=` or `-`) has no id
- * here and a link to one fails.
+ * A Markdown file's headings outside its code blocks, in order. Reads `#` headings only,
+ * not a setext heading (underlined with `=` or `-`).
  */
-export const github_heading_slugs = (markdown: string): Set<string> => {
-	const slugs: Set<string> = new Set();
-	const counts: Map<string, number> = new Map();
+export const markdown_headings = (markdown: string): Array<MarkdownHeading> => {
+	const headings: Array<MarkdownHeading> = [];
 	// the open fence's marker, which only a bare run of the same character at least as
 	// long closes: a closing fence carries no info string
 	let fence: string | null = null;
@@ -160,9 +163,23 @@ export const github_heading_slugs = (markdown: string): Set<string> => {
 			}
 			continue;
 		}
-		const heading = /^ {0,3}#{1,6}\s+(.+)$/.exec(line);
-		if (!heading) continue;
-		const base = heading_text(heading[1]!)
+		const heading = /^ {0,3}(#{1,6})\s+(.+)$/.exec(line);
+		if (heading) headings.push({ level: heading[1]!.length, text: heading_text(heading[2]!) });
+	}
+	return headings;
+};
+
+/**
+ * The fragment ids GitHub gives a Markdown file's headings: lowercased, punctuation
+ * dropped, each space a hyphen, and a repeated heading numbered from the second on,
+ * skipping a number an earlier heading already took. A setext heading has no id here, so
+ * a link to one fails.
+ */
+export const github_heading_slugs = (markdown: string): Set<string> => {
+	const slugs: Set<string> = new Set();
+	const counts: Map<string, number> = new Map();
+	for (const { text } of markdown_headings(markdown)) {
+		const base = text
 			.toLowerCase()
 			.replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
 			.replace(/ /g, '-');

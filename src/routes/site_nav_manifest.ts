@@ -201,6 +201,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'cord',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			holds: 'Holds that name it',
@@ -213,6 +214,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'zzz',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			opening: 'In the opening of the coherence section',
@@ -226,6 +228,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'zervo',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			third_party: 'What it declares from outside the stack',
 			holds: 'Holds that name it',
 			gates: 'Gates',
@@ -236,6 +239,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_forge',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			opening: 'In the opening of the coherence section',
@@ -253,6 +257,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -270,6 +275,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_app',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -286,6 +292,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_template',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			gates: 'Gates'
@@ -295,6 +302,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_css',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -307,6 +315,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_ui',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -319,6 +328,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_code',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -331,6 +341,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'mdz',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -344,6 +355,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_blog',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
 			gates: 'Gates'
@@ -353,6 +365,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'gro',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -370,6 +383,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'tsv',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -386,6 +400,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'tsv-format',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			gates: 'Gates',
 			reads: 'What this site reads of it'
@@ -395,6 +410,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'svelte-docinfo',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -405,6 +421,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_repos',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -418,6 +435,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz-stack',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			opening: 'In the opening of the coherence section',
 			holds: 'Holds that name it',
@@ -432,6 +450,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'corpora',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			uses: 'What it uses',
 			gates: 'Gates',
 			reads: 'What this site reads of it'
@@ -441,6 +460,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'zap',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -458,6 +478,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'pglet',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -473,6 +494,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_util',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -483,6 +505,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'fuz_schema',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',
@@ -498,6 +521,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		name: 'blake3',
 		sections: {
 			commands: 'Its check script and CI',
+			docs: 'Its own docs',
 			used_by: 'What uses it',
 			uses: 'What it uses',
 			third_party: 'What it declares from outside the stack',

@@ -26,6 +26,7 @@ const repo = (name: string, rest: Partial<StackRepo> = {}): StackRepo => ({
 	exports: false,
 	check_script: null,
 	check_lines: null,
+	docs: [],
 	third_party: [],
 	workflows: [],
 	...rest

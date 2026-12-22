@@ -9,6 +9,7 @@
 
 import { gates, type Gate } from '#routes/coherence/coherence.ts';
 import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
+import { dep_reach, type ReachedProject } from './dep_reach.ts';
 import {
 	lens_record_keys,
 	lens_record_kinds,
@@ -18,7 +19,13 @@ import {
 } from './project_lens.ts';
 import { repo_classes } from './repo_classes.ts';
 import { project_reads, reads_place_count, site_reads, type RepoReads } from './site_reads.ts';
-import { project_facets, project_repos, project_used_by, project_uses } from './stack_data.ts';
+import {
+	project_facets,
+	project_repos,
+	project_used_by,
+	project_uses,
+	stack_snapshot
+} from './stack_data.ts';
 import type { StackProjectFacets } from './stack_facets.ts';
 import {
 	dep_edge_is_dev,
@@ -49,6 +56,8 @@ export interface ProjectPage {
 	facets: StackProjectFacets | undefined;
 	/** The stack repos that declare a dependency on it, strongest kind first. */
 	used_by: Array<StackDepEdge>;
+	/** The projects that reach it only through one of its consumers. */
+	reached: Array<ReachedProject>;
 	/** What its repos declare a dependency on, strongest kind first. */
 	uses: Array<StackDepEdge>;
 	repos: Array<StackRepo>;
@@ -65,19 +74,20 @@ export interface ProjectPage {
 	/**
 	 * What the page lists, as counts in page order, leaving out a kind it has none of:
 	 * the projects on each side of its dependencies, and every record the lens and the
-	 * class gates bring. What a repo declares from outside the stack and what its check
-	 * script and CI run are not counted.
+	 * class gates bring. A repo's docs, what it declares from outside the stack, and what
+	 * its check script and CI run are not counted.
 	 */
 	counts: Array<ProjectCount>;
 }
 
 /**
- * The anchors of a project page's sections, in page order: how the repo is checked and
- * who consumes it first, since a session about to change the repo needs those, then what
- * the data pages say of it, and last what this site reads of its files.
+ * The anchors of a project page's sections, in page order: how the repo is checked, its
+ * docs and who consumes it first, since a session about to change the repo needs those,
+ * then what the data pages say of it, and last what this site reads of its files.
  */
 const PROJECT_SECTIONS = [
 	'commands',
+	'docs',
 	'used_by',
 	'uses',
 	'third_party',
@@ -174,6 +184,27 @@ export const dep_side_projects = (
 		declared,
 		dev: dep_edge_projects(edges, side).filter((project) => !declared.includes(project))
 	};
+};
+
+/** Gates that the same repos of a project share with every repo of a class, by those repos. */
+export interface ClassGateGroup {
+	repos: Array<StackRepo>;
+	gates: Array<Gate>;
+}
+
+/** The gates that reach a page by a class of repos, grouped by which of the project's repos they hold. */
+export const class_gate_groups = (
+	class_gates: ProjectPage['class_gates']
+): Array<ClassGateGroup> => {
+	const groups: Array<ClassGateGroup> = [];
+	for (const { gate, repos } of class_gates) {
+		const group = groups.find(
+			(g) => g.repos.length === repos.length && g.repos.every((repo) => repos.includes(repo))
+		);
+		if (group) group.gates.push(gate);
+		else groups.push({ repos, gates: [gate] });
+	}
+	return groups;
 };
 
 /** A column of the index's table of projects: what it counts, and where a project's page lists them. */
@@ -313,6 +344,7 @@ export const project_page = (project: StackProject): ProjectPage => {
 		titles.third_party = 'What it declares from outside the stack';
 	}
 	if (repos.length > 0) titles.commands = 'Its check script and CI';
+	if (repos.some((repo) => repo.docs.length > 0)) titles.docs = 'Its own docs';
 	if (class_gates.length > 0) titles.gates = 'Gates';
 	if (reads.length > 0) titles.reads = 'What this site reads of it';
 	const sections: Record<string, string> = {};
@@ -323,6 +355,7 @@ export const project_page = (project: StackProject): ProjectPage => {
 		project,
 		facets: project_facets(project),
 		used_by,
+		reached: dep_reach(stack_snapshot.edges, project.name),
 		uses,
 		repos,
 		class_gates,

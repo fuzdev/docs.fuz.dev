@@ -17,6 +17,32 @@
 					"before_committing": false
 				}
 			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "cord"
+				},
+				{
+					"path": "crates/cord_server/CLAUDE.md",
+					"title": "cord_server"
+				},
+				{
+					"path": "DEPLOY.md",
+					"title": "Deploying Cord"
+				},
+				{
+					"path": "README.md",
+					"title": "Cord"
+				},
+				{
+					"path": "ROADMAP.md",
+					"title": "Cord roadmap"
+				},
+				{
+					"path": "src/lib/ui/CLAUDE.md",
+					"title": "ui/"
+				}
+			],
 			"third_party": [
 				{
 					"name": "axum",
@@ -242,6 +268,68 @@
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "zzz"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "crates/CLAUDE.md",
+					"title": "zzz Rust Backend"
+				},
+				{
+					"path": "docs/architecture.md",
+					"title": "Architecture"
+				},
+				{
+					"path": "docs/backend.md",
+					"title": "Backend internals"
+				},
+				{
+					"path": "docs/development.md",
+					"title": "Development"
+				},
+				{
+					"path": "docs/files.md",
+					"title": "Files"
+				},
+				{
+					"path": "docs/fuz_terminal.md",
+					"title": "fuz_terminal"
+				},
+				{
+					"path": "docs/media.md",
+					"title": "Media"
+				},
+				{
+					"path": "docs/projects.md",
+					"title": "Projects, Roots, and the Filer"
+				},
+				{
+					"path": "docs/providers.md",
+					"title": "AI Providers"
+				},
+				{
+					"path": "docs/reference.md",
+					"title": "Reference"
+				},
+				{
+					"path": "docs/terminals.md",
+					"title": "Terminals"
+				},
+				{
+					"path": "docs/workbench.md",
+					"title": "Workbench"
+				},
+				{
+					"path": "README.md",
+					"title": "Zzz"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@sveltejs/kit",
@@ -497,6 +585,28 @@
 			"exports": false,
 			"check_script": null,
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "Zervo"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "docs/compat.md",
+					"title": "Servo compat"
+				},
+				{
+					"path": "README.md",
+					"title": "Zervo"
+				},
+				{
+					"path": "SECURITY.md",
+					"title": "Security Policy"
+				}
+			],
 			"third_party": [
 				{
 					"name": "raw-window-handle",
@@ -580,6 +690,44 @@
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_forge"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "docs/auth_walkthrough.md",
+					"title": "Auth Walkthrough Checklist"
+				},
+				{
+					"path": "docs/deploy.md",
+					"title": "Deploy"
+				},
+				{
+					"path": "docs/distribution.md",
+					"title": "Distribution"
+				},
+				{
+					"path": "docs/forge.md",
+					"title": "Forge"
+				},
+				{
+					"path": "README.md",
+					"title": "fuz_forge"
+				},
+				{
+					"path": "SECURITY.md",
+					"title": "Security Policy"
+				},
+				{
+					"path": "src/test/CLAUDE.md",
+					"title": "Test Infrastructure"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@sveltejs/kit",
@@ -857,6 +1005,92 @@
 			"exports": false,
 			"check_script": null,
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "Fuz"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "docs/artifacts.md",
+					"title": "Artifacts"
+				},
+				{
+					"path": "docs/crates.md",
+					"title": "Crates"
+				},
+				{
+					"path": "docs/daemon_lifecycle.md",
+					"title": "Daemon Lifecycle"
+				},
+				{
+					"path": "docs/deferred_security.md",
+					"title": "Deferred Security"
+				},
+				{
+					"path": "docs/deferred.md",
+					"title": "Deferred Items"
+				},
+				{
+					"path": "docs/fuz_home.md",
+					"title": "FUZ_HOME"
+				},
+				{
+					"path": "docs/fuzi.md",
+					"title": "fuzi"
+				},
+				{
+					"path": "docs/platform_support.md",
+					"title": "Platform Support"
+				},
+				{
+					"path": "docs/release_format.md",
+					"title": "Release Format"
+				},
+				{
+					"path": "docs/release_log_check.md",
+					"title": "Release Log Check"
+				},
+				{
+					"path": "docs/release_log.md",
+					"title": "Release Log"
+				},
+				{
+					"path": "docs/release_workflow.md",
+					"title": "Release Workflow"
+				},
+				{
+					"path": "docs/security-model.md",
+					"title": "Security Model"
+				},
+				{
+					"path": "docs/sidecars.md",
+					"title": "Sidecars"
+				},
+				{
+					"path": "docs/signing.md",
+					"title": "Signing"
+				},
+				{
+					"path": "docs/storage_backends.md",
+					"title": "Storage Backends"
+				},
+				{
+					"path": "docs/testing.md",
+					"title": "Testing"
+				},
+				{
+					"path": "README.md",
+					"title": "Fuz"
+				},
+				{
+					"path": "SECURITY.md",
+					"title": "Security Policy"
+				}
+			],
 			"third_party": [
 				{
 					"name": "argh",
@@ -1362,6 +1596,80 @@
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_app"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "docs/architecture.md",
+					"title": "Architecture"
+				},
+				{
+					"path": "docs/identity.md",
+					"title": "Identity Design"
+				},
+				{
+					"path": "docs/local-daemon.md",
+					"title": "PGlite Local Daemon Pattern"
+				},
+				{
+					"path": "docs/migrations.md",
+					"title": "Migrations"
+				},
+				{
+					"path": "docs/security.md",
+					"title": "Security Reference"
+				},
+				{
+					"path": "docs/testing.md",
+					"title": "Testing Guide"
+				},
+				{
+					"path": "docs/usage.md",
+					"title": "Usage Patterns"
+				},
+				{
+					"path": "README.md",
+					"title": "@fuzdev/fuz_app"
+				},
+				{
+					"path": "SECURITY.md",
+					"title": "Security Policy"
+				},
+				{
+					"path": "src/lib/actions/CLAUDE.md",
+					"title": "actions/ — SAES (Symmetric Action Event System)"
+				},
+				{
+					"path": "src/lib/auth/CLAUDE.md",
+					"title": "auth/"
+				},
+				{
+					"path": "src/lib/db/CLAUDE.md",
+					"title": "db/"
+				},
+				{
+					"path": "src/lib/http/CLAUDE.md",
+					"title": "http/"
+				},
+				{
+					"path": "src/lib/testing/CLAUDE.md",
+					"title": "testing/"
+				},
+				{
+					"path": "src/lib/ui/CLAUDE.md",
+					"title": "ui/"
+				},
+				{
+					"path": "src/test/CLAUDE.md",
+					"title": "fuz_app Test Infrastructure"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@electric-sql/pglite",
@@ -1559,6 +1867,16 @@
 					"before_committing": true
 				}
 			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_template"
+				},
+				{
+					"path": "README.md",
+					"title": "@fuzdev/fuz_template ❄"
+				}
+			],
 			"third_party": [
 				{
 					"name": "argh",
@@ -1659,6 +1977,20 @@
 					"before_committing": true
 				}
 			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_css"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "fuz_css"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@sveltejs/acorn-typescript",
@@ -1753,6 +2085,20 @@
 					"before_committing": true
 				}
 			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_ui"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "fuz_ui"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@sveltejs/kit",
@@ -1830,6 +2176,20 @@
 					"command": "gro check",
 					"comment": "typecheck, test, gen check, format check (run before committing)",
 					"before_committing": true
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_code"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "@fuzdev/fuz_code"
 				}
 			],
 			"third_party": [
@@ -1914,6 +2274,24 @@
 					"command": "gro check",
 					"comment": "typecheck, test, format check",
 					"before_committing": false
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "mdz"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "mdz"
+				},
+				{
+					"path": "src/routes/docs/usage/CLAUDE.md",
+					"title": "mdz usage docs"
 				}
 			],
 			"third_party": [
@@ -2010,6 +2388,20 @@
 					"before_committing": true
 				}
 			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_blog"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "@fuzdev/fuz_blog 🖊️"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@sveltejs/kit",
@@ -2077,6 +2469,132 @@
 			"exports": true,
 			"check_script": "./dist/gro.js check",
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "Gro architecture reference"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "crates/CLAUDE.md",
+					"title": "crates/"
+				},
+				{
+					"path": "README.md",
+					"title": "gro"
+				},
+				{
+					"path": "src/docs/authority.md",
+					"title": "authority"
+				},
+				{
+					"path": "src/docs/box.md",
+					"title": "box"
+				},
+				{
+					"path": "src/docs/build.md",
+					"title": "build"
+				},
+				{
+					"path": "src/docs/checks.md",
+					"title": "checks"
+				},
+				{
+					"path": "src/docs/comparison.md",
+					"title": "comparison"
+				},
+				{
+					"path": "src/docs/config.md",
+					"title": "config"
+				},
+				{
+					"path": "src/docs/deploy.md",
+					"title": "deploy"
+				},
+				{
+					"path": "src/docs/dev.md",
+					"title": "dev"
+				},
+				{
+					"path": "src/docs/eval.md",
+					"title": "eval"
+				},
+				{
+					"path": "src/docs/gen.md",
+					"title": "gen"
+				},
+				{
+					"path": "src/docs/glossary.md",
+					"title": "glossary"
+				},
+				{
+					"path": "src/docs/gro_plugin_server.md",
+					"title": "server plugin"
+				},
+				{
+					"path": "src/docs/gro_plugin_sveltekit_app.md",
+					"title": "SvelteKit app plugin"
+				},
+				{
+					"path": "src/docs/gro_plugin_sveltekit_library.md",
+					"title": "SvelteKit library plugin"
+				},
+				{
+					"path": "src/docs/host_modules.md",
+					"title": "host modules"
+				},
+				{
+					"path": "src/docs/plugin.md",
+					"title": "plugin"
+				},
+				{
+					"path": "src/docs/publish.md",
+					"title": "publish"
+				},
+				{
+					"path": "src/docs/quickstart.md",
+					"title": "quickstart"
+				},
+				{
+					"path": "src/docs/README.md",
+					"title": "docs"
+				},
+				{
+					"path": "src/docs/resolver.md",
+					"title": "resolver"
+				},
+				{
+					"path": "src/docs/run.md",
+					"title": "run"
+				},
+				{
+					"path": "src/docs/runtime.md",
+					"title": "runtime"
+				},
+				{
+					"path": "src/docs/status.md",
+					"title": "status"
+				},
+				{
+					"path": "src/docs/task.md",
+					"title": "task"
+				},
+				{
+					"path": "src/docs/tasks.md",
+					"title": "tasks"
+				},
+				{
+					"path": "src/docs/test.md",
+					"title": "test"
+				},
+				{
+					"path": "src/docs/typescript.md",
+					"title": "typescript"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@sveltejs/kit",
@@ -2552,6 +3070,240 @@
 					"command": "npm run check",
 					"comment": "full committed-tree gate: fmt, audits, typecheck, tests, clippy; runs no Deno task",
 					"before_committing": false
+				}
+			],
+			"docs": [
+				{
+					"path": "benches/js/CLAUDE.md",
+					"title": "Benchmarking & Corpus Comparison Infrastructure"
+				},
+				{
+					"path": "CLAUDE.md",
+					"title": "tsv"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "crates/tsv_binding/CLAUDE.md",
+					"title": "tsv_binding"
+				},
+				{
+					"path": "crates/tsv_check/CLAUDE.md",
+					"title": "tsv_check"
+				},
+				{
+					"path": "crates/tsv_cli/CLAUDE.md",
+					"title": "tsv_cli"
+				},
+				{
+					"path": "crates/tsv_css/CLAUDE.md",
+					"title": "tsv_css"
+				},
+				{
+					"path": "crates/tsv_debug/CLAUDE.md",
+					"title": "tsv_debug"
+				},
+				{
+					"path": "crates/tsv_discover/CLAUDE.md",
+					"title": "tsv_discover"
+				},
+				{
+					"path": "crates/tsv_ffi/CLAUDE.md",
+					"title": "tsv_ffi"
+				},
+				{
+					"path": "crates/tsv_html/CLAUDE.md",
+					"title": "tsv_html"
+				},
+				{
+					"path": "crates/tsv_ignore/CLAUDE.md",
+					"title": "tsv_ignore"
+				},
+				{
+					"path": "crates/tsv_lang/CLAUDE.md",
+					"title": "tsv_lang"
+				},
+				{
+					"path": "crates/tsv_napi/CLAUDE.md",
+					"title": "tsv_napi"
+				},
+				{
+					"path": "crates/tsv_svelte_compile/CLAUDE.md",
+					"title": "tsv_svelte_compile"
+				},
+				{
+					"path": "crates/tsv_svelte/CLAUDE.md",
+					"title": "tsv_svelte"
+				},
+				{
+					"path": "crates/tsv_ts/CLAUDE.md",
+					"title": "tsv_ts"
+				},
+				{
+					"path": "crates/tsv_wasm/CLAUDE.md",
+					"title": "tsv_wasm"
+				},
+				{
+					"path": "docs/architecture.md",
+					"title": "Architecture"
+				},
+				{
+					"path": "docs/audits.md",
+					"title": "Audit Gates"
+				},
+				{
+					"path": "docs/benchmarks.md",
+					"title": "Benchmarks"
+				},
+				{
+					"path": "docs/blank_audit.md",
+					"title": "Blank-Line Injection Audit"
+				},
+				{
+					"path": "docs/checklist_css.md",
+					"title": "CSS Language Support"
+				},
+				{
+					"path": "docs/checklist_svelte_compiler.md",
+					"title": "Svelte Compiler Support (tsv_svelte_compile)"
+				},
+				{
+					"path": "docs/checklist_svelte.md",
+					"title": "Svelte Language Support"
+				},
+				{
+					"path": "docs/checklist_typescript.md",
+					"title": "TypeScript Language Support"
+				},
+				{
+					"path": "docs/cli.md",
+					"title": "CLI Architecture"
+				},
+				{
+					"path": "docs/comments.md",
+					"title": "Comment Handling: The Detached Model"
+				},
+				{
+					"path": "docs/compile_tooling.md",
+					"title": "Compiler Tooling"
+				},
+				{
+					"path": "docs/compile_validation_ratchet.md",
+					"title": "Validation-Suite Ratchet"
+				},
+				{
+					"path": "docs/conformance_prettier_css.md",
+					"title": "Prettier Conformance: CSS"
+				},
+				{
+					"path": "docs/conformance_prettier_ignore.md",
+					"title": "Prettier Conformance: format-ignore / prettier-ignore"
+				},
+				{
+					"path": "docs/conformance_prettier_svelte.md",
+					"title": "Prettier Conformance: Svelte"
+				},
+				{
+					"path": "docs/conformance_prettier_ts_comments.md",
+					"title": "Prettier Conformance: TypeScript Comments"
+				},
+				{
+					"path": "docs/conformance_prettier_ts.md",
+					"title": "Prettier Conformance: TypeScript"
+				},
+				{
+					"path": "docs/conformance_prettier.md",
+					"title": "Prettier Conformance"
+				},
+				{
+					"path": "docs/conformance_svelte_compiler.md",
+					"title": "Svelte Compiler Conformance"
+				},
+				{
+					"path": "docs/conformance_svelte_ts.md",
+					"title": "Svelte Conformance: TypeScript"
+				},
+				{
+					"path": "docs/conformance_svelte.md",
+					"title": "Svelte Conformance"
+				},
+				{
+					"path": "docs/conformance_test262.md",
+					"title": "test262 Integration for Parser Testing"
+				},
+				{
+					"path": "docs/conformance_tsc.md",
+					"title": "TypeScript Compiler Corpus Conformance"
+				},
+				{
+					"path": "docs/directives.md",
+					"title": "Directives"
+				},
+				{
+					"path": "docs/divergence_detector.md",
+					"title": "Divergence Detector"
+				},
+				{
+					"path": "docs/fixture_naming.md",
+					"title": "Fixture Content Naming Conventions"
+				},
+				{
+					"path": "docs/fixture_overview.md",
+					"title": "Fixture Validation and Patterns Guide"
+				},
+				{
+					"path": "docs/fixture_workflow.md",
+					"title": "Fixture Creation Workflow"
+				},
+				{
+					"path": "docs/gap_audit.md",
+					"title": "Gap-Injection Audit"
+				},
+				{
+					"path": "docs/gate_counts.md",
+					"title": "Pinned Gate Counts"
+				},
+				{
+					"path": "docs/imports.md",
+					"title": "Import Records"
+				},
+				{
+					"path": "docs/performance_method.md",
+					"title": "Performance: the measurement process"
+				},
+				{
+					"path": "docs/performance.md",
+					"title": "Performance"
+				},
+				{
+					"path": "docs/strip.md",
+					"title": "The Type Strip"
+				},
+				{
+					"path": "docs/tape_format.md",
+					"title": "The tape: tsv's binary parse wire"
+				},
+				{
+					"path": "docs/tasks.md",
+					"title": "Tasks"
+				},
+				{
+					"path": "docs/typechecker.md",
+					"title": "Typechecker (experimental)"
+				},
+				{
+					"path": "docs/workflow_corpus.md",
+					"title": "Corpus-Driven Formatting Conformance Workflow"
+				},
+				{
+					"path": "docs/workflow_test262.md",
+					"title": "test262 Conformance Workflow"
+				},
+				{
+					"path": "README.md",
+					"title": "tsv"
 				}
 			],
 			"third_party": [
@@ -3202,6 +3954,20 @@
 					"before_committing": true
 				}
 			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "tsv.fuz.dev"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "tsv.fuz.dev"
+				}
+			],
 			"third_party": [],
 			"workflows": [
 				{
@@ -3258,6 +4024,20 @@
 			"exports": false,
 			"check_script": "npm run typecheck && npm run build && npm run test",
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuzdev.tsv-format"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "fuzdev.tsv-format"
+				}
+			],
 			"third_party": [],
 			"workflows": []
 		},
@@ -3275,6 +4055,20 @@
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check",
 					"before_committing": false
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "svelte-docinfo"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "svelte-docinfo"
 				}
 			],
 			"third_party": [
@@ -3377,6 +4171,32 @@
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_repos"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "docs/publishing.md",
+					"title": "Publishing Guide"
+				},
+				{
+					"path": "docs/repos.md",
+					"title": "The `repos` tool"
+				},
+				{
+					"path": "docs/troubleshooting.md",
+					"title": "Troubleshooting"
+				},
+				{
+					"path": "README.md",
+					"title": "fuz_repos"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@sveltejs/kit",
@@ -3497,7 +4317,7 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "5f55f333ffc3f5539a7c24c465a8fd86a29f1ec8",
+			"commit": "5196e29772192ee37c0b2133fe838f2cb7172395",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -3508,6 +4328,40 @@
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check (run before committing)",
 					"before_committing": true
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "docs.fuz.dev"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "docs.fuz.dev"
+				},
+				{
+					"path": "skills/fuz-stack/SKILL.md",
+					"title": "Fuz stack conventions"
+				},
+				{
+					"path": "skills/grimoire/SKILL.md",
+					"title": "Grimoire"
+				},
+				{
+					"path": "src/routes/coherence/CLAUDE.md",
+					"title": "Coherence section"
+				},
+				{
+					"path": "src/routes/projects/CLAUDE.md",
+					"title": "Projects section"
+				},
+				{
+					"path": "src/routes/skills/CLAUDE.md",
+					"title": "Skill docs routes"
 				}
 			],
 			"third_party": [],
@@ -3571,6 +4425,16 @@
 					"command": "npm run check",
 					"comment": "gro check: typecheck + vitest + gen + format; never reaches collections/",
 					"before_committing": false
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "corpora"
+				},
+				{
+					"path": "README.md",
+					"title": "corpora"
 				}
 			],
 			"third_party": [],
@@ -3637,6 +4501,116 @@
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check (run before committing)",
 					"before_committing": true
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "zap ↯"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "crates/zap_core/CLAUDE.md",
+					"title": "zap_core"
+				},
+				{
+					"path": "crates/zap_types/CLAUDE.md",
+					"title": "zap_types"
+				},
+				{
+					"path": "docs/cli.md",
+					"title": "CLI reference"
+				},
+				{
+					"path": "docs/comparison.md",
+					"title": "How Zap compares"
+				},
+				{
+					"path": "docs/concepts.md",
+					"title": "Concepts"
+				},
+				{
+					"path": "docs/configs.md",
+					"title": "Writing configs"
+				},
+				{
+					"path": "docs/contributing.md",
+					"title": "Contributing"
+				},
+				{
+					"path": "docs/deploy.md",
+					"title": "Deploy"
+				},
+				{
+					"path": "docs/detection.md",
+					"title": "Detection"
+				},
+				{
+					"path": "docs/differential.md",
+					"title": "The differential harness"
+				},
+				{
+					"path": "docs/env.md",
+					"title": "Environment and secrets"
+				},
+				{
+					"path": "docs/faq.md",
+					"title": "FAQ"
+				},
+				{
+					"path": "docs/getting-started.md",
+					"title": "Getting started"
+				},
+				{
+					"path": "docs/glossary.md",
+					"title": "Glossary"
+				},
+				{
+					"path": "docs/install.md",
+					"title": "Install"
+				},
+				{
+					"path": "docs/introduction.md",
+					"title": "Introduction"
+				},
+				{
+					"path": "docs/lock.md",
+					"title": "The lock file and Zap's state"
+				},
+				{
+					"path": "docs/recipes.md",
+					"title": "Recipes"
+				},
+				{
+					"path": "docs/resources.md",
+					"title": "Resources"
+				},
+				{
+					"path": "docs/security.md",
+					"title": "Security model"
+				},
+				{
+					"path": "docs/stability.md",
+					"title": "What you can rely on"
+				},
+				{
+					"path": "docs/targets.md",
+					"title": "Targets, SSH, and privilege"
+				},
+				{
+					"path": "docs/testing.md",
+					"title": "Testing against real targets"
+				},
+				{
+					"path": "README.md",
+					"title": "zap ↯"
+				},
+				{
+					"path": "SECURITY.md",
+					"title": "Security Policy"
 				}
 			],
 			"third_party": [
@@ -3811,6 +4785,112 @@
 					"command": "npm run check",
 					"comment": "clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit",
 					"before_committing": false
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "pglet"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to pglet"
+				},
+				{
+					"path": "crates/pglet_storage/src/btree/CLAUDE.md",
+					"title": "B+tree Storage"
+				},
+				{
+					"path": "docs/arrays.md",
+					"title": "Arrays — `text[]` / `uuid[]` + `@>`, `ANY`, `unnest`"
+				},
+				{
+					"path": "docs/coercion.md",
+					"title": "Coercion and operand legality — correct-or-loud"
+				},
+				{
+					"path": "docs/compatibility.md",
+					"title": "SQL compatibility"
+				},
+				{
+					"path": "docs/ddl.md",
+					"title": "DDL gates, dependencies, and error precedence"
+				},
+				{
+					"path": "docs/declared_types.md",
+					"title": "Declared column types — the two walkers"
+				},
+				{
+					"path": "docs/deparse.md",
+					"title": "Deparsing a stored expression"
+				},
+				{
+					"path": "docs/encoding.md",
+					"title": "Text entering the engine, in the server encoding"
+				},
+				{
+					"path": "docs/enums.md",
+					"title": "ENUM types — `CREATE TYPE … AS ENUM`"
+				},
+				{
+					"path": "docs/errors.md",
+					"title": "Errors on the wire — the structured `ErrorResponse` fields"
+				},
+				{
+					"path": "docs/indexes.md",
+					"title": "Indexes and the acceleration profile"
+				},
+				{
+					"path": "docs/insert.md",
+					"title": "INSERT cluster — named-column binding + DEFAULTs + SERIAL"
+				},
+				{
+					"path": "docs/names.md",
+					"title": "Object names — rendering, columns, constraints, indexes, sequences, row types"
+				},
+				{
+					"path": "docs/numeric.md",
+					"title": "NUMERIC / DECIMAL — an in-house exact decimal"
+				},
+				{
+					"path": "docs/param_binding.md",
+					"title": "Prepared-statement parameter binding"
+				},
+				{
+					"path": "docs/parser.md",
+					"title": "SQL parser — pglet's own native, Postgres-only front-end"
+				},
+				{
+					"path": "docs/scope.md",
+					"title": "Column-reference scope and binding"
+				},
+				{
+					"path": "docs/sequences.md",
+					"title": "Sequences — the catalog record, ownership, and the dump"
+				},
+				{
+					"path": "docs/storage.md",
+					"title": "Storage engine"
+				},
+				{
+					"path": "docs/temporal.md",
+					"title": "Temporal types — DATE, TIME, INTERVAL, timestamps"
+				},
+				{
+					"path": "EDGES.md",
+					"title": "Known divergences from PostgreSQL 18.6"
+				},
+				{
+					"path": "PLAN.md",
+					"title": "pglet plan"
+				},
+				{
+					"path": "README.md",
+					"title": "pglet"
+				},
+				{
+					"path": "TRADEOFFS.md",
+					"title": "Tradeoffs"
 				}
 			],
 			"third_party": [
@@ -4090,6 +5170,24 @@
 					"before_committing": true
 				}
 			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_util"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "docs/benchmark.md",
+					"title": "Benchmark Library"
+				},
+				{
+					"path": "README.md",
+					"title": "@fuzdev/fuz_util"
+				}
+			],
 			"third_party": [
 				{
 					"name": "@types/estree",
@@ -4172,6 +5270,48 @@
 					"command": "gro check",
 					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "fuz_schema"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "docs/benchmarks.md",
+					"title": "Benchmarks"
+				},
+				{
+					"path": "docs/declined.md",
+					"title": "Measured and declined"
+				},
+				{
+					"path": "docs/design.md",
+					"title": "Design"
+				},
+				{
+					"path": "docs/formats.md",
+					"title": "Formats"
+				},
+				{
+					"path": "docs/grading.md",
+					"title": "Grading a change"
+				},
+				{
+					"path": "docs/rust.md",
+					"title": "The Rust side"
+				},
+				{
+					"path": "docs/testing.md",
+					"title": "Testing"
+				},
+				{
+					"path": "README.md",
+					"title": "fuz_schema"
 				}
 			],
 			"third_party": [
@@ -4287,6 +5427,40 @@
 					"command": "npm run check",
 					"comment": "Full check (typecheck + test:rust + test:tooling + clippy + rustdoc + cargo fmt --all + tsv format --check)",
 					"before_committing": false
+				}
+			],
+			"docs": [
+				{
+					"path": "benches/CLAUDE.md",
+					"title": "Benchmarks"
+				},
+				{
+					"path": "CLAUDE.md",
+					"title": "blake3"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "crates/CLAUDE.md",
+					"title": "Crates"
+				},
+				{
+					"path": "docs/architecture.md",
+					"title": "Architecture"
+				},
+				{
+					"path": "README.md",
+					"title": "blake3"
+				},
+				{
+					"path": "scripts/CLAUDE.md",
+					"title": "Scripts"
+				},
+				{
+					"path": "wit/CLAUDE.md",
+					"title": "wit/blake3.wit"
 				}
 			],
 			"third_party": [

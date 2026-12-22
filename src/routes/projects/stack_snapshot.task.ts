@@ -110,6 +110,7 @@ export const task: Task<Args> = {
 				exports: f.exports,
 				check_script: f.check_script,
 				check_lines: f.check_lines,
+				docs: f.docs,
 				third_party: third_party.get(f.repo) ?? [],
 				workflows: f.workflows
 			}));

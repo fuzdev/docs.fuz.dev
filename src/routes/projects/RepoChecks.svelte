@@ -74,12 +74,12 @@
 {/if}
 
 {#if class_ids.length > 0}
-	<p class="width_atmost_md">
-		<span class="text_70">It is among the repos</span>
-		{#each class_ids as id, index (id)}
-			{#if index > 0}<span class="text_70">;</span>{' '}{/if}{repo_classes[id].label}
-		{/each}.
-	</p>
+	<p class="width_atmost_md">It is among the repos:</p>
+	<ul>
+		{#each class_ids as id (id)}
+			<li>{repo_classes[id].label}</li>
+		{/each}
+	</ul>
 {/if}
 
 {#each repo.workflows as workflow (workflow.file)}

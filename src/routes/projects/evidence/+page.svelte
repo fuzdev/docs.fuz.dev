@@ -91,7 +91,7 @@
 						{reads.repo}
 					{/if}
 				</h3>
-				<RepoReadsList {reads} level={4} />
+				<RepoReadsList {reads} />
 			</section>
 		{/each}
 	</section>

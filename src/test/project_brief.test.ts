@@ -6,6 +6,7 @@ import {
 	project_facets_text
 } from '#routes/projects/project_brief.ts';
 import { project_counts_text, project_pages } from '#routes/projects/project_page.ts';
+import { reads_place_count } from '#routes/projects/site_reads.ts';
 import { stack_facets } from '#routes/projects/stack_data.ts';
 
 const ORIGIN = 'https://example.com';
@@ -95,8 +96,42 @@ describe('project_brief_markdown', () => {
 		assert.ok(read.length > 0);
 		for (const { page, text } of read) {
 			for (const reads of page.reads) {
-				for (const file of reads.files) assert.include(text, `\`${file.path}`, page.project.name);
-				if (reads.probes.length > 0) assert.include(text, '- probed: ', page.project.name);
+				for (const file of reads.files)
+					assert.include(text, `- \`${file.path}\``, page.project.name);
+			}
+			const section = text.slice(text.indexOf(`\n## ${page.sections.reads}\n`));
+			const [lists, listed] = section.split('\nRecords:\n');
+			const count = (pattern: RegExp): number => lists!.match(pattern)?.length ?? 0;
+			assert.strictEqual(
+				count(/^ {2}- cited/gm),
+				page.reads.reduce((sum, reads) => sum + reads_place_count(reads), 0),
+				page.project.name
+			);
+			assert.strictEqual(
+				count(/^ {2}- probed, /gm),
+				page.reads.reduce((sum, reads) => sum + reads.probes.length, 0),
+				page.project.name
+			);
+			// each record is linked once, and every number leads to one
+			const links = Array.from(listed!.matchAll(/^\d+\. (.+)$/gm), (match) => match[1]!);
+			assert.strictEqual(new Set(links).size, links.length, page.project.name);
+			const used = new Set(
+				Array.from(lists!.matchAll(/^ {2}- .*: ([\d, ]+)$/gm), (match) =>
+					match[1]!.split(', ')
+				).flat()
+			);
+			assert.deepEqual(
+				[...used].map(Number).sort((a, b) => a - b),
+				links.map((_, index) => index + 1),
+				page.project.name
+			);
+		}
+	});
+
+	test('a brief lists every doc of its repos by path', () => {
+		for (const { page, text } of briefs) {
+			for (const repo of page.repos) {
+				for (const doc of repo.docs) assert.include(text, `- \`${doc.path}\``, page.project.name);
 			}
 		}
 	});

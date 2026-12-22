@@ -2,8 +2,8 @@
  * The shape of what the stack's repos declare, read from their own files by
  * `stack_snapshot.task.ts` and committed as `stack_snapshot.json`: which
  * projects each depends on, what it declares from outside the stack, its
- * check script, how its `CLAUDE.md` comments its check command, and its CI
- * workflows. `stack_data.ts` holds the committed file, parsed.
+ * check script, how its `CLAUDE.md` comments its check command, the docs it
+ * has, and its CI workflows. `stack_data.ts` holds the committed file, parsed.
  *
  * The snapshot is dated and goes stale between runs. The task's `--check`
  * says whether it has, where the repos are checked out; `gro check` reads
@@ -135,6 +135,15 @@ export const StackCheckLine = s.object({
 });
 export type StackCheckLine = s.Infer<typeof StackCheckLine>;
 
+/** One of a repo's own docs. */
+export const StackDoc = s.object({
+	/** The file's path in the repo. */
+	path: s.string,
+	/** Its first top-level heading as Markdown, or `null` when it has none. */
+	title: s.nullable(s.string)
+});
+export type StackDoc = s.Infer<typeof StackDoc>;
+
 /** One repo's files, as far as the snapshot reads them. */
 export const StackRepo = s.object({
 	repo: s.string,
@@ -151,6 +160,8 @@ export const StackRepo = s.object({
 	check_script: s.nullable(s.string),
 	/** The check commands its root `CLAUDE.md` comments, or `null` without that file. */
 	check_lines: s.nullable(s.array(StackCheckLine)),
+	/** Its own docs, sorted by path. */
+	docs: s.array(StackDoc),
 	/** What it declares from outside the stack, outside the dev tables, sorted by name. */
 	third_party: s.array(StackThirdParty),
 	workflows: s.array(StackWorkflow)
@@ -173,6 +184,8 @@ export const snapshot_notes = {
 		'A consumer is a stack repo whose manifest declares a dependency on the project. A breaking change has to be carried through each one, and through any consumer that no manifest declares.',
 	declares:
 		"What is read is each repo's root package.json and the crates of its root Cargo workspace; a package.json below the root is not read. A manifest shows what a repo declares, which is not always what its code imports, and a dependency that no manifest states, such as a sibling checkout a test reads, is not here.",
+	reach:
+		'By one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.',
 	stack_only:
 		"Only the stack's own projects are listed, so a consumer outside the stack is not here.",
 	tables:
@@ -183,6 +196,7 @@ export const snapshot_notes = {
 		"A workflow's jobs and steps are as the file writes them: a step's command, or the action it uses without its version. An action's inputs, a matrix's values, permissions, environment and working directories are left out, and nothing here says which command is the gate.",
 	check_lines:
 		"A line is quoted when it sits in a code block of the repo's CLAUDE.md, has a # comment after the command, and either is the command gro check or npm run check, or has a comment that says to run it before committing. A repo that describes its check command in a sentence or a list, or in another file, has no line here.",
+	docs: "A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.",
 	main: "Every file is read at the repo's main branch as the checkout last fetched it, so nothing uncommitted or unpushed is here."
 };
 

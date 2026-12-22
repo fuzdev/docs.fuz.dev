@@ -9,12 +9,21 @@ page that says so.
 
 A page opens with its heading beside a small drawing of the stack's layers
 with the project picked out (§ The layers drawing), and then a brief: the
-check command as the repo's own `CLAUDE.md` comments it, who uses the
-project, the actions kept with a person that name it, its CI gaps, and how
-much of its files this site reads. Its sections follow in the order a
-session about to change the repo needs them: how it is checked and who
-consumes it, then what the data pages say, and last what this site reads of
-it. A check script that chains many commands is folded.
+check command as the repo's own `CLAUDE.md` comments it, the docs to open
+first, who uses the project, the actions kept with a person that name it,
+its CI gaps, and how much of its files this site reads. Its sections follow
+in the order a session about to change the repo needs them: how it is
+checked, its docs and who consumes it, then what the data pages say, and
+last what this site reads of it.
+
+What would repeat from page to page, or bury the rest, is short or folded:
+
+- **A gate that holds a project only by a class of repos** is a name in one
+  line, and its own gates have entries (`class_gate_groups`).
+- **What is declared only for development or a build** is a line of names,
+  under a table of the rest. `/projects/dependencies` has each edge whole.
+- **A check script that chains many commands**, a workflow's steps, and each
+  file this site reads of a repo it reads much of are folded.
 
 The rules for reading another repo are in the root `CLAUDE.md` § Reading
 other repos; this file says how the snapshot task applies them.
@@ -33,6 +42,10 @@ other repos; this file says how the snapshot task applies them.
   lines of its `CLAUDE.md` that comment its check command (`check_lines.ts`):
   a line in a code block that is `gro check` or `npm run check` with a `#`
   comment, or whose comment says to run it before committing.
+- **Its docs**, by path and first heading (`stack_docs.ts`): Markdown at its
+  root other than the changelog, Markdown under `docs/` or `src/docs/`, and a
+  `CLAUDE.md` or `SKILL.md` in any directory. A page lists the title and
+  never what the doc says of the project.
 - **Its workflows**: what triggers each, and each job's steps in file order,
   a step being a command or an action with how it is pinned, and whether it
   may fail without failing its job (`workflow_read.ts`, over
@@ -50,7 +63,7 @@ group, stays on the stack page.
 
 - `stack_read.ts` is the reader. Each rule that turns a file into data is a
   pure, tested module beside it: `stack_edges.ts`, `check_lines.ts`,
-  `workflow_read.ts`, `stack_facets.ts`.
+  `stack_docs.ts`, `workflow_read.ts`, `stack_facets.ts`.
 - `stack_snapshot.ts` and `stack_facets.ts` are the schemas. `stack_data.ts`
   parses the committed files with them and is what the pages read.
 - The task imports the schemas and never the parsed files, so it can rewrite
@@ -61,8 +74,9 @@ group, stays on the stack page.
 Both files are committed and dated, and the gate never regenerates them.
 `--check` compares them with the repos and fails on a difference. Rerun the
 task when a stack repo changes a manifest, a workflow or the line of its
-`CLAUDE.md` that comments its check command, or when the stack page changes.
-It does not fetch: run it after the siblings are pulled.
+`CLAUDE.md` that comments its check command, or adds, moves or retitles a
+doc, or when the stack page changes. It does not fetch: run it after the
+siblings are pulled.
 
 ### What it refuses
 
@@ -100,6 +114,16 @@ shows about the snapshot's limits are `snapshot_notes`, in
 `stack_snapshot.ts`. The stack-wide pages drawn from the snapshot show them
 in full; a project's page says when its repos were read and links the
 stack-wide page.
+
+## Consumers through another project
+
+`dep_reach.ts` walks the declared edges past a project's own consumers, so
+its page shows how far a change could travel. Each project it reaches is
+given one shortest chain, a chain of required dependencies before a shorter
+one with an optional link, and a dependency for development carries nothing
+on. A chain is declarations, not use, which the page says beside the list
+(`snapshot_notes.reach`). The reached projects are not consumers, so no count
+includes them.
 
 ## The stack-wide pages
 
@@ -157,11 +181,11 @@ stems, moss on a ground line, bands of soil, and rock.
 
 `site_reads.ts` groups the data files' own links and probes by the repo each
 is of: every file and heading a record cites, and every probe, with the
-records that rest on it. A project's page lists its repos' under "What this
-site reads of it", and `/projects/evidence` lists every repo's. A session
-working in another repo cannot see this site from there, so this is where a
-renamed heading or a changed command can be checked against what it would
-break here.
+records that rest on it. A project's page lists its repos', by file
+(`reads_by_file`), under "What this site reads of it", and
+`/projects/evidence` lists every repo's. A session working in another repo
+cannot see this site from there, so this is where a renamed heading or a
+changed command can be checked against what it would break here.
 
 - **A record is placed**: an evidence entry and a probe entry each name the
   record as a reader would, its page and its anchor (`EvidenceEntry`,
@@ -194,7 +218,10 @@ in their list sections and sets them against what each repo declares.
 (`project_brief.ts`), and `/llms.txt` lists every one. It is built from the
 same `ProjectPage` as the page: a test holds its headings to the page's
 sections, and every link in it is absolute, since the file is read apart
-from the site.
+from the site. What an agent in the repo can open is given as a path from the
+repo's root and not as a link, and each record of what the site reads is
+linked once, in a numbered list the paths refer to, since a record rests on
+many places.
 
 ## The lens
 
@@ -231,8 +258,8 @@ counts from what the project's page lists: the projects on each side of its
 dependencies, with those declared only for development or a build said
 apart, and every record the lens and the class gates bring, by kind.
 `project_row` sets them in the columns and adds what the site reads of the
-project's repos, as places cited and probes. Third-party code and the check
-script and CI are not counted. A test holds each count to the page's
+project's repos, as places cited and probes. A repo's docs, third-party code,
+and the check script and CI are not counted. A test holds each count to the page's
 sections and each row to its counts. A cell is shaded by its count against
 the largest in its column, and on a narrow screen a project is a card of
 the counts it has.

@@ -3,8 +3,9 @@
  * project's repo: how the repo is checked, what consumes it, the actions kept
  * with a person, and every record of the data pages that names it, each
  * linked back to this site. It says what the page says and adds nothing: the
- * same `ProjectPage` feeds both, and it leaves out only what the page folds
- * away, the steps of each CI workflow.
+ * same `ProjectPage` feeds both, and it leaves out only the steps of each CI
+ * workflow, which the page folds away, and the links to a repo's files where
+ * a path from its root says as much.
  *
  * @module
  */
@@ -26,12 +27,13 @@ import {
 	coherence_family_paths,
 	coherence_inventory_pages
 } from '#routes/coherence/coherence_pages.ts';
-import { probe_label } from '#routes/probe.ts';
+import type { Probe } from '#routes/probe.ts';
 import { STACK_OWNER } from '#routes/stack_projects.ts';
 import { terms } from '#routes/values/values.ts';
 
 import type { ValuesPassageId } from './project_lens.ts';
 import {
+	class_gate_groups,
 	dep_side_projects,
 	label_in_sentence,
 	project_counts_text,
@@ -39,12 +41,15 @@ import {
 	type ProjectSectionId
 } from './project_page.ts';
 import { repo_classes } from './repo_classes.ts';
-import { cited_place_url, type SiteRecord } from './site_reads.ts';
+import { reads_by_file, type SiteRecord } from './site_reads.ts';
 import { repo_class_ids_of, stack_facets, stack_snapshot } from './stack_data.ts';
+import { stack_doc_groups, stack_doc_title } from './stack_docs.ts';
 import type { StackFacets, StackProjectFacets } from './stack_facets.ts';
 import {
+	dep_edge_is_dev,
 	dep_kind_labels,
 	dep_kinds,
+	snapshot_notes,
 	trigger_label,
 	type StackDepEdge,
 	type StackRepo
@@ -172,6 +177,31 @@ export const project_brief_markdown = (
 		);
 	}
 
+	if (heading('docs')) {
+		for (const repo of page.repos) {
+			if (repo.docs.length === 0) continue;
+			if (page.repos.length > 1) out.push(`### ${repo.repo}`, '');
+			for (const group of stack_doc_groups(repo.docs)) {
+				out.push(`${group.label}:`, '');
+				for (const doc of group.docs) {
+					const title = stack_doc_title(doc, repo.repo);
+					out.push(`- \`${doc.path}\`${title === null ? '' : `: ${title}`}`);
+				}
+				out.push('');
+			}
+		}
+		out.push(`Paths are from the repo's root. ${snapshot_notes.docs}`);
+	}
+
+	/** One side of the dependencies: a line for each declared for use, and one for the rest. */
+	const edge_lines = (edges: Array<StackDepEdge>, side: 'from' | 'to'): Array<string> => {
+		const { dev } = dep_side_projects(edges, side);
+		const lines = edges
+			.filter((edge) => !dep_edge_is_dev(edge))
+			.map((edge) => edge_line(edge, side));
+		if (dev.length > 0) lines.push(`- only for development or a build: ${dev.join(', ')}`);
+		return lines;
+	};
 	const edge_line = (edge: StackDepEdge, side: 'from' | 'to'): string => {
 		const other = side === 'from' ? edge.from : edge.to;
 		const declared_by =
@@ -184,8 +214,23 @@ export const project_brief_markdown = (
 		const source = edge.source ? ` (${edge.source})` : '';
 		return `- ${site_link(other, `/projects/${other}`)}${declared_by}: ${dep_kind_labels[edge.kind].label}, in ${manifest}${source}, through ${edge.via.join(', ')}`;
 	};
-	if (heading('used_by')) out.push(...page.used_by.map((edge) => edge_line(edge, 'from')));
-	if (heading('uses')) out.push(...page.uses.map((edge) => edge_line(edge, 'to')));
+	if (heading('used_by')) {
+		out.push(...edge_lines(page.used_by, 'from'));
+		if (page.reached.length > 0) {
+			out.push(
+				'',
+				'Through another project:',
+				'',
+				...page.reached.map(
+					(reached) =>
+						`- ${reached.name}, through ${reached.through.join(', then ')}${reached.optional ? ', by an optional dependency' : ''}`
+				),
+				'',
+				snapshot_notes.reach
+			);
+		}
+	}
+	if (heading('uses')) out.push(...edge_lines(page.uses, 'to'));
 
 	if (heading('third_party')) {
 		for (const repo of page.repos) {
@@ -236,16 +281,15 @@ export const project_brief_markdown = (
 
 	if (heading('gates')) {
 		const gates_path = coherence_inventory_pages.gates.path;
-		for (const { gate, repos } of page.class_gates) {
-			const among = gate.where_class ? repo_classes[gate.where_class].label : '';
-			out.push(
-				`- ${site_link(gate.gate, gates_path, gate_id(gate))} (${label_in_sentence(run_whens[gate.runs].label)}): ${gate.catches}. ` +
-					`${repos.map((repo) => repo.repo).join(', ')} ${repos.length === 1 ? 'is' : 'are'} among the repos ${among}.`
-			);
-		}
 		for (const gate of lens.gates) {
 			out.push(
 				`- ${site_link(gate.gate, gates_path, gate_id(gate))} (${label_in_sentence(run_whens[gate.runs].label)}): ${gate.catches}. Where: ${gate.where}.`
+			);
+		}
+		for (const { repos, gates } of class_gate_groups(page.class_gates)) {
+			out.push(
+				`- ${repos.map((repo) => repo.repo).join(' and ')}, by the classes of repos above: ` +
+					`${gates.map((gate) => `${site_link(gate.gate, gates_path, gate_id(gate))} (${label_in_sentence(run_whens[gate.runs].label)})`).join('; ')}`
 			);
 		}
 		if (lens.gate_gaps.length > 0) {
@@ -315,26 +359,34 @@ export const project_brief_markdown = (
 	if (heading('reads')) {
 		out.push(
 			'The files and headings of its repos that a record of this site cites, and the probes this site ' +
-				'holds them to. Renaming a heading or changing a string below breaks the record beside it.',
+				'holds them to, by file. Renaming a heading or changing a string below breaks the records whose ' +
+				'numbers follow it, which are listed last.',
 			''
 		);
+		// a record rests on many places, so it is linked once and numbered where it is used
+		const records: Array<string> = [];
+		const cite = (cited: Array<SiteRecord>): string =>
+			cited
+				.map((record) => {
+					const link = record_link(record);
+					if (!records.includes(link)) records.push(link);
+					return records.indexOf(link) + 1;
+				})
+				.join(', ');
 		for (const reads of page.reads) {
 			if (page.reads.length > 1 || reads.repo !== project.name) out.push(`### ${reads.repo}`, '');
-			for (const file of reads.files) {
-				for (const place of file.places) {
-					const where = `${file.path}${place.fragment === null ? '' : `#${place.fragment}`}`;
-					out.push(
-						`- cited: [\`${where}\`](${cited_place_url(reads.repo, file.path, place.fragment)}), by ${place.records.map(record_link).join('; ')}`
-					);
+			for (const file of reads_by_file(reads)) {
+				out.push(file.path === null ? '- any CI workflow' : `- \`${file.path}\``);
+				for (const { fragment, records: cited } of file.places) {
+					out.push(`  - cited${fragment === null ? '' : ` at \`#${fragment}\``}: ${cite(cited)}`);
 				}
-			}
-			for (const probed of reads.probes) {
-				out.push(
-					`- probed: ${probe_label(probed.probe)}, by ${probed.records.map(record_link).join('; ')}`
-				);
+				for (const { probe, records: cited } of file.probes) {
+					out.push(`  - probed, ${probe_match(probe)}: ${cite(cited)}`);
+				}
 			}
 			out.push('');
 		}
+		out.push('Records:', '', ...records.map((link, index) => `${index + 1}. ${link}`));
 	}
 
 	return (
@@ -343,6 +395,22 @@ export const project_brief_markdown = (
 			.replace(/\n{3,}/g, '\n\n')
 			.trimEnd() + '\n'
 	);
+};
+
+/** What a probe looks for, for a list that already names the file it reads. */
+const probe_match = (probe: Probe): string => {
+	const of_script = probe.kind === 'check_script' ? 'the `check` script ' : '';
+	if (probe.has !== undefined) return `${of_script}has ${code_span(probe.has)}`;
+	if (probe.kind !== 'file') return `${of_script}lacks ${code_span(probe.lacks)}`;
+	return 'exists';
+};
+
+/** A string as a code span, fenced with more backticks than it holds in a row. */
+const code_span = (text: string): string => {
+	const longest = Math.max(0, ...Array.from(text.matchAll(/`+/g), (match) => match[0].length));
+	const fence = '`'.repeat(longest + 1);
+	const pad = longest > 0 ? ' ' : '';
+	return `${fence}${pad}${text}${pad}${fence}`;
 };
 
 /** What the snapshot holds of how one repo is checked, as Markdown lines. */
@@ -373,7 +441,9 @@ const repo_checks_lines = (repo: StackRepo): Array<string> => {
 	if (class_ids.length > 0) {
 		lines.push(
 			'',
-			`It is among the repos ${class_ids.map((id) => repo_classes[id].label).join('; ')}.`
+			'It is among the repos:',
+			'',
+			...class_ids.map((id) => `- ${repo_classes[id].label}`)
 		);
 	}
 	if (repo.workflows.length === 0) {

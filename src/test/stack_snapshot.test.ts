@@ -6,6 +6,7 @@ import { gates } from '#routes/coherence/coherence.ts';
 import { CHECK_COMMANDS } from '#routes/projects/check_lines.ts';
 import { project_lens_sections, project_lens_size } from '#routes/projects/project_lens.ts';
 import {
+	class_gate_groups,
 	label_in_sentence,
 	project_columns,
 	project_counts_text,
@@ -27,6 +28,7 @@ import {
 	stack_statuses_used,
 	stack_third_party
 } from '#routes/projects/stack_data.ts';
+import { stack_doc_paths } from '#routes/projects/stack_docs.ts';
 import { crate_is_dev_only } from '#routes/projects/stack_edges.ts';
 import {
 	dep_edge_is_dev,
@@ -158,6 +160,18 @@ describe('stack_snapshot, what each repo declares and runs', () => {
 				assert.ok(line.line >= 1 && Number.isInteger(line.line), r.repo);
 				assert.ok(line.command.trim() !== '' && line.comment.trim() !== '', r.repo);
 			}
+		}
+	});
+
+	test("a repo's docs are Markdown files of its own, sorted, each once", () => {
+		for (const r of stack_snapshot.repos) {
+			const paths = r.docs.map((doc) => doc.path);
+			// the task's own rule keeps every one, so none is there that the rule would drop
+			assert.deepEqual(stack_doc_paths(paths), paths, r.repo);
+			assert.strictEqual(new Set(paths).size, paths.length, r.repo);
+			assert.include(paths, 'CLAUDE.md', r.repo);
+			// each repo keeps a symlink by this name to its `CLAUDE.md`
+			assert.notInclude(paths, 'AGENTS.md', r.repo);
 		}
 	});
 
@@ -406,7 +420,7 @@ describe('project dependencies', () => {
 	// the index shows these counts, so each is held to what the project's page lists
 	test("a page's counts are what its sections list, with none left out", () => {
 		// what the site reads of a repo is counted apart, in the row's own two columns
-		const uncounted = new Set(['third_party', 'commands', 'reads']);
+		const uncounted = new Set(['third_party', 'commands', 'docs', 'reads']);
 		for (const page of project_pages) {
 			const name = page.project.name;
 			const counted: Record<string, number> = {};
@@ -455,6 +469,22 @@ describe('project dependencies', () => {
 			const gate_entries = page.counts.find((c) => c.section === 'gates');
 			assert.strictEqual(gate_entries?.count, page.class_gates.length, page.project.name);
 			assert.match(project_counts_text(page.counts), /\d gate entr/, page.project.name);
+		}
+	});
+
+	test('gates by class are grouped by the repos they hold, each gate once', () => {
+		for (const page of project_pages) {
+			const groups = class_gate_groups(page.class_gates);
+			assert.sameMembers(
+				groups.flatMap((group) => group.gates),
+				page.class_gates.map(({ gate }) => gate),
+				page.project.name
+			);
+			for (const { repos, gates: grouped } of groups) {
+				for (const gate of grouped) {
+					assert.deepEqual(page.class_gates.find((c) => c.gate === gate)!.repos, repos);
+				}
+			}
 		}
 	});
 

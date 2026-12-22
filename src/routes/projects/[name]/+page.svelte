@@ -24,6 +24,7 @@
 	import PageSections from '#routes/PageSections.svelte';
 	import DepEdges from '#routes/projects/DepEdges.svelte';
 	import {
+		class_gate_groups,
 		dep_side_projects,
 		label_in_sentence,
 		project_pages
@@ -35,11 +36,12 @@
 	import ProjectFacets from '#routes/projects/ProjectFacets.svelte';
 	import { stack_icons, to_stack_color_class } from '@fuzdev/fuz_ui/stack_logos.ts';
 	import RepoChecks from '#routes/projects/RepoChecks.svelte';
+	import RepoDocs from '#routes/projects/RepoDocs.svelte';
 	import RepoReadsList from '#routes/projects/RepoReadsList.svelte';
 	import { reads_place_count } from '#routes/projects/site_reads.ts';
-	import { repo_classes } from '#routes/projects/repo_classes.ts';
-	import { stack_facets, stack_snapshot } from '#routes/projects/stack_data.ts';
-	import { dep_kind_labels, dep_kinds } from '#routes/projects/stack_snapshot.ts';
+	import { repo_file_url, stack_facets, stack_snapshot } from '#routes/projects/stack_data.ts';
+	import { stack_doc_groups } from '#routes/projects/stack_docs.ts';
+	import { dep_kind_labels, dep_kinds, snapshot_notes } from '#routes/projects/stack_snapshot.ts';
 	import { STACK_OWNER } from '#routes/stack_projects.ts';
 	import { terms } from '#routes/values/values.ts';
 
@@ -62,6 +64,9 @@
 	);
 
 	const garden = layer_garden(stack_facets);
+
+	// the brief names the docs a reader opens a repo by, its README and CLAUDE.md, and counts the rest
+	const BRIEF_DOCS = 2;
 
 	const gates_href = resolve(coherence_inventory_pages.gates.path);
 	const oracles_href = resolve(coherence_inventory_pages.oracles.path);
@@ -155,6 +160,33 @@
 						<small><a href="#commands">its check script and CI</a></small>
 					</dd>
 				{/each}
+				{#each project_page.repos as repo (repo.repo)}
+					{#if repo.docs.length > 0}
+						{@const opening = stack_doc_groups(repo.docs)[0]!.docs.slice(0, BRIEF_DOCS)}
+						<dt>
+							Docs{#if project_page.repos.length > 1}
+								<span class="display:block">{repo.repo}</span>
+							{/if}
+						</dt>
+						<dd>
+							{#each opening as doc, index (doc.path)}
+								{#if index > 0}
+									,{' '}
+								{/if}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve --><a
+									href={repo_file_url(repo, doc.path)}
+								>
+									<code>{doc.path}</code>
+								</a>
+							{/each}
+							{#if repo.docs.length > opening.length}
+								<small>
+									<span class="text_70">and {repo.docs.length - opening.length} more</span>
+									<a href="#docs">its own docs</a>
+								</small>
+							{/if}
+						</dd>
+					{/if}
+				{/each}
 				<dt>Used by</dt>
 				<dd>
 					{#if consumers.declared.length + consumers.dev.length === 0}
@@ -220,10 +252,48 @@
 			</section>
 		{/if}
 
+		{#if sections.docs}
+			<section>
+				<h2 id="docs">{sections.docs}</h2>
+				{#each project_page.repos as repo (repo.repo)}
+					{#if repo.docs.length > 0}
+						{#if project_page.repos.length > 1}<h3>{repo.repo}</h3>{/if}
+						<RepoDocs {repo} />
+					{/if}
+				{/each}
+				<p class="width_atmost_md">
+					<small>
+						Read from the repo on
+						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
+						{snapshot_notes.docs}
+					</small>
+				</p>
+			</section>
+		{/if}
+
 		{#if project_page.used_by.length > 0}
 			<section>
 				<h2 id="used_by">{sections.used_by}</h2>
 				<DepEdges edges={project_page.used_by} side="from" />
+				{#if project_page.reached.length > 0}
+					<h3>Through another project</h3>
+					<ul class="unstyled mb_md">
+						{#each project_page.reached as reached (reached.name)}
+							<li>
+								<a href={resolve('/projects/[name]', { name: reached.name })}>{reached.name}</a>
+								<span class="text_70">
+									through
+									{reached.through.join(', then ')}{reached.optional
+										? ', by an optional dependency'
+										: ''}
+								</span>
+							</li>
+						{/each}
+					</ul>
+					<p class="width_atmost_md">
+						<small>{snapshot_notes.reach}</small>
+					</p>
+				{/if}
 			</section>
 		{/if}
 
@@ -359,21 +429,6 @@
 		{#if sections.gates}
 			<section>
 				<h2 id="gates">{sections.gates}</h2>
-				{#if project_page.class_gates.length > 0}
-					<ul class="unstyled">
-						{#each project_page.class_gates as { gate, repos } (gate.gate)}
-							<li class="mb_sm">
-								<a href="{gates_href}#{gate_id(gate)}">{gate.gate}</a>
-								<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>:
-								{gate.catches}.
-								<span class="text_70">
-									{repos.map((repo) => repo.repo).join(', ')} {repos.length === 1 ? 'is' : 'are'}
-									among the repos {gate.where_class ? repo_classes[gate.where_class].label : ''}.
-								</span>
-							</li>
-						{/each}
-					</ul>
-				{/if}
 				{#if lens.gates.length > 0}
 					<ul class="unstyled">
 						{#each lens.gates as gate (gate.gate)}
@@ -386,6 +441,22 @@
 						{/each}
 					</ul>
 				{/if}
+				{#each class_gate_groups(project_page.class_gates) as group (group.gates[0]!.gate)}
+					<p class="width_atmost_md">
+						<span class="text_70">
+							{group.repos.map((repo) => repo.repo).join(' and ')}, by the classes of repos above:
+						</span>
+						{#each group.gates as gate, index (gate.gate)}
+							{#if index > 0}<span class="text_70">;</span>{' '}{/if}<a
+								href="{gates_href}#{gate_id(gate)}"
+								title={gate.catches}
+							>
+								{gate.gate}
+							</a>
+							<span class="text_70">({label_in_sentence(run_whens[gate.runs].label)})</span>
+						{/each}.
+					</p>
+				{/each}
 				{#if lens.gate_gaps.length > 0}
 					<p class="width_atmost_md"><small class="text_70">{passages.gate_gaps}</small></p>
 					<ul>
@@ -546,7 +617,7 @@
 				{#each project_page.reads as reads (reads.repo)}
 					{@const named = project_page.reads.length > 1 || reads.repo !== project.name}
 					{#if named}<h3>{reads.repo}</h3>{/if}
-					<RepoReadsList {reads} level={named ? 4 : 3} />
+					<RepoReadsList {reads} />
 				{/each}
 			</section>
 		{/if}

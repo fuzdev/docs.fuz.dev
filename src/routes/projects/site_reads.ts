@@ -129,6 +129,38 @@ export const stack_reads = (reads: Map<string, RepoReads> = site_reads()): Array
 	return projects.flatMap((project) => project_reads(project, reads));
 };
 
+/** What this site reads of one file of a repo, or of all its CI steps together. */
+export interface FileReads {
+	/** The file's path, or `null` for probes that any workflow of the repo may answer. */
+	path: string | null;
+	places: Array<CitedPlace>;
+	probes: Array<ProbedText>;
+}
+
+// the file whose text a probe reads
+const probe_path = (probe: Probe): string | null => {
+	if (probe.kind === 'file') return probe.path;
+	if (probe.kind === 'check_script') return 'package.json';
+	return probe.file === undefined ? null : `.github/workflows/${probe.file}`;
+};
+
+/** What the site reads of a repo by the file it is in, by path, with what names no one file last. */
+export const reads_by_file = (reads: RepoReads): Array<FileReads> => {
+	const by_path: Map<string | null, FileReads> = new Map();
+	const file_of = (path: string | null): FileReads => {
+		let file = by_path.get(path);
+		if (!file) by_path.set(path, (file = { path, places: [], probes: [] }));
+		return file;
+	};
+	for (const { path, places } of reads.files) file_of(path).places.push(...places);
+	for (const probed of reads.probes) file_of(probe_path(probed.probe)).probes.push(probed);
+	return [...by_path.values()].toSorted((a, b) =>
+		a.path === null || b.path === null
+			? Number(a.path === null) - Number(b.path === null)
+			: a.path.localeCompare(b.path, 'en')
+	);
+};
+
 /** How many places a repo's files are cited at: each file and each heading once. */
 export const reads_place_count = (reads: RepoReads): number =>
 	reads.files.reduce((sum, file) => sum + file.places.length, 0);

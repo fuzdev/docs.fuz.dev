@@ -18,8 +18,9 @@ import { to_error_message } from '@fuzdev/fuz_util/error.ts';
 
 import { claude_check_lines } from './check_lines.ts';
 import { CargoMetadata, PackageJson, type RepoManifests } from './stack_edges.ts';
+import { markdown_title, stack_doc_paths } from './stack_docs.ts';
 import { StackPageData } from './stack_facets.ts';
-import type { StackCheckLine, StackWorkflow } from './stack_snapshot.ts';
+import type { StackCheckLine, StackDoc, StackWorkflow } from './stack_snapshot.ts';
 import { workflow_read } from './workflow_read.ts';
 
 /** The ref every file is read at: the main branch as the checkout last fetched it. */
@@ -29,6 +30,9 @@ export const STACK_REF = 'origin/main';
 const CARGO_MANIFESTS = ':(glob)**/Cargo.toml';
 
 const WORKFLOWS_DIR = '.github/workflows';
+
+/** What `git ls-tree` opens a symlink's entry with. */
+const SYMLINK_MODE = '120000 ';
 
 /** A stack repo could not be read as its main branch has it. The message says what to do. */
 export class StackReadError extends Error {}
@@ -47,6 +51,7 @@ export interface StackRepoFiles extends RepoManifests {
 	exports: boolean;
 	check_script: string | null;
 	check_lines: Array<StackCheckLine> | null;
+	docs: Array<StackDoc>;
 	workflows: Array<StackWorkflow>;
 }
 
@@ -99,19 +104,17 @@ export const stack_repo_read = async (
 	project: string
 ): Promise<StackRepoFiles> => {
 	const commit = await stack_repo_commit(deps, repo);
-	// the paths under the ref that this reads, so a file's absence is known and not a failed read
-	const listed = await git_out(deps, repo, [
-		'ls-tree',
-		'-r',
-		'--name-only',
-		commit,
-		'--',
-		'package.json',
-		'Cargo.toml',
-		'CLAUDE.md',
-		WORKFLOWS_DIR
-	]);
-	const paths = new Set(listed!.split('\n').filter((path) => path !== ''));
+	// every path under the ref, so a file's absence is known and not a failed read; `-z`
+	// leaves a path as it is where git would quote it
+	const listed = await git_out(deps, repo, ['ls-tree', '-r', '-z', commit]);
+	const paths: Set<string> = new Set();
+	const links: Set<string> = new Set();
+	for (const entry of listed!.split('\0')) {
+		if (entry === '') continue;
+		const path = entry.slice(entry.indexOf('\t') + 1);
+		paths.add(path);
+		if (entry.startsWith(SYMLINK_MODE)) links.add(path);
+	}
 	const show = async (path: string): Promise<string | null> =>
 		paths.has(path) ? git_out(deps, repo, ['show', `${commit}:${path}`]) : null;
 
@@ -132,12 +135,10 @@ export const stack_repo_read = async (
 		cargo = s.parse_or_throw(CargoMetadata, JSON.parse(result.stdout));
 		// the guard above sees tracked and untracked manifests; one that git ignores, or that
 		// the index is told to skip, gets past it and still reaches cargo through a glob
-		const tracked = await git_out(deps, repo, ['ls-tree', '-r', '--name-only', commit]);
-		const at_commit = new Set(tracked!.split('\n'));
 		const root = `${deps.repos_dir.path}/${repo}/`;
 		for (const crate of cargo.packages) {
 			const path = crate.manifest_path;
-			if (path === undefined || !path.startsWith(root) || !at_commit.has(path.slice(root.length))) {
+			if (path === undefined || !path.startsWith(root) || !paths.has(path.slice(root.length))) {
 				throw new StackReadError(
 					`${repo}: cargo reads the crate ${crate.name} from ${path ?? 'an unknown manifest'}, ` +
 						`which ${STACK_REF} does not have`
@@ -147,6 +148,11 @@ export const stack_repo_read = async (
 	}
 
 	const claude_md = await show('CLAUDE.md');
+
+	const docs: Array<StackDoc> = [];
+	for (const path of stack_doc_paths(paths.difference(links))) {
+		docs.push({ path, title: markdown_title((await show(path))!) });
+	}
 
 	const workflows: Array<StackWorkflow> = [];
 	const workflow_paths = [...paths]
@@ -172,6 +178,7 @@ export const stack_repo_read = async (
 		exports: package_json?.exports !== undefined,
 		check_script: package_json?.scripts?.check ?? null,
 		check_lines: claude_md === null ? null : claude_check_lines(claude_md),
+		docs,
 		workflows
 	};
 };

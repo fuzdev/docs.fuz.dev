@@ -465,7 +465,7 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 	],
 	'/skills/fuz-stack/references/tsdoc-comments': [
 		{
-			fragment: 'drift',
+			fragment: 'keeping-it-true',
 			citations: [
 				{
 					label: 'A stale statement is trusted, Written: Mark built from designed',

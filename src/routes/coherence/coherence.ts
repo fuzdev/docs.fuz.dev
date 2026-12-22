@@ -854,7 +854,7 @@ export const failures: Array<Failure> = [
 					'The [grimoire skill](/skills/grimoire#health), under "Mark what is built"',
 					'A [gro design doc](https://github.com/fuzdev/gro/blob/main/src/docs/box.md) that opens with its status',
 					"fuz_forge's [list of what is not built](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#not-built)",
-					'The rule that [a wrong doc comment is worse than a missing one](/skills/fuz-stack/references/tsdoc-comments#drift)'
+					'The rule that [a wrong doc comment is worse than a missing one](/skills/fuz-stack/references/tsdoc-comments#keeping-it-true)'
 				]
 			},
 			tool: {

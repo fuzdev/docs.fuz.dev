@@ -234,7 +234,8 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
   locks are taken in the one order the reference gives.
 - **TSDoc** — for the caller: keep a line only if a caller would get
   something wrong without it. No comment that only expands the name, no fact
-  in both prose and a tag, one claim to a sentence. Backtick every
+  said twice, one claim to a sentence, and a first sentence that stands alone.
+  Check every claim against the code, old ones too. Backtick every
   identifier; on API pages they become links. A URL is bare or a markdown
   link, never `{@link}`. `@param name - description`,
   `@throws ErrorType description`, `@mutates target - description`.

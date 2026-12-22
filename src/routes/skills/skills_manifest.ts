@@ -364,15 +364,16 @@ export const skills = [
 				file: 'tsdoc-comments',
 				title: 'TSDoc Comments',
 				description:
-					'TSDoc — what earns a line, what to cut, where other text goes, tag forms, links, the traps that fail silently',
+					'TSDoc — what earns a line, what to cut, where other text goes, keeping comments true, tag forms, links, the traps that fail silently',
 				sections: {
 					'what-earns-a-line': 'What earns a line',
 					'what-to-cut': 'What to cut',
+					'how-to-write-it': 'How to write it',
 					'where-other-text-goes': 'Where other text goes',
+					'keeping-it-true': 'Keeping it true',
 					tags: 'Tags',
 					links: 'Links',
-					components: 'Components',
-					drift: 'Drift'
+					components: 'Components'
 				}
 			},
 			{

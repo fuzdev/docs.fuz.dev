@@ -289,7 +289,12 @@ export const project_brief_markdown = (
 		for (const { repos, gates } of class_gate_groups(page.class_gates)) {
 			out.push(
 				`- ${repos.map((repo) => repo.repo).join(' and ')}, by the classes of repos above: ` +
-					`${gates.map((gate) => `${site_link(gate.gate, gates_path, gate_id(gate))} (${label_in_sentence(run_whens[gate.runs].label)})`).join('; ')}`
+					gates
+						.map(
+							(gate) =>
+								`${site_link(gate.gate, gates_path, gate_id(gate))} (${label_in_sentence(run_whens[gate.runs].label)})`
+						)
+						.join('; ')
 			);
 		}
 		if (lens.gate_gaps.length > 0) {

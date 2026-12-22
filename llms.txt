@@ -30,7 +30,7 @@ Each skill is served as the Markdown files an agent loads. A skill's `SKILL.md` 
 - [Task Patterns](https://docs.fuz.dev/skills/fuz-stack/references/task-patterns.md): Gro tasks — .task.ts modules, names vs paths, the policy file and grant flags, Args schemas, invoke_task, errors, the config and genfiles on gro's host modules
 - [Test Strategy](https://docs.fuz.dev/skills/fuz-stack/references/test-strategy.md): Test strategy — what a green run ran, choosing an oracle, proving a test can fail, kept faults, retiring a test
 - [Testing Patterns](https://docs.fuz.dev/skills/fuz-stack/references/testing-patterns.md): Vitest patterns — file layout, assertions, DB tests, fixtures, test doubles
-- [TSDoc Comments](https://docs.fuz.dev/skills/fuz-stack/references/tsdoc-comments.md): TSDoc — what earns a line, what to cut, where other text goes, tag forms, links, the traps that fail silently
+- [TSDoc Comments](https://docs.fuz.dev/skills/fuz-stack/references/tsdoc-comments.md): TSDoc — what earns a line, what to cut, where other text goes, keeping comments true, tag forms, links, the traps that fail silently
 - [Twin Implementations (TS ↔ Rust)](https://docs.fuz.dev/skills/fuz-stack/references/twin-impl.md): TS ↔ Rust twin implementations — naming parity, enforcement, wire shapes, digests
 - [WASM and Native Bindings](https://docs.fuz.dev/skills/fuz-stack/references/wasm-patterns.md): Rust binding crates — WASM (wasm-bindgen, component model), N-API, C FFI, npm packaging
 - [Web Specs](https://docs.fuz.dev/skills/fuz-stack/references/web-specs.md): The language and web specs the stack checks itself against (ECMAScript, test262, HTML, DOM, CSS drafts, webref, wpt), which one answers which question, how fresh to trust it, and the stable anchors to search each by

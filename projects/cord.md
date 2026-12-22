@@ -2,7 +2,7 @@
 
 > apps · early · TypeScript, Svelte, Rust · https://cord.fuz.dev/
 
-[cord](https://github.com/fuzdev/cord) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-20, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/cord
+[cord](https://github.com/fuzdev/cord) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/cord
 
 Listed below: 1 dependency, 10 more for development, 2 holds, 1 comparison, 8 gate entries.
 
@@ -21,7 +21,7 @@ gro check
 
 How its `CLAUDE.md` comments its check command:
 
-- `gro check`: typecheck, test, gen --check, format check (line 286)
+- `gro check`: typecheck, test, gen --check, format check (line 287)
 
 It is among the repos whose check script runs gro's check; with a CI step, on a push or a pull request, that runs gro's check with --workspace; with a CI step, on a push or a pull request, that runs gro's check with --build; with a CI step, on a push or a pull request, that runs gro's check with --lint; with a Cargo workspace at the root.
 

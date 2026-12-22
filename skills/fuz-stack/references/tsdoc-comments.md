@@ -1,14 +1,12 @@
 ---
-description: TSDoc — what earns a line, what to cut, where other text goes, tag forms, links, the traps that fail silently
+description: TSDoc — what earns a line, what to cut, where other text goes, keeping comments true, tag forms, links, the traps that fail silently
 ---
 
 # TSDoc Comments
 
-A doc comment is for the caller. It is read on the project's API docs
-(extracted by `svelte-docinfo`, rendered through mdz), in an editor hover,
-and by every person and agent that opens the file. Doc comments are a large
-share of the source, so each line is paid for on every read, and each claim
-in one has to be kept true.
+A doc comment is for the caller. It is read on the API docs (extracted by
+`svelte-docinfo`, rendered through mdz), in an editor hover, and by everyone
+who opens the file, agents included.
 
 ## What earns a line
 
@@ -31,8 +29,12 @@ What they leave out:
 - **The one reason behind a constant's value.**
 
 Then the why that changes how it is called or edited: an ordering that
-closes a race, a check that fails closed. Length is earned by what a caller
-can get wrong, not by how hard the code was to write.
+closes a race, a check that fails closed.
+
+**An unexported symbol, or a tuned constant, is read by whoever edits it**, so
+the test there is what an editor would get wrong: what else has to change with
+it, what breaks if the value moves, and why it holds. Its comment is `/** */` too,
+so a hover shows it. `//` is for a note about a line or a group.
 
 ```typescript
 // before
@@ -54,29 +56,64 @@ can get wrong, not by how hard the code was to write.
  */
 ```
 
-The tags repeated the names, a sample shows the format the sentence
-described, and the one thing a caller had to learn was missing.
-
 ## What to cut
 
-A true line still costs. Cut:
+A true line still costs a read, and has to be kept true. Cut:
 
 - **A comment that only expands the name**: "Request headers." on `headers`,
   "Options for" and the function's name on its options type,
   `@param id - the id`. Leave the symbol bare.
-- **A fact said twice.** Prose or a tag, not both: a paragraph on what it
-  refuses and a `@throws` that says so again, a second paragraph that retells
-  the summary, a `@returns` that names the return type.
-- **A contract away from its owner.** What a type means goes on the type,
-  not on each function that takes it. `@throws Error if the INSERT returns
-  no row` belongs on `assert_row`, not on each query that calls it, and an
-  error any call could raise (the driver's syntax errors) belongs nowhere. A
-  module comment doesn't describe its exports one by one.
+- **A fact said twice**, such as a second paragraph that retells the summary.
+  Each kind has one place:
+  - the result, and what `null` or empty means: the summary, or `@returns` when
+    it doesn't fit there
+  - an error the caller handles: `@throws`
+  - a field's default: `@default`
+  - a surprising mutation: `@mutates`
+  - a constraint on one argument: `@param`
+- **A contract away from its owner.** What a type means goes on the type, not on
+  each function that takes it, and a phrase several symbols share is defined once.
+  `@throws Error if the INSERT returns no row` belongs on `assert_row`, not on each
+  query that calls it, and an error any call could raise (the driver's syntax errors)
+  belongs nowhere. A module comment doesn't describe its exports one by one, nor a
+  class comment its methods.
+- **A catalog of edge cases, or of refusals.** A rule with many exceptions is stated
+  by the symbol that implements it: elsewhere give the case a caller needs and name
+  that symbol. When each bad input throws a message naming the problem, one sentence
+  says that they throw. Spell out a failure that is silent, or that a caller has to
+  handle.
+- **A protocol told by each function in it.** A lock order, a handshake, or a state
+  machine is explained once, on the function that enforces it or in the module comment.
+  Each other function says its own step, what breaks if it moves, and names the owner:
+  "Locks the scope before any offer. The other order can deadlock with a scope teardown
+  (`query_scope_lock_shared`)." Copies of the reasoning drift apart.
+- **One of a schema and its type of the same name.** They take one comment, on
+  either: when both have one, the API docs drop the schema's.
 
-**One claim to a sentence.** Short is not the goal: a sentence that chains
-four facts with "so", "and", and a dash reads slower than four sentences. A
-format is shown with a sample or an `@example`, not described. A comment that
-fits on one line is written on one line.
+Two things look like repeats and stay:
+
+- **An option's contract goes on the field**, since a hover there doesn't show the
+  comment of the field's type. An alias one field uses is left bare. One that several
+  share holds the common part, and each field says what it does there and names it.
+- **Paired implementations name each other**, on both sides ("the numeric twin
+  of `render_contrast_css`"), which is what stops an edit to one alone.
+
+## How to write it
+
+- **The first sentence says what the thing is**, and makes sense in a hover or
+  an index with nothing beside it: "The cache directory, relative to the project
+  root", not "Relative to the project root". That holds for an option's field
+  too. Only a plain data field, a `@param`, and a list item can lean on their name.
+- **A long comment goes in order of need**: what it does, what the caller must do, the
+  edges, then why. An obligation starts its own paragraph or tag. Past about fifteen
+  lines, ask what belongs elsewhere: a design, a catalog, another function's contract.
+- **"Must" is for what breaks, "should" for advice**, and an obligation is stated once.
+- **An option that replaces a default says what the default does.**
+- **One claim to a sentence.** Four facts chained with "so", "and", and a dash
+  read slower than four sentences. Short is not the goal: a sentence that needs a
+  second read is rewritten, even if it gets longer.
+- **A comment that fits on one line is written on one line**, except a module
+  comment, whose `@module` needs its own.
 
 ## Where other text goes
 
@@ -85,10 +122,12 @@ fits on one line is written on one line.
 | What a caller needs to call it right | the doc comment |
 | Why this line is written this way | a `//` comment at the line |
 | What a reader needs before the first symbol | the module comment |
-| A design: alternatives, a threat model, a protocol | a page in the repo's docs, linked from the module comment |
+| A design: alternatives, a threat model | a page in the repo's docs, linked from the module comment; the module comment itself in a repo whose `CLAUDE.md` keeps designs there |
 | A grammar, protocol, or schema documented elsewhere | a link to it |
-| The derivation behind a figure | the test or the docs; the comment keeps the conclusion |
+| The derivation behind a figure | the test or the docs, or a `//` comment at the value when neither has it; the doc comment keeps the conclusion |
 | How to fix a failure | the error's message |
+| A rule the type can state | the type, and then no comment |
+| What a CLI user reads in the help | the schema's `description` and the task's `summary`, not repeated in a doc comment |
 | Who calls it, which tests hold it | nowhere: both go stale |
 | Status, plans, history | a `// TODO`, a changeset, the commit |
 
@@ -96,9 +135,33 @@ fits on one line is written on one line.
   shapes, invariants, and failure modes are visible during the edit there. A
   `CLAUDE.md` entry is a one-line pointer.
 - **A module comment says what the module is for, how its pieces fit, and
-  the invariant across them**, in a screen at most. Its first sentence lets
+  the invariant across them**, in a screen at most unless the repo keeps
+  designs there. Its first sentence lets
   a reader decide whether to open the file. A module with nothing to say
   first has none.
+
+## Keeping it true
+
+**A wrong doc comment is worse than a missing one**: readers trust it. When a
+signature changes, reread the comment of every symbol touched. Start with
+`@throws`: callers branch on a tag that says it throws where the body returns `null`.
+
+A rewrite is a new set of claims, and the common way to add a false one is to
+shorten a true one.
+
+- **Read the body first**, and check each claim that stays: an old comment is no
+  evidence that it is true. Run what reading doesn't settle, and compute a figure
+  or a range.
+- **"Every", "any", "only", "never", and "safe" are checked at the extremes.**
+  When one fails there, cut the claim, or qualify it if a reader needs it.
+- **Merging cases is where it goes wrong.** Recheck every case the new sentence
+  covers, and keep an exception as its own sentence.
+- **Widening is a new claim**: a dropped "usually" or "when bundled", an added cause
+  or consequence, an "unless" that names one exception of several.
+- **Move before deleting.** A reason with no other copy goes to its home in the
+  table above, or stays.
+- **Search for what points at the text you cut**: another comment's "see
+  `css_plugin_options.ts`" now leads nowhere.
 
 ## Tags
 
@@ -106,45 +169,15 @@ fits on one line is written on one line.
 | --- | --- |
 | `@param` | `@param name - description`, only for what the name and type don't say; `@param options.field - …` for a property |
 | `@returns` | not `@return`; only for what the type doesn't say |
-| `@throws` | `@throws ErrorType description`, the type first even when it is `Error` |
+| `@throws` | `@throws ErrorType description`, the type first even when it is `Error`, bare or backticked, in braces when it isn't one word: `@throws {Failure<Reason>} when …` |
 | `@mutates` | `@mutates target - description`, for a mutation a reader wouldn't guess (stack-specific) |
 | `@example` | a fenced code block, the common case first, with `// =>` comments for results |
 | `@default` | on an interface field or component prop |
 | `@see` | the reference first, then prose (§Links) |
 | `@cssprop` | `@cssprop --name - description`, in a component's doc comment |
-| `@internal` | not stable API; stays documented, and says who uses it |
+| `@internal` | not stable API; stays documented |
 | `@nodocs` | removed from docs and from the flat-namespace check (stack-specific) |
-| `@module` | marks a module comment |
-
-Each of these fails without an error:
-
-- **`@param` tags match by position.** TS names a destructured parameter
-  `__0`, so its tag takes its position and any name (`@param options - …`,
-  then `@param options.field - …`). Dotted tags count as positions, so tags
-  out of parameter order, or a dotted tag for an earlier parameter, give a
-  parameter the wrong tag or none.
-- **`@throws` reads its first word as the type**, bare or backticked, and
-  needs a description after it. `@throws if the file is missing` records `if`
-  as the type, and a lone `@throws Error` records none. A hyphen after the
-  type is fine. A type that isn't one word takes braces:
-  `@throws {Failure<Reason>} when …`.
-- **An unknown tag is dropped**, `@typeParam` among them: describe a type
-  parameter in the prose.
-- **On an overloaded function, symbol-level tags go on the first overload
-  signature.** `@example`, `@throws`, `@see`, and the rest are discarded on
-  any other, and a comment on the implementation signature is hidden.
-  `@param` and `@returns` are per signature.
-- **A module comment keeps prose, `@example`, `@see`, `@deprecated`,
-  `@since`, and `@internal`.** Declaration tags in it are dropped, `@nodocs`
-  included: leave a module out with the analyzer's `exclude` patterns.
-- **`@nodocs` works on top-level declarations and export statements**, not
-  on a member or a prop, and **`@default` is dropped on a top-level
-  function.**
-
-The analyzer warns on a misplaced tag, a hidden implementation comment, a
-`@param` that names no parameter, and a `@cssprop` the component never reads.
-After editing comments, `npx svelte-docinfo -o /dev/null` prints each warning
-with its file and line.
+| `@module` | on its own line, required: a file header without it isn't a module comment |
 
 - **`@mutates` names the columns, the cascade, the side channel.**
 
@@ -153,27 +186,53 @@ with its file and line.
   ```
 
   On a class, `add`, `remove`, and `set` mutate by design and need no tag.
-  Tag the surprising ones: a query-shaped method that reorders (`LruMap.get`),
-  a setter that also invalidates caches, a `spawn` that also records the
-  child.
 - **`@nodocs` is for exports the docs shouldn't list**: plumbing exported
   only because modules import by path, and the `task`, `Args`, and `gen`
   exports every task and genfile shares. Never put it on a symbol consumers
   import, since it also leaves the flat-namespace check: rename one side of
-  a collision.
+  a collision. It works on top-level declarations and export statements only.
+  To leave a module out, use the analyzer's `exclude` patterns.
+- **On an overloaded `function`, symbol-level tags go on the first overload
+  signature** (`@example`, `@throws`, `@see`, and the rest). `@param` and
+  `@returns` are per signature, and a comment on the implementation is hidden.
+  On a `const` typed with call signatures and set to a function literal, symbol-level
+  tags go on the const's own comment. With a single signature everything does: what is inside the type is lost
+  silently.
+- **A module comment keeps prose, `@example`, `@see`, `@deprecated`,
+  `@since`, and `@internal`**, and no other tag.
+
+After editing comments, run `node_modules/.bin/svelte-docinfo -o /dev/null` where
+the repo installs it, and read the output, since it exits 0 with warnings. It reports misplaced tags, hidden
+implementation comments, `@param` names that match nothing, and a `@cssprop` the
+component never reads. **It says nothing about these**:
+
+- **An `@` after whitespace starts a tag, even mid-sentence, in a code span in the
+  prose, or in an `@example` fence**, and the text after it is lost. One right after a
+  backtick, quote, or paren is safe (`@returns`, `'@scope/x'`), and one after a space is
+  not (`npm i @scope/x`, `// @ts-expect-error`). In a module or `@component` comment only a line-leading `@` does this.
+- **A destructured parameter takes the `@param` at its position**, whatever the tag's
+  name, and dotted tags count as positions. So `(a, {x}, c)` tagged for `a` and `c`
+  alone puts `c`'s text on both. Tag a later parameter only when every one before it
+  is tagged, in order, with the dotted tags last. Other parameters match by name.
+- **`@throws` takes its first word as the type.** `@throws if the file is missing`
+  records `if`, and a lone `@throws Error` records none.
+- **An unknown tag is dropped**, `@typeParam` among them: describe a type
+  parameter in the prose.
+- **`@default` is dropped on every top-level declaration but a variable**, and `@nodocs` on a member
+  or a prop.
 
 ## Links
 
 **Backtick every identifier, module path, and type name.** On an API docs
 page a backticked name that matches a declaration, a module, or a
 declaration's field (`Name.field`, `Name.method()`) becomes a link, and
-anything else stays code (see ./mdz.md). A miss is silent.
+anything else stays code (see ./mdz.md). A miss is silent. A function is its bare
+name: `foo`, not `foo()`.
 
 - **A module is its `src/lib`-relative path with the source extension**:
   `actions/action_rpc.ts`. A `./` prefix, a `.js` extension, a `src/lib/`
-  prefix, or the bare filename of a nested module all miss. A top-level
-  module is its filename.
-- **No `{@link}`**: its braces show as text. A URL is written bare, or as a
+  prefix, or the bare filename of a nested module all miss.
+- **No `{@link}`**: in prose its braces show as text. A URL is written bare, or as a
   markdown link when it needs text:
   `[svelte-docinfo](https://github.com/fuzdev/svelte-docinfo)`.
 - **A `@see` opens with its reference**: a backticked name, a URL, or a
@@ -183,9 +242,6 @@ anything else stays code (see ./mdz.md). A miss is silent.
   ```typescript
   /** @see `actions/action_rpc.ts` for the JSON-RPC dispatcher */
   ```
-- **An `@` after whitespace starts a tag, even mid-sentence**, in a
-  declaration's comment (in a module comment only a line-leading `@` does).
-  Backtick a tag name wherever it appears in prose or in link text.
 - **A page in the repo's docs is its backticked path from the repo root**,
   with the section outside the backticks: `docs/security.md` §Body size
   limiting.
@@ -217,19 +273,3 @@ A component documents itself in an HTML comment that starts with
 An obvious prop needs no comment. For a prop with a destructuring default,
 the generated docs show the code's default and ignore the tag, so a
 `@default` beside it is for readers of the source and must be kept matching.
-
-## Drift
-
-**A wrong doc comment is worse than a missing one**: readers trust it. Each
-`@throws`, `@mutates`, field list, and named module is a claim to keep true,
-which is the reason to write few. When a signature changes, reread the
-comment of every symbol touched. What goes stale:
-
-- **`@throws` against the return shape**: the tag says it throws and the body
-  returns `null` on that path, or the reverse. Callers branch on this.
-- **Parameters reordered**, which the analyzer can't see. A rename it warns
-  on.
-- **A field list**: a returned type that grew fields, a `@mutates` naming
-  fields the body no longer writes.
-- **A name that moved**: a thrown class that was replaced, a `@see` to a
-  module that was renamed.

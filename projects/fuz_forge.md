@@ -2,7 +2,7 @@
 
 > dev apps · early · Rust, Svelte
 
-[fuz_forge](https://github.com/fuzdev/fuz_forge) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-20, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_forge
+[fuz_forge](https://github.com/fuzdev/fuz_forge) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_forge
 
 Listed below: 1 dependency, 12 more for development, 1 opening paragraph, 5 holds, 1 comparison, 8 gate entries, 1 kept action, 1 moved rule, 2 values records, 6 verify lines.
 
@@ -64,7 +64,7 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 
 ## Comparisons that name it
 
-- [fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server) (twin): Both unit suites assert against shared case tables, shared suites run against each server over the wire, and a parity project runs both at once and compares their schemas, action manifests and answers. Runs: every change, shared case tables; scheduled, suites against each server, nightly; on demand, parity project, on PostgreSQL. [parity fixtures](https://github.com/fuzdev/fuz_forge/blob/main/src/test/CLAUDE.md#parity-fixtures-fixturesparity)
+- [fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server) (twin): Both unit suites assert against shared case tables, shared suites run against each server over the wire, and a parity project runs both at once and compares their schemas, action manifests and answers. Runs: every change, shared case tables; scheduled, suites against each server, then the parity project on PostgreSQL, nightly. [parity fixtures](https://github.com/fuzdev/fuz_forge/blob/main/src/test/CLAUDE.md#parity-fixtures-fixturesparity)
 
 ## Gates
 
@@ -124,7 +124,7 @@ The files and headings of its repos that a record of this site cites, and the pr
 - probed: fuz_forge/package.json has --project cross_backend_ts_node --project cross_backend_rust, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
 - probed: fuz_forge/package.json has "test:cross:parity", by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
 - probed: fuz_forge/vite.config.ts has 'cross_backend_parity', by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
-- probed: fuz_forge's workflows lacks test:cross:parity, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
+- probed: fuz_forge's cross-backend.yml has npm run test:cross:parity, by [Oracles in use: fuz_forge server, TypeScript against Its Rust server](https://docs.fuz.dev/coherence/oracles#oracle-fuz_forge-server-typescript-against-its-rust-server)
 - probed: fuz_forge's workflows has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
 - probed: fuz_forge/CLAUDE.md has cargo xtask check-release, by [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
 - probed: fuz_forge's workflows has cargo test, by [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)

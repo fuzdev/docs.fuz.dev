@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/zdLHzfXS.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.BeX5zQC3.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.BQ0R25Oh.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.DltfQq-R.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.ag3_qoXx.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdfOc0v-.js" rel="modulepreload">
@@ -38,18 +38,18 @@
 		<link href="/_app/immutable/chunks/Cfnp5dHP.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DRYiC-WQ.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DfY_UyQE.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BztkLbtF.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/P4KGtBr1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DKYqh12X.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdyrSMAI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/B6lTyBik.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CCO0R1VG.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cj34zxTL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/31.DHF5IwAa.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Cz4PRgLm.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/32.Bj2j0n4B.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B4oVx4v4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/BHdTsKjt.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CARMI6b0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/D1FA3L7k.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Do5zJPcw.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/MVXtEgMb.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -92,7 +92,7 @@
 			}
 		</style><!--]--><!----><!--1ft64a3--><!----><title>Database Query Patterns - fuz-stack - docs.fuz.dev</title>
 		<link href="/_app/immutable/assets/Svg.DfrCKcO9.css" rel="stylesheet">
-		<link href="/_app/immutable/assets/0.CSzR5Fa9.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/0.C0ZXi0fm.css" rel="stylesheet">
 		<link href="/_app/immutable/assets/PageSections.K-M8tkEe.css" rel="stylesheet">
 		<link href="/_app/immutable/assets/SkillDocPage.BIYMVdcU.css" rel="stylesheet">
 	</head>
@@ -166,7 +166,7 @@ first read, and keeps a leftover column off a strict wire schema. A mapper
 that narrows the wire earns no exemption: it does nothing for the dropped
 column.<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[2-->The const is a column-name array, exactly the table's column set, in the
 same order on both spines. It lives in the table's query module, or in the
-table's <!--]--><!--[3--><!--[-1--><code>*_ddl.ts</code><!--]--><!--]--><!--[2--> when two query modules project the table. SQL text is
+table's <!--]--><!--[3--><!--[-1--><code>*_sql.ts</code><!--]--><!--]--><!--[2--> when two query modules project the table. SQL text is
 rendered <!--]--><!--[4--><strong><!--[--><!--[2-->at the read site<!--]--><!--]--><!----></strong><!--]--><!--[2--> by the helpers in <!--]--><!--[3--><!--[-1--><code>db/sql_columns.ts</code><!--]--><!--]--><!--[2-->:<!--]--><!--]--><!----></p><!--]--><!--[12--><table><!--[0--><thead><tr><!--[--><!----><th><!--[0--><!--[--><!--[2-->Helper<!--]--><!--]--><!--]--><!----></th><!----><!----><th><!--[0--><!--[--><!--[2-->Use<!--]--><!--]--><!--]--><!----></th><!----><!--]--><!----></tr></thead><!--]--><!--[0--><tbody><!--[--><!--[-1--><!--]--><!--[0--><tr><!--[--><!----><td><!--[0--><!--[--><!--[3--><!--[-1--><code>columns_sql(COLS, expr?)</code><!--]--><!--]--><!--]--><!--]--><!----></td><!----><!----><td><!--[0--><!--[--><!--[2-->single-table reads and <!--]--><!--[3--><!--[-1--><code>RETURNING</code><!--]--><!--]--><!--[2--> → <!--]--><!--[3--><!--[-1--><code>a, b, c</code><!--]--><!--]--><!--]--><!--]--><!----></td><!----><!--]--><!----></tr><!--]--><!--[0--><tr><!--[--><!----><td><!--[0--><!--[--><!--[3--><!--[-1--><code>qualify_columns(COLS, 'i', expr?)</code><!--]--><!--]--><!--]--><!--]--><!----></td><!----><!----><td><!--[0--><!--[--><!--[2-->reads that alias the table → <!--]--><!--[3--><!--[-1--><code>i.a, i.b, i.c</code><!--]--><!--]--><!--]--><!--]--><!----></td><!----><!--]--><!----></tr><!--]--><!--[0--><tr><!--[--><!----><td><!--[0--><!--[--><!--[3--><!--[-1--><code>omit_columns(COLS, 'token_hash')</code><!--]--><!--]--><!--]--><!--]--><!----></td><!----><!----><td><!--[0--><!--[--><!--[2-->a client-safe subset; an unknown name throws, so a typo can't keep the secret column on the wire<!--]--><!--]--><!--]--><!----></td><!----><!--]--><!----></tr><!--]--><!--[0--><tr><!--[--><!----><td><!--[0--><!--[--><!--[3--><!--[-1--><code>iso8601_timestamp_expr(COLS, ['created_at'])</code><!--]--><!--]--><!--]--><!--]--><!----></td><!----><!----><td><!--[0--><!--[--><!--[2-->builds the override that projects the named timestamps as ISO strings, curried by alias: pass <!--]--><!--[3--><!--[-1--><code>expr('')</code><!--]--><!--]--><!--[2--> to <!--]--><!--[3--><!--[-1--><code>columns_sql</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>expr('i')</code><!--]--><!--]--><!--[2--> to <!--]--><!--[3--><!--[-1--><code>qualify_columns</code><!--]--><!--]--><!--[2-->; an unknown name throws<!--]--><!--]--><!--]--><!----></td><!----><!--]--><!----></tr><!--]--><!--]--></tbody><!--]--></table><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A derived column is appended as an expression<!--]--><!--]--><!----></strong><!--]--><!--[2--> beside the rendered
 const (a correlated <!--]--><!--[3--><!--[-1--><code>COUNT(*) AS grant_count</code><!--]--><!--]--><!--[2-->), never added to it.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->One list per table, and every other list derives from it or is checked
 against it.<!--]--><!--]--><!----></strong><!--]--><!--[2--> No qualified copy, no column list typed at a call site. A
@@ -364,18 +364,18 @@ lock), <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-spin
 			
 			<script>
 				{
-					__sveltekit_ezr9nm = {
+					__sveltekit_harx0n = {
 						base: "",
-						version: "643320f3f5826433e163969ee9f71001beb0aad7"
+						version: "5196e29772192ee37c0b2133fe838f2cb7172395"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.COLnBJce.js").then(async (kit) => {
-						kit.init(__sveltekit_ezr9nm);
-						const app = await import("/_app/immutable/entry/app.BeX5zQC3.js");
+						kit.init(__sveltekit_harx0n);
+						const app = await import("/_app/immutable/entry/app.DltfQq-R.js");
 						kit.start(app, element, {
-							node_ids: [0, 31],
+							node_ids: [0, 32],
 							data: [null,null],
 							form: null,
 							error: null

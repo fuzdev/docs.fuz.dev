@@ -2,7 +2,7 @@
 
 > utilities · ready · TypeScript, Rust · https://schema.fuz.dev/
 
-[fuz_schema](https://github.com/fuzdev/fuz_schema) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-20, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_schema
+[fuz_schema](https://github.com/fuzdev/fuz_schema) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_schema
 
 Listed below: 8 consumers, 11 more for development, 8 dependencies for development, 8 holds, 2 comparisons, 8 gate entries, 1 kept action, 12 values records.
 

@@ -26,7 +26,8 @@ conceptual location (`./build/`), an example, an import quoted in prose.
   backtick. The cases, and where a path links or stays text, are in
   ./mdz.md §Authoring traps.
 - **Don't backtick a navigable target.** A backticked workspace path reads as
-  an identifier and links nothing.
+  an identifier and links nothing. TSDoc is the exception (./tsdoc-comments.md
+  §Links).
 - **Link syntax is for text that isn't the path**:
   `[@fuzdev/fuz_app](../../fuz_app)`. In a doc that only GitHub or npm
   renders, such as a README, a bare path isn't a link, and `[path](path)` is

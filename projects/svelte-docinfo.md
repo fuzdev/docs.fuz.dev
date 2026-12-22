@@ -2,14 +2,14 @@
 
 > tooling · ready · TypeScript · https://svelte-docinfo.fuz.dev/
 
-[svelte-docinfo](https://github.com/fuzdev/svelte-docinfo) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-20, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/svelte-docinfo
+[svelte-docinfo](https://github.com/fuzdev/svelte-docinfo) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/svelte-docinfo
 
-Listed below: 2 consumers, 14 more for development, 1 dependency, 7 more for development, 5 gate entries.
+Listed below: 3 consumers, 13 more for development, 1 dependency, 7 more for development, 5 gate entries.
 
 In brief:
 
 - Check: `gro check`, which its `CLAUDE.md` comments: typecheck, test, gen --check, format --check
-- Used by: fuz_util, gro; and 14 more for development or a build
+- Used by: fuz_ui, fuz_util, gro; and 13 more for development or a build
 
 ## Its check script and CI
 
@@ -33,6 +33,7 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 
 ## What uses it
 
+- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): optional peer, in package.json, through svelte-docinfo
 - [fuz_util](https://docs.fuz.dev/projects/fuz_util): optional peer, in package.json, through svelte-docinfo
 - [gro](https://docs.fuz.dev/projects/gro): optional peer, in package.json, through svelte-docinfo
 - [fuz-stack](https://docs.fuz.dev/projects/fuz-stack) (docs.fuz.dev): dev, in package.json, through svelte-docinfo
@@ -44,7 +45,6 @@ Quoted from the repo's own files. Nothing here says which command is the gate: w
 - [fuz_repos](https://docs.fuz.dev/projects/fuz_repos): dev, in package.json, through svelte-docinfo
 - [fuz_schema](https://docs.fuz.dev/projects/fuz_schema): dev, in package.json, through svelte-docinfo
 - [fuz_template](https://docs.fuz.dev/projects/fuz_template): dev, in package.json, through svelte-docinfo
-- [fuz_ui](https://docs.fuz.dev/projects/fuz_ui): dev, in package.json, through svelte-docinfo
 - [mdz](https://docs.fuz.dev/projects/mdz): dev, in package.json, through svelte-docinfo
 - [tsv](https://docs.fuz.dev/projects/tsv) (tsv.fuz.dev): dev, in package.json, through svelte-docinfo
 - [zap](https://docs.fuz.dev/projects/zap): dev, in package.json, through svelte-docinfo

@@ -92,7 +92,9 @@ A true line still costs a read, and has to be kept true. Cut:
   "Locks the scope before any offer. The other order can deadlock with a scope teardown
   (`query_scope_lock_shared`)." Copies of the reasoning drift apart.
 - **A bug in this code told as its behavior.** Fix it, or tell the user. Until it's
-  fixed, mention it only where a caller would hit it with no error or warning.
+  fixed, mention it only where a caller would hit it with no error or warning. A
+  security hole goes in no comment: tell the maintainer privately, and don't claim the
+  safety it breaks.
 - **One of a schema and its type of the same name.** They take one comment, on
   either: when both have one, the API docs drop the schema's.
 
@@ -169,6 +171,9 @@ shorten a true one.
 - **An example's output is pasted from a run**, unless it varies by run. An example in
   the prose ("`keyof A` prints its keys", "pass `'1'` instead") is a claim too: run it, as
   the case that comes to mind is often the exception.
+- **"The same as the twin" is a claim about two bodies.** Read the other one too, at the
+  edges: an empty value, a length's unit, a malformed input, a failure. Name the twin,
+  and state a difference only if a reader needs it.
 - **Widening is a new claim**: a dropped "usually" or "when bundled", an added cause
   or consequence.
 - **Move before deleting.** A reason with no other copy goes to its home in the

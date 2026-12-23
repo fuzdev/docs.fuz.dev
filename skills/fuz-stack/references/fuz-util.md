@@ -94,7 +94,7 @@ Three bounded runners over an iterable. Each takes `concurrency >= 1`, calls
 | ------------------------ | -------------- | -------------------------------- |
 | `each_concurrent`        | none           | stops starting items and rejects |
 | `map_concurrent`         | in input order | stops starting items and rejects |
-| `map_concurrent_settled` | settlements    | keeps going, never rejects       |
+| `map_concurrent_settled` | settlements    | keeps going                      |
 
 **Nothing is cancelled**: calls already in flight run on and their outcomes
 are dropped. On abort the first two reject with the signal's reason. The
@@ -104,8 +104,8 @@ never started are absent, so the array can be shorter than the input.
 
 Also: `AsyncSemaphore(permits)` to bound an arbitrary code path
 (`await acquire()`, then `try` with `release()` in `finally`; `Infinity` turns
-the limit off without touching call sites), `create_deferred<T>()`,
-`wait(ms)`, and `AsyncStatus` for UI state.
+the limit off without touching call sites), `wait(ms)`, and `AsyncStatus` for
+UI state.
 
 ## DAG (`dag.ts`)
 

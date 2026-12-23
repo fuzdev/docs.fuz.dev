@@ -49,10 +49,10 @@ src/test/
   from `@fuzdev/fuz_util/log.ts` (`src/test/log_off.ts` in fuz_app and
   the apps on it), the process-wide default for every `Logger` with no `level`
   of its own.
-- **A test that asserts on log output passes its own logger**: one built with
-  a `level` and a recording `console`, or `create_mock_logger()`
-  (§Assertions). A test whose code configures the default itself sets `'off'`
-  back after. Off hides nothing from fuz_app's logged-error
+- **A test that asserts on log output passes its own logger**:
+  `new RecordingLogger()` from `@fuzdev/fuz_util/recording_logger.ts`, which
+  writes nowhere and whose `texts('error')` lists what was logged. A test
+  whose code configures the default itself sets `'off'` back after. Off hides nothing from fuz_app's logged-error
   gate (`testing/logged_errors.ts`) where a repo installs it: an error
   logged at any level fails its test unless the test declared it with
   `expect_logged_error` or `allow_logged_error`.
@@ -119,9 +119,8 @@ src/test/
   assert.include(err.message, 'repo-a');
   ```
 
-  The same module has `create_mock_logger()` and
-  `assert_property(obj, key, value)`, which narrows a discriminated union by
-  any discriminator.
+  The same module has `assert_property(obj, key, value)`, which narrows a
+  discriminated union by any discriminator.
 
 ## Database tests
 

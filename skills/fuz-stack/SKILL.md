@@ -31,7 +31,8 @@ read by task. The references own conventions, patterns, and traps; each repo's
   validation come from one definition.
 - **No backwards compatibility.** Rename or delete in place and update every
   caller. No deprecated stubs, shims, or compat aliases. A published package
-  records a consumer-visible change in a changeset (`gro changeset`).
+  records a consumer-visible change in a changeset (`gro changeset`): a break
+  bumps `minor` while the version is below 1.0, and anything else `patch`.
 - **A new dependency needs approval**, and so does a new package or crate.
   Prefer the allowlists in ./references/npm-dependencies.md and
   ./references/rust-dependencies.md. Upgrades are the maintainer's,

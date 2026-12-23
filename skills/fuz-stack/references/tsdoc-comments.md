@@ -44,9 +44,10 @@ the test there is what an editor would get wrong: what else has to change with
 it, what breaks if the value moves, and why it holds. A value in data, such as a
 theme's, gets a comment when the result rests on it in a way an edit could break.
 
-`/** */` or `//`: a top-level declaration, a member, and a named inner function take
-`/** */`, exported or not, so a hover shows it. A local, a row of a constant table, a
-`const` in a component's script, and a note about a line or a group take `//`.
+`/** */` or `//`: a top-level declaration, a member, and a named inner function, one
+held in a `const` included, take `/** */`, exported or not, so a hover shows it. A local
+value, a row of a constant table, a value in a component's instance script (`let`,
+`$state`, and `$derived` too), and a note about a line or a group take `//`.
 
 ```typescript
 // before
@@ -80,63 +81,78 @@ A function with several outcomes lists them, each with what brings it:
 
 A true line still costs a read, and has to be kept true. Cut:
 
-- **A comment that only expands the name**: "Request headers." on `headers`,
-  "Options for" and the function's name on its options type,
-  `@param id - the id`. Leave the symbol bare, unless a test in the repo requires a
-  comment. A bare export among commented ones is fine.
+- **A comment that only expands the name**: "Request headers." on `headers`, "Options
+  for" and the function's name on its options type, `@param id - the id`. Leave the
+  symbol bare, unless a test in the repo requires a comment. A bare export among
+  commented ones is fine, and so is a `@param` for one parameter and none for the rest,
+  unless one before it is destructured (./tsdoc-review.md §Lost without a warning).
 - **A fact said twice**, such as a second paragraph that retells the summary, or a `//`
-  in the body that retells the doc comment. A short label on a branch stays, and so
-  does a `//` that marks a race or an order at its line.
-  Each kind has one place:
+  in the body that retells a doc comment, the function's own or that of a symbol the
+  line uses. A short label on a branch stays, and so does a `//` that marks a race or an
+  order at its line. Each kind has one place:
   - the result, and what `null` or empty means: the summary, or `@returns` when
     it doesn't fit there
   - an error: `@throws`
   - a field's default: `@default`
-  - a surprising mutation: `@mutates`
+  - a surprising mutation: `@mutates`. One that the name or the summary tells ("Delete
+    every expired session") takes no tag, and a cascade or side column that neither
+    tells does
   - a constraint on one argument: `@param`
-- **A contract away from its owner.** What a type means goes on the type, not on
-  each function that takes it, and a phrase several symbols share is defined once.
+- **A contract away from its owner.** What a type means goes on the type, not on each
+  function that takes it, and a phrase several symbols share is defined once.
   `@throws Error if the INSERT returns no row` belongs on `assert_row`, not on each
   query that calls it, and an error any call could raise (the driver's syntax errors)
-  belongs nowhere. A module comment doesn't describe its exports one by one, nor a
-  class comment its methods, though it holds a rule they share.
-  A parameter several functions share is defined in the module
-  comment, with a `@param` where the wrong value fails silently.
-- **A catalog of edge cases, or of refusals.** A rule with many exceptions is stated
-  by the symbol that implements it: elsewhere give the case a caller needs and name
-  that symbol. When each bad input throws a message naming the problem, one
-  sentence says what is refused, that it throws, and when. Spell out a failure that is
-  silent, or that a caller has to handle. A function's own outcomes are no catalog, even
-  when a page of the docs lists them.
+  belongs nowhere. A module comment doesn't describe its exports one by one, nor a class
+  comment its methods, though it holds a rule they share. When a module has one main
+  export, the contract goes on the export. An interface's method holds the contract, and
+  an implementation says only what is its own.
+- **A catalog of edge cases, or of refusals.** A rule with many exceptions is stated by
+  the symbol that implements it: elsewhere give the case a caller needs and name that
+  symbol. When each bad input throws a message naming the problem, one sentence says
+  what is refused, that it throws, and when, even on the symbol that does the refusing.
+  Spell out a failure that is silent, or that a caller has to handle. A function's own
+  outcomes are no catalog, even when a page of the docs lists them.
 - **A protocol told by each function in it.** A lock order, a handshake, or a state
   machine is explained once, on the function that enforces it or in the module comment.
   Each other function says its own step, what breaks if it moves, and names the owner:
   "Locks the scope before any offer. The other order can deadlock with a scope teardown
   (`query_scope_lock_shared`)." Copies of the reasoning drift apart.
 - **A bug in this code told as its behavior.** Fix it, or tell the user. Until it's
-  fixed, mention it only where a caller would hit it with no error or warning, on the
-  function they call: what happens today, and the workaround if there is one. On an
-  internal helper, or a row of a table, it is a `// TODO`. A security hole goes in no
-  comment: tell the maintainer privately, and don't claim the safety it breaks. A
-  misconfiguration that fails closed is an ordinary bug. When you can't tell a bug from
-  a design, ask.
+  fixed, mention it only where a caller would hit it with no error or warning, or a
+  misleading one, on the function they call: what happens today, and the workaround if
+  there is one. On an internal helper, or a row of a table, it is a `// TODO`: at the
+  line, or below the doc comment when it is about the whole symbol. One that starts in a
+  helper and reaches a caller silently gets both. A sentence that the bug makes false is
+  narrowed to what holds. A security hole goes in no comment: tell the maintainer
+  privately, and don't claim the safety it breaks. A misconfiguration that fails closed
+  is an ordinary bug. When you can't tell a bug from a design, ask.
 - **One of a schema and its type of the same name.** They take one comment, on
   either: when both have one, the API docs drop the schema's.
+- **A pointer from a public comment to a private name**, an unexported symbol or a
+  `#member`: a consumer and the docs can't follow it. State the fact there, or only the
+  case a caller needs when the private symbol holds a long rule.
 
 Three things look like repeats and stay:
 
 - **A clause where a hover would mislead.** It shows one symbol, without its type's
   comment or its sibling's. Where a caller would misuse this one for not knowing a fact
   told there, give the fact a clause and name the owner: "Not clamped to sRGB
-  (`RgbUnit`)."
+  (`RgbUnit`)." This is the test for a rule or a parameter that siblings share: it is
+  told once, in the module or class comment, and gets a clause on each symbol only where
+  breaking it fails silently. Misuse that throws or doesn't type check needs no clause.
+  What each one returns, or throws for its caller to handle, is its own outcome and
+  stays on each.
 - **An option's contract goes on the field**, since a hover there doesn't show the
-  comment of the field's type. An alias one field uses is left bare. One that several
-  share holds the common part, and each field says what it does there and names it.
-- **Paired implementations name each other**, on both sides ("the numeric twin
-  of `render_contrast_css`"), which is what stops an edit to one alone. That is for the
+  comment of the field's type. An alias one field uses is left bare. When its contract
+  is too long for the field, the alias holds it and the field gets one line. One that
+  several share holds the common part, and each field says what it does there and names
+  it.
+- **Paired implementations name each other**, on both sides ("the numeric twin of
+  `render_contrast_css`"), which is what stops an edit to one alone. That is for the
   editor, so it goes last. A twin in another public repo is named by its crate or
-  package and file, as text (`fuz_auth/src/migrations.rs`), and a module whose whole
-  content has one says so once.
+  package and file, as text (`fuz_auth/src/migrations.rs`), and a module whose content
+  mostly has one says so once: after that, only a symbol whose twin has another name, or
+  that has none, says so.
 
 ## How to write it
 
@@ -168,7 +184,7 @@ Three things look like repeats and stay:
 | The derivation behind a figure | the test or the docs, or a `//` comment at the value when neither has it; the doc comment keeps the conclusion |
 | How to fix a failure | the error's message |
 | A rule the type can state | the type, and then no comment |
-| Help and reference text that ships: a flag, a field, an action | the `description` of the schema or the action spec, and a task's `summary`, not repeated in a doc comment |
+| Help and reference text that ships: a flag, a field, an action | the `description` of the schema or the action spec, and a task's `summary`, not repeated in a doc comment. A spec whose `description` says it all is left bare. Otherwise its comment names the action, then gives only what the `description` leaves out |
 | Who calls it, which tests hold it | nowhere: both go stale. "Call the intent, not this" is a rule for the caller, and stays |
 | Status, plans, history | a `// TODO`, a changeset, the commit |
 
@@ -179,6 +195,14 @@ Three things look like repeats and stay:
   the invariant across them**, in a screen at most unless the repo keeps
   designs there. Its first sentence lets a reader decide whether to open the
   file. A module with nothing to say first has none.
+
+### Exported test suites
+
+The comment on a suite an app mounts (`describe_*`) is for the author mounting it: what
+to supply, what the app or backend must have, which cases are skipped or never
+registered and when, and in a sentence what a pass shows. The cases are not listed,
+since the test names do that. A precondition or a gate goes on the function or the
+option it belongs to, where a hover shows it, not in the module comment.
 
 ## Keeping it true
 
@@ -191,13 +215,16 @@ Three things look like repeats and stay:
   extremes.** When one fails there, cut the claim, or qualify it if a reader needs it.
 - **A sentence about several cases or members is checked on each**, and an exception stays
   its own sentence.
-- **A list after "unless", "except", or "only when" claims to be whole.** Look in the body
-  for a case it misses. If there is one, state the rule the cases share, or mark them as
-  examples ("such as").
+- **A list claims to be whole**: after "unless", "except", "until", or "only when", in a
+  `@throws … when`, and standing alone ("Reports a, b, and c"). Look in the body for a
+  case it misses. If there is one, state the rule the cases share, or mark them as
+  examples ("such as"). The words before "such as" are then the claim, checked on every
+  case.
 - **A dropped qualifier is a new claim** ("usually", "when bundled", "on this path"), and so
   is an added cause or superlative.
-- **Say what this code guarantees, not what a library gets wrong**, which changes with its
-  version.
+- **Say what this code guarantees, not what a library gets wrong**, which changes with
+  its version. Cut a claim about a browser or an outside program that you can't check by
+  a run or in its spec.
 - **An example is a claim too**, in a fence or in prose. Paste its output from a run.
 - **When a signature changes, reread the comment of every symbol touched**, starting with
   `@throws`: callers branch on a tag that says it throws where the body returns `null`.
@@ -210,10 +237,10 @@ Three things look like repeats and stay:
 | --- | --- |
 | `@param` | `@param name - description`, only for what the name and type don't say; `@param options.field - …` for a property |
 | `@returns` | not `@return`; only for what the type doesn't say |
-| `@throws` | `@throws ErrorType description`, the type first even when it is `Error`, bare or backticked, in braces when it isn't one word: `@throws {Failure<Reason>} when …` |
+| `@throws` | `@throws ErrorType description`, the type first even when it is `Error`, bare or backticked, in braces when it isn't one word: `@throws {Failure<Reason>} when …`. One tag for each type, its causes together. Prose instead when the type can be anything, such as what a callback threw |
 | `@mutates` | `@mutates target - description`, for a mutation a reader wouldn't guess, naming the columns, the cascade, or the side channel (stack-specific) |
 | `@example` | a fenced code block, the common case first, with `// =>` comments for results |
-| `@default` | on an interface field or component prop, as a bare expression without backticks: `@default 'repos'`. A short phrase when no expression says it |
+| `@default` | on an interface field or component prop, as a bare expression without backticks: `@default 'repos'`. A short phrase when no expression says it, naming the other field when the default depends on one |
 | `@see` | the reference first, then prose (§Links) |
 | `@cssprop` | `@cssprop --name - description`, in a component's doc comment |
 | `@internal` | not stable API; stays documented. On a module comment it covers every export: don't repeat it on each |
@@ -291,5 +318,11 @@ A native `<dialog>` opened with `showModal()`.
 ```
 
 Don't put a component's doc in the script: with `@module` it documents the module and
-the component has none, and above the imports it is dropped. A JSDoc on a `const` above
-`$props()` is read as the component's, so comment one with `//`.
+the component has none, and above the imports it is dropped. A `/** */` on a `const` or
+`let` above `$props()` is read as the component's, one that holds a function included:
+comment it with `//`, or move it below. In a repo whose components all use the script
+form, a comment pass keeps it: converting them is a change of its own.
+
+What a snippet has to provide, or a callback has to do, goes on its prop. The
+component's comment says what the component is, and what it needs around it, such as a
+context. It doesn't walk through the markup.

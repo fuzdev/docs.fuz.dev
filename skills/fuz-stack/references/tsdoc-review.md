@@ -19,12 +19,16 @@ comments that exist, and for checking a change to them.
 - **What passed stays as it is.** No rewording for taste or for verb form: a reworded
   claim is a new claim. Edit the sentence, not the comment around it, and split one only
   when it needs a second read. A short true line that could go either way stays. Form
-  alone is fixed where the words don't change: three lines to one, `//` to `/** */`.
+  alone is fixed where the words don't change: three lines to one, `//` to `/** */`,
+  "Default `x`" to `@default` in a repo that uses the tag.
 - **A sure bug is fixed before its comment is written**, where the fix is yours to make.
   Text that describes a bug has to be checked now and removed later.
 - **Move before deleting.** A reason with no other copy goes to its home
   (./tsdoc-comments.md §Where other text goes), or stays. An edge case with no other
   copy stays only if it passes the test.
+- **Before cutting an exception as a repeat, read what it leaves.** The general sentence
+  can become false when read alone, and a list near it, or on another symbol, can start
+  to read as whole.
 - **Search for what points at the text you cut**, a rule others cite by number included,
   and for other copies of a claim that turned out false. Fix those pointers and copies, or
   report the ones that aren't yours to edit.
@@ -60,8 +64,10 @@ whether the claim passes the test at all.
 `svelte-docinfo` reports a misplaced tag, an unknown `@param`, and a hidden
 implementation comment. It says nothing about these:
 
-- **`@throws` takes its first word as the type.** `@throws if the file is missing` records
-  `if`, and a lone `@throws Error` records none.
+- **`@throws` takes its first word as the type when it is capitalized or backticked and
+  a space follows.** `@throws When the file is missing` records `When`, and
+  `@throws A or B when …` only `A`. `@throws TypeError: when …` and a lone
+  `@throws Error` record no type.
 - **On a `const` typed with call signatures and set to a function literal, symbol-level tags
   go on the const's own comment** (`@example`, `@throws`, `@see`, and the rest), and `@param`
   and `@returns` on each signature. With a single signature everything goes on the const's

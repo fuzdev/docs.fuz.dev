@@ -157,8 +157,8 @@ the attribute is true of the element.
 **A class name exists only when it earns its place**: it is token-backed
 (`p_md`, `color_a_60`), it completes a token family's steps (`gap_0`,
 `mx_auto`), it bundles declarations (a composite: `row`, `ellipsis`), or it
-is a CSS value keyword that belongs to one property (`flex`, `sticky`,
-`italic`). A keyword shared between properties (`center`, `nowrap`, `none`)
+is a CSS value keyword that reads as one property on its own (`flex`, `sticky`,
+`italic`). A keyword with no single reading (`center`, `nowrap`, `none`)
 is a literal (`align-items:center`), and so is any other single declaration:
 `flex:1`, `width:100%`, `border-radius:50%`. Don't coin a name for one
 declaration; `hidden` is the one exception fuz_css makes. A name fuz_css

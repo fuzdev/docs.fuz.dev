@@ -27,6 +27,7 @@ export type SkillRoute =
 	| '/skills/fuz-stack/references/test-strategy'
 	| '/skills/fuz-stack/references/testing-patterns'
 	| '/skills/fuz-stack/references/tsdoc-comments'
+	| '/skills/fuz-stack/references/tsdoc-review'
 	| '/skills/fuz-stack/references/twin-impl'
 	| '/skills/fuz-stack/references/wasm-patterns'
 	| '/skills/fuz-stack/references/web-specs'
@@ -85,6 +86,8 @@ export const resolve_skill_route = (route: SkillRoute): ResolvedPathname => {
 			return resolve('/skills/fuz-stack/references/testing-patterns');
 		case '/skills/fuz-stack/references/tsdoc-comments':
 			return resolve('/skills/fuz-stack/references/tsdoc-comments');
+		case '/skills/fuz-stack/references/tsdoc-review':
+			return resolve('/skills/fuz-stack/references/tsdoc-review');
 		case '/skills/fuz-stack/references/twin-impl':
 			return resolve('/skills/fuz-stack/references/twin-impl');
 		case '/skills/fuz-stack/references/wasm-patterns':

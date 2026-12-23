@@ -364,7 +364,7 @@ export const skills = [
 				file: 'tsdoc-comments',
 				title: 'TSDoc Comments',
 				description:
-					'TSDoc — what earns a line, what to cut, where other text goes, keeping comments true, tag forms, links, the traps that fail silently',
+					'TSDoc — what earns a line, what to cut, where other text goes, keeping comments true, tag forms, links, components',
 				sections: {
 					'what-earns-a-line': 'What earns a line',
 					'what-to-cut': 'What to cut',
@@ -374,6 +374,19 @@ export const skills = [
 					tags: 'Tags',
 					links: 'Links',
 					components: 'Components'
+				}
+			},
+			{
+				slug: 'tsdoc-review',
+				path: '/skills/fuz-stack/references/tsdoc-review',
+				file: 'tsdoc-review',
+				title: 'Revising and Reviewing Doc Comments',
+				description:
+					'Revising and reviewing doc comments — cutting before checking, how a rewrite adds a false claim, what a reviewer looks for, and comments the API docs lose without a warning',
+				sections: {
+					revising: 'Revising',
+					reviewing: 'Reviewing',
+					'lost-without-a-warning': 'Lost without a warning'
 				}
 			},
 			{

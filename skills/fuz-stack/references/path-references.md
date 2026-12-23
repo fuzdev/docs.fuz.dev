@@ -68,7 +68,8 @@ import specifier is the reference: `@scope/pkg/foo.ts`.
   is a broken link.
 - **TSDoc never points outside its repo.** Source comments render into
   published API docs, where the package has no siblings. Credit outside work
-  in prose or with a URL.
+  in prose or with a URL. A twin is named by its crate or package and file,
+  not by a path to it.
 
 ## Docs rendered on a website
 

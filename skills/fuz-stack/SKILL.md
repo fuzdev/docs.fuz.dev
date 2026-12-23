@@ -233,8 +233,9 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
   const, never `SELECT *`. A query never opens its own transaction, and
   locks are taken in the one order the reference gives.
 - **TSDoc** — for the caller: keep a line only if a caller would get
-  something wrong without it. No comment that only expands the name, no fact
-  said twice, one claim to a sentence, and a first sentence that stands alone.
+  something wrong without it. Say what brings each outcome, a throw included.
+  No comment that only expands the name, no fact said twice, one claim to a
+  sentence, and a first sentence that stands alone.
   Check every claim against the code, old ones too. Backtick every
   identifier; on API pages they become links. A URL is bare or a markdown
   link, never `{@link}`. `@param name - description`,
@@ -278,6 +279,8 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
   wire shapes, digests
 - ./references/tsdoc-comments.md — writing doc comments: what earns a line,
   what to cut, where other text goes, tag forms, links, drift
+- ./references/tsdoc-review.md — revising or reviewing doc comments that
+  exist, and the ones the API docs lose without a warning
 - ./references/path-references.md — paths in docs and comments, import
   specifiers in source, and case-sensitive path patterns
 - ./references/mdz.md — writing mdz content or wiring its renderer

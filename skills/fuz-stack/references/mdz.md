@@ -31,8 +31,8 @@ Don't assume a feature because GFM has it.
 | Components / elements  | `<Alert status="error">…</Alert>`, `<aside class="box">…</aside>`, when registered                                                    |
 | Paragraphs             | a blank line separates; a single newline is a soft break                                                                               |
 
-The full grammar is mdz's `CLAUDE.md`, and its fixtures are the ground truth
-for what parses.
+The full grammar is mdz's [grammar page](https://mdz.fuz.dev/docs/usage/grammar),
+and its fixtures are the ground truth for what parses.
 
 ## Authoring traps
 

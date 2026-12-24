@@ -20,7 +20,8 @@ metadata:
 **Read by language**: §Shared rules, then §TypeScript and Svelte or §Rust
 Crates. Each part is the rules that most often go wrong, then references to
 read by task. The references own conventions, patterns, and traps; each repo's
-`CLAUDE.md` owns its inventory (modules, commands, options).
+`CLAUDE.md` owns its map: the gate, where things are, and the rules no one file
+states.
 
 ## Shared rules
 

@@ -8,8 +8,8 @@ fuz_css is three parts: **semantic styles** (classless element defaults),
 **style variables** (design tokens as CSS custom properties), and **utility
 classes** generated per project from the classes it uses. This page is how to
 style with it and what goes wrong. The catalogs (every element default,
-variable family, class, modifier, and plugin option) are fuz_css's
-`CLAUDE.md` and its docs site.
+variable family, class, modifier, and plugin option) are on fuz_css's
+[docs site](https://css.fuz.dev/docs).
 
 ## Default styling is the baseline
 
@@ -174,7 +174,7 @@ nothing, silently.
   (opaque, floating container), `chip`, `plain` (a control with a
   transparent border whose fill and shadow show only on hover),
   `icon_button`, `ellipsis`, `sr_only`. The rest are in fuz_css's
-  `CLAUDE.md`.
+  [classes docs](https://css.fuz.dev/docs/classes).
 - **Composites with rulesets already include their states.** `hover:` on
   `clickable`, `selectable`, `menuitem`, or `plain` is redundant.
 
@@ -347,4 +347,4 @@ persists the theme, scheme, and contrast; a bare `<ThemeRoot>` in the root
 layout is the whole setup for most apps. An app that ships a single-scheme
 theme passes `resolve_theme={resolve_theme_stance}`. Authoring themes, the contrast knob,
 the build-time `theme` option, and the theme checks are fuz_css's
-`CLAUDE.md` and `ThemeRoot`'s prop docs.
+[themes docs](https://css.fuz.dev/docs/themes) and `ThemeRoot`'s prop docs.

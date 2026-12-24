@@ -22,41 +22,6 @@ between pages. A page does one job, so a new table or family is a new page,
 not a longer one. The index shows a table as its matrix of marks, each row
 leading to its entry on the table's page, and never the entries.
 
-- `/coherence` - the opening's first paragraph, then the grid, its rows
-  grouped by family, shaded by status with a blank cell left as a hole, and
-  a last row that counts each rung's column. Under it: when the checks run,
-  the rules that moved down and the kept actions, each drawn small and
-  linked to its page, and last the rest of the opening.
-- `/coherence/{family}` - a family's failures and the holds of each
-  (`design`, `checks`, `claims`, `sessions`): `FamilyPage.svelte`, behind a
-  thin route per family
-- `/coherence/rungs` - the ladder: each rung with its column of the grid
-  counted (`rung_tally.ts`), and the rules that moved down it
-- `/coherence/rungs/{rung}` - one rung's holds, by family, and the failures
-  it has nothing aimed at. A rung's page is under `rungs/` since a rung and
-  a family share a word (`session`, `sessions`). A hold is one
-  `HoldEntry.svelte` on both a family's page and a rung's, under one anchor.
-- `/coherence/{table}` - a table some holds point at (`moved`, `oracles`,
-  `actions`, `gates`), as records, each under an anchor of its own
-  (`gate_id`, `oracle_comparison_id`, `kept_action_id`, `moved_rule_id`),
-  which its evidence entries and probes name. The gates are grouped by when
-  each runs and the oracles by the project each checks, in the stack page's
-  order (`oracle_groups.ts`). The project is the one a row's `project` text
-  names: `oracle_comparison_owner` refuses a row that names no stack project
-  or more than one. The moved rules and the kept actions each open with
-  their matrix (`MovedMatrix.svelte`, `ActionsMatrix.svelte`), which the
-  index shows too.
-- `/coherence/runs` - the gates and the comparisons on one axis of time, by
-  project (`project_runs.ts`): a gate counts for a project its row names or
-  that it reaches through a class of repos, and a comparison for the project
-  whose output it checks. `RunsMatrix.svelte` draws the counts there, and on
-  the index, the gates page and the oracles page (`run_counts.ts`).
-- `/coherence/gaps` - every `gap`, blank rung, out-of-reach rung and `wanted`
-  line by failure, then the names of the kept actions with no part that a
-  tool refuses or a permission rule denies, and a link to the CI gaps. The
-  rows themselves stay on the actions and gates pages. It is computed, so a
-  gap is corrected on the hold that states it.
-
 ## Holds
 
 - **The rung is a hold's strength and its status is only its coverage**:
@@ -81,9 +46,10 @@ leading to its entry on the table's page, and never the entries.
 
 ## Tables
 
-- **The tables sort by how soon a check reports** (`RunWhenId`), not by how
-  much it catches: in the local gate, in CI on a push, in CI on a timer,
-  before a release, or when someone runs it. A comparison with parts at
+- **Gates and oracle comparisons are written in the data file by how soon a
+  check reports** (`RunWhenId`), not by how much it catches: in the local
+  gate, in CI on a push, in CI on a timer, before a release, or when someone
+  runs it. The oracles page then groups them by project. A comparison with parts at
   several of these lists each part, and a part that runs in another repo's
   CI says so.
 - **An oracle row may list disciplines**: what keeps its result meaning what
@@ -100,6 +66,9 @@ leading to its entry on the table's page, and never the entries.
   a command a change is held to: in a workflow that a pull request or a push
   of more than tags starts, in a job with no condition, in a step that fails
   its job, and not a shell comment.
+- **An oracle row's project** is the one its `project` text names:
+  `oracle_comparison_owner` refuses a row that names no stack project or more
+  than one.
 
 ## Probes
 

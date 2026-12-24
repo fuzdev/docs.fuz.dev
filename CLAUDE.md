@@ -6,9 +6,24 @@ docs.fuz.dev is a static site and the source of two agent skills for the
 [Fuz](https://fuz.dev/) ecosystem, written by agents for both people and
 agents to read.
 
-**Website**: [docs.fuz.dev](https://docs.fuz.dev/)
+How far each section has been reviewed differs. The site says once, on the
+landing page, that it is machine-written and inconsistently reviewed, and
+below that it counts the claims by what holds each; `/coherence`, `/values`,
+`/verify` and `/glossary` each carry their own review flags and the date
+their claims were checked.
 
-For coding conventions, see Skill(fuz-stack).
+Conventions and standing rules: the
+[fuz-stack skill](https://docs.fuz.dev/skills/fuz-stack).
+
+```bash
+gro check      # typecheck, test, gen --check, format --check (run before committing)
+gro gen        # regenerate the skill routes from skills/, what cites each skill doc, and the sidebar manifest
+```
+
+`gro check` leaves out the build and the linter, which CI's check adds. It
+reads only this repo, so it can't tell when another repo has moved on. Two
+tasks can, run by hand where the sibling repos are checked out: the evidence
+task (§ Evidence check) and the snapshot task (§ Reading other repos).
 
 ## The site
 
@@ -16,30 +31,25 @@ Each section is a route and a directory of `src/routes/` by the same name:
 
 - **`/skills`** - the `fuz-stack` and `grimoire` skills and their references,
   rendered with mdz from `skills/` through generated routes, each also
-  served as the Markdown file it is, with `/llms.txt` as the index of those
-  files. Rules: `src/routes/skills/CLAUDE.md`
+  served as the Markdown file it is. Rules: `src/routes/skills/CLAUDE.md`
 - **`/coherence`** - how agent-written work goes wrong and what holds each
-  failure: a grid, a page per family of failures, the ladder with a page per
-  rung, a page per table, the gaps gathered, and what runs when, all from
-  `coherence/coherence.ts`. Rules: `src/routes/coherence/CLAUDE.md`
+  failure, from `coherence/coherence.ts`. Rules: `src/routes/coherence/CLAUDE.md`
 - **`/values`** - the values the Fuz stack is measured against,
   from `values/values.ts`. Rules: § Values
 - **`/verify`** - what a reader can check of what the stack publishes,
   without taking the publisher's word, from `verify/verify.ts`. Rules:
   § Verify
 - **`/projects`** - a page per project of the stack, each also served as
-  Markdown for an agent to load, and pages across it (layers, dependencies,
-  checks, third-party code, what this site reads of each repo), all computed
-  from the coherence, values and verify data, a committed snapshot of the
-  stack repos' own files, and how the stack page files each project. Rules:
+  Markdown for an agent to load, and pages across it, all computed from
+  the coherence, values and verify data, a committed snapshot of the stack
+  repos' own files, and how the stack page files each project. Rules:
   `src/routes/projects/CLAUDE.md`
 - **`/glossary`** - the words the site and the stack use in a sense of their
   own, from `glossary/glossary.ts`. Rules: § Glossary
 - **`/tools`** - browser tools, listed in `tools/tools_manifest.ts`;
   `/tools/hash` is BLAKE3 and SHA hashing
 - **`/about`** - what holds the site's claims: the records of the data pages
-  counted by what holds each (a probe, a link only, neither), with each
-  page's dates and review state, and the records nothing holds by name, from
+  counted by what holds each (a probe, a link only, neither), from
   `about/claims_summary.ts`
 
 **A section's `CLAUDE.md` holds its rules.** Read it before changing the
@@ -57,45 +67,16 @@ states what is so and where that can be checked; it does not argue, tell a
 story or persuade. An idea that needs an argument is a person's to write
 elsewhere.
 
-How far each section has been reviewed differs. The site says once, on the
-landing page, that it is machine-written and inconsistently reviewed, with
-the claims counted by what holds each under it; `/coherence`, `/values`,
-`/verify` and `/glossary` each carry their own review flags and the date
-their claims were checked.
-
 What the stack is belongs to [fuz.dev/stack](https://www.fuz.dev/stack), and
 each package's API docs to its own site. This repo keeps no copy of either:
 no aggregated API docs and no description of a project. It does keep three
-things read from
-elsewhere, each written or held by a task where the siblings are checked
-out:
+things read from elsewhere, each written or held by a task where the siblings
+are checked out:
 
 - the stack page's project names and repos, in `stack_projects.ts`
 - how the stack page files each project (layer, status, languages, site), and
   the foundations it names, in `projects/stack_facets.json`
 - what each repo's own files declare, in `projects/stack_snapshot.json`
-
-## Gro commands
-
-```bash
-gro check      # typecheck, test, gen --check, format --check (run before committing)
-gro typecheck  # typecheck only (faster iteration)
-gro test       # run tests with vitest
-gro gen        # regenerate the skill routes from skills/, what cites each skill doc, and the sidebar manifest
-gro build      # build for production (static adapter)
-gro deploy     # build, commit, and push to the deploy branch (the maintainer's)
-gro task --allow-read=.. src/routes/evidence_check.task.ts # resolve the claims' links and file probes against sibling checkouts
-```
-
-The snapshot task rereads the stack repos into the committed files (`--check`
-compares and writes nothing). On gro it runs `git` and a rustup
-`cargo`, which read their own files under the home directory:
-
-```bash
-gro task --allow-read=..,$HOME/.rustup --allow-run=git,cargo '--allow-run-env=RUSTUP_*,CARGO_HOME' --allow-run-in=$HOME/.rustup/toolchains --allow-write=src/routes/projects src/routes/projects/stack_snapshot.task.ts
-```
-
-The two tasks are the commands that need the sibling repos.
 
 ## Reading other repos
 
@@ -122,59 +103,21 @@ Data derived from another repo of the stack follows these rules:
 - **A task fails and writes nothing when it cannot read or place
   something.** What it drops silently is how a page ends up wrong.
 
+The snapshot task rereads the stack repos into the committed files (`--check`
+compares and writes nothing). On gro it runs `git` and a rustup
+`cargo`, which read their own files under the home directory:
+
+```bash
+gro task --allow-read=..,$HOME/.rustup --allow-run=git,cargo '--allow-run-env=RUSTUP_*,CARGO_HOME' --allow-run-in=$HOME/.rustup/toolchains --allow-write=src/routes/projects src/routes/projects/stack_snapshot.task.ts
+```
+
 ## Layout
 
-Beside the section directories:
-
-```
-skills/                   # the skill sources (see "Skills" below)
-src/
-├── lib/                  # DataInput.svelte, the input the hash tool reads
-├── routes/
-│   ├── +layout.ts        # prerenders every page
-│   ├── +layout.svelte    # the shell every page sits in
-│   ├── +page.svelte      # landing page: the disclaimer, the claims counted, the sections, the grid in small
-│   ├── +page.server.ts   # what the landing page shows of the data, computed at build
-│   ├── llms.txt/         # the index of the skills' Markdown files and the projects' briefs, for agents
-│   ├── site_sections.ts  # the site's sections: name, emoji, one-line summary
-│   ├── SiteNav.svelte    # the sidebar, built from site_sections
-│   ├── site_nav_manifest.gen.ts  # what the sidebar lists under /coherence, /projects, /glossary and /verify
-│   ├── PageSections.svelte  # a page with a column listing its sections
-│   ├── ClaimLines.svelte # a list of claim lines, each beside the projects it names
-│   ├── data_pages.ts     # the data pages' routes as one literal type
-│   ├── style.css         # the styles the data and projects pages share
-│   ├── stack_projects.ts # the projects the data pages may name, with their repos
-│   ├── evidence.ts       # the evidence link checker
-│   ├── evidence_check.task.ts
-│   └── probe.ts          # probes: what a file must show for a claim to stand (rules: coherence/CLAUDE.md)
-└── test/                 # tests for the data files, the lens, the snapshot's rules, the probes, the evidence checker,
-                          # the dependency and layers drawings, the skill backlinks, the claims counts, the approved
-                          # dependencies, the project briefs, and llms.txt
-```
-
-## Site shell and sections
-
-`src/routes/+layout.svelte` puts every page in fuz_ui's `AppShell`: a sticky
-header (the breadcrumb, and on narrow screens the menu button) and
-`SiteNav.svelte` as the sidebar, which opens as the shell's overlay on narrow
-screens. The layout also sets the scroll padding that keeps an anchor's
-target clear of the header.
-
+- **Modules the sections share are in `src/routes/`**, such as `probe.ts` and
+  `PageSections.svelte`, not in `src/lib/`.
 - **`site_sections.ts` is the list of top-level sections**, each with an
   emoji and a one-line summary. The sidebar and the landing page both render
   it, so adding, renaming, or reordering a section is an edit there.
-- **Under a section the sidebar lists what that section's own data names**:
-  the skills and their references (`skills/skills_manifest.ts`), the tools
-  (`tools/tools_manifest.ts`), the coherence pages, the stack-wide project
-  pages and the projects, and for `/values`, `/verify` and `/glossary` the
-  page's sections. A skill document's sections
-  come from the skills manifest. The coherence pages, the projects, and the
-  sections of `/glossary` and `/verify` come from `site_nav_manifest.ts`,
-  generated from the data, so the layout every page shares loads a few names
-  and not the data files. The stack-wide project pages come from
-  `projects/project_views.ts`.
-- **`PageSections.svelte` gives a page a column of its sections** on wide
-  screens; at or below 1000px the sidebar lists them instead.
 - **Routes are typed.** The manifests are literal (`as const`), so
   `resolve(family.path)` checks against the routes that exist, as
   `resolve_skill_route(skill.path)` does for the skills, whose routes are too
@@ -208,6 +151,10 @@ pages of claims should follow it:
   `values_probes`, `verify_probes`), and a test fails on a probe a list
   leaves out. A claim of status is the kind to probe: nothing published,
   inactive by default, not yet built.
+- **A new data file is added by hand to everything that reads them all**:
+  `evidence_check.task.ts`, `projects/site_reads.ts`,
+  `skills/skill_backlinks.gen.ts`, `about/claims_summary.ts`, and the tests
+  that list the same functions. Nothing fails when one is left out.
 - **A claim whose evidence is not public stays off the page**, as does one
   that rests on the maintainer's word.
 - **`claims_checked`** is the date the claims were last checked against the
@@ -220,7 +167,9 @@ pages of claims should follow it:
   in the data file (`verify_sections`, `glossary_groups`).
 - **Its prose is claims, not an essay.** An intro or a passage says what
   the data shows and how to read it, as short as lets the page be read, and
-  is evidence-linked like any other record.
+  carries no link, since the evidence task would not see one. A paragraph of
+  the coherence opening may, and `headword`, `method` and `efficiency` in
+  `values.ts` keep their links in fields of their own.
 - **A record whose fields are sentences is a record under a heading, not a
   table row**: labelled fields (`record-fields` in `style.css`), one claim
   to a line, under an anchor of its own. A table is for cells that are
@@ -247,11 +196,7 @@ pages of claims should follow it:
 `src/routes/values/values.ts`: the values and the kind of thing each is
 (gate, default, objective, budget, overarching), the orders that projects
 state them in, how the order among the performance axes changes by context,
-and recorded decisions where one value or performance axis beat another. The
-page's views are the values with their kinds, the stated orders, performance
-by context with efficiency under it, and the decisions grouped by the pair
-they weigh (`decision_pairs`), the pairs decided both ways first. Each
-section's intro is in `passages`.
+and recorded decisions where one value or performance axis beat another.
 
 A value's `shortfalls` are evidence lines: each links the public place that
 shows the shortfall (a project's own statement that something is unfinished,
@@ -266,9 +211,7 @@ publishes without taking the publisher's word (content addressing, signing,
 reproducible builds, the release log), each with what passing it shows,
 where it is built, and what it leaves out. A project's page shows a `built`
 or `limits` line alone, so each line names its project. A line that states a
-status, or rests on a named audit or CI step, carries a probe. The page
-opens with the checks against the projects their lines name
-(`verify_index`), and each check is a section of its lines. It is its own
+status, or rests on a named audit or CI step, carries a probe. It is its own
 section because it brings its own data: it states no value and weighs none
 against another.
 
@@ -279,8 +222,7 @@ with the public place the stack defines or most clearly uses the word, or
 marked as this site's own usage. Where the sources use a word in more than
 one sense, `also` names the others. A definition is a claim: its source is
 resolved by the evidence task with the rest, and the page carries its own
-`claims_checked` and `reviewed`. The terms are a literal list, so
-`GlossaryTermId` types a link to one.
+`claims_checked` and `reviewed`.
 
 ### Evidence check
 
@@ -310,44 +252,10 @@ Each skill lives in `skills/<skill-name>/` in the
 frontmatter, and optionally `references/*.md`, each with a one-line
 `description` in its frontmatter.
 
-- `fuz-stack` - coding conventions and patterns for `@fuzdev` TypeScript,
-  Svelte 5, and Rust. Its `SKILL.md` lists its references by task.
-- `grimoire` - the grimoire pattern: lore, quests, and arcs for cross-repo
-  coordination, with the method for running an arc and the tooling rules as
-  its references
-
 The skills are what agents working in the stack actually load, and
 `/coherence` cites them as evidence, so an edit to one is an edit to a rule.
 After editing anything under `skills/`, run `gro gen`:
 `src/routes/skills/skill_docs.gen.ts` discovers the skills and generates
-their routes and the manifest. The pattern, and the mdz traps to avoid in
-skill Markdown, are in `src/routes/skills/CLAUDE.md`.
-
-## Key dependencies
-
-- Svelte 5 and SvelteKit, with the static adapter
-- fuz_css (@fuzdev/fuz_css) - styling and the design system
-- fuz_ui (@fuzdev/fuz_ui) - the app shell, theming, and the stack's logos
-- mdz (@fuzdev/mdz) - renders the skill docs and the evidence links
-- fuz_code (@fuzdev/fuz_code) - syntax highlighting in the skill docs
-- fuz_schema (@fuzdev/fuz_schema) - the tasks' `Args`, and the schema the snapshot is parsed with
-- fuz_util (@fuzdev/fuz_util) - the SHA hashes and byte helpers of `/tools/hash`, and path helpers
-- blake3 (@fuzdev/blake3-wasm) - hashing for `/tools/hash`
-- svelte-docinfo - its Vite plugin analyzes `src/lib` as Vite starts, and fails on an exported name two of its modules share
-- Gro (@fuzdev/gro) - task runner and toolchain
-
-## Project standards
-
-- TypeScript strict mode
-- Svelte 5 with runes API
-- tsv with tabs, 100 char width
-- Node >= 24.14
-- Private package (not published to npm)
-
-## Related projects
-
-- [`fuz.dev`](../fuz.dev/CLAUDE.md) - the Fuz homepage and the stack page
-- [`fuz_css`](../fuz_css/CLAUDE.md) - semantic-first CSS framework
-- [`fuz_ui`](../fuz_ui/CLAUDE.md) - UI components and the app shell
-- [`mdz`](../mdz/CLAUDE.md) - the markdown dialect the skill docs render with
-- [`gro`](../gro/CLAUDE.md) - task runner and toolchain
+their routes and the manifest. The pattern is in
+`src/routes/skills/CLAUDE.md`, and the mdz traps to avoid in skill Markdown
+are in `skills/fuz-stack/references/mdz.md`.

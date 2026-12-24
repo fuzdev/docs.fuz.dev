@@ -28,14 +28,17 @@ export const claude_check_lines = (markdown: string): Array<StackCheckLine> => {
 	const found: Array<StackCheckLine> = [];
 	let fence: string | null = null;
 	for (const [index, line] of markdown.split('\n').entries()) {
-		const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
-		if (marker !== undefined) {
-			// a fence closes on the same character, at least as long as the one that opened it
-			if (fence === null) fence = marker;
-			else if (marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+		if (fence === null) {
+			fence = /^\s*(`{3,}|~{3,})/.exec(line)?.[1] ?? null;
 			continue;
 		}
-		if (fence === null) continue;
+		// a fence closes on a bare run of the same character, at least as long as the one
+		// that opened it: a run with an info string is content
+		const close = /^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1];
+		if (close !== undefined && close[0] === fence[0] && close.length >= fence.length) {
+			fence = null;
+			continue;
+		}
 		const match = COMMENTED_COMMAND.exec(line);
 		if (!match) continue;
 		const command = match[1]!;

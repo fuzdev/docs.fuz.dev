@@ -27,9 +27,9 @@ document and one that lists the references, the manifest
 (`skill_routes.ts`).
 
 - **A frontmatter value is one line**, and a nested map like `metadata` is
-  skipped. Each reference **must** have a one-line `description` in its
-  frontmatter: the gen throws otherwise, so a description can't silently go
-  missing when a reference is added or renamed.
+  skipped. Each `SKILL.md` and each reference **must** have a one-line
+  `description` in its frontmatter: the gen throws otherwise, so a description
+  can't silently go missing when one is added or renamed.
 - **Relative `.md` links are rewritten to the generated routes** (`./SKILL.md`
   → the skill index, `./foo.md` → `./foo`).
 - **What cites a document is generated, and never written into the skill.**

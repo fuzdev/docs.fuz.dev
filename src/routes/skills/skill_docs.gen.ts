@@ -148,10 +148,10 @@ export const gen: Gen = async ({ origin_path }) => {
 		const skill_raw = await project.read_text(`${skill_dir}/SKILL.md`);
 		const { content: skill_content, frontmatter } = parse_frontmatter(skill_raw);
 		const skill_title = extract_title(skill_content);
-		const skill_description = frontmatter.description ?? '';
-		if (is_block_scalar(skill_description)) {
+		const skill_description = frontmatter.description;
+		if (!skill_description || is_block_scalar(skill_description)) {
 			throw new Error(
-				`\`description\` in ${skill_dir}/SKILL.md is a block scalar - write it on one line`
+				`missing or multi-line \`description\` frontmatter in ${skill_dir}/SKILL.md - every skill needs a one-line description`
 			);
 		}
 
@@ -180,7 +180,7 @@ export const gen: Gen = async ({ origin_path }) => {
 				const description = ref_frontmatter.description;
 				if (!description || is_block_scalar(description)) {
 					throw new Error(
-						`missing \`description\` frontmatter in ${refs_dir}/${filename} - every skill reference needs a one-line description`
+						`missing or multi-line \`description\` frontmatter in ${refs_dir}/${filename} - every skill reference needs a one-line description`
 					);
 				}
 				const title = extract_title(ref_content);

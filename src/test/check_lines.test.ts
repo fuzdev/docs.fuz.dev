@@ -51,6 +51,15 @@ gro check --build   # with a build
 		assert.deepEqual(claude_check_lines(markdown), []);
 	});
 
+	test('a run with an info string closes nothing', () => {
+		const markdown =
+			'```bash\n```bash\ngro check # inside\n```\ngro check # outside\n```\ngro check # reopened\n```\n';
+		assert.deepEqual(
+			claude_check_lines(markdown).map((line) => line.line),
+			[3, 7]
+		);
+	});
+
 	test('a fence closes only on its own character, at least as long', () => {
 		const markdown =
 			'````md\n```bash\ngro check # inner\n```\ngro check # still inside\n````\ngro check # outside\n';

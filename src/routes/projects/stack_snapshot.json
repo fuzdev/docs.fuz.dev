@@ -1,17 +1,17 @@
 {
-	"checked": "2026-12-22",
+	"checked": "2026-12-24",
 	"repos": [
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "8e26c93a4f1bd4ac89de6ea651324102cf6379b7",
+			"commit": "12b06e182b232e5ed9979bbce406fc7919d19fe2",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 288,
+					"line": 34,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check",
 					"before_committing": false
@@ -21,6 +21,10 @@
 				{
 					"path": "CLAUDE.md",
 					"title": "cord"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
 				},
 				{
 					"path": "crates/cord_server/CLAUDE.md",
@@ -262,12 +266,19 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "3abe90eefb797a82821538037698a9a46aaac181",
+			"commit": "55a9343df969348ffe22c13e1e8722230bfa3016",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
 			"check_script": "gro check",
-			"check_lines": [],
+			"check_lines": [
+				{
+					"line": 30,
+					"command": "gro check",
+					"comment": "typecheck, test, gen, format; CI adds --lint --build --workspace (a clean git tree)",
+					"before_committing": false
+				}
+			],
 			"docs": [
 				{
 					"path": "CLAUDE.md",
@@ -688,7 +699,7 @@
 		{
 			"repo": "zervo",
 			"project": "zervo",
-			"commit": "3f5ba72b90f99175ae7b25bb7690c9799ddeb245",
+			"commit": "6ab7c89aa29a9068b87b766cc5d6f9b65239c0f2",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -793,12 +804,19 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "e7d135c1522561c9da576d024d19f001b32222bf",
+			"commit": "87132b6a9405b86d90e2ef460ef2c81b2b5bcd3b",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
 			"check_script": "gro check",
-			"check_lines": [],
+			"check_lines": [
+				{
+					"line": 37,
+					"command": "npm run check",
+					"comment": "typecheck, the `unit` and `db` tests, the gen and format checks",
+					"before_committing": false
+				}
+			],
 			"docs": [
 				{
 					"path": "CLAUDE.md",
@@ -1108,7 +1126,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "d40454a8fe5befea9fefa82841d5b3ee68ed83d5",
+			"commit": "706fbad18612deeef67209f6d0d2bdae9ebca5e5",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -1699,12 +1717,19 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "d5b4466c839c4307172a31809f67959e1b1e2624",
+			"commit": "773852dad6ede510a669dc6c5260b4ec27d58c8b",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
-			"check_lines": [],
+			"check_lines": [
+				{
+					"line": 13,
+					"command": "gro check",
+					"comment": "typecheck, the `unit` and `db` tests, the gen and format checks",
+					"before_committing": false
+				}
+			],
 			"docs": [
 				{
 					"path": "CLAUDE.md",
@@ -1776,7 +1801,7 @@
 				},
 				{
 					"path": "src/test/CLAUDE.md",
-					"title": "fuz_app Test Infrastructure"
+					"title": "fuz_app's own tests"
 				}
 			],
 			"third_party": [
@@ -2009,14 +2034,14 @@
 		{
 			"repo": "fuz_template",
 			"project": "fuz_template",
-			"commit": "f19ef93190f05973effb0ee155d08c954c32f5e3",
+			"commit": "3926a7d393c087de0b9664b43aa73a82c50c45cc",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 16,
+					"line": 13,
 					"command": "gro check",
 					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
@@ -2026,6 +2051,10 @@
 				{
 					"path": "CLAUDE.md",
 					"title": "fuz_template"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
 				},
 				{
 					"path": "README.md",
@@ -2119,14 +2148,14 @@
 		{
 			"repo": "fuz_css",
 			"project": "fuz_css",
-			"commit": "c237221aac20915852453d29512057d1be7a933c",
+			"commit": "190b738636cdda36d894ea49b41ccaf367a81ab6",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 18,
+					"line": 15,
 					"command": "gro check",
 					"comment": "typecheck, test, format check (run before committing)",
 					"before_committing": true
@@ -2227,7 +2256,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "3795ada34ac3554537fe5140b70982575e011365",
+			"commit": "70ce007c236ea428c6d32aede75e05e0a23a532a",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2320,14 +2349,14 @@
 		{
 			"repo": "fuz_code",
 			"project": "fuz_code",
-			"commit": "5c30c759d49a76813ae9a4f5e3629c1d8b1d8713",
+			"commit": "735084d1dab91e437c9a359297fb2c154aca8443",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 16,
+					"line": 19,
 					"command": "gro check",
 					"comment": "typecheck, test, gen check, format check (run before committing)",
 					"before_committing": true
@@ -2418,14 +2447,14 @@
 		{
 			"repo": "mdz",
 			"project": "mdz",
-			"commit": "374329df59887bf4d3046788a351b781794def54",
+			"commit": "20e4248ded9691817b3b614f7a9e4cc00474a5e1",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 25,
+					"line": 20,
 					"command": "gro check",
 					"comment": "typecheck, test, format check",
 					"before_committing": false
@@ -2530,7 +2559,7 @@
 		{
 			"repo": "fuz_blog",
 			"project": "fuz_blog",
-			"commit": "a070225845d4e6ae56b2c0d629f9e7f28462c6de",
+			"commit": "f0978e2d99c85da63eb580076f71e10fff0b978c",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2618,7 +2647,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "53a221fc48854fc36184cf10ef05cc0a7d53b4ec",
+			"commit": "9350905337db076d121a4593f7dcd11882be2807",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -3214,7 +3243,7 @@
 		{
 			"repo": "tsv",
 			"project": "tsv",
-			"commit": "b93ef77a276793ec7444f4978e74564a09e0191c",
+			"commit": "f0d4ac6ad6f8bf0850e35586c9a586e0f93fd47a",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -4096,14 +4125,14 @@
 		{
 			"repo": "tsv.fuz.dev",
 			"project": "tsv",
-			"commit": "7cbc94147fa8fd7528675255571697e1cf354ee1",
+			"commit": "b09d3249958b33d701667f7cfe7fba7ef467f522",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 12,
+					"line": 8,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check (run before committing)",
 					"before_committing": true
@@ -4173,12 +4202,19 @@
 		{
 			"repo": "vscode-extension-tsv-format",
 			"project": "tsv-format",
-			"commit": "1e7ff55ff98d33da8a78eda06e7a8199bc4fc5a2",
+			"commit": "68c0571bb8a6a9e5db4b78ab655d898ca4e3e0b6",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
 			"check_script": "npm run typecheck && npm run build && npm run test",
-			"check_lines": [],
+			"check_lines": [
+				{
+					"line": 20,
+					"command": "npm run check",
+					"comment": "typecheck, build both bundles, run the smoke test",
+					"before_committing": false
+				}
+			],
 			"docs": [
 				{
 					"path": "CLAUDE.md",
@@ -4199,15 +4235,15 @@
 		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
-			"commit": "9887e68aee603a6386e4d444b4bcc70592f4c3e3",
+			"commit": "8eb6da2068c60f39238323d78164c05d7441f6a8",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 885,
-					"command": "gro check",
+					"line": 12,
+					"command": "npm run check",
 					"comment": "typecheck, test, gen --check, format --check",
 					"before_committing": false
 				}
@@ -4320,12 +4356,19 @@
 		{
 			"repo": "fuz_repos",
 			"project": "fuz_repos",
-			"commit": "d793fb9fccd40a3020a59d316d945a4aec4bd123",
+			"commit": "e17bf4acbf35676febd3fc91420fc2be10936dbf",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
 			"check_script": "gro check",
-			"check_lines": [],
+			"check_lines": [
+				{
+					"line": 15,
+					"command": "gro check",
+					"comment": "typecheck, test, gen and format checks: the TS half alone",
+					"before_committing": false
+				}
+			],
 			"docs": [
 				{
 					"path": "CLAUDE.md",
@@ -4472,14 +4515,14 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "3c12ee36621121a440f5d3aa63a645821275b4d1",
+			"commit": "d67dda610aa37f44b360f343b2e5d0216617e659",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 81,
+					"line": 19,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format --check (run before committing)",
 					"before_committing": true
@@ -4569,14 +4612,14 @@
 		{
 			"repo": "corpora",
 			"project": "corpora",
-			"commit": "f4f0cf7cbcfff5d534d032ca9c9e05697a28b7b3",
+			"commit": "81580b9064ad87834b8f29a197b26f2d71e4b57f",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 34,
+					"line": 30,
 					"command": "npm run check",
 					"comment": "gro check: typecheck + vitest + gen + format; never reaches collections/",
 					"before_committing": false
@@ -4586,6 +4629,10 @@
 				{
 					"path": "CLAUDE.md",
 					"title": "corpora"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
 				},
 				{
 					"path": "README.md",
@@ -4645,14 +4692,14 @@
 		{
 			"repo": "zap",
 			"project": "zap",
-			"commit": "1c5bfebad6fbd434684ede6376a58b19cf9d90a1",
+			"commit": "861b808d87474878eb2872a8a972742ee97de727",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
 			"check_script": "gro check",
 			"check_lines": [
 				{
-					"line": 102,
+					"line": 98,
 					"command": "gro check",
 					"comment": "typecheck, test, gen --check, format check (run before committing)",
 					"before_committing": true
@@ -4929,16 +4976,16 @@
 		{
 			"repo": "pglet",
 			"project": "pglet",
-			"commit": "0a7974d9b304c707d9092638748dcd0063e2e6e8",
+			"commit": "5d50851c14e5cdf978071b7d89f161aee2c506d4",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
-			"check_script": "cargo clippy --workspace --all-targets -- -D warnings && npm run check:stripped && npm run check:wasm-features && cargo fmt --check && npm run check:docs && npm run check:ts && npm run check:benches && npm run check:release",
+			"check_script": "cargo clippy --workspace --all-targets -- -D warnings && npm run check:stripped && npm run check:wasm-features && cargo fmt --check && npm run check:docs && npm run check:ts && npm run lint:edges && npm run check:benches && npm run check:release",
 			"check_lines": [
 				{
-					"line": 600,
+					"line": 8,
 					"command": "npm run check",
-					"comment": "clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit",
+					"comment": "clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + lint:edges + check:benches + release audit",
 					"before_committing": false
 				}
 			],
@@ -5312,7 +5359,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "551a610a33bd828adbffef14e82a6da48904414b",
+			"commit": "5ac8d10b4b043b84c32055e4e01c90905d49f429",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -5361,6 +5408,11 @@
 				},
 				{
 					"name": "svelte",
+					"manifest": "npm",
+					"kind": "peer_optional"
+				},
+				{
+					"name": "vitest",
 					"manifest": "npm",
 					"kind": "peer_optional"
 				}
@@ -5414,7 +5466,7 @@
 		{
 			"repo": "fuz_schema",
 			"project": "fuz_schema",
-			"commit": "7d1b2c115841bd0383825a0dc9ff5df980d57152",
+			"commit": "1031a81f71759bc2f9515e860da6284a16813ad1",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -5565,22 +5617,16 @@
 		{
 			"repo": "blake3",
 			"project": "blake3",
-			"commit": "99346ac451dbdc78d56d9fde9558b8714ab8595e",
+			"commit": "bbb73ad85d3ba8b0644411f4ac4a4478b89567a5",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
 			"check_script": "npm run typecheck && npm run test:rust && npm run test:tooling && npm run lint && npm run lint:docs && cargo fmt --all --check && tsv format --check .",
 			"check_lines": [
 				{
-					"line": 14,
+					"line": 10,
 					"command": "npm run check",
 					"comment": "typecheck (cargo + tsc) + test:rust + test:tooling + clippy + rustdoc + fmt",
-					"before_committing": false
-				},
-				{
-					"line": 186,
-					"command": "npm run check",
-					"comment": "Full check (typecheck + test:rust + test:tooling + clippy + rustdoc + cargo fmt --all + tsv format --check)",
 					"before_committing": false
 				}
 			],

@@ -107,7 +107,7 @@ let group = RouteGroup::new(
     probe_router(SERVER_NAME) // `/health` and `/`; `health_router()` when `/` is the app's
         .merge(ready.unwrap_or_default())
         .nest("/api/account", backend.auth_rest_routes(gate.clone()).into_router())
-        .nest("/api", create_rpc_router(dispatch.clone())
+        .nest("/api", rpc_router(dispatch.clone())
             .merge(register_action_ws(backend.ws_route_state(dispatch, WsRoleGate::AnyAccount))))
         .merge(backend.audit_stream_router(gate)?),
     BodyCap::Bytes(DEFAULT_BODY_LIMIT_BYTES),

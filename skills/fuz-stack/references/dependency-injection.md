@@ -42,11 +42,7 @@ export const setup_env_file = async (
 
 // fuz_app runtime/deps.ts: the composite, for the wiring layer only (abridged)
 export interface RuntimeDeps
-	extends EnvDeps, FsReadDeps, FsWriteDeps, ProcessProbeDeps, LogDeps /* … */ {
-	env_all: () => Record<string, string>;
-	readonly args: ReadonlyArray<string>;
-	cwd: () => string;
-}
+	extends EnvDeps, FsReadDeps, FsWriteDeps, ProcessProbeDeps, LogDeps /* … */ {}
 ```
 
 - **Not `Pick<Composite, …>` at a leaf.** It makes every consumer import the
@@ -127,8 +123,8 @@ the platform and builds the bundle once.
   specifier resolves. A module that grants nothing (`fs_error.ts`,
   `error_detail.ts`) is an ordinary import.
 - **Platform factories build the composite**: fuz_app's
-  `create_node_runtime(args)` (Node, and Bun runs it too) and
-  `create_mock_runtime(args)`.
+  `create_node_runtime()` (Node, and Bun runs it too) and
+  `create_mock_runtime()`.
 - **A server assembles in two steps**: fuz_app's `create_app_backend`
   builds `AppDeps`, and `create_app_server` consumes it.
 - **Extend a built bundle through a method on the capability, not by
@@ -277,7 +273,7 @@ calls is fine; a mocking library is not needed.
   `create_mock_fs_deps(state: MockFsState): FsDeps` reads and writes
   `state.files`.
 - **A fake that records**: fuz_app's `create_mock_program(respond)` keeps its
-  `calls`, and `create_mock_runtime(args)` exposes the env, files, and exit
+  `calls`, and `create_mock_runtime()` exposes the env, files, and exit
   calls it saw.
 - **A stub throws by default.** `create_throwing_stub<T>(label)` (fuz_app
   `testing/stubs.ts`) fails on any access, which catches a setup mistake that

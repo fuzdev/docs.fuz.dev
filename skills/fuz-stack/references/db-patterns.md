@@ -62,13 +62,14 @@ export const query_cell_grant_get = async (
   (second-precision UTC, the same format literal on both spines), so the two
   serialize one instant to the same bytes with no conversion after the read.
 - **A new growing list pages by keyset**, newest first with the id breaking
-  ties, through the spine's `list_page` helpers (`db/list_page.ts` ↔
-  `fuz_db::list_page`) and a server-minted cursor. An offset shifts when a
-  row lands between fetches and costs its depth. Each spine keeps a census
-  in which every `*_list` method names its paging shape, with a reason for
-  any shape but the cursor.
+  ties, through the spine's `find_page` helpers (`db/find_page.ts` ↔
+  `fuz_db::find_page`) and a server-minted cursor. An offset shifts when a
+  row lands between fetches and costs its depth. The auth finds build the
+  page in the query; the cell finds return rows, and their handler asks for
+  one past the limit and builds the page. Each spine keeps a census in which every `*_find` method names its
+  paging shape, with a reason for any shape but the cursor.
 - **The SQL runs on PostgreSQL and on pglet**, which the DB tests use by
-  default. Spell a construct pglet lacks in the common subset (the list
+  default. Spell a construct pglet lacks in the common subset (the find
   cursor's row-value comparison is written out as its `OR` expansion), or
   give the case a Postgres-only test (./testing-patterns.md,
   ./rust-patterns.md §Testing).

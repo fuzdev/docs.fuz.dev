@@ -1,6 +1,6 @@
 {
-	"checked": "2026-12-24",
-	"commit": "0b5ebc1961e5bb21a6ceb202ae3475ebd090a96b",
+	"checked": "2026-12-27",
+	"commit": "914461d6e949d04fc7c0997b46ce071f8e011da7",
 	"layers": [
 		"apps",
 		"dev apps",
@@ -283,6 +283,24 @@
 		}
 	],
 	"foundations": [
+		{
+			"name": "protocols",
+			"items": [
+				"HTTP",
+				"WebSocket",
+				"WebRTC",
+				"JSON-RPC",
+				"MCP",
+				"Git",
+				"Postgres",
+				"email",
+				"RSS",
+				"Atom",
+				"JSON Feed",
+				"Atproto",
+				"ActivityPub"
+			]
+		},
 		{
 			"name": "languages and runtimes",
 			"items": [

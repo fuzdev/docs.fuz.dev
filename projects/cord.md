@@ -2,7 +2,7 @@
 
 > apps · early · TypeScript, Svelte, Rust · https://cord.fuz.dev/
 
-[cord](https://github.com/fuzdev/cord) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/cord
+[cord](https://github.com/fuzdev/cord) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/cord
 
 Listed below: 1 dependency, 10 more for development, 2 holds, 1 comparison, 8 gate entries.
 
@@ -21,7 +21,7 @@ gro check
 
 How its `CLAUDE.md` comments its check command:
 
-- `gro check`: typecheck, test, gen --check, format check (line 287)
+- `gro check`: typecheck, test, gen --check, format check (line 34)
 
 It is among the repos:
 
@@ -44,6 +44,7 @@ At the root:
 
 - `README.md`: Cord
 - `CLAUDE.md`
+- `CONTRIBUTING.md`: Contributing to Fuz
 - `DEPLOY.md`: Deploying Cord
 - `ROADMAP.md`: Cord roadmap
 
@@ -75,7 +76,7 @@ Paths are from the repo's root. A doc is a Markdown file at the repo's root othe
 ## Gates
 
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
-- [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list. Where: zap and fuz for programs, and fuz, fuz_forge and cord for the CI list.
+- [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, a database suite is left off the CI list, or a test file is in no test binary. Where: zap and fuz for programs, and the release audit for the lists and files of fuz, fuz_forge, cord and zzz.
 - cord, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 ## What this site reads of it
@@ -89,13 +90,10 @@ The files and headings of its repos that a record of this site cites, and the pr
 - `CLAUDE.md`
   - cited at `#testing`: 1
   - probed, has `cargo xtask check-release`: 2
-- `crates/xtask/tests/db_suite_lists.rs`
-  - probed, exists: 3
 - `package.json`
   - probed, has `"test:cross"`: 1
 - any CI workflow
-  - probed, has `cargo xtask check-release`: 2
-  - probed, has `cargo test`: 3
+  - probed, has `cargo xtask check-release`: 2, 3
 
 Records:
 

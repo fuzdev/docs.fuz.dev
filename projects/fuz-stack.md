@@ -2,7 +2,7 @@
 
 > tooling · ready · https://docs.fuz.dev/skills/fuz-stack
 
-[fuz-stack](https://github.com/fuzdev/docs.fuz.dev) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz-stack
+[fuz-stack](https://github.com/fuzdev/docs.fuz.dev) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz-stack
 
 Listed below: 9 dependencies for development, 1 opening paragraph, 36 holds, 10 gate entries, 4 kept actions, 5 moved rules, 5 values records.
 
@@ -22,7 +22,7 @@ gro check
 
 How its `CLAUDE.md` comments its check command:
 
-- `gro check`: typecheck, test, gen --check, format --check (run before committing) (line 81, marked as the command to run before committing)
+- `gro check`: typecheck, test, gen --check, format --check (run before committing) (line 19, marked as the command to run before committing)
 
 It is among the repos:
 
@@ -106,7 +106,7 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 
 - [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change): Lint and test failures and broken doc links. Where: The repos with a Cargo workspace, less the CI gaps listed under the gates table, and less zervo, whose lints only warn and which checks no doc links.
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
-- [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list. Where: zap and fuz for programs, and fuz, fuz_forge and cord for the CI list.
+- [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, a database suite is left off the CI list, or a test file is in no test binary. Where: zap and fuz for programs, and the release audit for the lists and files of fuz, fuz_forge, cord and zzz.
 - [Evidence links and file probes on this site](https://docs.fuz.dev/coherence/gates#gate-evidence-links-and-file-probes-on-this-site) (on demand): A link in this site's data whose file or heading is gone, and a file probe that no longer holds. Where: This site.
 - [Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base) (on demand): A performance regression: tsv fails a row past a committed percentage, and gro asks for a written reason. Where: gro and tsv.
 - docs.fuz.dev, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)

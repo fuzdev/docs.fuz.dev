@@ -121,10 +121,10 @@ unwrap_used = "warn"
 - **`#[allow]` is for a lint that fires in only some builds of the item**:
   under one `cfg`, feature, target, or toolchain; in the lib build and not
   the test build; in some of the test binaries that compile a shared
-  `tests/common` module (`dead_code` there goes on each helper, not on the
-  module); or inside macro output (an `expect` on a `#[wasm_bindgen]` item
-  never registers as fulfilled). It carries a lead comment saying which,
-  opening "`allow`, not `expect`:".
+  `tests/common` module (`dead_code` there goes on each helper, and a crate
+  with one test binary needs none: §Testing); or inside macro output (an
+  `expect` on a `#[wasm_bindgen]` item never registers as fulfilled). It
+  carries a lead comment saying which, opening "`allow`, not `expect`:".
 - **The `clippy.toml` test carve-out covers `#[test]` fns and `#[cfg(test)]`
   modules**, so a suppression of `unwrap_used`, `expect_used`, or `panic`
   there is dead. A helper outside a `#[test]` fn in `tests/*.rs`, and a
@@ -259,18 +259,16 @@ without it hand-rolls one task selecting ctrl-c and SIGTERM.
   hung handler keeps the process alive.
 - **A periodic sweep runs on `spawn_periodic(name, interval, shutdown, pass)`**
   (`fuz_sys::periodic`, re-exported by `fuz_http`), not a hand-rolled
-  `interval` loop. It fixes what each sweep would otherwise re-decide: a pass
-  at startup and then one per interval, passes never overlap and a slow one
-  delays the schedule instead of bursting to catch up, a failed pass is
-  logged with its chain and retried next interval, and cancelling drops the
-  pass in progress. So a pass must be safe to drop mid-flight: transactional
-  work rolls back and the next start's pass picks it up. The owner awaits
-  the handle after the drain.
-- **A batching flusher is `Notify`-driven with a debounce and a throttle**:
-  wait for activity to settle, but force a flush after a maximum wait, since
-  steady traffic would otherwise hold the flush off indefinitely. An idle
-  daemon doesn't tick. Its `select!` carries the shutdown arm with a final
-  flush.
+  `interval` loop: a pass at startup and then one per interval, never
+  overlapping, a slow one delaying the schedule and a failed one logged with
+  its chain and retried next interval. Cancelling drops the pass in
+  progress, so a pass must be safe to drop mid-flight: transactional work
+  rolls back and the next start's pass picks it up. The owner awaits the
+  handle after the drain.
+- **A batching flusher is `Notify`-driven, with a debounce and a maximum
+  wait** (`fuzd_server`'s request log), so steady traffic can't hold the
+  flush off and an idle daemon doesn't tick. Its `select!` carries the
+  shutdown arm with a final flush.
 - Add `TaskTracker` when shutdown must prove every worker exited.
 
 ## Naming
@@ -309,10 +307,9 @@ like any other.
   placeholder: `Result<T, !>`, `Ok::<_, !>(…)` from a callback that can't
   fail (the annotation is still needed), `-> !` on a function that never
   returns. New code writes `!`, not `Infallible`. On the pinned toolchain
-  `std::convert::Infallible` is an alias of `!`, so the two differ only in
-  spelling and an import: an existing `Infallible` site, or a dependency's
-  signature that names it, is the same type, takes every pattern below, and
-  is not a fault to sweep in passing.
+  `std::convert::Infallible` is an alias of `!`, so an existing `Infallible`
+  site, or a dependency's signature that names it, takes every pattern below
+  and is not a fault to sweep in passing.
   - Unpack with the irrefutable `let Ok(v) = r;`, never `.unwrap()` or
     `Err(e) => match e {}`. Nothing else catches those: `unwrap_used` is
     silent on a `Result<_, !>`, and a leftover `Err` arm draws no warning.
@@ -371,8 +368,8 @@ result, not the source.
    aren't injected.
 2. **A concrete `*Options` struct**, the default. App-owned state passes per
    call site as a struct of `Arc<T>` fields, capabilities and parameters
-   together (`SignupOptions`: the pool, the hasher, the audit emitter, the
-   limiters, the timing floor). Route-group state is `*RouteState`. **No
+   together (`SignupOptions`: the auth gate, the hasher, the audit emitter,
+   the limiters, the timing floor). Route-group state is `*RouteState`. **No
    `*Deps` suffix in Rust.**
 3. **A boxed closure** for a one-shot injection point (a factory or hook
    supplied once at startup): a `Box<dyn FnOnce(…) + Send>` alias, generic
@@ -414,7 +411,7 @@ Rules along the way:
   `now: fn() -> SystemTime`).
 - **What stays concrete**: tokio, tracing, `std::fs`, `std::env`. For the
   filesystem, a domain-scoped trait (`BootstrapTokenStore` with `read_token`
-  and `delete_token`) beats a general `Fs`: narrow seams compose, wide ones
+  and `burn_token`) beats a general `Fs`: narrow seams compose, wide ones
   accumulate.
 
 ### Test injection
@@ -455,6 +452,21 @@ Rules along the way:
   set, so they run in plain `cargo test`, in parallel; with
   `FUZ_TEST_POSTGRES_URL` set, each creates and drops a PostgreSQL database
   of its own.
+- **A crate whose many test files link the spine builds one test binary.**
+  Cargo links one per file in `tests/`. Set `autotests = false` and declare
+  one `[[test]]`, `suite`, at `tests/main.rs` with a `mod` line per file. A
+  file with no `mod` line silently never runs, so `cargo xtask check-release`
+  refuses one. The files share a process: a test that changes process-wide
+  state (a panic hook, the environment) or measures it keeps a target of its
+  own.
+- **Optimize the dependencies the tests spend their time in**, by name, in
+  `[profile.dev.package]` (pglet and Argon2), and keep
+  `debug = "line-tables-only"`: a panic still names its line. Cargo reads
+  profiles from the workspace being built alone, so each server's repeats
+  fuz's.
+- **A `Drop` that blocks a test's runtime waits a bounded time.** What it
+  waits for can depend on a task of that runtime by a path nobody sees: a
+  `DROP DATABASE` waits on a login that the blocked runtime was answering.
 - **A green `cargo test` hasn't run the Postgres-only tests.** A test of
   what only PostgreSQL has takes `TestEngine::Postgres` and
   `#[ignore = "postgres-only: <why>"]` (one waiting on pglet,
@@ -463,8 +475,9 @@ Rules along the way:
   Run it locally.
 - **A test holds a CI job's package list to the tree.** A crate that gains
   DB tests joins the Postgres job's `-p` list by hand, and a missing entry
-  leaves the job green with the suite never run (fuz's `db_suite_lists.rs`).
-  A workspace with such a job has one.
+  leaves the job green with the suite never run. `cargo xtask check-release`
+  is that test for a workspace on the spine: the list is the crates that
+  dev-depend on `fuz_testing`.
 - **A race is made exact, not hammered**
   (./testing-patterns.md §Tests that pin a change): a lock wait is observed
   with `fuz_testing`'s `until_lock_waiters` or `until_blocked_by`
@@ -528,17 +541,16 @@ subcommands. Where a CLI exists in TS and Rust, flag names and aliases match.
 
 ### A binary's name
 
-A program is shipped under one name and developed under another, so nothing
-it writes may assume either.
+Where a program is shipped under one name and developed under another,
+nothing it writes may assume either.
 
 - **No literal of its own name.** Usage text, hints, and error messages take
   the name from one constant, or from the name the program was invoked as,
   escaped for display. A test's expected output holds a placeholder for it.
   Renaming the binary is then one line.
 - **A development build takes a prefixed name, and the shipped artifact the
-  plain one.** gro develops as `fgro` and ships as `gro`, so a
-  build from the checkout never stands in for the installed tool on `PATH`,
-  and prose can say which one it means while the two differ.
+  plain one.** gro develops as `fgro` and ships as `gro`, so a build from
+  the checkout never stands in for the installed tool on `PATH`.
 - **Config is named for the role, never for the development binary.** An
   environment variable, a flag, a lock-file field, or a wire field that
   points at another tool says what the tool is (`ZAP_GRO`, `--gro`,
@@ -576,9 +588,8 @@ next, not to the error's type.**
 ## System safety
 
 Look in `fuz_sys` (`fs`, `secure_file`, `file_lock`, `capture`, `limits`,
-`text`) before writing a file or process primitive. Most of these exist
-there, hardened and tested, because hand-rolled copies kept getting one step
-wrong.
+`text`) before writing a file or process primitive: hand-rolled copies kept
+getting one step wrong.
 
 - **One `$HOME` lookup**: `fuz_sys::home_dir`, never `std::env::var("HOME")`
   or `std::env::home_dir`. An empty or relative home is an error, not a path;
@@ -642,9 +653,10 @@ pinned, sandboxed runtime, one fresh process per call. `fuz_eval` is the
 client and `gro eval` the runtime; don't re-roll either half.
 
 - **The walls belong to the runtime**: no write, network, exec, or
-  environment; reads only under the project; the clock, randomness, and
-  dynamic import refused. So the result is a pure function of declared
-  inputs, which is what lets it be cached and reviewed by hash.
+  environment; reads only under the project and the packages linked into it;
+  the clock, randomness, and dynamic import refused. So the result is a pure
+  function of declared inputs, which is what lets it be cached and reviewed
+  by hash.
 - **The client decides which binary runs, as whom, and how far its output is
   believed**: the binary is pinned by hash and executed through the
   descriptor that was hashed; it never runs as root (a root caller drops to

@@ -2,7 +2,7 @@
 
 > fullstack · early · Rust
 
-[fuz](https://github.com/fuzdev/fuz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz
+[fuz](https://github.com/fuzdev/fuz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz
 
 Listed below: 4 consumers, 1 dependency for development, 4 holds, 4 comparisons, 4 gate entries, 1 kept action, 1 moved rule, 3 values records, 16 verify lines.
 
@@ -90,7 +90,7 @@ Paths are from the repo's root. A doc is a Markdown file at the repo's root othe
 ## Gates
 
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
-- [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, or a database suite is left off the CI list. Where: zap and fuz for programs, and fuz, fuz_forge and cord for the CI list.
+- [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, a database suite is left off the CI list, or a test file is in no test binary. Where: zap and fuz for programs, and the release audit for the lists and files of fuz, fuz_forge, cord and zzz.
 - [Mutation gate](https://docs.fuz.dev/coherence/gates#gate-mutation-gate) (CI): A test that passes whether or not the code is right. Where: fuz's install script.
 - fuz, by the classes of repos above: [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change)
 
@@ -153,25 +153,27 @@ The files and headings of its repos that a record of this site cites, and the pr
   - cited at `#status`: 4
   - probed, has `cargo xtask check-release`: 9
   - probed, has `the hosted install channel (nothing published to fetch)`: 4
+- `crates/fuz_audit/src/test_targets.rs`
+  - probed, has `.github/workflows/check.yml`: 10
 - `crates/fuz_npm/tests/semver_diff.rs`
   - probed, exists: 1
 - `crates/fuz_npm/tests/semver/expected.json`
   - probed, exists: 1
 - `crates/fuz/src/build.rs`
-  - probed, has `fn verify_reproducibility`: 10
+  - probed, has `fn verify_reproducibility`: 11
 - `crates/fuz/tests/required_programs.rs`
-  - probed, has `the_mkfifo_the_fifo_tests_run_is_installed`: 11
+  - probed, has `the_mkfifo_the_fifo_tests_run_is_installed`: 10
 - `crates/xtask/src/check_release.rs`
   - probed, has `extra_forbidden: &["fuz_sign"]`: 4
 - `crates/xtask/tests/db_suite_lists.rs`
-  - probed, has `.github/workflows/check.yml`: 11
+  - probed, has `.github/workflows/check.yml`: 10
 - `docs/artifacts.md`
   - cited at `#two-hashes`: 12
   - cited at `#build-and-verification`: 12
-  - cited at `#cli-commands`: 10
+  - cited at `#cli-commands`: 11
 - `docs/deferred_security.md`
-  - cited at `#generic-hardening`: 10
-  - probed, has `Reproducible builds + rebuilder attestations`: 10
+  - cited at `#generic-hardening`: 11
+  - probed, has `Reproducible builds + rebuilder attestations`: 11
 - `docs/release_format.md`
   - cited at `#verification-flow`: 4
 - `docs/release_log_check.md`
@@ -210,7 +212,7 @@ The files and headings of its repos that a record of this site cites, and the pr
   - probed, lacks `test:cross:both-live`: 3
   - probed, lacks `fuzi-resolve-gate`: 14
   - probed, has `cargo xtask check-release`: 9
-  - probed, has `cargo test`: 11
+  - probed, has `cargo test`: 10
   - probed, has `scripts/install-test-mutants.sh`: 16
 
 Records:
@@ -224,8 +226,8 @@ Records:
 7. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
 8. [The order fuz states](https://docs.fuz.dev/values#orders)
 9. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-10. [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-11. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+10. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+11. [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
 12. [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
 13. [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
 14. [Oracles in use: fuz's package resolver against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-resolver-against-npm)

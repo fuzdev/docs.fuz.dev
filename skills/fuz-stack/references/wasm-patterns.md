@@ -87,9 +87,14 @@ numbers. This reference owns what the binding crates have in common.
 
 - **An npm package builds with `wasm-pack --target web`**, the one JS target
   that serves every runtime, and a patch step generates the published
-  entries beside it. They differ only in init: the Node entry initializes at
-  import (`readFileSync` plus `initSync`), the browser entry needs
-  `await init()` and guards every export against use before it.
+  entries beside it. Both export the same API, so code written for one runs
+  on the other (tsv's Node entry adds `wasm_module`). The Node entry
+  initializes at import (`readFileSync` plus `initSync`) and still exports
+  `init` and `init_sync`, which have nothing left to do. The browser entry
+  needs `await init()` and guards every export that reaches the module
+  against use before it, and overlapping `init()` calls share one promise:
+  wasm-bindgen's own init checks only for a finished module, so a second load
+  would replace the module under a live instance.
 - **The patch sets `sideEffects` to the Node entry.** wasm-pack's manifest
   declares it side-effect-free, and its import-time init is the side effect:
   a tree-shaking bundler would otherwise skip it.
@@ -100,23 +105,27 @@ numbers. This reference owns what the binding crates have in common.
   `--enable-sign-ext` and `--enable-mutable-globals` where wasm-opt asks for
   them, and one `--enable-*` per `-Ctarget-feature` the build sets
   (`+simd128` → `--enable-simd`).
+- **A `RUSTFLAGS` or `CARGO_ENCODED_RUSTFLAGS` in the environment replaces
+  the `rustflags` in `.cargo/config.toml`**, even when it's empty, and a
+  target feature set there drops out with no error. So a build script settles
+  `RUSTFLAGS` itself: blake3 sets it whole, and tsv unsets it along with
+  `CARGO_ENCODED_RUSTFLAGS`, which cargo reads first.
 - **Two packages, not two profiles.** Builds that differ by a target
   feature and the cargo feature it needs are two thin `cdylib` crates over
-  one core, each with its own `RUSTFLAGS` and package (blake3's SIMD and
-  no-SIMD builds). A feature subset of one crate is a
+  one core, each with its own `RUSTFLAGS` and package, and which one a
+  runtime should use is measured: blake3's SIMD build is faster on large
+  inputs in Deno and Node and slower in Bun, so its no-SIMD build is right
+  there and wherever bundle size matters. A feature subset of one crate is a
   `--no-default-features --features …` build published under its own name
   (tsv's format-only and parse-only packages).
-- **Pick the variant by measurement, per runtime.** blake3's SIMD build is
-  faster on large inputs in Deno and Node and slower in Bun, so the small
-  build is right there and wherever bundle size matters.
 - **Gate the artifact's size** with a committed band or ceiling checked by
-  script. An unexplained jump means the build reached code it didn't before;
-  `twiggy diff` names it. Raise a ceiling only for growth that is meant.
+  script. An unexplained jump means the build reached code it didn't before.
+  Raise a ceiling only for growth that is meant.
 - Browser-only machinery (OPFS bindings and the async glue they need) sits
   behind a default-off feature, outside the artifact the package ships and
   the size gate measures.
-- The `talc` allocator for a long-lived instance, and the exact
-  `wasm-bindgen` pin: ./rust-dependencies.md.
+- The `talc` allocator for a long-lived instance, and an exact
+  `wasm-bindgen` pin where one is needed: ./rust-dependencies.md.
 
 ## Component model
 
@@ -128,8 +137,6 @@ are the working setup.
 - One-shot functions for stateless operations, a **resource** for stateful
   streaming. A resource's methods receive `&self`, so its state sits in a
   `RefCell`.
-- A world that only exports is pure computation with no ambient access. Keep
-  it that way.
 - Build with `cargo component build` for `wasm32-wasip1`, speed-optimized
   (`opt-level=3`), since a host can spend bytes for speed where a browser
   bundle can't.
@@ -160,3 +167,23 @@ A binding is tested where its bugs are, at the boundary: from the consumer
 language, per runtime, against shared vectors, with the native and WASM
 builds held to the same expectations. A crate that is all boundary may keep
 no Rust unit tests at all (blake3), with `cargo test` as a compile gate.
+
+The assembled npm package gets checks of its own, after the build and before a
+publish, and they fail when the package isn't built:
+
+- **The manifest against the disk**: every target in `exports` and every entry
+  of `files[]` exists, `name` is the npm name, and `sideEffects` names what
+  initializes at import.
+- **The declarations**: every `types` target ships, and a relative import
+  inside a `.d.ts` resolves for a consumer (tsv requires its `.js` extension,
+  pglet that the file it names ships).
+- **Every entry, loaded under Node.** What Node resolves is imported by bare
+  specifier through a `node_modules`, so `exports` is what finds it: a
+  temporary one that links the build, or an install of the packed tarball,
+  which alone shows a file missing from `files[]`. The browser entry is
+  imported by path: it throws before `init()` and works after.
+- **The artifact's size**, against its band.
+
+The publish script is a dry run unless `--wetrun`, can be run again after a
+partial failure, and reads only npm's `E404` as "not published": any other
+`npm view` failure stops it.

@@ -1,0 +1,1 @@
+import{E as e,N as t,P as n,nt as r}from"../chunks/BACvywdb.js";import{t as i}from"../chunks/rwmeHnXE.js";import{t as a}from"../chunks/Cj34zxTL.js";function o(o,s){i(o,{get sections(){return a},children:(i,a)=>{var o=n(),c=r(o);e(c,()=>s.children),t(i,o)},$$slots:{default:!0}})}export{o as component};

@@ -2,7 +2,7 @@
 
 > tooling · experimental · TypeScript, Rust
 
-[gro](https://github.com/fuzdev/gro) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/gro
+[gro](https://github.com/fuzdev/gro) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/gro
 
 Listed below: 3 consumers, 17 more for development, 5 dependencies, 4 more for development, 11 holds, 4 comparisons, 10 gate entries, 3 kept actions, 1 moved rule, 11 values records, 5 verify lines.
 
@@ -57,6 +57,7 @@ In its docs directory:
 - `src/docs/deploy.md`: deploy
 - `src/docs/dev.md`: dev
 - `src/docs/eval.md`: eval
+- `src/docs/fs.md`: fs
 - `src/docs/gen.md`: gen
 - `src/docs/glossary.md`: glossary
 - `src/docs/gro_plugin_server.md`: server plugin
@@ -64,12 +65,14 @@ In its docs directory:
 - `src/docs/gro_plugin_sveltekit_library.md`: SvelteKit library plugin
 - `src/docs/host_modules.md`: host modules
 - `src/docs/plugin.md`: plugin
+- `src/docs/process_modules.md`: process modules
 - `src/docs/publish.md`: publish
 - `src/docs/quickstart.md`: quickstart
 - `src/docs/README.md`
 - `src/docs/resolver.md`: resolver
 - `src/docs/run.md`: run
 - `src/docs/runtime.md`: runtime
+- `src/docs/spawn.md`: spawn
 - `src/docs/status.md`: status
 - `src/docs/task.md`: task
 - `src/docs/tasks.md`: tasks

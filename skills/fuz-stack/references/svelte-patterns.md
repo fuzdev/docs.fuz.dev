@@ -20,7 +20,7 @@ rune fields, provided through context.
 - **`JSON.stringify` and `toJSON()` walk a `$state()` proxy. `structuredClone`,
   `postMessage`, and IndexedDB throw on one**: pass `$state.snapshot(value)`.
 - **A declaration initialized with `$state.snapshot(x)` loses the clone in
-  server output** (seen through Svelte 5.58): `const r = $state.snapshot(x)`
+  server output** (seen through Svelte 5.60): `const r = $state.snapshot(x)`
   compiles to `const r = x` there, and `let` likewise, so a write to `r`
   writes `x`. Client output and expression positions
   (`return $state.snapshot(x)`) are fine.
@@ -166,8 +166,12 @@ An effect is the last resort. Compute with `$derived`, sync an element with
   });
   ```
 
-- **Measure with a binding**: `bind:clientWidth`, `bind:clientHeight`, or
-  `bind:contentRect`, not `bind:this` plus a `ResizeObserver` in an effect.
+- **Measure an element with a binding**: `bind:clientWidth`,
+  `bind:offsetHeight`, or another of Svelte's dimension bindings, not
+  `bind:this` plus a `ResizeObserver` in an effect. An observer made by hand is
+  for what a binding can't do: watch an element the component doesn't render
+  (the scroll container, `document.body`), or run an attachment's or a state
+  class's own measuring.
 
 ## Attachments
 
@@ -183,30 +187,24 @@ that takes its config and returns the `Attachment`:
   state with the element:
 
   ```typescript
-  // zzz scrollable.svelte.ts (abridged)
+  // after zzz's scrollable.svelte.ts, simplified
   export class Scrollable {
-  	target_class: string = $state.raw()!;
-  	threshold: number = $state.raw()!;
   	scroll_y: number = $state.raw(0);
-  	readonly scrolled: boolean = $derived(this.scroll_y > this.threshold);
+  	readonly scrolled: boolean = $derived(this.scroll_y > 0);
 
   	container: Attachment = (element) => {
   		const onscroll = () => {
   			this.scroll_y = element.scrollTop;
   		};
-  		const cleanup = on(element, 'scroll', onscroll);
   		onscroll(); // the event won't fire on mount
-  		return cleanup;
+  		return on(element, 'scroll', onscroll);
   	};
 
   	// reruns when `scrolled` flips
   	target: Attachment = (element) => {
-  		if (this.scrolled) {
-  			element.classList.add(this.target_class);
-  		} else {
-  			element.classList.remove(this.target_class);
-  		}
-  		return () => element.classList.remove(this.target_class);
+  		if (!this.scrolled) return;
+  		element.classList.add('scrolled');
+  		return () => element.classList.remove('scrolled');
   	};
   }
   // <div {@attach scrollable.container} {@attach scrollable.target}>
@@ -218,10 +216,9 @@ that takes its config and returns the `Attachment`:
   once at init.
 - **Rest props are typed from `SvelteHTMLElements['div']`** (`svelte/elements`),
   intersected with the component's own props, spread as `{...rest}`, with the
-  class merged as an array after the spread (`class={['card', rest.class]}`),
-  since a caller may pass an array or object. This is the form for new code:
-  many fuz_ui and zzz components still interpolate
-  (`class="card {rest.class}"`), which stringifies an array or object.
+  class merged as an array after the spread (`class={['card', rest.class]}`).
+  A caller may pass an array or object, which interpolation
+  (`class="card {rest.class}"`) turns into a string.
 - **When the root tag varies**, don't intersect both element types. Type the
   shared rest as `HTMLAttributes<HTMLElement>` and take each branch's own
   attributes as an `*_attrs` prop: `Card`'s `a_attrs?: SvelteHTMLElements['a']`,

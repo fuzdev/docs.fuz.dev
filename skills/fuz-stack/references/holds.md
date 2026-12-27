@@ -54,9 +54,10 @@ write the open case out, so it can be searched for.
 
 How it fails:
 
-- A disallowed path that is misspelled, or names a crate the workspace
-  doesn't link, matches nothing and says nothing. Pin the entries with a
-  test that has positive controls (fuz's request-reads census).
+- A disallowed path whose crate isn't linked is skipped silently, and a
+  misspelled item in a linked crate is only a warning that `-D warnings`
+  doesn't promote. Pin the entries with a test that has positive controls
+  (fuz's request-reads census).
 - A crate's own `clippy.toml` replaces the workspace's, and a crate's own
   `[lints]` table replaces the workspace's whole. A test or an audit holds
   each copy to the original.
@@ -94,10 +95,9 @@ cover. The stack's most used form.
 
 Exemplars: each `*_COLUMNS` const against the live table (./db-patterns.md);
 every module under `testing/` carrying the production guard; every
-side-effecting method with a rate class; every suite module registered or
-stated standalone; a CI job's package list against the crates that have such
-tests (fuz's `db_suite_lists.rs`); the import closure of gro's embedded
-modules; each of gro's box promises with a test and a kept fault.
+side-effecting method with a rate class; a CI job's package list against the
+crates that have such tests (`fuz_audit`'s `test_targets.rs`); each of gro's
+box promises with a test and a kept fault.
 
 ### Byte-equal copy
 
@@ -151,8 +151,8 @@ allowed error log with its reason. Nothing is skipped by hand
 A check over what ships, not over the source: the dependency graph of each
 shipped binary, with every feature on, refused a test-only crate, a
 forbidden crate, or a test feature on a release edge
-(`cargo xtask check-release`, ./rust-spine.md). It runs in the CI of each
-workspace that ships a binary.
+(`cargo xtask check-release`, ./rust-spine.md). It runs in the CI of
+the workspaces that ship a binary built on fuz's crates.
 
 ### Invariant after every test
 

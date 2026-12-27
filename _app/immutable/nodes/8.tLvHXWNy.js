@@ -1,1 +1,0 @@
-import"../chunks/bnlvTLUK.js";import{t as e}from"../chunks/Bla7FZyI.js";function t(t){e(t,{family:`checks`})}export{t as component};

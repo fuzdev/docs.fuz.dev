@@ -43,45 +43,29 @@ export const task: Task<Args> = {
 
 **A name means a builtin. A project task runs by path.** `gro check` reaches
 gro's `check`; `gro task src/lib/db/migrate.task.ts` runs yours, relative to
-the project root, the `.task.ts` suffix required. Nothing is searched, and a
-project task never shadows a builtin. `gro` alone lists the builtins,
-`gro task` the project's tasks under `src/`. A task's own flags go after the
-path.
+the project root, the `.task.ts` suffix (or `.task.js`) required. Nothing is
+searched, and a project task never shadows a builtin. `gro` alone lists the
+builtins, `gro task` the project's tasks under `src/`. A task's own flags go
+after the path.
 
-- **To change what a builtin does, wrap it.** Write a task that invokes the
-  builtin by name, reuse its `Args` so the pass-through type-checks, and
-  point the `package.json` script at the wrapper's path:
-
-  ```typescript
-  // src/lib/test.task.ts, run as `gro task src/lib/test.task.ts`
-  import type { Task } from '@fuzdev/gro/task.ts';
-  import { Args } from '@fuzdev/gro/test.task.ts';
-
-  /** @nodocs */
-  export const task: Task<Args> = {
-  	summary: 'run tests with custom setup',
-  	Args,
-  	run: async ({ invoke_task, task_args, implicit_rest_args }) => {
-  		// setup
-  		await invoke_task('test', task_args, { implicit_rest_args }); // always the builtin
-  		// teardown
-  	}
-  };
-  ```
-
-  `gro check` still runs the builtin `test`, not the wrapper. An invoked
-  task gets no `implicit_rest_args` unless its invoker passes them, so
-  without that option the `--watch` of
+- **To change what a builtin does, wrap it**: a task that takes the builtin's
+  own `Args` (`import { Args } from '@fuzdev/gro/test.task.ts'`) and invokes
+  it by name, with the `package.json` script pointed at the wrapper's path.
+  `gro check` still runs the builtin, not the wrapper. Pass the forwarded
+  args on, `invoke_task('test', task_args, { implicit_rest_args })`: an
+  invoked task gets none otherwise, and the `--watch` of
   `gro task src/lib/test.task.ts -- --watch` is dropped silently.
 - **To run a task a package ships, call its factory in a task file of your
-  own.** Nothing looks in `node_modules`. fuz_repos exports
-  `create_gitops_plan_task(get_deps)`, and the project's
-  `src/tasks/gitops_plan.task.ts` passes the config and the handles it opens,
-  so the project picks what each program may see (./dependency-injection.md
-  §Roots).
+  own.** fuz_repos exports `create_gitops_plan_task(get_deps)`, and the
+  project's `src/tasks/gitops_plan.task.ts` passes the config and the handles
+  it opens, so the project picks what each program may see
+  (./dependency-injection.md §Roots).
 - **To ship a task, export a `create_*_task` factory** from a module not named
   `*.task.ts`, with its schema named for the task (`GitopsPlanTaskArgs`), since
-  a library's exports share one namespace.
+  a library's exports share one namespace. The exception is a setup task that
+  creates those task files: fuz_blog's ships as a task module and runs by its
+  path in `node_modules`, on the Node gro
+  (`gro task node_modules/@fuzdev/fuz_blog/dist/init.task.js`).
 
 ## The policy file and grants
 
@@ -124,7 +108,7 @@ project installed, which confines nothing.
   probe is not a fallback there.
 - **What only the Node gro has also fails the run**: a `node:` import, a host
   module gro doesn't have (`net.ts` and `watch.ts` among them; the
-  table is in gro's `src/docs/host_modules.md`), and the context's
+  table is in gro's `src/docs/host_modules.md`), and the task context's
   `svelte_config` and `graph`. A task that needs one stays unlisted.
 - **List a task once it runs green on gro.** Code that tests
   `typeof process` or `typeof fetch` takes its other branch there without
@@ -150,26 +134,27 @@ name. `--help` is generated from it.
   `'no-typecheck': s.with_default(s.boolean, false)`. Help shows only the
   `no-` entry.
 - gro parses with `args_parse` from `@fuzdev/fuz_util/args.ts`, which expands
-  aliases and syncs the `no-` pairs. A CLI outside gro uses the same call:
-  `args_parse(argv_parse(argv), schema)`. `s.parse_or_throw(Args, value)`
-  does neither, which is fine for a test passing canonical keys.
+  aliases and syncs the `no-` pairs. A new CLI or script outside gro uses
+  the same call, not `node:util`'s `parseArgs`:
+  `args_parse(argv_parse(argv), schema)`, its schema with an entry for `_`,
+  which `argv_parse` always sets. `s.parse_or_throw(Args, value)` expands no
+  alias and syncs no pair, which is fine for a test passing canonical keys.
 
 ## Context
 
 `run` receives `task_args`, `config`, `log`, `timings`, `invoke_task`, `gro`
 (the running Gro's version and directory), the forwarded sections as
 `implicit_rest_args` and `raw_rest_args` (§Forwarding args), and
-`svelte_config` and `graph`, which load on first use and only on the Node
-gro. A task reaches the filesystem and child processes by importing gro's
-host modules itself (see ./dependency-injection.md §Roots for keeping that
-testable). A host module's error says only `kind: target` in its `message`,
-with the OS's detail in its `cause`: to show one to a person, print it with
-`format_error_detail` from `@fuzdev/gro/error_detail.ts`, not
-`to_error_message`.
+`svelte_config` and `graph`, which load on first use. A task reaches the
+filesystem and child processes by importing gro's host modules itself (see
+./dependency-injection.md §Roots for keeping that testable). A host module's
+error says only `kind: target` in its `message`, with the OS's detail in its
+`cause`: to show one to a person, print it with `format_error_detail` from
+`@fuzdev/gro/error_detail.ts`, not `to_error_message`.
 
 **`invoke_task(name_or_path, args?, {config?, implicit_rest_args?})`**
-follows the CLI's rule: an input with a `/` or a `.task.ts` suffix is a path
-from the project root, anything else a builtin.
+follows the CLI's rule: an input with a `/` or a `.task.ts` or `.task.js`
+suffix is a path from the project root, anything else a builtin.
 
 - **Invoke, don't import and call.** `other_task.run(ctx)` skips the logging,
   the forwarded args, and the error handling.
@@ -244,12 +229,14 @@ import fails to load, so the whole command fails. A `.json` module loads
 when imported `with { type: 'json' }`. Reach the filesystem and environment
 through gro's host modules, which behave the same on the Node gro:
 
-- **Files**: `import { fs } from '@fuzdev/gro/fs.ts'`. Paths in the project go
-  through `fs.project`: `mkdir(path, {recursive: true})`, `copy`,
-  `remove(path, {recursive: true, missing_ok: true})`, `read`,
-  `read_text_if_exists`, `write`, and `read_text_sync` in a genfile that reads
-  synchronously. Build paths with template strings or the `posix_*` helpers
-  of `@fuzdev/fuz_util/path.ts`, not `node:path`.
+- **Files**: `import { fs } from '@fuzdev/gro/fs.ts'`, and paths in the
+  project go through its handle `fs.project`: `read_text`,
+  `read_text_if_exists`, `write`, `copy`, `list`,
+  `mkdir(path, {recursive: true})`,
+  `remove(path, {recursive: true, missing_ok: true})`, and `read_text_sync`
+  for a genfile that reads synchronously (gro's `src/docs/fs.md` has every
+  op). Build paths with template strings or the `posix_*` helpers of
+  `@fuzdev/fuz_util/path.ts`, not `node:path`.
 - **A sibling checkout** (`../fuz`) is outside the project: test for it with
   `fs.real_path`, which follows a symlink anywhere, and treat `not_found` as
   absent:
@@ -278,9 +265,9 @@ through gro's host modules, which behave the same on the Node gro:
   granted even when the code catches the error. Plugins run under `gro dev`
   and `gro build`, which gro leaves to the Node gro, and a
   `build_cache_config` function runs only in a build, once per build.
-- **Hashes**: `@fuzdev/gro/blake3.ts` for a new digest; `hash_sha512` from
-  `@fuzdev/fuz_util/hash.ts` (Web Crypto) in a plugin hook for a format a
-  consumer fixes, such as a `sha512sum` file.
+- **Hashes**: BLAKE3 for a new digest (`@fuzdev/gro/blake3.ts`), and
+  `hash_sha512` from `@fuzdev/fuz_util/hash.ts` for a format a consumer
+  fixes, such as a `sha512sum` file.
 - **Float output a check compares**: gro's `Math.tan`, `log`, `exp`
   and the like are correctly rounded and Node's can differ in the last bit,
   so a genfile shouldn't round a computed value near a boundary

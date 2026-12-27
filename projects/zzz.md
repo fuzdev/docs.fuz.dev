@@ -2,15 +2,14 @@
 
 > dev apps · experimental · TypeScript, Svelte, Rust
 
-[zzz](https://github.com/fuzdev/zzz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/zzz
+[zzz](https://github.com/fuzdev/zzz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/zzz
 
 Listed below: 7 dependencies, 5 more for development, 1 opening paragraph, 1 hold, 1 comparison, 8 gate entries.
 
 In brief:
 
-- Check: `gro check`, its `check` script
+- Check: `gro check`, which its `CLAUDE.md` comments: typecheck, test, gen, format; CI adds --lint --build --workspace (a clean git tree)
 - Used by: no stack repo declares a dependency on it
-- CI gap: The cross-backend suites of zzz run only locally: [its CI](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-workflow) runs the TypeScript and Rust gates and not them
 
 ## Its check script and CI
 
@@ -19,6 +18,10 @@ The `check` script of its `package.json`:
 ```
 gro check
 ```
+
+How its `CLAUDE.md` comments its check command:
+
+- `gro check`: typecheck, test, gen, format; CI adds --lint --build --workspace (a clean git tree) (line 30)
 
 It is among the repos:
 
@@ -32,6 +35,7 @@ It is among the repos:
 Its CI workflows:
 
 - `.github/workflows/check.yml` runs on push (branches main), pull_request (branches **), workflow_dispatch
+- `.github/workflows/cross-backend.yml` runs on schedule (at 27 6 * * *), workflow_dispatch
 
 Quoted from the repo's own files. Nothing here says which command is the gate: where this site says that, it is on its [gates](https://docs.fuz.dev/coherence/gates) page.
 
@@ -91,38 +95,35 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 
 ## Comparisons that name it
 
-- [zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites) (suite): The suites that fuz_app ships run against the zzz server. Runs: on demand. [development stage](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage)
+- [zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites) (suite): The suites that fuz_app ships run against the zzz server. Runs: scheduled, nightly, in zzz's CI. [development stage](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage)
 
 ## Gates
 
 - [Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit) (every change): A forbidden crate or a test-only feature in a release build, a broken layering rule, and a copied lint table that has drifted. Where: fuz, fuz_forge, zap, zzz and cord. pglet runs an audit of its own, for its test-only crate alone.
+- [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, a database suite is left off the CI list, or a test file is in no test binary. Where: zap and fuz for programs, and the release audit for the lists and files of fuz, fuz_forge, cord and zzz.
 - zzz, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
-
-Where CI runs less than the local gate, or does not run:
-
-- The cross-backend suites of zzz run only locally: [its CI](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-workflow) runs the TypeScript and Rust gates and not them
 
 ## What this site reads of it
 
 The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
+- `.github/workflows/check.yml`
+  - probed, lacks `test:cross`: 1
+- `.github/workflows/cross-backend.yml`
+  - probed, has `npm run test:cross`: 1
 - `CLAUDE.md`
   - cited at `#development-stage`: 1
-  - cited at `#development-workflow`: 2
-  - probed, has `cargo xtask check-release`: 3
+  - probed, has `cargo xtask check-release`: 2
 - `docs/projects.md`
-  - cited at `#projects`: 4
-- `package.json`
-  - probed, has `"test:cross"`: 1
+  - cited at `#projects`: 3
 - `src/test/cross_backend/spine_suites.cross.test.ts`
   - probed, has `describe_spine_cross_suites`: 1
 - any CI workflow
-  - probed, lacks `test:cross`: 1
-  - probed, has `cargo xtask check-release`: 3
+  - probed, has `cargo xtask check-release`: 2, 4
 
 Records:
 
 1. [Oracles in use: zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites)
-2. [Gates: CI gaps](https://docs.fuz.dev/coherence/gates#gaps)
-3. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-4. [The opening of the coherence section](https://docs.fuz.dev/coherence)
+2. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+3. [The opening of the coherence section](https://docs.fuz.dev/coherence)
+4. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)

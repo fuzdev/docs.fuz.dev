@@ -2,13 +2,13 @@
 
 > native and data · early · Rust
 
-[pglet](https://github.com/fuzdev/pglet) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/pglet
+[pglet](https://github.com/fuzdev/pglet) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/pglet
 
 Listed below: 1 consumer, 2 more for development, 2 dependencies for development, 6 holds, 1 comparison, 7 gate entries, 1 kept action, 3 values records.
 
 In brief:
 
-- Check: `npm run check`, which its `CLAUDE.md` comments: clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit
+- Check: `npm run check`, which its `CLAUDE.md` comments: clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + lint:edges + check:benches + release audit
 - Used by: fuz_app; and 2 more for development or a build
 - Kept with a person: [Publish a package](https://docs.fuz.dev/coherence/actions#action-publish-a-package)
 - CI gap: pglet's CI runs the tasks of [its gate set](https://github.com/fuzdev/pglet/blob/main/CLAUDE.md#the-gate-runner) less two, the WebAssembly integration suite and the concurrency suite
@@ -24,13 +24,14 @@ npm run check:wasm-features &&
 cargo fmt --check &&
 npm run check:docs &&
 npm run check:ts &&
+npm run lint:edges &&
 npm run check:benches &&
 npm run check:release
 ```
 
 How its `CLAUDE.md` comments its check command:
 
-- `npm run check`: clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + check:benches + release audit (line 600)
+- `npm run check`: clippy -D warnings + stripped + wasm-features + fmt + docs + check:ts + lint:edges + check:benches + release audit (line 8)
 
 It is among the repos:
 

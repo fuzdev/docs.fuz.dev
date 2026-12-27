@@ -9,10 +9,12 @@ passes plain objects, a different runtime passes a different implementation,
 and nothing reaches for an ambient singleton or a module mock in place of a
 seam.
 
-gro's runtime rests on the same split: a host module import is a capability
-declaration, no global carries authority (`fetch` is `net.fetch`, an import),
-and a run's authority is designed to be read from its import graph. Platform
-access kept at the roots keeps that graph small.
+gro's runtime rests on the same split. Importing a host module is the
+capability declaration, and no global carries authority (there is no global
+`fetch`), so a module reaches the system only through a host module it
+imports or a handle it is passed. Authority enters by an import at a root and
+is handed down as the narrowest handle that does the job, which leaves few
+files to read for what a program can reach.
 
 ## The convention
 
@@ -40,11 +42,7 @@ export const setup_env_file = async (
 
 // fuz_app runtime/deps.ts: the composite, for the wiring layer only (abridged)
 export interface RuntimeDeps
-	extends EnvDeps, FsReadDeps, FsWriteDeps, ProcessProbeDeps, LogDeps /* … */ {
-	env_all: () => Record<string, string>;
-	readonly args: ReadonlyArray<string>;
-	cwd: () => string;
-}
+	extends EnvDeps, FsReadDeps, FsWriteDeps, ProcessProbeDeps, LogDeps /* … */ {}
 ```
 
 - **Not `Pick<Composite, …>` at a leaf.** It makes every consumer import the
@@ -78,8 +76,6 @@ export interface RuntimeDeps
   `RouteContext` to a `query_*` function that takes `QueryDeps = {db}`.
 - Names: `{Domain}Deps` (`EnvDeps`, `FsReadDeps`), `{Scope}Deps` for a wider
   bundle (`AppDeps`, `RouteFactoryDeps`), and `create_mock_*` for a fake.
-  fuz_css names its production implementation `default_fs_deps` and its fake
-  `create_mock_fs_deps`.
 - Rust collapses capabilities and data into one `*Options` struct and has no
   `*Deps` suffix: a trait is already a capability (see ./rust-patterns.md
   §Dependency injection).
@@ -113,8 +109,10 @@ the platform and builds the bundle once.
   ```
 
   The factory between them turns the handles into the body's deps. It takes
-  a function, called when the task runs, so `--help` opens nothing. Every dep
-  is required: a default would have the library choosing a program or its
+  a function, called when the task runs, so `--help` opens nothing. One that
+  needs only a handle that is already open, such as `fs.project`, takes it as
+  an option (fuz_blog's `create_blog_post_task` and `create_blog_gen`). Every
+  dep is required: a default would have the library choosing a program or its
   environment, which is the root's to choose. A test builds the whole
   bundle in one helper and varies it there.
 - **Only a root imports the value of a granted host module** (gro's `fs.ts`,
@@ -125,8 +123,8 @@ the platform and builds the bundle once.
   specifier resolves. A module that grants nothing (`fs_error.ts`,
   `error_detail.ts`) is an ordinary import.
 - **Platform factories build the composite**: fuz_app's
-  `create_node_runtime(args)` (Node, and Bun runs it too) and
-  `create_mock_runtime(args)`.
+  `create_node_runtime()` (Node, and Bun runs it too) and
+  `create_mock_runtime()`.
 - **A server assembles in two steps**: fuz_app's `create_app_backend`
   builds `AppDeps`, and `create_app_server` consumes it.
 - **Extend a built bundle through a method on the capability, not by
@@ -222,9 +220,8 @@ which refuses one that leaves it, a symlink's target included.
   diagnostics is fine, and so is an optional status sink with a plain
   console default, as fuz_app's `dev/setup.ts` helpers take in their options:
   it prints progress and has no label to own. This is the form for new code;
-  fuz_app's `create_app_backend`, `ConnectionRegistry`, `SseRegistry`,
-  `create_broadcast_api`, and `register_action_ws` still take an optional
-  `log` and fall back to a `Logger` they label themselves.
+  some of fuz_app's server modules (`create_app_backend`, the connection and
+  SSE registries) still fall back to a `Logger` they label themselves.
 - **A capability whose absence skips a security effect is required, and its
   no-op has a name.** With an optional `connection_closer?`, a revocation
   handed none still succeeds and leaves the connections open. fuz_app makes
@@ -276,20 +273,19 @@ calls is fine; a mocking library is not needed.
   `create_mock_fs_deps(state: MockFsState): FsDeps` reads and writes
   `state.files`.
 - **A fake that records**: fuz_app's `create_mock_program(respond)` keeps its
-  `calls`, and `create_mock_runtime(args)` exposes the env, files, and exit
+  `calls`, and `create_mock_runtime()` exposes the env, files, and exit
   calls it saw.
 - **A stub throws by default.** `create_throwing_stub<T>(label)` (fuz_app
   `testing/stubs.ts`) fails on any access, which catches a setup mistake that
   a silent no-op would hide. `create_noop_stub` is for a test where
   incidental access is expected.
-- **A fake takes the same narrow interface production does**, never a `Pick`
-  of the composite.
 
 ## Traps
 
 - **An optional capability with a platform fallback** (`read_file?:`
   defaulting to a module-level `node:fs` import) couples the module to one
-  runtime and hides the effect. Require it, or default at a root.
+  runtime and hides the effect. Require it, or default the whole bundle at a
+  root or a public entry (§Shapes).
 - **No seam at the call site.** A function imported and called by name from
   middleware leaves `vi.mock` as the only way in. Thread it through a deps
   parameter. fuz_app's auth `query_*` calls are the standing example of the
@@ -299,6 +295,5 @@ calls is fine; a mocking library is not needed.
   wiring; reshaping a bundle in flight is not. Selecting from one (`{db}`) is
   fine.
 - **New `*Operations`.** fuz_repos's `GitOperations`, `FsOperations`, and
-  their siblings are an older shape; its newer seams are `*Deps`
-  (`NpmRegistryDeps`, the tasks' `Gitops*Deps`). Follow local naming when
+  their siblings are an older shape than its `*Deps`. Follow local naming when
   touching the old ones and never add one.

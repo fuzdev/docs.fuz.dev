@@ -2,13 +2,13 @@
 
 > fullstack · early · TypeScript · https://app.fuz.dev/
 
-[fuz_app](https://github.com/fuzdev/fuz_app) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_app
+[fuz_app](https://github.com/fuzdev/fuz_app) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_app
 
 Listed below: 1 consumer, 2 more for development, 6 dependencies, 4 more for development, 1 opening paragraph, 2 holds, 4 comparisons, 6 gate entries, 1 moved rule, 4 values records.
 
 In brief:
 
-- Check: `gro check`, its `check` script
+- Check: `gro check`, which its `CLAUDE.md` comments: typecheck, the `unit` and `db` tests, the gen and format checks
 - Used by: zzz; and 2 more for development or a build
 
 ## Its check script and CI
@@ -18,6 +18,10 @@ The `check` script of its `package.json`:
 ```
 gro check
 ```
+
+How its `CLAUDE.md` comments its check command:
+
+- `gro check`: typecheck, the `unit` and `db` tests, the gen and format checks (line 13)
 
 It is among the repos:
 
@@ -29,6 +33,7 @@ It is among the repos:
 
 Its CI workflows:
 
+- `.github/workflows/cell-faults.yml` runs on push (branches main), pull_request (branches **), workflow_dispatch
 - `.github/workflows/check.yml` runs on push (branches main), pull_request (branches **), workflow_dispatch
 - `.github/workflows/cross-canary.yml` runs on schedule (at 17 6 * * 1), workflow_dispatch
 
@@ -61,7 +66,7 @@ For one directory:
 - `src/lib/http/CLAUDE.md`: http/
 - `src/lib/testing/CLAUDE.md`: testing/
 - `src/lib/ui/CLAUDE.md`: ui/
-- `src/test/CLAUDE.md`: fuz_app Test Infrastructure
+- `src/test/CLAUDE.md`: fuz_app's own tests
 
 Paths are from the repo's root. A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, by its first heading. Fixtures, vendored code, collected corpora and links to another file are left out, and so is a README below the root.
 
@@ -99,11 +104,11 @@ Agents write much of the Fuz stack's code. The READMEs of [fuz_app](https://gith
 - [fuz_app backend on Node against The same backend on Bun](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-on-node-against-the-same-backend-on-bun) (build): Every conformance case is sent to both and the answers compared. Runs: CI, on the Bun version the job pins; scheduled, on the latest Bun, weekly. [cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend)
 - [fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust) (twin): Shared suites run against each over HTTP, WebSocket and SSE, and a parity project runs both at once and compares their schemas, action manifests and conformance answers. Runs: scheduled, nightly, in fuz's CI; on demand, one database swapped between the two, and both live on it. [cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend)
 - [cord server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-cord-server-against-fuz_apps-shared-cross-backend-suites) (suite): The suites that fuz_app ships run against the cord server over HTTP and WebSocket. Runs: scheduled, nightly. [testing](https://github.com/fuzdev/cord/blob/main/CLAUDE.md#testing)
-- [zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites) (suite): The suites that fuz_app ships run against the zzz server. Runs: on demand. [development stage](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage)
+- [zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites) (suite): The suites that fuz_app ships run against the zzz server. Runs: scheduled, nightly, in zzz's CI. [development stage](https://github.com/fuzdev/zzz/blob/main/CLAUDE.md#development-stage)
 
 ## Gates
 
-- [Fault run](https://docs.fuz.dev/coherence/gates#gate-fault-run) (on demand): A mistake planted in a cell rule that none of the tests named for it catches. Where: fuz_app.
+- [Fault replay](https://docs.fuz.dev/coherence/gates#gate-fault-replay) (CI): A cell test that no longer catches the mistake it is recorded as catching, planted in a cell rule. Where: fuz_app.
 - fuz_app, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
 ## Rules that moved down
@@ -123,48 +128,50 @@ From the [values](https://docs.fuz.dev/values) page.
 
 The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
 
+- `.github/workflows/cell-faults.yml`
+  - probed, has `test:faults -- --replay`: 1
 - `.github/workflows/check.yml`
-  - cited: 1
-  - probed, has `npm run test:cross:ts-differential`: 2
+  - cited: 2
+  - probed, has `npm run test:cross:ts-differential`: 3
 - `.github/workflows/cross-canary.yml`
-  - probed, has `cross_backend_ts_differential`: 2
+  - probed, has `cross_backend_ts_differential`: 3
 - `CHANGELOG.md`
-  - cited at `#01480`: 3
+  - cited at `#01480`: 4
 - `docs/security.md`
-  - cited at `#security-posture`: 4
-  - cited at `#account-enumeration-prevention`: 5
+  - cited at `#security-posture`: 5
+  - cited at `#account-enumeration-prevention`: 6
 - `package.json`
-  - probed, has `cross_backend_ts_differential`: 2
-  - probed, has `"test:cross:swap"`: 6
-  - probed, has `"test:cross:both-live"`: 6
-  - probed, has `"test:faults"`: 7
+  - probed, has `cross_backend_ts_differential`: 3
+  - probed, has `"test:cross:swap"`: 7
+  - probed, has `"test:cross:both-live"`: 7
+  - probed, the `check` script lacks `test:faults`: 1
 - `README.md`
   - cited: 8
+- `src/test/auth/cell_faults_replay.ts`
+  - probed, exists: 1
 - `src/test/auth/cell_faults_run.ts`
   - cited: 9
-  - probed, exists: 7
 - `src/test/CLAUDE.md`
-  - cited at `#cross-backend-self-tests-srctestcross_backend`: 2, 6, 4, 10
-  - cited at `#cell-fault-list-authcell_faultsts`: 7
-  - cited at `#composable-test-suites`: 4
+  - cited at `#cross-backend-self-tests-srctestcross_backend`: 3, 7, 5, 10
+  - cited at `#cell-fault-list-authcell_faultsts`: 1
+  - cited at `#composable-test-suites`: 5
 - `src/test/cross_backend/run_cross.ts`
-  - probed, exists: 6
+  - probed, exists: 7
 - any CI workflow
-  - probed, lacks `test:cross:rust-spine-stub`: 6
-  - probed, lacks `test:cross:parity`: 6
-  - probed, lacks `test:cross:swap`: 6
-  - probed, lacks `test:cross:both-live`: 6
-  - probed, lacks `test:faults`: 7
+  - probed, lacks `test:cross:rust-spine-stub`: 7
+  - probed, lacks `test:cross:parity`: 7
+  - probed, lacks `test:cross:swap`: 7
+  - probed, lacks `test:cross:both-live`: 7
 
 Records:
 
-1. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
-2. [Oracles in use: fuz_app backend on Node against The same backend on Bun](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-on-node-against-the-same-backend-on-bun)
-3. [Rules that moved down: State a new mount flag in every test server config](https://docs.fuz.dev/coherence/moved#moved-state-a-new-mount-flag-in-every-test-server-config)
-4. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
-5. [A decision of fuz_app: security over speed](https://docs.fuz.dev/values#decisions)
-6. [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
-7. [Gates: Fault run](https://docs.fuz.dev/coherence/gates#gate-fault-run)
+1. [Gates: Fault replay](https://docs.fuz.dev/coherence/gates#gate-fault-replay)
+2. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
+3. [Oracles in use: fuz_app backend on Node against The same backend on Bun](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-on-node-against-the-same-backend-on-bun)
+4. [Rules that moved down: State a new mount flag in every test server config](https://docs.fuz.dev/coherence/moved#moved-state-a-new-mount-flag-in-every-test-server-config)
+5. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
+6. [A decision of fuz_app: security over speed](https://docs.fuz.dev/values#decisions)
+7. [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
 8. [The opening of the coherence section](https://docs.fuz.dev/coherence)
 9. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
 10. [Glossary: cross-backend suite](https://docs.fuz.dev/glossary#cross-backend-suite)

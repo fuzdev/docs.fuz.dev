@@ -2,14 +2,13 @@
 
 > utilities · ready · Rust, WASM
 
-[blake3](https://github.com/fuzdev/blake3) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/blake3
+[blake3](https://github.com/fuzdev/blake3) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/blake3
 
 Listed below: 4 consumers, 15 more for development, 4 dependencies for development, 2 holds, 1 comparison, 2 gate entries, 1 kept action, 1 values record.
 
 In brief:
 
 - Check: `npm run check`, which its `CLAUDE.md` comments: typecheck (cargo + tsc) + test:rust + test:tooling + clippy + rustdoc + fmt
-- Check: `npm run check`, which its `CLAUDE.md` comments: Full check (typecheck + test:rust + test:tooling + clippy + rustdoc + cargo fmt --all + tsv format --check)
 - Used by: zzz, fuz_app, gro, fuz_util; and 15 more for development or a build
 - Kept with a person: [Publish a package](https://docs.fuz.dev/coherence/actions#action-publish-a-package)
 - CI gap: [blake3](https://github.com/fuzdev/blake3) has no CI, so its size limits and test vectors run only by hand and before a release
@@ -30,8 +29,7 @@ tsv format --check .
 
 How its `CLAUDE.md` comments its check command:
 
-- `npm run check`: typecheck (cargo + tsc) + test:rust + test:tooling + clippy + rustdoc + fmt (line 14)
-- `npm run check`: Full check (typecheck + test:rust + test:tooling + clippy + rustdoc + cargo fmt --all + tsv format --check) (line 186)
+- `npm run check`: typecheck (cargo + tsc) + test:rust + test:tooling + clippy + rustdoc + fmt (line 10)
 
 It is among the repos:
 

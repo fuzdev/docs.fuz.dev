@@ -2,13 +2,13 @@
 
 > tooling · ready · TypeScript, Rust · https://repos.fuz.dev/
 
-[fuz_repos](https://github.com/fuzdev/fuz_repos) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_repos
+[fuz_repos](https://github.com/fuzdev/fuz_repos) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_repos
 
 Listed below: 1 consumer, 5 dependencies, 4 more for development, 4 holds, 6 gate entries, 3 kept actions.
 
 In brief:
 
-- Check: `gro check`, its `check` script
+- Check: `gro check`, which its `CLAUDE.md` comments: typecheck, test, gen and format checks: the TS half alone
 - Used by: zzz
 - Kept with a person: [Force-push or rewrite the main branch](https://docs.fuz.dev/coherence/actions#action-force-push-or-rewrite-the-main-branch); [Push a tag, which starts a release in CI for tsv and gro](https://docs.fuz.dev/coherence/actions#action-push-a-tag-which-starts-a-release-in-ci-for-tsv-and-gro); [Create a remote branch](https://docs.fuz.dev/coherence/actions#action-create-a-remote-branch)
 
@@ -19,6 +19,10 @@ The `check` script of its `package.json`:
 ```
 gro check
 ```
+
+How its `CLAUDE.md` comments its check command:
+
+- `gro check`: typecheck, test, gen and format checks: the TS half alone (line 15)
 
 It is among the repos:
 

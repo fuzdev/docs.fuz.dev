@@ -2,13 +2,13 @@
 
 > tooling · ready · WASM, TypeScript
 
-[tsv-format](https://github.com/fuzdev/vscode-extension-tsv-format) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/tsv-format
+[tsv-format](https://github.com/fuzdev/vscode-extension-tsv-format) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/tsv-format
 
 Listed below: 1 dependency, 1 gate entry.
 
 In brief:
 
-- Check: `npm run typecheck && npm run build && npm run test`, its `check` script
+- Check: `npm run check`, which its `CLAUDE.md` comments: typecheck, build both bundles, run the smoke test
 - Used by: no stack repo declares a dependency on it
 - CI gap: [tsv-format](https://github.com/fuzdev/vscode-extension-tsv-format) has no CI, so its typecheck, build and tests run only locally
 
@@ -21,6 +21,10 @@ npm run typecheck &&
 npm run build &&
 npm run test
 ```
+
+How its `CLAUDE.md` comments its check command:
+
+- `npm run check`: typecheck, build both bundles, run the smoke test (line 19)
 
 It has no CI workflow.
 

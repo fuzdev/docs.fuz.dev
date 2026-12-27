@@ -37,10 +37,10 @@ measured, on what, against what.
   against itself (gro's A/A noise row, tsv's `perf:ab HEAD HEAD`), a fresh
   process per sample, medians. A difference inside that spread isn't a
   result.
-- **A wall-clock reference run needs a quiet machine.** Say so when a number
-  came from a loaded one, and ask before recording a baseline on a shared
-  workstation. gro's `--attest-quiet` records that the machine was quieted
-  by hand.
+- **A wall-clock reference run needs a quiet machine.** Never time beside a
+  build or another bench, say so when a number came from a loaded machine, and
+  ask before recording a baseline on a shared workstation. gro's
+  `--attest-quiet` records that the machine was quieted by hand.
 - **Measure what ships.** A binding is benched from its consumer language
   across the real boundary. Native rows load the build users get, including
   profile-guided optimization where the shipped artifact has it (tsv's
@@ -83,8 +83,10 @@ documents, not freed.
   it, until their next rewind: a stale one reads some other row, in bounds,
   with no panic. An internal feature for tests and audits stamps stores and
   handles to catch that (`_internal_store_check`).
-- **Parked capacity is kept, never trimmed.** It is released by dropping its
-  holder: the `Formatter`, the thread, or the WASM instance.
+- **Capacity parked for a loop (a binding's or a `Formatter`'s) is kept,
+  never trimmed.** It is released by dropping its holder: the `Formatter`, the
+  thread, or the WASM instance. A one-shot free function parks up to a cap and
+  drops anything larger, which bounds what a thread retains between calls.
 - **A row is plain `Copy` data** (ids, runs, spans, pooled-text handles), so
   a rewind drops nothing and a list is copied into its store as a block. A
   by-value copy of a row has its own address: a memo keyed by a row's

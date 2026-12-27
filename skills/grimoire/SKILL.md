@@ -126,7 +126,7 @@ done, and one that belongs to a quest links it.
 `TODO_release.md`) when it is a separate domain, has grown into a design
 exploration with its own narrative, or serves a different reader (an
 investigation, a release checklist). Split files are self-contained, each
-shaped to its content, and the entry's file index lists them.
+shaped to its content.
 
 **DECISIONS.md** is the entry's record of rulings: what was decided, why, and
 who decided it, the operator's ruling or a session's own call. Create it once
@@ -141,7 +141,7 @@ it stays, so the question isn't reopened blind.
 holds closed efforts, distilled, under dated headings. An archive file holds
 text moved verbatim out of a live doc, its header naming that doc and saying
 it is no resume point. An evidence directory holds the scripts and results
-the entry's docs cite, and the entry's file index lists it.
+the entry's docs cite.
 
 **No handoff files, session prompts, or session scratch in lore.** Lore keeps
 the state a next session resumes from (a `## Status` section), not a prompt
@@ -180,16 +180,16 @@ The `Status` field is required, and so is `Quest` on a quest outside
 estimates are optional, and a tool reports a missing one as missing, never as
 a default. Where a check reads a field (a dependency graph over `Depends` and
 `Blocks`), keep it to ids or links: prose in a parsed field is skipped
-silently, which hides the intent.
+silently, which hides the intent, and a lone word can be read as an id.
 
 The body has one shape. `## Goal` always: what success looks like, which is
 what `done` is judged by. `## Tasks` (checkboxes), or in its place a
 `## Ladder` of ordered rungs, each landing as one or more commits.
 `## Notes` (decision log, observations, blockers) when there are any. Once
-the quest has been worked, `## Status`, the resume state: with the docs it
-names, a fresh session needs nothing else to continue. A quest with an arc
-adds `## Gates`, a `## Ledger` of open and declined items, and a `## Landed`
-log.
+there is a state to resume, or something to say about what may start,
+`## Status`, the resume state: with the docs it names, a fresh session needs
+nothing else to continue. A quest with an arc adds `## Gates`, a `## Ledger`
+of open and declined items, and a `## Landed` log.
 
 **Where a quest lives**: a cross-repo quest is `quests/{slug}.md`; a group
 gets a short prefix dir with a `CLAUDE.md` overview and numbered files
@@ -200,8 +200,9 @@ only discovery mechanism: every quest is listed there, wherever its doc
 lives, and a check can hold the index to the files. An index row is a
 pointer. The quest's state stays in its fields.
 
-**Status**: `open` is a quest with no job on it; one with a Status section is
-parked and can resume. `active` carries an `Arc`, its open job (see Arcs).
+**Status**: `open` is a quest with no job on it; its Status section, where it
+has one, says whether it is parked, designed, or ready to start.
+`active` carries an `Arc`, its open job (see Arcs).
 `checkpoint` is a quest stopped on something only the operator can do (a
 manual check, a deploy, a pick among options, a ruling), and the note says
 what. `blocked` waits on a dependency or on something outside the work.

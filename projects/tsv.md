@@ -2,7 +2,7 @@
 
 > tooling · ready · Rust · https://tsv.fuz.dev/
 
-[tsv](https://github.com/fuzdev/tsv) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-22, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/tsv
+[tsv](https://github.com/fuzdev/tsv) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/tsv
 
 Listed below: 2 consumers, 1 more for development, 9 dependencies for development, 19 holds, 16 comparisons, 12 gate entries, 3 kept actions, 2 moved rules, 5 values records.
 
@@ -71,7 +71,7 @@ npm run lint
 
 How its `CLAUDE.md` comments its check command:
 
-- `npm run check`: full committed-tree gate: fmt, audits, typecheck, tests, clippy; runs no Deno task (line 111)
+- `npm run check`: full committed-tree gate: fmt, audits, typecheck, tests, clippy; runs no Deno task (line 12)
 
 It is among the repos:
 
@@ -92,7 +92,7 @@ gro check
 
 How its `CLAUDE.md` comments its check command:
 
-- `gro check`: typecheck, test, gen --check, format check (run before committing) (line 12, marked as the command to run before committing)
+- `gro check`: typecheck, test, gen --check, format check (run before committing) (line 8, marked as the command to run before committing)
 
 It is among the repos:
 

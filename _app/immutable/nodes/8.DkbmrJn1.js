@@ -1,0 +1,1 @@
+import"../chunks/BACvywdb.js";import{t as e}from"../chunks/BfkdCMlI.js";function t(t){e(t,{family:`checks`})}export{t as component};

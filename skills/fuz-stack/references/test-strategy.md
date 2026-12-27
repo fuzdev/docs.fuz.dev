@@ -13,19 +13,36 @@ runs. It applies to TypeScript and Rust alike.
 **A green gate is a claim about the legs it ran, and no others.**
 
 - **A repo's testing doc says which command runs which legs**: the default
-  gate, CI on a push, a scheduled run, and what runs only by hand. fuz's
-  `docs/testing.md` § CI is the form.
+  gate, CI on a push, a scheduled run, and what runs only by hand (fuz's
+  `docs/testing.md` § CI).
 - **A leg that needs a server, a sibling checkout, a built binary, or a
   kernel feature is not in the default gate.** Run it before claiming what
   only it shows, and name the leg in the claim: "green on PostgreSQL", not
   "green".
 - **A check too slow for the gate still has a gate**: a CI job of its own
-  (gro's kept faults), a scheduled workflow (the Rust-backed cross suites),
-  or a named run before a release. A check that runs only when someone
-  remembers it is a review signal.
+  (gro's kept faults, fuz_app's fault replay), a scheduled workflow (the
+  Rust-backed cross suites), or a named run before a release. A check that runs
+  only when someone remembers it is a review signal.
 - **Test the build that ships where the difference can matter.** A test
   binary built with test features or another profile shows that build's
   behavior. gro checks its shipped file from a run off the build tree.
+
+### What the time buys
+
+A slow leg is measured before it is cut: read the log for what is building,
+what is running, and what is waiting.
+
+- **Building**: link less (./rust-patterns.md §Testing has the Rust side),
+  keep what a rerun rebuilds incremental, and leave out debug information
+  nothing reads.
+- **Waiting**: tests that each take a round minute are blocked on a timeout,
+  not slow.
+- **Running**: ask the narrowest question that settles it. A full fault pass
+  runs every suite to learn which tests kill a fault; whether the recorded
+  one still does takes one file.
+
+Never by dropping a case: what a cut stops checking is named, and something
+else holds it.
 
 ## Choosing an oracle
 
@@ -41,9 +58,9 @@ two could share.
 | Properties over a product of instances | bounds that must hold across many layouts | an instance the product lacks |
 
 - **Before building an oracle between two copies of a rule, ask whether one
-  copy can go.** fuz_app's cell rule was written in memory and in SQL; it now
-  ships as SQL alone and the in-memory form is the tests' model. Two copies
-  need a check between them for as long as both ship.
+  copy can go.** fuz_app's cell rule ships as SQL alone, and its in-memory
+  form is the tests' model. Two copies need a check between them for as long
+  as both ship.
 - **Match the method to what the code does.** Bytes that are read: enumerate
   short inputs. A decision over facts: a model, compared over every small
   case. State that changes: short walks of named steps, with the invariants
@@ -92,6 +109,8 @@ data.
   reported with the exact test to add. A reviewer runs mutants the writer
   did not: the writer's target what was built, a reviewer's what a careless
   edit would break.
+- **Plant a mutant in a copy, never in the checkout**, where it can be
+  committed or leave a stale build behind.
 - **It verifies the mutation tried, not the guarantee the test advertises.**
   Probe the direction that passed before the change. Make fixture values
   differ from each other and from real defaults, or a default stands in for
@@ -106,45 +125,49 @@ data.
 
 A mutation check is thrown away after its round. A kept fault list stays in
 the repo and runs again when the code it plants into changes. gro keeps one
-for its box (`crates/gro_cli/tests/escape/faults.json`, `cargo xtask faults`)
-and fuz_app for its cell rules (`src/test/auth/cell_faults.ts`,
-`npm run test:faults`).
+for its box (`crates/gro_cli/tests/escape/faults.json`, `cargo xtask faults`),
+fuz_app for its cell rules (`src/test/auth/cell_faults.ts`,
+`npm run test:faults`), and fuz_schema for its library (`src/test/mutants.ts`,
+`npm run mutate`).
 
-What both do:
+What these three do:
 
-- **A fault is an anchored text edit to shipped code**, never a switch in
+- **A fault is an anchored text edit to the source**, never a switch in
   it. The text it replaces occurs exactly once, and a test in the default
   gate holds every fault to the tree, so an edit to faulted code fails the
   gate until the fault is updated. A fault whose text moved is redone or
   deleted, never skipped.
-- **It names what must catch it.** gro names one test and what a line of its
-  failure begins with; fuz_app names the test files and the direction of the
-  wrong answer (too much, too little). A failure for another reason is no
-  catch: another check failing first, a statement the edit broke, a throw in
-  the planted code.
-- **The clean tree goes first.** The named test must run and pass unplanted,
-  and an ignored or filtered test is a miss.
-- **The run is a gate**: non-zero on a survivor, a catch for the wrong
-  reason, or an error.
+- **The clean tree goes first.** The tests must run and pass unplanted.
+- **It plants in a copy** of the repo, synced from the working tree as a run
+  starts, a Rust one with its own target directory. A killed run leaves
+  nothing to recover, and the checkout stays free.
+- **The run is a gate**: non-zero on an unexplained survivor or an error.
 
-What one does, and the other could:
+**A new list's faults name what must catch them**, and a catch for another
+reason fails the run. gro names one test and what a line of its failure begins
+with; fuz_app names the direction of the wrong answer (too much, too little)
+and, for some faults, the test files; fuz_schema's name nothing yet, so any
+failing test counts. A failure for another reason is no catch: another check
+failing first, a statement the edit broke, a throw in the planted code, a
+named test that was ignored or filtered out. So the line named is one only
+that check prints: a bare `left: None` needs a message on its assertion first.
 
-- **Equivalent faults are marked before the run, with the reason**
-  (fuz_app), and one that a test kills fails the run: the reasoning was
-  wrong. A promise with no fault says why (gro).
-- **The outcome is committed** (fuz_app): which tests kill each fault. A run
-  diffs against it, and it is what retiring a test reads.
-- **The checks are faulted too** (gro's `suite_` faults): a census, a floor,
-  or a read-back that is dropped must fail something.
-- **Each promise has a fault** (gro), held by a census.
-- **Plant in a copy** of the repo (fuz_app), with its own build output. A
-  run in place, under a lock with crash recovery (gro), is for CI and a
-  quiet checkout.
+What some do, and the others could:
 
-A fault is one mistake. Where a rule is stated in more than one text, a
-shared fault plants the same mistake in each at once, the mistake a
-comparison between the texts can't see. Before planting one, ask whether an
-outside witness can be held to the rule's statement instead.
+- **A fault no test can kill is marked with the reason** (fuz_app,
+  fuz_schema), and one that a test kills after all fails the run: the
+  reasoning was wrong.
+- **The outcome is committed** (fuz_app): which tests kill each fault. A full
+  run diffs against it, retiring a test reads it, and a replay runs each
+  fault against its cheapest recorded killer alone, cheap enough for every push.
+- **The checks are faulted too** (gro's `suite_` faults, fuz_schema's of its
+  differential): a census, a floor, or a read-back that is dropped must fail
+  something.
+- **Each promise has a fault, or says why not** (gro), held by a census.
+
+A fault is one mistake. Where a rule is stated in more than one text, one
+fault plants it in all of them at once, which is what a comparison between the
+texts can't see.
 
 ## Retiring a test
 

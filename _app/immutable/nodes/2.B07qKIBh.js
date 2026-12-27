@@ -1,0 +1,1 @@
+import{E as e,F as t,N as n,ht as r,tt as i}from"../chunks/BACvywdb.js";var a=t(`<div class="width_atmost_md"><!></div>`);function o(t,o){var s=a(),c=i(s);e(c,()=>o.children),r(s),n(t,s)}export{o as component};

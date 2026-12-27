@@ -43,24 +43,19 @@ src/test/
 ## Structure
 
 - `describe` blocks and `test()`, not `it()`.
-- **A repo's test setup turns the logger off, so a run's output is the
-  tests'.** fuz_util's `log.ts` reads no environment, so a logger nothing
-  configured prints at `'debug'` in dev, which a vitest run is. A setup
-  module calls `configure_log_level('off')` from `@fuzdev/fuz_util/log.ts`
-  at its top level (`src/test/log_off.ts` in fuz_app and fuz_forge), and
-  `vite.config.ts` lists it in `setupFiles`: the `unit` and `db` projects'
-  where the config has projects. The call sets the process-wide default,
-  which every `Logger` with no `level` of its own or an ancestor's follows,
-  one made before the call included.
-- **A test that asserts on log output passes its own logger and leaves the
-  default off**: a `Logger` built with a `level` and a recording `console`
-  (`new Logger('x', {level: 'info', console})`), which the default doesn't
-  reach, or `create_mock_logger()` (§Assertions). A test whose code
-  configures the default itself, as a root's `configure_log_from_env` does,
-  sets `'off'` back after. Off hides nothing from fuz_app's logged-error
-  gate (`testing/logged_errors.ts`) where a repo installs it: an error
-  logged at any level fails its test unless the test declared it with
-  `expect_logged_error` or `allow_logged_error`.
+- **A repo's test setup turns the logger off**, since an unconfigured one
+  prints at `'debug'` in a vitest run. A module in each project's
+  `setupFiles` (`src/test/log_off.ts` in fuz_app and the apps on it) calls
+  `configure_log_level('off')` from `@fuzdev/fuz_util/log.ts`, the
+  process-wide default for every `Logger` with no `level` of its own.
+- **A test that asserts on log output passes its own logger**:
+  `new RecordingLogger()` from `@fuzdev/fuz_util/recording_logger.ts`, which
+  writes nowhere and whose `texts('error')` lists what was logged. A test
+  whose code configures the default itself sets `'off'` back after.
+- **An app on fuz_app also installs its logged-error gate** in `setupFiles`
+  (`install_logged_error_gate` from `testing/logged_errors.ts`): an error
+  logged at any level, `'off'` included, fails its test unless the test
+  declared it with `expect_logged_error` or `allow_logged_error`.
 - **Table tests use labeled tuples**, with `null` for a missing input. A case
   with its own extra assertions stays a standalone test.
 
@@ -75,17 +70,30 @@ src/test/
 - **A behavior shared by several implementations is a suite factory**: a
   module exporting `create_shared_*_tests(Component, name, options)` that
   wraps `describe`, with each test file a thin call. fuz_ui's contextmenu
-  suite runs the same factories over two root components. fuz_app ships its
-  factories as library exports (`describe_*` in `testing/`), so a consumer
-  inherits whole categories of coverage by passing its route specs.
+  suite runs the same factories over two root components.
+- **An app on fuz_app mounts fuz_app's suites for the auth surface and
+  writes tests only for its own.** They are library exports in `testing/`.
+  Over a spawned backend, it is one `describe_spine_cross_suites` call
+  (§Cross-backend tests). In process, for a TS server, the main ones are
+  `describe_standard_attack_surface_tests`,
+  `describe_standard_integration_tests`, and
+  `describe_standard_admin_integration_tests`. Others beside them cover
+  middleware gates, audit completeness, rate limiting, round trips, data
+  exposure, adversarial headers, and SSE. All but the attack surface,
+  adversarial, and SSE ones take what `default_in_process_suite_options`
+  (`testing/cross_backend/in_process_setup.ts`) returns for the app's
+  `session_cookie_name`, `create_route_specs`, and `rpc_endpoints`. fuz_app's
+  `docs/testing.md` § Overview lists them all, and the rest of it has their
+  wiring and what to do when a check fires.
 - **A gated suite never passes by skipping**, as in Rust
   (./rust-patterns.md §Testing). When a suite needs a host tool, skip its
   cases where the tool is absent and add one sentinel test that fails naming
   each missing tool unless an explicit `*_ALLOW_NO_<NAME>=1` accepts it. A
-  database server or a sibling binary a leg needs is a host tool too: a leg
-  that drops out when its variable is unset reads as green wherever the
-  variable goes missing. A capability-gated cross-backend skip is declared
-  in `expected_skips` instead, which fails on one nobody listed
+  database server or a sibling binary is a host tool too: a leg that drops
+  out when its variable is unset has a test that runs under `CI` alone and
+  fails on the variable's absence (fuz_app's `ci_legs.test.ts`). A
+  capability-gated cross-backend skip is declared in
+  `expected_capability_skips`, and the suite fails on one nobody listed
   (§Cross-backend tests).
 
 ## Assertions
@@ -96,8 +104,8 @@ src/test/
   `assert.ok(result.ok)` narrows a `Result`. Where the value is known, say
   so: `assert.strictEqual`, `assert.deepEqual`, `assert.include`.
 - **A spy's calls are asserted on `spy.mock.calls`**, with `assert.deepEqual`
-  or `assert.strictEqual`. Many of gro's tests use `expect` and its
-  `toHaveBeenCalledWith`; that is gro's local style, not the model.
+  or `assert.strictEqual`. gro's `expect(…).toHaveBeenCalledWith` is its
+  local style, not the model.
 - **Custom helpers are `assert_*`.**
 - **`assert.throws` takes a constructor, a string, or a RegExp, never a
   predicate.** An arrow function fails with "errorLike is not a constructor".
@@ -119,13 +127,12 @@ src/test/
   does that for you and returns the `Error`:
 
   ```typescript
-  const err = await assert_rejects(() => local_repos_load({ ... }), /Failed to pull/);
-  assert.include(err.message, 'repo-a');
+  const err = await assert_rejects(() => load_config(path), /not valid JSON/);
+  assert.include(err.message, path);
   ```
 
-  The same module has `create_mock_logger()` and
-  `assert_property(obj, key, value)`, which narrows a discriminated union by
-  any discriminator.
+  The same module has `assert_property(obj, key, value)`, which narrows a
+  discriminated union by any discriminator.
 
 ## Database tests
 
@@ -153,22 +160,25 @@ The unit project excludes `*.db.test.ts` and `*.cross.test.ts`.
   `@fuzdev/fuz_app/testing/db.ts` and `create_describe_db` in
   `testing/describe_db.ts`. A consumer writes `src/test/db_fixture.ts`,
   which builds `describe_db` from one or more factories and the tables to
-  truncate between tests:
+  empty before each test (fuz_app's `docs/testing.md` § DB Fixture Setup has
+  more):
 
   ```typescript
-  // the shape of a db_fixture.ts
+  // src/test/db_fixture.ts
   const init_schema = async (db: Db): Promise<void> => {
-  	await run_migrations(db, [AUTH_MIGRATION_NS]);
+  	// from `db/migrate.ts` and `auth/migrations.ts`, with the app's own namespace
+  	await run_migrations(db, [AUTH_MIGRATION_NS, MY_APP_MIGRATION_NS]);
   };
-  const default_factory = create_default_db_factory(init_schema);
-  const pg_factory = create_pg_factory(init_schema, process.env[FUZ_TEST_POSTGRES_URL_ENV], {
-  	suite: 'my_app',
-  });
   export const describe_db = create_describe_db(
-  	[default_factory, pg_factory],
-  	auth_integration_truncate_tables
+  	[
+  		create_default_db_factory(init_schema),
+  		create_pg_factory(init_schema, process.env[FUZ_TEST_POSTGRES_URL_ENV], { suite: 'my_app' })
+  	],
+  	[...auth_integration_truncate_tables, ...MY_APP_TABLES]
   );
   ```
+
+  A suite then calls it:
 
   ```typescript
   describe_db('account queries', (get_db) => {
@@ -188,15 +198,14 @@ The unit project excludes `*.db.test.ts` and `*.cross.test.ts`.
   and a killed run's leftovers are dropped by that prefix. fuz_app and
   fuz_forge run both, CI setting the variable, since PostgreSQL is the
   engine their production backends use.
-- **A factory hands each `create()` an empty schema**, so `init_schema` only
-  migrates, and `describe_db` truncates the listed tables between tests.
-  Don't write drop or teardown logic.
+- **Don't write drop or teardown logic.** A factory hands each `create()` an
+  empty schema, so `init_schema` only migrates.
 - **`isolate: false` shares module state between DB files.** Don't `vi.mock`
   in a `.db.test.ts`.
-- **A DB test with the wrong name should fail, not pass slowly.** The unit
-  project's `setupFiles` entry should call fuz_app's
-  `install_unit_db_guard()`, whose default factory's `create()` rejects,
-  naming the fix. It runs before any test module builds a factory.
+- **A DB test with the wrong name fails instead of passing slowly.** A
+  `setupFiles` entry of the unit project calls fuz_app's `install_unit_db_guard()`
+  (`testing/db.ts`), after which opening the default database rejects, naming
+  the fix.
 - **`.integration.db.test.ts`** drives a whole app in process: fuz_app's
   `create_test_app` builds the server with middleware, routes, and a
   database, and returns the app with helpers that mint session and bearer
@@ -206,10 +215,10 @@ The unit project excludes `*.db.test.ts` and `*.cross.test.ts`.
 
 **`.cross.test.ts` runs against a spawned backend**, in its own vitest
 projects behind `FUZ_TEST_CROSS_BACKEND=1` so the default run doesn't need
-the binaries. Keep the suffix for that: mdz has an in-process test under the
-same name, which a project split would drop. The suites and their harness
-are fuz_app's (its `src/lib/testing/CLAUDE.md`); how TS and Rust twins are
-held together is in ./twin-impl.md. Wire them one way:
+the binaries. Keep the suffix for that. The suites and their harness are
+fuz_app's (its `docs/testing.md` § Cross-Backend Integration, with a whole
+wire-up); how TS and Rust twins are held together is in ./twin-impl.md. Wire
+them one way:
 
 - `src/test/cross_backend/<repo>_backend_config.ts`, the backend configs,
   each on a port no other repo binds, and `global_setup.ts`, a
@@ -219,7 +228,7 @@ held together is in ./twin-impl.md. Wire them one way:
   `cross_backend_enabled()`;
 - test files reading the backend with `inject_backend_handle`, and one
   `spine_suites.cross.test.ts` calling `describe_spine_cross_suites` with
-  its `expected_skips`;
+  its `expected_skips` and `expected_capability_skips`;
 - an `npm run test:cross` script.
 
 ## Tests that pin a change
@@ -239,8 +248,8 @@ held together is in ./twin-impl.md. Wire them one way:
   wasn't handled" checked after a fixed wait passes when the event is merely
   late. Follow the thing that must not happen with one that must (a later
   message the server answers, a marker the code writes when it is done),
-  wait for that, then assert the first left no trace. Older suites that
-  settle on a timer are not the model.
+  wait for that, then assert the first left no trace. Suites that settle on
+  a timer are not the model.
 - **What only real Postgres can show is said so in the test's doc**: lock
   waits, deadlocks and row order need a second connection, which the
   in-memory drivers don't have. Those cases run under `create_pg_factory`
@@ -250,9 +259,8 @@ held together is in ./twin-impl.md. Wire them one way:
 ## Fixture tests
 
 Parsers, analyzers, and transformers test against a directory per case: an
-input file and a generated `expected.json`. mdz is the exemplar.
-svelte-docinfo uses the same mechanism under its own camelCase and
-kebab-case names, which are not the shape to copy.
+input file and a generated `expected.json`. mdz is the exemplar
+(svelte-docinfo's copy has its own camelCase and kebab-case names).
 
 **Never write or edit `expected.json` by hand.** Add the input and run the
 feature's update task, which regenerates every expected file and writes only
@@ -295,12 +303,10 @@ fakes are in ./dependency-injection.md §Testing.
 to add one:
 
 - **gro's task and plugin tests mock gro's own host modules**
-  (`#lib/spawn.ts`, `#lib/fs.ts`) through shared mock modules, because the
-  builtins that declare no grants (`build`, `deploy`, `publish`) import those
-  modules directly, and many of gro's internal modules too. A new root avoids
-  this by keeping its body in an exported function that takes deps (see
-  ./dependency-injection.md §Roots), as gro's `check` does: its `run` is one
-  call to `run_check` over deps picked from its `host`.
+  (`#lib/spawn.ts`, `#lib/fs.ts`), which the builtins that declare no grants
+  import directly. A new root avoids this by keeping its body in an exported
+  function that takes deps (./dependency-injection.md §Roots), as gro's
+  `check` does.
 - **fuz_app's bearer-auth test helpers mock the auth query modules**, which
   the middleware calls by name. The `vi.mock` calls sit in the shipped
   `testing/middleware.ts` and are hoisted, so a test file that imports it,
@@ -311,15 +317,10 @@ to add one:
   build-time flag have no parameter to pass.
 
 **A module mock is the better pattern as a tripwire**, for a module the test
-must never reach. A test that drives a root whose imports are its wiring by
-design (a CLI's main loading its commands) mocks a module that must not load
-to throw when it does, so a setup that silently fails fails the test instead
-of running the real thing. gro's closure differential runs its CLI over every
-enumerated command line with each command's body replaced by a recorder, and
-mocks the bodies of the commands holding no grants (`publish`, `deploy`) to
-throw on load, since for those the replacement is otherwise the only barrier.
-A mock that supplies behavior the code under test relies on is still the
-missing seam above.
+must never reach: mocked to throw on load, it fails the test instead of
+running the real thing when a setup silently fails. gro's closure
+differential, which runs its CLI over every enumerated command line, mocks
+the bodies of `publish` and `deploy` this way.
 
 Helpers local to a repo go in `src/test/test_helpers.ts`; a library whose
 consumers need its fakes exports them from `src/lib` (fuz_app's `testing/`,
@@ -348,5 +349,4 @@ A stand-in domain is a `*.fuz.dev` subdomain: `a.fuz.dev` and `b.fuz.dev` for
 any two domains, `cdn.fuz.dev` and `untrusted-cdn.fuz.dev` for a scenario,
 `source${i}.fuz.dev` for a generated set. A real third-party domain is fine
 when the test documents an integration with that vendor. This is the form for
-new tests. fuz_ui and fuz_repos follow it; most other suites use
-`example.com`.
+new tests; many older ones use `example.com`.

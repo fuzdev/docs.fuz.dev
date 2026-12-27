@@ -123,6 +123,22 @@ describe('layer_garden', () => {
 		}
 	});
 
+	test('the rock is as tall as its longest group needs', () => {
+		const short = layer_garden(facets);
+		const items = Array.from({ length: 12 }, (_, index) => `item${index}`);
+		const long = layer_garden({
+			...facets,
+			foundations: [{ name: 'protocols', items }, ...facets.foundations]
+		});
+		assert.strictEqual(long.rocks[0]!.lines.length, 4);
+		assert.isAbove(long.rocks[0]!.height, short.rocks[0]!.height);
+		assert.strictEqual(long.height - short.height, long.rocks[0]!.height - short.rocks[0]!.height);
+		for (const rock of long.rocks) {
+			assert.strictEqual(rock.height, long.rocks[0]!.height, rock.name);
+			assert.isAtMost(rock.y + rock.height, long.height, rock.name);
+		}
+	});
+
 	test('with the surface layer first, nothing hangs in the air', () => {
 		const garden = layer_garden({ ...facets, layers: ['frontend', 'tools'] });
 		assert.deepEqual(garden.threads, []);

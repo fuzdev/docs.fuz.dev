@@ -288,7 +288,7 @@
 	}
 	.rock-line {
 		fill: var(--text_color);
-		font-size: 14px;
+		font-size: 13px;
 	}
 
 	.stem,

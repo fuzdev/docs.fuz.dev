@@ -23,7 +23,6 @@ export const LAYER_GARDEN_MARK_SIZE = 48;
 const ROW_HEIGHT = 100;
 const SKY_HEIGHT = 40;
 const TOPSOIL_HEIGHT = 40;
-const ROCK_HEIGHT = 92;
 const MARGIN = 10;
 // the marks of a row run between the two stems the threads are tied to
 const STEM_LEFT = 138;
@@ -31,6 +30,11 @@ const STEM_RIGHT = 942;
 const THREAD_SAG = 7;
 const ROCK_GAP = 6;
 const ROCK_LINE_ITEMS = 3;
+// `LayerGarden.svelte` draws a block's first line of items this far down, and each next one below it
+const ROCK_FIRST_LINE = 44;
+const ROCK_LINE_HEIGHT = 18;
+const ROCK_PADDING_BOTTOM = 6;
+const ROCK_MIN_LINES = 3;
 
 /** Where a layer is drawn: on a thread in the air, on the ground, or in a band of soil. */
 export type LayerGardenPlace = 'air' | 'surface' | 'soil';
@@ -149,7 +153,6 @@ export const layer_garden = (
 	const ground = surface_y + half_mark;
 	const soil_top = ground + TOPSOIL_HEIGHT;
 	const rock_top = soil_top + soil_count * ROW_HEIGHT;
-	const height = rock_top + ROCK_HEIGHT + MARGIN;
 
 	const rows: Array<LayerGardenRow> = facets.layers.map((layer, index) => {
 		if (index < surface_index) {
@@ -195,6 +198,10 @@ export const layer_garden = (
 		const longest = Math.max(group.name.length, ...lines.map((line) => line.length));
 		return { name: group.name, lines, weight: Math.max(12, longest + 4) };
 	});
+	// every block is as tall as the one with the most lines needs
+	const line_count = Math.max(ROCK_MIN_LINES, ...blocks.map((block) => block.lines.length));
+	const rock_height = ROCK_FIRST_LINE + (line_count - 1) * ROCK_LINE_HEIGHT + ROCK_PADDING_BOTTOM;
+	const height = rock_top + ROCK_GAP + rock_height + MARGIN;
 	const total_weight = blocks.reduce((sum, block) => sum + block.weight, 0);
 	const rocks_width = LAYER_GARDEN_WIDTH - 2 * MARGIN - Math.max(0, blocks.length - 1) * ROCK_GAP;
 	let rock_x = MARGIN;
@@ -206,7 +213,7 @@ export const layer_garden = (
 			x: round(rock_x),
 			y: rock_top + ROCK_GAP,
 			width: round(width),
-			height: ROCK_HEIGHT - ROCK_GAP
+			height: rock_height
 		};
 		rock_x += width + ROCK_GAP;
 		return rock;

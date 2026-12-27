@@ -357,7 +357,12 @@ fn thing_get_spec() -> ActionSpec {
 - `internal_error_with_source(context, &e)` and `db_unavailable_with_source`
   (and their flat-REST `*_response_with_source` forms) take the error and
   log its cause chain and SQLSTATE. Use them over the bare forms whenever
-  there is a source.
+  there is a source. The label is for the log and never reaches the client; a
+  text meant for a person goes through
+  `internal_error_with_public_message(message, &e)`. With no error value,
+  `internal_error_with_context(context)` logs the label and answers the same
+  fixed text. Plain `internal_error(text)` logs nothing and sends `text` to the
+  client.
 - Codes are `JsonrpcErrorCode` variants, never magic numbers. A consumer's
   own code is one `const` declaring number and HTTP status together,
   `ConsumerErrorCode::new(-32020, StatusCode::BAD_GATEWAY)`, emitted with

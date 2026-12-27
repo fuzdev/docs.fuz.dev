@@ -4,16 +4,12 @@ description: mdz dialect — what parses, authoring traps, the rendering seam, a
 
 # mdz — Small and Strict Markdown Dialect
 
-`mdz` (`@fuzdev/mdz`) is a small, unambiguous markdown grammar. You meet it in
-three places: **TSDoc prose** rendered on docs sites, **`<Mdz>` content**
-with embedded Svelte components, and **streamed LLM output**. One grammar, two
-parsers that tests hold to each other: `mdz_parse(content)` returns an
-`Array<MdzNode>` (`@fuzdev/mdz/mdz.ts`), and `MdzStreamParser` emits opcodes
-for input that arrives in chunks.
+`mdz` (`@fuzdev/mdz`) is a small, unambiguous markdown grammar. It renders
+**TSDoc prose** on docs sites, **`<Mdz>` content** with embedded Svelte
+components, and **text that streams in**, such as LLM output.
 
-**It is a dialect, not a CommonMark or GFM superset.** The design rule is
-_false negatives over false positives_: ambiguous input stays literal text.
-Don't assume a feature because GFM has it.
+**It is a dialect, not a CommonMark or GFM superset.** Ambiguous input stays
+literal text. Don't assume a feature because GFM has it.
 
 ## What parses
 
@@ -31,8 +27,9 @@ Don't assume a feature because GFM has it.
 | Components / elements  | `<Alert status="error">…</Alert>`, `<aside class="box">…</aside>`, when registered                                                    |
 | Paragraphs             | a blank line separates; a single newline is a soft break                                                                               |
 
-The full grammar is mdz's [grammar page](https://mdz.fuz.dev/docs/usage/grammar),
-and its fixtures are the ground truth for what parses.
+The normative reference is mdz's
+[grammar page](https://mdz.fuz.dev/docs/usage/grammar), which ends with a table
+of what differs from CommonMark and GFM.
 
 ## Authoring traps
 
@@ -48,6 +45,9 @@ and its fixtures are the ground truth for what parses.
   backtick identifiers that begin or end with an underscore.
 - **A code span can't cross a line break**, and there are no double-backtick
   spans.
+- **A fence's info string is one word, right after the backticks.** With a
+  second word (`ts {3}`), or a space before the first, the line isn't a fence,
+  and the closing fence opens a block that swallows what follows.
 - **A wrapped line that starts with a block marker becomes a block.** When
   hard-wrapping prose, don't let a line begin with `- `, `1. `, `# `, `> `,
   or `---`.
@@ -57,11 +57,11 @@ and its fixtures are the ground truth for what parses.
   whitespace, or directly after a `(`, whose parens stay text. Glued to a
   word, an `=`, or a quote it stays literal (`foo(./x)`, `x=./y`). When a
   path is written bare and when backticked: ./path-references.md.
-- **A path keeps a `'`, `*`, `_`, or `~` that follows it.** `./foo.md's`
-  links to a file ending in `'s`, and a closing `**` or `_` directly after a
-  path joins the link (`**see ./foo.md**` leaves the bold open). Put a space
-  or a word after the path, or reword. Sentence punctuation after a path is
-  trimmed and is fine.
+- **A bare path or URL keeps a `'`, `*`, `_`, or `~` that follows it.**
+  `./foo.md's` links to a file ending in `'s`, and a closing `**` or `_`
+  directly after the path joins the link (`**see ./foo.md**` leaves the bold
+  open). Reword so that another word comes between. Sentence punctuation after
+  it is trimmed and is fine.
 - **`*` and `+` are not bullets**, and there are no task lists, setext
   headings, reference links, images, or link titles.
 - **A backslash escapes nothing** outside a table cell, and an HTML entity
@@ -84,10 +84,11 @@ and its fixtures are the ground truth for what parses.
   Anything else is dropped, with a DEV warning naming it.
 - **Components receive only the attributes named in their registered
   `props`.** A bare registry entry gets none, and `props: 'all'` passes every
-  attribute, as an untyped `string | true`. Registering a component is the
-  trust decision; naming its props is what it is prepared to receive.
+  attribute, as an untyped `string | true`.
 
-mdz does no HTML sanitization beyond this: only registered tags render.
+mdz does no HTML sanitization beyond this, and only registered tags render, so
+registering is the trust decision. For untrusted content name only props the
+component treats safely, and leave out `script` and `style`.
 
 ## Rendering: plain by default, inject richer
 
@@ -121,15 +122,20 @@ as `mdz_code_context` itself.
 
 ## Static content compiles at build time
 
-`svelte_preprocess_mdz` (`@fuzdev/mdz/svelte_preprocess_mdz.ts`) compiles
-`<Mdz content="…">` with a string literal, or a ternary of them, into
-`<MdzPrecompiled>` markup. Dynamic content is left for the runtime. Its
-`components`, `elements`, and code-component options mirror the runtime seam
-so both render the same. Use it on a docs site with many static blocks.
+`svelte_preprocess_mdz` (`@fuzdev/mdz/svelte_preprocess_mdz.ts`), which every
+site that uses mdz lists in its `sveltekit({preprocess})`, compiles an `<Mdz>`
+whose `content` is static (a string, a top-level `const`, or a ternary of them)
+into `<MdzPrecompiled>` markup. Dynamic content is left for the runtime. **It
+doesn't see an enclosing `MdzRoot`**, so mirror its components, elements, and
+code renderers in the options: a missing code renderer compiles to plain
+`<code>` or `<pre><code>`, and a missing component or element leaves that `Mdz`
+to the runtime. Put a relative link's `base` on the `Mdz` itself.
 
 ## Sync or streaming
 
-`mdz_parse` and `Mdz.svelte` take a whole string. `MdzStreamParser` and
-`MdzStream.svelte` take append-only chunks: they never re-parse, and a
-correction to what was already emitted is a bounded, local opcode. Stream
-only when rendering partial input as it arrives.
+Two parsers share the grammar, and tests hold them to each other.
+`mdz_parse(content)` (`@fuzdev/mdz/mdz.ts`, returning `Array<MdzNode>`) and
+`Mdz.svelte` take a whole string. `MdzStreamParser` and `MdzStream.svelte` take
+append-only chunks, and the parser emits opcodes for a renderer to apply: they
+never re-parse, and a correction to what was already emitted is a bounded,
+local opcode. Stream only when rendering partial input as it arrives.

@@ -7,24 +7,23 @@ description: Path typography in docs (navigable vs module vs code-shaped), impor
 In prose, the typography says what a path is: a **file you can navigate to**
 is bare, and a **code identifier** is backticked. mdz turns a bare `./` or
 `../` path into a link, so the wrong form is a broken link or a dead
-reference. The last sections cover import specifiers in source and path
-patterns.
+reference.
 
 ## Navigable paths are bare
 
 - `./foo` and `../foo` are relative to the file they appear in.
 - A path anchored at the workspace root through the home directory
   (`~/<workspace>/foo`) reads the same at any depth. Prefer it to a deep
-  `../../foo`.
+  `../../foo`, but not in content that a site publishes, where it leaks the
+  author's layout and resolves for no reader.
 
 **A bare path is a promise that it resolves on disk.** A path that is only an
 illustration goes in backticks, which mean "literal, don't follow": a
 conceptual location (`./build/`), an example, an import quoted in prose.
 
-- **No `'`, `*`, `_`, or `~` glued to a bare path.** mdz reads them as part
-  of the path, so a possessive links to a file ending in `'s`. Reword or
-  backtick. The cases, and where a path links or stays text, are in
-  ./mdz.md §Authoring traps.
+- **No `'`, `*`, `_`, or `~` glued to a bare path**: mdz reads it as part of
+  the path. Reword or backtick. The cases, and where a path links or stays
+  text, are in ./mdz.md §Authoring traps.
 - **Don't backtick a navigable target.** A backticked workspace path reads as
   an identifier and links nothing. TSDoc is the exception (./tsdoc-comments.md
   §Links).
@@ -64,8 +63,6 @@ Point at a sibling repo with a bare navigable path
 (`../other-repo/src/lib/foo.ts`). For a published package's module, the
 import specifier is the reference: `@scope/pkg/foo.ts`.
 
-- A bare cross-repo path must resolve. After a repo is renamed, the old path
-  is a broken link.
 - **TSDoc never points outside its repo.** Source comments render into
   published API docs, where the package has no siblings. Credit outside work
   in prose or with a URL. A twin is named by its crate or package and file,
@@ -79,10 +76,8 @@ editor only displays:
 - **Backtick every `./` and `../` example that isn't a real `.md` file
   beside the doc.** Bare relative `.md` links are rewritten to routes; any
   other bare relative path becomes a broken link.
-- A `~/` path is safe bare: mdz links only `./` and `../`.
-- The rest of the authoring traps (a `_` at a word boundary, a wrapped line
-  that starts with a block marker, a code span across a line break) are in
-  ./mdz.md §Authoring traps.
+- A `~/` path isn't linked: mdz links only `./` and `../`.
+- mdz's other traps for prose are in ./mdz.md §Authoring traps.
 
 ## Import specifiers
 
@@ -103,9 +98,9 @@ module ships.
   `#routes/library.ts`), the `package.json` subpath imports
   (`"imports": {"#lib/*": "./src/lib/*", "#routes/*": "./src/routes/*"}`).
   That covers routes, tests, servers started outside Vite, benchmarks, and
-  `gro run` scripts, and one mechanism resolves under Vite, Node, Bun, and
-  gro. A file in the same directory is imported relatively (`./tomes.ts`),
-  and so are a test's own helpers.
+  `gro run` scripts: it resolves under Vite, Node, Bun, and gro. A file in
+  the same directory is imported relatively (`./tomes.ts`), and so are a
+  test's own helpers.
 - **Another package is `@fuzdev/<pkg>/sub.ts`**, resolved through that
   package's `exports`. A package with no subpath exports
   (`@fuzdev/blake3-wasm`) is imported by its bare name.
@@ -124,10 +119,9 @@ module ships.
 A glob or ignore pattern matches names in the case they have on disk, on
 every OS: `gro format`'s patterns, gen `inputs`, and the ignore files tsv
 reads (`.gitignore`, `.formatignore`, `.prettierignore`). Case folding
-belongs to a filesystem, not an OS. A macOS volume can be case-sensitive, and
-a USB stick or a casefolded directory on Linux can fold, so a pattern that
-relied on folding would name different files on different machines. Write a
-pattern in the case on disk.
+belongs to a filesystem, not an OS (a macOS volume can be case-sensitive, and a
+directory on Linux can fold), so a pattern that relied on it would name
+different files on different machines. Write it in the case on disk.
 
 - **Ignore-file patterns and gen `inputs` compare as text and never fold.**
   tsv's matcher is case-sensitive where git on macOS and Windows is not

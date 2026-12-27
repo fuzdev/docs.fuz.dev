@@ -43,9 +43,9 @@ the one you are in. This page writes `s.`.
    are for data the stack doesn't author**, each with a comment saying why:
    a third party's API response, a file read across versions
    (`strip_object`), protocol envelopes (JSON-RPC), REST error bodies, audit
-   metadata, and a blob defined to be extensible. The comment is the form for
-   new code; many existing sites lack one, and fuz_app's REST route outputs
-   are loose without one.
+   metadata, and a blob defined to be extensible. New code writes the comment;
+   many existing sites lack one, such as the REST outputs of fuz_app's
+   database, version, and surface routes.
 4. **PascalCase, and the schema and its type share the name.** No `Schema`
    suffix and no snake_case:
    `const Foo = s.object({…}); type Foo = s.Infer<typeof Foo>;`. `FooSchema`
@@ -109,9 +109,11 @@ selected_thread_id: s.with_default(s.nullable(Uuid), null), // an optional refer
   may omit is `optional(X)`.
 - **A key may be missing only under** `optional`, `with_default`,
   `with_default_fn`, a `nullable`, `lazy`, or `union` that reaches one of
-  them, or a bare `check`, which is handed `undefined`. `s.unknown` and
-  `s.void` entries still need their key: write `s.optional(s.unknown)` for
-  an unknown value that may be absent.
+  them, a `pipe` that starts with one, or a bare `check`, which is handed
+  `undefined`. A `pipe` that starts with an `optional` runs no step for a
+  missing key, so fill one in with `with_default`, not a `transform`.
+  `s.unknown` and `s.void` entries still need their key: write
+  `s.optional(s.unknown)` for an unknown value that may be absent.
 - There is no `nullish` (write `s.optional(s.nullable(X))`, sparingly) and no
   `.catch()` (degrade an older stored shape with a `union` of the shapes, or
   parse and fall back in code).
@@ -154,8 +156,9 @@ export const UuidWithDefault = s.with_default_fn(Uuid, create_uuid);
   not the reverse.
 - **One fuz_schema install per app.** A second copy has its own brand types,
   its own `SchemaMeta` augmentation, and its own `SchemaError` class, which is
-  why a library takes fuz_schema as a peer (see ./npm-dependencies.md). The
-  metadata itself is shared between copies.
+  why a library takes fuz_schema as a peer, at `>=` a floor (§Exported
+  schemas, ./npm-dependencies.md). The metadata itself is shared between
+  copies.
 
 With no schema, use the `Flavored` and `Branded` types (see ./fuz-util.md
 §Types).
@@ -201,8 +204,8 @@ A `meta`, `message`, or `brand` on the base is not carried over. Reapply it.
 - **UUIDs and timestamps use the formats**: `s.pipe(s.string, s.uuid)` and
   `s.pipe(s.string, s.iso_datetime)` (fuz_app's `Uuid` and `Timestamp`). A
   format serializes to the Rust side and a `regex` doesn't.
-- **There is no email or URL kind.** fuz_app's `Email` is its own regex;
-  fuz_util's `Url` checks `URL.canParse` and doesn't trim.
+- **There is no email or URL kind.** fuz_app's `Email` is a regex and a
+  length bound; fuz_util's `Url` checks `URL.canParse` and doesn't trim.
 - **An unbounded integer is `s.pipe(s.number, s.safe_integer)`**, as Zod's
   `int()`. `s.integer` accepts integers past the safe range, so use it with
   `min_value` and `max_value` that keep it inside. `s.number` refuses `NaN`
@@ -289,7 +292,6 @@ naming the output type.
 
 **Raise the peer range's floor on every fuz_schema upgrade.** A `dist` built
 against a fuz_schema that names a type prints that name, and over an older
-install `skipLibCheck` reads the missing name as `any`, with no error. Before
-1.0 a breaking change is a fuz_schema minor, and a release that only prints a
-type under a new name isn't counted as one, so only the floor holds a
-consumer to the version the declarations need.
+install `skipLibCheck` reads the missing name as `any`, with no error. A
+release that only prints a type under a new name isn't counted as breaking, so
+only the floor holds a consumer to the version the declarations need.

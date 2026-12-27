@@ -1,5 +1,5 @@
 ---
-description: fuz_css styling — default-reliance, the styling ladder, tokens, class rules, extraction
+description: fuz_css styling — default-reliance, the styling ladder, tokens and contrast, class rules, extraction, component CSS, themes and sections
 ---
 
 # CSS Patterns
@@ -55,17 +55,17 @@ component.
   controls, icons, and rhythm together. Headings and prose keep their sizes.
   `sized_md` resets inside a sized parent.
 - **Elements that replace a class someone would write**: `<aside>` is a
-  bordered, tinted callout, `<small>` is `--font_size_sm`, a `.title` inside
-  a `<label>` is the field's label, and a button or form control inside a
-  `<p>` goes inline on its own.
+  bordered, tinted callout, `<small>` is at most `--font_size_sm` (in a
+  heading, a step below the heading), a `.title` inside a `<label>` is the
+  field's label, and a button or form control inside a `<p>` goes inline on
+  its own.
 - **Any class or unlayered style overrides a default**, whatever the import
   order: the defaults are low-specificity `:where()` selectors in the lowest
   cascade layer. Two `!important` declarations hold against a theme, a
-  class, and an unlayered style, even one marked `!important`, since among
-  important declarations the earlier layer wins (css-cascade-5
-  `#cascade-layering`, editor's draft): `[hidden]`'s `display: none`, and
-  the `prefers-reduced-motion` reset of the `duration_*` tokens on `:root`
-  (an element that still needs motion sets the token on itself).
+  class, and an unlayered style, even one marked `!important`: `[hidden]`'s
+  `display: none`, and the `prefers-reduced-motion` reset of the `duration_*`
+  tokens on the root and on sections (an element that still needs motion sets
+  the token on itself).
 
 ## The styling ladder
 
@@ -79,8 +79,7 @@ Stop at the first rung that suffices:
 5. **Literal classes**: `justify-content:space-between`, `width:100%`.
 6. **A `<style>` block** with design tokens.
 
-Rungs 3 to 5 are one tier and mix freely on an element. The real cuts are
-rung 1 against the rest, and classes against `<style>`.
+Rungs 3 to 5 are one tier and mix freely on an element.
 
 - **Never hardcode a spacing or color value**, in a class or in `<style>`.
 - **A composite only when one matches exactly** (`row` over
@@ -100,10 +99,10 @@ The classes the semantic styles recognize:
 
 | Class                      | Applies to                                       | Effect                                                         |
 | -------------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
-| `.selected`                | `button`, `a`, `label`, `.menuitem`, `.selectable` | selected look; `button` and `label` also go `cursor: default` |
+| `.selected`                | `button`, `a`, `label`, `.menuitem`, `.selectable` | selected look, and `cursor: default` on all but a bare `a` |
 | `.deselectable`            | a selected `button`, `.selectable`, `.menuitem`  | keeps the selected element interactive                         |
 | `.disabled`                | `label`                                          | muted, default cursor                                          |
-| `.intent_accent`, `_positive`, `_negative`, `_caution`, `_info` | `button`, `.chip`, any other element's text | the color of a meaning, which follows the theme |
+| `.intent_accent`, `_positive`, `_negative`, `_caution`, `_info` | `button`, `.chip`, any other element's text but a form field's | the color of a meaning, which follows the theme |
 | `.palette_a` to `.palette_j` | `button`, `.chip`                              | a hue that carries no meaning                                  |
 | `.inline`                  | `button`, `input`, `select`, `textarea`, `code`  | inline-block inside text                                       |
 | `.unstyled`                | most elements                                    | drops the opinionated styling, keeps the normalization         |
@@ -123,21 +122,22 @@ the attribute is true of the element.
   only a color.** As tokens: `positive_60`, `bg_caution_10`,
   `border_negative_50`. On a button or chip: `intent_negative`, not
   `palette_c`, so a theme that moves the negative hue moves the control too.
-- **The `intent_*` classes need fuz_css 0.87.0, and below it one matches
-  nothing, silently.** Read the installed version in
-  `node_modules/@fuzdev/fuz_css/package.json` before writing one: a
-  `^0.86.0` range never reaches the floor. Below it, a button or chip takes
-  the palette letter the default theme binds to the meaning (`palette_a`
-  accent, `palette_b` positive, `palette_c` negative, `palette_h` caution,
-  `palette_i` info), and text takes the intent token class (`negative_60`),
-  which older releases have.
 - **Scales run from the background outward**: stop `00` is nearest the
   ground, `50` the base, `100` the highest contrast, in both color schemes.
+- **Muted text is `text_50`, the lowest stop that holds AA** (4.5:1), on the
+  page and on one surface above it: a `.panel`, inline `code`, `shade_10`. On
+  a surface inside a surface it takes `text_60`. `text_40` is for disabled
+  text, and the stops below it are for marks nobody has to read.
 - **Colored text takes stop 60; 50 is for marks.** A palette or intent color
-  at 50 falls under AA (4.5:1) against the page in light themes, and 60
-  passes, so an error message is `negative_60` (the color `intent_negative`
-  gives an element's text), not `color_c_50`. Icons, status dots, borders,
-  and fills need only 3:1 and can stay at 50.
+  at 50 falls under AA against the page in light themes, and 60 passes, on a
+  panel inside a panel too, so an error message is `negative_60` (the color
+  `intent_negative` gives an element's text), not `color_c_50`. Icons, status
+  dots, borders, and fills need only 3:1 and can stay at 50.
+- **fuz_css solves both of those stops from the theme's ground**, so they hold
+  with no setting in most themes. A theme can still miss: a text color, a
+  stop, or `--panel_fill` it sets itself, a chroma scale above 1, a strong
+  `--neutral_chroma`, or a ground near mid lightness. `gate_theme` measures
+  it.
 - **Many token classes also set a custom property that descendants read**:
   `font_size_lg` sets `--font_size`, `color_a_60` sets `--text_color`,
   `border_color_30` sets `--border_color`, `outline_a_50` sets
@@ -242,10 +242,10 @@ A name built at runtime isn't found. Declare it:
   or a modifier, so nothing reports a typo in a plain class name.
 - **A tag chosen at runtime isn't seen**: `{@html}` content and a
   `<svelte:element>`, which is how mdz renders headings, table cells, and
-  registered elements. A site that renders such markup passes
-  `additional_elements: 'all'` to the plugin (mdz's docs site does) or names
-  the elements with `@fuz-elements`, and declares any classes the markup
-  needs.
+  registered elements, so those elements' base styles are left out. A site
+  that renders such markup passes `additional_elements: 'all'` to the plugin
+  (mdz's docs site does) or names the elements with `@fuz-elements`, and
+  declares any classes the markup needs.
 
 ## Components
 
@@ -253,8 +253,7 @@ Most components need little or no `<style>`. Where one exists it is short
 and specific to the component, with every value a token.
 
 - **Local classes are `kebab-case`** (`site-header`); fuz_css's own names are
-  `snake_case`. fuz_css's docs site still has `snake_case` local classes; new
-  code uses kebab.
+  `snake_case`.
 - **A local class never takes a fuz_css class name.** Extraction finds
   classes by name, so a local `.row`, `.panel`, `.chip`, `.block`, `.grid`,
   `.fixed`, `.bold`, or `.hidden` in markup also gets fuz_css's rule, and
@@ -285,7 +284,7 @@ and specific to the component, with every value a token.
   fuz_css's utility classes live in `fuz.utilities`, and an unlayered rule
   beats every layer whatever its specificity (css-cascade-5
   `#layer-ordering`, editor's draft), so a component's own unlayered
-  `display: inline-flex` would still win over a caller's `display:flex`.
+  `margin: 0` would still win over a caller's `margin:var(--space_xs)`.
   fuz_css orders `fuz.components` above the reset and below the preference
   mappings and utilities, and ships nothing in it.
   A layer's place is fixed where its name first appears, so start the
@@ -295,45 +294,30 @@ and specific to the component, with every value a token.
   order decides.
 
   ```css
-  /* fuz_ui PopoverButton.svelte */
+  /* fuz_ui PopoverButton.svelte (abridged) */
   @layer fuz.base, fuz.components, fuz.preferences, fuz.theme, fuz.utilities;
   @layer fuz.components {
-  	:where(.popover-button) {
-  		display: inline-flex;
+  	:where(.popover-content) {
+  		margin: 0;
+  		padding: 0;
   	}
   }
   ```
 
 ## Setup
 
-fuz_template is the working example.
+fuz_template is the working example, `vite.config.ts` and `app.d.ts` included.
 
 ```typescript
 // src/routes/+layout.svelte
-import 'virtual:fuz.css'; // generated: base styles, the variables used, the classes used
+import 'virtual:fuz.css'; // generated: the base styles, variables, and classes the project uses
 import '@fuzdev/fuz_code/theme.css'; // a package's own theme, if any
 import './style.css'; // the project's global styles, if any
 ```
 
-```typescript
-// vite.config.ts
-import { vite_plugin_fuz_css } from '@fuzdev/fuz_css/vite_plugin_fuz_css.ts';
-export default defineConfig({ plugins: [sveltekit(), vite_plugin_fuz_css()] });
-```
-
-```typescript
-// src/app.d.ts
-declare module 'virtual:fuz.css' {
-	const css: string;
-	export default css;
-}
-```
-
-- The plugin returns several plugin objects. Pass its result to `plugins` as
-  is.
-- The declaration needs a script file: an `app.d.ts` with a top-level
-  `import` or `export` turns `declare module` into an augmentation. Keep
-  `app.d.ts` free of them or use a separate `.d.ts`.
+- **`src/app.d.ts` declares `virtual:fuz.css`, and must stay a script file**: a
+  top-level `import` or `export` turns its `declare module` into an
+  augmentation. Keep it free of them or use a separate `.d.ts`.
 - **`src/routes/style.css` stays near-empty**: element overrides, app layout
   variables (sidebar widths), and patterns that recur across the app's
   components but aren't general enough for fuz_css. Mark a candidate
@@ -345,6 +329,13 @@ The color scheme follows the OS in plain CSS, and a `dark` or `light` class on
 the root overrides it. fuz_ui's `ThemeRoot` renders the selected theme and
 persists the theme, scheme, and contrast; a bare `<ThemeRoot>` in the root
 layout is the whole setup for most apps. An app that ships a single-scheme
-theme passes `resolve_theme={resolve_theme_stance}`. Authoring themes, the contrast knob,
-the build-time `theme` option, and the theme checks are fuz_css's
+theme passes `resolve_theme={resolve_theme_stance}`.
+
+**The same `dark` or `light` class on any other element makes a section in that
+scheme**, with its own ground and text color. Put it on a wrapper, not a
+`.panel`; the `dark:` and `light:` modifiers still follow the page. The other
+limits are in the [themes docs](https://css.fuz.dev/docs/themes).
+
+Authoring themes, the contrast knob, the build-time `theme` option, and the
+theme checks are fuz_css's
 [themes docs](https://css.fuz.dev/docs/themes) and `ThemeRoot`'s prop docs.

@@ -62,11 +62,13 @@ Prefer a web standard, then the platform's own module, then this list.
 - **New scripts and tasks run through gro** (or the Node gro,
   ./task-patterns.md §The policy file and grants), never on Deno.
 
-A new package needs explicit approval: its name, its purpose, what it
-replaces or enables, and its transitive footprint. Upgrades are the
-maintainer's. Removing a dependency nothing uses is pre-authorized: check
-that nothing references it (build scripts and re-exports included), drop it,
-and drop it from this list if that was its last user.
+**A new package needs the maintainer's explicit approval, however small and in
+any dependency field.** Propose its name, its purpose, what it replaces or
+enables, and its rough size and transitive footprint, and wait. Upgrades are
+the maintainer's.
+Removing a dependency nothing uses is pre-authorized: check that nothing
+references it (build scripts and re-exports included), drop it, say so, and
+drop it from this list if that was its last user.
 
 ## Peer, dependency, or dev
 
@@ -80,8 +82,9 @@ break?_ Yes means a peer. No, but published code imports it, means
   anything whose values or types cross the library's API: `@fuzdev/fuz_schema`
   schemas, `esm-env` flags, the other `@fuzdev` libraries. Two copies break
   `instanceof`, Svelte context keys, fuz_schema's brand types, and the
-  dev/prod gate. Mirror the range in `devDependencies` so the library's own
-  build resolves it.
+  dev/prod gate. List it in `devDependencies` too, so the library's own build
+  resolves it: a fuz_schema peer is `>=` a floor, and its dev range is `^` the
+  same version.
 - **An optional peer** (`peerDependenciesMeta`) is for a path many consumers
   skip: a preprocessor, a server adapter, a module reached only by deep
   import. A singleton may be optional only when a _required_ peer already

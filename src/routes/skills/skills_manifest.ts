@@ -57,7 +57,7 @@ export const skills = [
 				file: 'css-patterns',
 				title: 'CSS Patterns',
 				description:
-					'fuz_css styling — default-reliance, the styling ladder, tokens, class rules, extraction',
+					'fuz_css styling — default-reliance, the styling ladder, tokens and contrast, class rules, extraction, component CSS, themes and sections',
 				sections: {
 					'default-styling-is-the-baseline': 'Default styling is the baseline',
 					'the-styling-ladder': 'The styling ladder',

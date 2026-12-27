@@ -47,28 +47,29 @@ export const gen: Gen = {
 };
 ```
 
-- **A `@nodocs` doc comment on `gen`**, for the reason tasks carry it: every
-  genfile exports the same name (see ./task-patterns.md).
+- **A `@nodocs` doc comment on `gen`**, for the reason tasks carry it
+  (./task-patterns.md): every genfile exports the same name.
 - **Put `origin_path` in the generated-by banner**, so the output names its
   source.
 - **The result** is a `string` (one file at the default name),
   `{content, filename?, format?}` (`filename` relative to the genfile or
   absolute; `format: false` skips the formatter), an array of those for
-  several files, or `null` to write nothing. An output must resolve inside
-  the project, and two genfiles writing one path fail the run.
+  several files, or `null` to write nothing. gro formats no JSON output, so
+  return it formatted: `JSON.stringify(value, null, '\t') + '\n'`. An output
+  must resolve inside the project, and two genfiles writing one path fail the
+  run.
 - **The context** has `origin_id` (the genfile's absolute path),
   `origin_path` (the same from the project root), `config`, `log`, and
   `timings`. It has no `invoke_task`: a task that needs generated output
   invokes `gen`, not the reverse. Its `svelte_config` loads only on the Node
   gro, and reading it on gro fails the run.
-- **A genfile is a composition root**: it may import gro's host modules.
-- **A genfile reads only its own project.** `gro gen` and `gro check` run
-  it in the run's box, granted the project and nothing
+- **A genfile is a composition root**: it may import gro's host modules, and
+  no `node:` one, which fails on gro (./task-patterns.md §The config and
+  genfiles).
+- **A genfile reads only its own project.** On gro it is granted nothing
   beside it, and CI checks for drift with no sibling checked out. Data from
   another repo arrives as a committed copy, written by a task or script run
-  where the sibling is checked out, and the genfile reads that copy
-  (./task-patterns.md §The config and genfiles has what else the box
-  refuses).
+  where the sibling is checked out, and the genfile reads that copy.
 
 ## Inputs
 
@@ -91,12 +92,12 @@ until the next `gro gen`:
 - **Action codegen** is the commonest: an app reads its action specs and
   emits typed method enums, metatypes, and handler interfaces through
   fuz_app's `actions/action_codegen.ts` (zzz, fuz_forge, cord).
-- **A gen a package ships** is a factory the project's genfile calls. A
-  package's module can't import the project's modules, and on gro it isn't
-  granted `fs` unless the project's policy file accepts it, so the genfile
-  imports the project's data and gro's `fs` itself and hands the factory a
-  read-only handle beside that data. fuz_blog's `create_blog_gen` writes the
-  feed and its routes in each site that calls it:
+- **A gen a package ships** is a `create_*_gen` factory the project's genfile
+  calls, as a packaged task is (./task-patterns.md §Names and paths). A
+  package can't import the project's modules, and on gro isn't granted `fs`
+  unless the policy file accepts it, so the genfile imports both and hands
+  the factory the project's data and a read-only handle. fuz_blog's writes a
+  blog's feed and its redirect route:
 
   ```typescript
   // src/routes/blog.gen.ts
@@ -108,9 +109,9 @@ until the next `gro gen`:
   /** @nodocs */
   export const gen = create_blog_gen({ project: fs.project.readonly(), blogs });
   ```
-- **A route tree from content**: docs.fuz.dev's `skill_docs.gen.ts` discovers
-  the skills and returns a manifest, a typed resolver for the routes, a data
-  file per skill, and the `+page.svelte` routes from one gen.
+- **A route tree from content**: docs.fuz.dev's `skill_docs.gen.ts` returns a
+  manifest, a typed route resolver, a data file per skill, and the
+  `+page.svelte` routes from one gen.
 - **A data file** (`foo.gen.json.ts`) computed from other files in the
   repo, with those files as its `inputs`.
 - **A task registry** that types `invoke_task` for a project's own tasks (see

@@ -18,9 +18,8 @@ package.json → vite_plugin_pkg_json  → virtual:pkg.json (pkg_json)       ┘
 ```
 
 - **`svelte-docinfo`** analyzes the project's TS and Svelte in the
-  _consumer's_ build and exposes the result as a virtual module. The
-  analysis is never written to a file, so a project commits only the glue
-  module in §Setup.
+  _consumer's_ build and exposes the result as a virtual module, so a project
+  commits only the glue module in §Setup.
 - **`vite_plugin_pkg_json`** (fuz_ui) exposes a publish-safe subset of
   `package.json`, keeping scripts and private config out of the client
   bundle.
@@ -31,14 +30,14 @@ package.json → vite_plugin_pkg_json  → virtual:pkg.json (pkg_json)       ┘
 
 - **`library_context.get()` throws when no ancestor set it, and only a
   render finds out.** Typecheck and tests pass; the page fails when it
-  renders, which for a prerendered page is `gro build`. Every reader needs a
-  provider above it: the link components (`DeclarationLink`, `ModuleLink`,
-  `TypeLink`), `DocsTertiaryNav`, and an `Mdz` with `DocsLink` injected. A
-  page outside `/docs` that renders API links provides its own from the same
-  `library.ts`. After moving a provider, run `gro build`.
-- **Don't build the `Library` in the root layout.** That pulls every
-  analyzed module into the root chunk and constructs the `Library` on every
-  page. Build it in the layout of the subtree that reads it.
+  renders, which for a prerendered page is `gro build`: run it after moving a
+  provider. Every reader needs one above it: the link components
+  (`DocsLink`, `DeclarationLink`, `ModuleLink`, `TypeLink`), `Docs`, and an
+  `Mdz` with `DocsLink` injected. A page outside `/docs` that renders API
+  links provides its own from the same `library.ts`.
+- **Don't build the `Library` in the root layout.** That puts every analyzed
+  module in the root chunk. Build it in the layout of the subtree that reads
+  it.
 - **A component with a `library` prop provides it to its subtree**
   (`ApiIndex`, `ApiModule`), so an aggregator can render another package's
   library without touching the site's context.
@@ -74,8 +73,7 @@ fuz_template is the working example. Config lives in `vite.config.ts`: there
 is no `svelte.config.js`.
 
 **1. Plugins and ambient types.** `onDuplicates: 'throw'` turns on the
-flat-namespace check: a duplicate export name fails `gro build`, `gro dev`,
-and `gro test` as Vite starts (the skill's `SKILL.md` §Flat namespace).
+flat-namespace check (the skill's `SKILL.md` §Flat namespace).
 
 ```typescript
 // vite.config.ts
@@ -107,6 +105,7 @@ three and declare none as a required dependency.
 `site_context` from `@fuzdev/fuz_ui/site.svelte.ts` and `pkg_json` from
 `virtual:pkg.json`. The glyph and repo URL derive from `pkg_json`; `icon` is
 an explicit logo import (`SvgData`, as `@fuzdev/fuz_ui/logos.ts` exports).
+`Docs` throws without `site_context`.
 
 **3. The library data is a shared module, provided per subtree.**
 
@@ -141,7 +140,8 @@ export const library_json = library_json_from_modules(pkg_json, modules);
 entry has a `slug` (the URL-safe route segment and lookup key), an optional
 `title` for the display label, a `category` for the sidebar, the page's
 `Component`, and its `related_tomes`, `related_modules`, and
-`related_declarations`. Each tome is `src/routes/docs/{slug}/+page.svelte`:
+`related_declarations`, where an unknown name is skipped without a warning.
+Each tome is `src/routes/docs/{slug}/+page.svelte`:
 
 ```svelte
 <script lang="ts">
@@ -164,7 +164,12 @@ entry has a `slug` (the URL-safe route segment and lookup key), an optional
 
 `TomeSectionHeader` picks its heading level from nesting depth.
 
-**5. API routes.** `docs/api/+page.svelte` renders `<ApiIndex />`, and
+**5. API routes.** `docs/api/+page.svelte` renders
+`<ApiIndex minimal={href_is_current_page(DOCS_PATH, page.url)} />`, because the
+docs root renders every tome's page and wants only a link there.
+`href_is_current_page` is from `@fuzdev/fuz_ui/page_helpers.ts`, `DOCS_PATH`
+from `@fuzdev/fuz_ui/docs_helpers.svelte.ts`, and `page` from `$app/state`. A
+plain `===` on the pathname misses `/docs/`.
 `docs/api/[...module_path]/+page.svelte` renders
 `<ApiModule {module_path} />` from `params.module_path ?? ''`. The index is
 itself a tome (`slug: 'api'`, its `Component` the page), which is what lists

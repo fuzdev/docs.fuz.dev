@@ -4,7 +4,7 @@
 		{
 			"repo": "cord",
 			"project": "cord",
-			"commit": "7b6b47ba6bc09030b34167aa5670f12c012322bb",
+			"commit": "2be96b928d651f5947c293b2aaaf9f9ed70dedcc",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -266,7 +266,7 @@
 		{
 			"repo": "zzz",
 			"project": "zzz",
-			"commit": "86801849b55cc43856dfe3093871bca7dc4403ee",
+			"commit": "15ff45314fcf1f759eff62bd068ae191dc9c3bde",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -699,7 +699,7 @@
 		{
 			"repo": "zervo",
 			"project": "zervo",
-			"commit": "e50f8a84885535735083c016ea07b8770c2b38f4",
+			"commit": "5cf28af62d67680e333f7bec64147492f4d54073",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -804,7 +804,7 @@
 		{
 			"repo": "fuz_forge",
 			"project": "fuz_forge",
-			"commit": "291fde4e04482b550981dc22acd936ce4f163176",
+			"commit": "95db84d66441f0a998585496ed491cc0091bd6dd",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -1126,7 +1126,7 @@
 		{
 			"repo": "fuz",
 			"project": "fuz",
-			"commit": "58783b6eb23f7e594a727dab30905479a9773d50",
+			"commit": "ba757c9b922fb6426deaec8e491c8de32bdc0739",
 			"npm": false,
 			"cargo": true,
 			"exports": false,
@@ -1717,7 +1717,7 @@
 		{
 			"repo": "fuz_app",
 			"project": "fuz_app",
-			"commit": "eb1876ab0a5ca1884cc3be25025ec11e1c85ccbf",
+			"commit": "3f980866797a5019a288ac08bebb81ad0882a2ca",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2256,7 +2256,7 @@
 		{
 			"repo": "fuz_ui",
 			"project": "fuz_ui",
-			"commit": "b730d449eb69e2c01bca192fb5b336e785dc9e04",
+			"commit": "2af498204a74f213c28b45392f19ffd7cb7aeaa4",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2349,7 +2349,7 @@
 		{
 			"repo": "fuz_code",
 			"project": "fuz_code",
-			"commit": "d06a5e0a4ad55fd917f8a84a40998e37f92e157d",
+			"commit": "83484779ae8d79e7df42fd6838fda458281ba3d5",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -2447,7 +2447,7 @@
 		{
 			"repo": "mdz",
 			"project": "mdz",
-			"commit": "09579ff23d65ba55c2e12b1e229240eea931b82e",
+			"commit": "d81f630b06b13c6d4fb9d06ee957ff6446de064a",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -4214,14 +4214,14 @@
 		{
 			"repo": "vscode-extension-tsv-format",
 			"project": "tsv-format",
-			"commit": "8cfcdb041219058d5c02eb1183184bfa6a6a98ce",
+			"commit": "4dd967967c110ecbe1f9c816096ead164c0d975d",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
 			"check_script": "npm run typecheck && npm run build && npm run test",
 			"check_lines": [
 				{
-					"line": 20,
+					"line": 19,
 					"command": "npm run check",
 					"comment": "typecheck, build both bundles, run the smoke test",
 					"before_committing": false
@@ -4247,7 +4247,7 @@
 		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
-			"commit": "2c441d9231ca24ff244ae23d36c15088e1f5282b",
+			"commit": "f35f402897ca443e0e6c05783c623ae9531d57e6",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -4368,7 +4368,7 @@
 		{
 			"repo": "fuz_repos",
 			"project": "fuz_repos",
-			"commit": "2966eeecdf0313bc50b7aac0ce228cf5df842c9e",
+			"commit": "1322f74aa8e20c1c9a62cff7d96fe9f7cb57e5af",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4527,7 +4527,7 @@
 		{
 			"repo": "docs.fuz.dev",
 			"project": "fuz-stack",
-			"commit": "d9f41d43382c2c158b4a72e3b74c58d3e040a1c7",
+			"commit": "be0cc4de84c19dcbaf40201d6fbed1f578c86de9",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -4624,7 +4624,7 @@
 		{
 			"repo": "corpora",
 			"project": "corpora",
-			"commit": "67f118670e177f76dca0517b608ae4228e70e5df",
+			"commit": "041b12708fba5a243cfa92725ca95e1f8f153c2f",
 			"npm": true,
 			"cargo": false,
 			"exports": false,
@@ -4704,7 +4704,7 @@
 		{
 			"repo": "zap",
 			"project": "zap",
-			"commit": "bebbac0033a98856d608d844eb3d095b24298359",
+			"commit": "50a2941003a9f71b7ad4dd6708357ab853cf69e1",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -4988,7 +4988,7 @@
 		{
 			"repo": "pglet",
 			"project": "pglet",
-			"commit": "cb62edaa8b6b685bcf22bca123d75c0ab9c65145",
+			"commit": "650d8943471c09e56f07746658369a0541100826",
 			"npm": true,
 			"cargo": true,
 			"exports": false,
@@ -5371,7 +5371,7 @@
 		{
 			"repo": "fuz_util",
 			"project": "fuz_util",
-			"commit": "3aa98c8e068786c795f2283acdf83311c71e79d6",
+			"commit": "cd7d03279c9d4b36be2fd121acf545481d73a924",
 			"npm": true,
 			"cargo": false,
 			"exports": true,
@@ -5478,7 +5478,7 @@
 		{
 			"repo": "fuz_schema",
 			"project": "fuz_schema",
-			"commit": "7ee219a1c407a5b98b5eaa3f71f381c33ed30edd",
+			"commit": "d31e2f1d3163807045280696d358e6327d66e147",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -5629,7 +5629,7 @@
 		{
 			"repo": "blake3",
 			"project": "blake3",
-			"commit": "bdb1bc3afb16d45237f922f0a89f3d2268bd64d1",
+			"commit": "4a9f99b311006314e691a0cc62190fa797adb543",
 			"npm": true,
 			"cargo": true,
 			"exports": false,

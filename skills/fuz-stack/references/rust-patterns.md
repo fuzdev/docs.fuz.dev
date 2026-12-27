@@ -371,8 +371,8 @@ result, not the source.
    aren't injected.
 2. **A concrete `*Options` struct**, the default. App-owned state passes per
    call site as a struct of `Arc<T>` fields, capabilities and parameters
-   together (`SignupOptions`: the pool, the hasher, the audit emitter, the
-   limiters, the timing floor). Route-group state is `*RouteState`. **No
+   together (`SignupOptions`: the auth gate, the hasher, the audit emitter,
+   the limiters, the timing floor). Route-group state is `*RouteState`. **No
    `*Deps` suffix in Rust.**
 3. **A boxed closure** for a one-shot injection point (a factory or hook
    supplied once at startup): a `Box<dyn FnOnce(…) + Send>` alias, generic

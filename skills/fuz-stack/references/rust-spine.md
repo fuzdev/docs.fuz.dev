@@ -91,7 +91,7 @@ let app = App::new(backend); // the consumer's domain state, holding the backend
 let backend = &app.backend;
 let gate = backend.auth_gate(); // one gate, cloned into every route state
 let limits = ActionRateLimits::defaults(backend.rate_limiters); // one budget across RPC, WS, auth
-let mut specs = PROTOCOL_ACTION_SPECS();
+let mut specs = protocol_action_specs();
 specs.extend(backend.auth_spec_set(authorize, role_registry));
 specs.extend(app_action_specs(&app));
 // then the testing binary's seams (its extra specs, then the manifest over the
@@ -108,7 +108,7 @@ let group = RouteGroup::new(
         .merge(ready.unwrap_or_default())
         .nest("/api/account", backend.auth_rest_routes(gate.clone()).into_router())
         .nest("/api", create_rpc_router(dispatch.clone())
-            .merge(register_action_ws(backend.ws_route_state(dispatch, required_roles))))
+            .merge(register_action_ws(backend.ws_route_state(dispatch, WsRoleGate::AnyAccount))))
         .merge(backend.audit_stream_router(gate)?),
     BodyCap::Bytes(DEFAULT_BODY_LIMIT_BYTES),
 );
@@ -174,7 +174,7 @@ suite launches.
   limiters disabled, a daemon token, the production cleanup schedule),
   setting what differs with struct-update syntax, and passes an
   `extra_action_specs_factory` that mounts its `_testing_*` actions:
-  `testing_standard_specs(&runtime, reset_state)` first, the backdoors every
+  `testing_standard_specs(backend, reset_state)` first, the backdoors every
   testing server shares, then its own. The reset truncates the server's
   state with `truncate_reset_state` over the spine's exported table lists
   plus the server's own tables.
@@ -269,8 +269,9 @@ suite launches.
   the 405 fallback, and `compose_stack` panics at boot on a path split
   across two. A server with a static or SPA fallback of its own answers an
   unmatched `/api/` path with `fuz_actions::server::unmatched_route_response`.
-- A server that mints a session or token through its own code takes the
-  account lock first (./db-patterns.md §Locks and order).
+- A server's own token verb mints through `fuz_auth::create_capped_api_token`
+  and writes its own rows after it in the same transaction. One that mints a
+  session takes the account lock first (./db-patterns.md §Locks and order).
 
 **Rate limiters**
 
@@ -421,8 +422,10 @@ fn thing_get_spec() -> ActionSpec {
   `register_action_ws_with_options` to set `ActionWsOptions`:
   `max_message_bytes`, `outbound_queue_bytes`, `receive_timeout`) and the
   audit stream, and writes none of it.
-- `required_roles` on the WebSocket hold for the socket's life: revoking one
-  closes the account's sockets on that endpoint.
+- `required_roles` on the WebSocket is a `WsRoleGate`: `AnyAccount`, or
+  `WsRoleGate::only(&[..])`, which doesn't build from an empty list. The
+  roles hold for the socket's life: revoking one closes the account's
+  sockets on that endpoint.
 - A consumer that writes its own WebSocket handler admits through
   `fuz_actions::admit_upgrade`, after every upgrade gate. It registers the
   connection pending, so a revocation can already close it, re-reads the

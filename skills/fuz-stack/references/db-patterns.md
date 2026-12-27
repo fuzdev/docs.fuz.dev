@@ -263,11 +263,14 @@ default isolation is anything else. A query named here has the same name on
 both spines.
 
 - **A row that carries a credential or authority is inserted under its
-  principal's account-row lock, with the re-check.** Run the lock first in
-  the inserting transaction (`query_account_lock_verified` for a login,
-  `query_account_lock_live` for a token — both `FOR NO KEY UPDATE`, so two
-  mints of one account take turns and a cap never counts stale), and refuse
-  when the account is gone or its hash changed. A password change and a
+  principal's account-row lock, with the re-check.** Mint an API token for a
+  signed-in user through `create_capped_api_token`: it takes the lock
+  (`query_account_lock_live`), reads the session again, holds the cap, queues
+  the evicted tokens' closes and writes the `token_create` row. Mint a session
+  through `create_capped_session`, after the caller's own lock
+  (`query_account_lock_verified` for a login). Both locks are `FOR NO KEY
+  UPDATE`, so two mints of one account take turns and a cap never counts
+  stale. Refuse when the account is gone or its hash changed. A password change and a
   delete write the account row before they revoke, so a mint either waits
   and is refused or commits first and is revoked. The insert's own
   foreign-key lock is a key share, which that write doesn't conflict with,

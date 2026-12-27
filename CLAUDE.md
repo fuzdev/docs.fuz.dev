@@ -153,8 +153,9 @@ pages of claims should follow it:
   inactive by default, not yet built.
 - **A new data file is added by hand to everything that reads them all**:
   `evidence_check.task.ts`, `projects/site_reads.ts`,
+  `projects/project_lens.ts` (which leaves the glossary out),
   `skills/skill_backlinks.gen.ts`, `about/claims_summary.ts`, and the tests
-  that list the same functions. Nothing fails when one is left out.
+  that list the same functions or files. Nothing fails when one is left out.
 - **A claim whose evidence is not public stays off the page**, as does one
   that rests on the maintainer's word.
 - **`claims_checked`** is the date the claims were last checked against the

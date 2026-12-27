@@ -61,13 +61,15 @@ export const query_cell_grant_get = async (
   column that reaches the wire projects through `iso8601_timestamp_column`
   (second-precision UTC, the same format literal on both spines), so the two
   serialize one instant to the same bytes with no conversion after the read.
-- **A new growing list pages by keyset**, newest first with the id breaking
-  ties, through the spine's `find_page` helpers (`db/find_page.ts` ↔
-  `fuz_db::find_page`) and a server-minted cursor. An offset shifts when a
-  row lands between fetches and costs its depth. The auth finds build the
-  page in the query; the cell finds return rows, and their handler asks for
-  one past the limit and builds the page. Each spine keeps a census in which every `*_find` method names its
-  paging shape, with a reason for any shape but the cursor.
+- **A new growing list pages by keyset**, through the spine's `find_page`
+  helpers (`db/find_page.ts` ↔ `fuz_db::find_page`) and a server-minted
+  cursor, in the find's own order: a timestamp with the id breaking ties, or
+  a natural key such as an item's position. An offset shifts when a row lands
+  between fetches and costs its depth. The auth finds build the page in the
+  query; the cell finds return rows, and their handler asks for one past the
+  limit and builds the page. Each spine keeps a census in which every
+  `*_find` method names its paging shape, with a reason for any shape but
+  the cursor.
 - **The SQL runs on PostgreSQL and on pglet**, which the DB tests use by
   default. Spell a construct pglet lacks in the common subset (the find
   cursor's row-value comparison is written out as its `OR` expansion), or
@@ -206,6 +208,9 @@ fn decode_grant_row(row: &tokio_postgres::Row) -> Result<CellGrantRow, CellError
   `query_<table>_<verb>(client: &(impl GenericClient + ?Sized), …)` returning
   `Result<Row, E>` or `Result<Option<Row>, E>`. `E` is the driver error, or
   the crate's `thiserror` type where the crate has one.
+- **JSON text binds to a `jsonb` column as `$N::text::jsonb`.** Under a bare
+  `$N::jsonb` Postgres infers a `jsonb` parameter, and the driver refuses
+  the `String` at run time.
 - **`fuz_db::qualify_columns(&COLS, alias, expr)` always qualifies**, so one
   const serves single-table reads and JOINs (pass the table name for a bare
   read or `RETURNING`). There is no `columns_sql`. `expr` overrides single
@@ -269,27 +274,29 @@ both spines.
   (`query_account_lock_live`), reads the session again, holds the cap, queues
   the evicted tokens' closes and writes the `token_create` row. Mint a session
   through `create_capped_session`, after the caller's own lock
-  (`query_account_lock_verified` for a login). Both locks are `FOR NO KEY
-  UPDATE`, so two mints of one account take turns and a cap never counts
-  stale. Refuse when the account is gone or its hash changed. A password change and a
-  delete write the account row before they revoke, so a mint either waits
-  and is refused or commits first and is revoked. The insert's own
-  foreign-key lock is a key share, which that write doesn't conflict with,
-  so it orders nothing by itself.
+  (`query_account_lock_verified` for a login). Both locks are
+  `FOR NO KEY UPDATE`, so two mints of one account take turns and a cap
+  never counts stale. Refuse when the account is gone or its hash changed.
+  Creating an offer, an invite, or a cell grant to an actor, or assigning a
+  role, locks the parties' accounts in one statement
+  (`query_account_lock_live_parties`, `FOR SHARE`) and refuses when one it
+  needs isn't live in what that returns. A password change and a delete write
+  the account row before they revoke, so a mint either waits and is refused
+  or commits first and is revoked. The insert's own foreign-key lock is a key
+  share, which that write doesn't conflict with, so it orders nothing by
+  itself.
 - **One class order**: a scope lock, then accounts, then the rows
   that hang off them (credentials, offers, invites), then actors and
-  grants — each class in id order. Every writer of an account takes its row
-  first, a purge too (`query_account_lock_for_purge`, `FOR UPDATE`, before
-  it revokes the credentials its cascade would otherwise delete in plan
-  order). A new transaction that takes rows in another order is the next
-  deadlock. The last-admin guard takes its rows by account instead: its one
-  locking read is ordered by account, then actor, then grant, so it holds
-  each account's row, actors, and grants before the next account's. A
-  transaction that holds a later account's row and then waits on an earlier
-  account's grant can still meet it in a cycle. Where the order can't
-  exclude one, Postgres ends a transaction
-  (`40P01`), which rolls back whole, and both spines answer it 503 with no
-  retry in the server.
+  grants, each class in id order. A new transaction that takes rows in
+  another order is the next deadlock. Every writer of an account takes its
+  row first, a purge too (`query_account_lock_for_purge`, `FOR UPDATE`,
+  before it revokes the credentials its cascade would otherwise delete in
+  plan order). The last-admin guard goes account by account instead: its one
+  locking read holds each account's row, actors, and grants before the next
+  account's, so a transaction that holds a later account's row and waits on
+  an earlier account's grant can still meet it in a cycle. Where the order
+  can't exclude one, Postgres ends a transaction (`40P01`), which rolls back
+  whole, and both spines answer it 503 with no retry in the server.
 - **The scope lock comes before every row.** A write that brings a grant or
   an offer into a scope takes the scope's advisory lock shared
   (`query_scope_lock_shared`) before it reads the scope or locks a row, and
@@ -320,10 +327,10 @@ both spines.
   the spine reconfirms it just before the commit
   (`query_role_grant_lock_active`): every grant in the snapshot, `FOR SHARE`,
   in one id-ordered statement, after every lock the handler took.
-  `FOR SHARE`, not `FOR KEY SHARE`: a revoke writes the non-key `revoked_at`,
-  which takes `FOR NO KEY UPDATE`, and `FOR KEY SHARE` admits that. Taken at
-  the transaction's start instead, it deadlocks the last-admin guard, which
-  locks an account's row before that account's grants.
+  `FOR KEY SHARE` wouldn't do, since it admits a revoke, whose write of the
+  non-key `revoked_at` takes `FOR NO KEY UPDATE`. Taken at the transaction's
+  start instead, the lock deadlocks the last-admin guard, which locks an
+  account's row before that account's grants.
 - **Lock several rows of one class in one statement, in id order**
   (`query_account_lock_live_many`; `ORDER BY` the ids on a locking read that
   feeds a count, as the last-admin guard does). Two transactions that take
@@ -331,9 +338,9 @@ both spines.
 - **A multi-row write locks its rows first, in one id-ordered statement**
   (`WHERE id IN (SELECT id … ORDER BY id FOR UPDATE)`), an `UPDATE` as much
   as a `DELETE`: a bare one walks whatever order the plan picks, a cached
-  generic plan included, and two of them deadlock. A transaction that writes
-  rows in two statements (an offer cascade's incoming and outgoing halves)
-  locks all of them in one statement before either write.
+  generic plan included. A transaction that writes rows in two statements
+  (an offer cascade's incoming and outgoing halves) locks all of them in
+  one statement before either write.
 - **Two rows at two strengths is two statements**, lower id first — one
   locking clause takes one strength.
 - **A later statement writes only the rows its lock took** — name the locked

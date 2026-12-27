@@ -259,18 +259,16 @@ without it hand-rolls one task selecting ctrl-c and SIGTERM.
   hung handler keeps the process alive.
 - **A periodic sweep runs on `spawn_periodic(name, interval, shutdown, pass)`**
   (`fuz_sys::periodic`, re-exported by `fuz_http`), not a hand-rolled
-  `interval` loop. It fixes what each sweep would otherwise re-decide: a pass
-  at startup and then one per interval, passes never overlap and a slow one
-  delays the schedule instead of bursting to catch up, a failed pass is
-  logged with its chain and retried next interval, and cancelling drops the
-  pass in progress. So a pass must be safe to drop mid-flight: transactional
-  work rolls back and the next start's pass picks it up. The owner awaits
-  the handle after the drain.
-- **A batching flusher is `Notify`-driven with a debounce and a throttle**:
-  wait for activity to settle, but force a flush after a maximum wait, since
-  steady traffic would otherwise hold the flush off indefinitely. An idle
-  daemon doesn't tick. Its `select!` carries the shutdown arm with a final
-  flush.
+  `interval` loop: a pass at startup and then one per interval, never
+  overlapping, a slow one delaying the schedule and a failed one logged with
+  its chain and retried next interval. Cancelling drops the pass in
+  progress, so a pass must be safe to drop mid-flight: transactional work
+  rolls back and the next start's pass picks it up. The owner awaits the
+  handle after the drain.
+- **A batching flusher is `Notify`-driven, with a debounce and a maximum
+  wait** (`fuzd_server`'s request log), so steady traffic can't hold the
+  flush off and an idle daemon doesn't tick. Its `select!` carries the
+  shutdown arm with a final flush.
 - Add `TaskTracker` when shutdown must prove every worker exited.
 
 ## Naming
@@ -309,10 +307,9 @@ like any other.
   placeholder: `Result<T, !>`, `Ok::<_, !>(…)` from a callback that can't
   fail (the annotation is still needed), `-> !` on a function that never
   returns. New code writes `!`, not `Infallible`. On the pinned toolchain
-  `std::convert::Infallible` is an alias of `!`, so the two differ only in
-  spelling and an import: an existing `Infallible` site, or a dependency's
-  signature that names it, is the same type, takes every pattern below, and
-  is not a fault to sweep in passing.
+  `std::convert::Infallible` is an alias of `!`, so an existing `Infallible`
+  site, or a dependency's signature that names it, takes every pattern below
+  and is not a fault to sweep in passing.
   - Unpack with the irrefutable `let Ok(v) = r;`, never `.unwrap()` or
     `Err(e) => match e {}`. Nothing else catches those: `unwrap_used` is
     silent on a `Result<_, !>`, and a leftover `Err` arm draws no warning.
@@ -414,7 +411,7 @@ Rules along the way:
   `now: fn() -> SystemTime`).
 - **What stays concrete**: tokio, tracing, `std::fs`, `std::env`. For the
   filesystem, a domain-scoped trait (`BootstrapTokenStore` with `read_token`
-  and `delete_token`) beats a general `Fs`: narrow seams compose, wide ones
+  and `burn_token`) beats a general `Fs`: narrow seams compose, wide ones
   accumulate.
 
 ### Test injection
@@ -552,9 +549,8 @@ it writes may assume either.
   escaped for display. A test's expected output holds a placeholder for it.
   Renaming the binary is then one line.
 - **A development build takes a prefixed name, and the shipped artifact the
-  plain one.** gro develops as `fgro` and ships as `gro`, so a
-  build from the checkout never stands in for the installed tool on `PATH`,
-  and prose can say which one it means while the two differ.
+  plain one.** gro develops as `fgro` and ships as `gro`, so a build from
+  the checkout never stands in for the installed tool on `PATH`.
 - **Config is named for the role, never for the development binary.** An
   environment variable, a flag, a lock-file field, or a wire field that
   points at another tool says what the tool is (`ZAP_GRO`, `--gro`,
@@ -592,9 +588,8 @@ next, not to the error's type.**
 ## System safety
 
 Look in `fuz_sys` (`fs`, `secure_file`, `file_lock`, `capture`, `limits`,
-`text`) before writing a file or process primitive. Most of these exist
-there, hardened and tested, because hand-rolled copies kept getting one step
-wrong.
+`text`) before writing a file or process primitive: hand-rolled copies kept
+getting one step wrong.
 
 - **One `$HOME` lookup**: `fuz_sys::home_dir`, never `std::env::var("HOME")`
   or `std::env::home_dir`. An empty or relative home is an error, not a path;
@@ -658,9 +653,10 @@ pinned, sandboxed runtime, one fresh process per call. `fuz_eval` is the
 client and `gro eval` the runtime; don't re-roll either half.
 
 - **The walls belong to the runtime**: no write, network, exec, or
-  environment; reads only under the project; the clock, randomness, and
-  dynamic import refused. So the result is a pure function of declared
-  inputs, which is what lets it be cached and reviewed by hash.
+  environment; reads only under the project and the packages linked into it;
+  the clock, randomness, and dynamic import refused. So the result is a pure
+  function of declared inputs, which is what lets it be cached and reviewed
+  by hash.
 - **The client decides which binary runs, as whom, and how far its output is
   believed**: the binary is pinned by hash and executed through the
   descriptor that was hashed; it never runs as root (a root caller drops to

@@ -56,12 +56,11 @@ spine.
   the cleaner idiom.**
 - **Utilities are twins too**, sometimes under names each language's idiom
   picks: the `EnvStringbool` schema ↔ `parse_stringbool`, `start_periodic` ↔
-  `spawn_periodic`, a `RateLimiter` on each side bounding its keys with an
-  LRU (fuz_util's `LruMap` ↔ the `lru` crate). When porting one, find its
-  twin first. Diverging semantics between twins is the same defect as a name
-  mismatch; a difference the platform forces is documented (a dropped Rust
-  task abandons its pass, where a promise can't be dropped and the TS
-  `stop()` waits it out).
+  `spawn_periodic`. When porting one, find its twin first. Diverging
+  semantics between twins is the same defect as a name mismatch; a
+  difference the platform forces is documented (a dropped Rust task abandons
+  its pass, where a promise can't be dropped and the TS `stop()` waits it
+  out).
 - **Migration identity is part of parity**: the same namespaces, migration
   names, and per-namespace partitioning, so the `schema_version` trackers
   match and one database serves either backend. Each entry's SQL is one text
@@ -99,24 +98,25 @@ in ./testing-patterns.md.
   output schema both pass. The transcript differential does the same for the
   imperative suites: every request a suite sends and every answer it reads,
   asserted or not.
-- **A declared difference is recorded, never hand-skipped.** A _capability
-  flag_: each backend config carries a `BackendCapabilities`, and a suite
-  gates a case on it (`test_if(requires(capabilities, ['X']), …)`) or picks
-  how the case reads its result. Flags for what a server mounts have no
-  default, so adding one fails compilation until every config states it; the
-  rest are required on the family defaults and inherited by a config that
-  spreads one. A mount flag a request can observe is probed, so a `true` the
-  backend doesn't mount fails and so does a `false` it does. Every gated
-  skip is held to a declaration (`check_declared_skips`): an undeclared skip
-  fails, and so does a declared one whose test runs. A _known-divergence
-  ledger row_ or an `xfail_until`, each with a tracking id: both fail once
-  the difference stops showing, so they clean themselves. A suite `exclude`
-  carries a required reason. A difference the runtime forces (Node and Bun
-  resolve dot segments before the app sees the request) is a capability
-  that picks which answer a row expects, not a skip, so the declaration
-  fails the day the runtime changes. A backend that answers part of the
-  surface its own way (a static fallback) declares that and keeps the rest
-  of the suite.
+- **A declared difference is recorded, never hand-skipped**, as one of:
+  - **A capability flag.** Each backend config carries a
+    `BackendCapabilities`, and a suite gates a case on it
+    (`test_if(requires(capabilities, ['X']), …)`) or picks how the case
+    reads its result. Flags for what a server mounts have no default, so
+    adding one fails compilation until every config states it; the rest are
+    required on the family defaults and inherited by a config that spreads
+    one. A mount flag a request can observe is probed, so a wrong `true`
+    fails and so does a wrong `false`. Every gated skip is held to a
+    declaration (`check_declared_skips`): an undeclared skip fails, and so
+    does a declared one whose test runs.
+  - **A known-divergence ledger row or an `xfail_until`**, each with a
+    tracking id. Both fail once the difference stops showing.
+  - **A suite `exclude`**, with a required reason.
+- **A difference the runtime forces is a capability flag that picks which
+  answer a row expects**, not a skip (Node and Bun resolve dot segments
+  before the app sees the request), so the declaration fails the day the
+  runtime changes. A backend that answers part of the surface its own way (a
+  static fallback) declares that and keeps the rest of the suite.
 - **Declaration parity**: the schema snapshot from DB introspection, the RPC
   method manifest, and the migration tracker are compared across backends,
   the manifest with no allowlisted difference.

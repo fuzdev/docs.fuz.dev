@@ -92,8 +92,9 @@ src/test/
   database server or a sibling binary is a host tool too: a leg that drops
   out when its variable is unset has a test that runs under `CI` alone and
   fails on the variable's absence (fuz_app's `ci_legs.test.ts`). A
-  capability-gated cross-backend skip is declared in `expected_skips`, which
-  fails on one nobody listed (§Cross-backend tests).
+  capability-gated cross-backend skip is declared in
+  `expected_capability_skips`, and the suite fails on one nobody listed
+  (§Cross-backend tests).
 
 ## Assertions
 
@@ -227,7 +228,7 @@ them one way:
   `cross_backend_enabled()`;
 - test files reading the backend with `inject_backend_handle`, and one
   `spine_suites.cross.test.ts` calling `describe_spine_cross_suites` with
-  its `expected_skips`;
+  its `expected_skips` and `expected_capability_skips`;
 - an `npm run test:cross` script.
 
 ## Tests that pin a change

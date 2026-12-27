@@ -541,8 +541,8 @@ subcommands. Where a CLI exists in TS and Rust, flag names and aliases match.
 
 ### A binary's name
 
-A program is shipped under one name and developed under another, so nothing
-it writes may assume either.
+Where a program is shipped under one name and developed under another,
+nothing it writes may assume either.
 
 - **No literal of its own name.** Usage text, hints, and error messages take
   the name from one constant, or from the name the program was invoked as,

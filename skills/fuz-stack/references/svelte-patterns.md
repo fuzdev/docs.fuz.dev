@@ -219,6 +219,10 @@ that takes its config and returns the `Attachment`:
   class merged as an array after the spread (`class={['card', rest.class]}`).
   A caller may pass an array or object, which interpolation
   (`class="card {rest.class}"`) turns into a string.
+- **The caller's class goes last**: `class={['card', { selected }, rest.class]}`.
+  In Svelte 5.63, a `false` in a class object removes that class from everything
+  before it, so with the flags last, `selected={false}` strips a caller's own
+  `selected`.
 - **When the root tag varies**, don't intersect both element types. Type the
   shared rest as `HTMLAttributes<HTMLElement>` and take each branch's own
   attributes as an `*_attrs` prop: `Card`'s `a_attrs?: SvelteHTMLElements['a']`,

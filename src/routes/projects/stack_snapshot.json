@@ -1,5 +1,5 @@
 {
-	"checked": "2026-12-27",
+	"checked": "2026-12-28",
 	"repos": [
 		{
 			"repo": "cord",
@@ -2647,7 +2647,7 @@
 		{
 			"repo": "gro",
 			"project": "gro",
-			"commit": "81671e50c3b0185bdf38235f4b890b6535459e9a",
+			"commit": "b57a4566e30d41d49055277b28f86c462912258d",
 			"npm": true,
 			"cargo": true,
 			"exports": true,
@@ -2808,6 +2808,11 @@
 					"kind": "runtime"
 				},
 				{
+					"name": "brotli",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
 					"name": "chokidar",
 					"manifest": "npm",
 					"kind": "runtime"
@@ -2828,7 +2833,17 @@
 					"kind": "runtime"
 				},
 				{
+					"name": "flate2",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
 					"name": "getrandom",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
+					"name": "graviola",
 					"manifest": "cargo",
 					"kind": "runtime"
 				},
@@ -2839,6 +2854,16 @@
 				},
 				{
 					"name": "libc",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
+					"name": "rustls",
+					"manifest": "cargo",
+					"kind": "runtime"
+				},
+				{
+					"name": "rustls-graviola",
 					"manifest": "cargo",
 					"kind": "runtime"
 				},
@@ -4525,183 +4550,6 @@
 			]
 		},
 		{
-			"repo": "docs.fuz.dev",
-			"project": "fuz-stack",
-			"commit": "be0cc4de84c19dcbaf40201d6fbed1f578c86de9",
-			"npm": true,
-			"cargo": false,
-			"exports": false,
-			"check_script": "gro check",
-			"check_lines": [
-				{
-					"line": 19,
-					"command": "gro check",
-					"comment": "typecheck, test, gen --check, format --check (run before committing)",
-					"before_committing": true
-				}
-			],
-			"docs": [
-				{
-					"path": "CLAUDE.md",
-					"title": "docs.fuz.dev"
-				},
-				{
-					"path": "CONTRIBUTING.md",
-					"title": "Contributing to Fuz"
-				},
-				{
-					"path": "README.md",
-					"title": "docs.fuz.dev"
-				},
-				{
-					"path": "skills/fuz-stack/SKILL.md",
-					"title": "Fuz stack conventions"
-				},
-				{
-					"path": "skills/grimoire/SKILL.md",
-					"title": "Grimoire"
-				},
-				{
-					"path": "src/routes/coherence/CLAUDE.md",
-					"title": "Coherence section"
-				},
-				{
-					"path": "src/routes/projects/CLAUDE.md",
-					"title": "Projects section"
-				},
-				{
-					"path": "src/routes/skills/CLAUDE.md",
-					"title": "Skill docs routes"
-				}
-			],
-			"third_party": [],
-			"workflows": [
-				{
-					"file": "check.yml",
-					"on": [
-						{
-							"event": "push",
-							"branches": [
-								"main"
-							]
-						},
-						{
-							"event": "pull_request",
-							"branches": [
-								"**"
-							]
-						},
-						{
-							"event": "workflow_dispatch"
-						}
-					],
-					"jobs": [
-						{
-							"id": "build",
-							"runs_on": "ubuntu-latest",
-							"steps": [
-								{
-									"uses": "actions/checkout",
-									"pin": "commit"
-								},
-								{
-									"name": "Use Node.js ${{ matrix.node-version }}",
-									"uses": "actions/setup-node",
-									"pin": "commit"
-								},
-								{
-									"run": "npm ci"
-								},
-								{
-									"run": "npx @fuzdev/gro check --workspace --build --lint"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
-			"repo": "corpora",
-			"project": "corpora",
-			"commit": "041b12708fba5a243cfa92725ca95e1f8f153c2f",
-			"npm": true,
-			"cargo": false,
-			"exports": false,
-			"check_script": "gro check",
-			"check_lines": [
-				{
-					"line": 30,
-					"command": "npm run check",
-					"comment": "gro check: typecheck + vitest + gen + format; never reaches collections/",
-					"before_committing": false
-				}
-			],
-			"docs": [
-				{
-					"path": "CLAUDE.md",
-					"title": "corpora"
-				},
-				{
-					"path": "CONTRIBUTING.md",
-					"title": "Contributing to Fuz"
-				},
-				{
-					"path": "README.md",
-					"title": "corpora"
-				}
-			],
-			"third_party": [],
-			"workflows": [
-				{
-					"file": "check.yml",
-					"on": [
-						{
-							"event": "push",
-							"branches": [
-								"main"
-							]
-						},
-						{
-							"event": "pull_request",
-							"branches": [
-								"**"
-							]
-						},
-						{
-							"event": "workflow_dispatch"
-						}
-					],
-					"jobs": [
-						{
-							"id": "check",
-							"runs_on": "ubuntu-latest",
-							"steps": [
-								{
-									"uses": "actions/checkout",
-									"pin": "commit"
-								},
-								{
-									"name": "Use Node.js 24.14",
-									"uses": "actions/setup-node",
-									"pin": "commit"
-								},
-								{
-									"run": "npm ci"
-								},
-								{
-									"run": "npx @fuzdev/gro check --workspace --lint"
-								},
-								{
-									"run": "npm run materialize:check"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
 			"repo": "zap",
 			"project": "zap",
 			"commit": "50a2941003a9f71b7ad4dd6708357ab853cf69e1",
@@ -5361,6 +5209,183 @@
 									"if": "${{ failure() }}",
 									"uses": "actions/upload-artifact",
 									"pin": "commit"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"repo": "docs.fuz.dev",
+			"project": "fuz-stack",
+			"commit": "1d4a27125e6b0048208f5572b2ae557ec9708213",
+			"npm": true,
+			"cargo": false,
+			"exports": false,
+			"check_script": "gro check",
+			"check_lines": [
+				{
+					"line": 19,
+					"command": "gro check",
+					"comment": "typecheck, test, gen --check, format --check (run before committing)",
+					"before_committing": true
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "docs.fuz.dev"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "docs.fuz.dev"
+				},
+				{
+					"path": "skills/fuz-stack/SKILL.md",
+					"title": "Fuz stack conventions"
+				},
+				{
+					"path": "skills/grimoire/SKILL.md",
+					"title": "Grimoire"
+				},
+				{
+					"path": "src/routes/coherence/CLAUDE.md",
+					"title": "Coherence section"
+				},
+				{
+					"path": "src/routes/projects/CLAUDE.md",
+					"title": "Projects section"
+				},
+				{
+					"path": "src/routes/skills/CLAUDE.md",
+					"title": "Skill docs routes"
+				}
+			],
+			"third_party": [],
+			"workflows": [
+				{
+					"file": "check.yml",
+					"on": [
+						{
+							"event": "push",
+							"branches": [
+								"main"
+							]
+						},
+						{
+							"event": "pull_request",
+							"branches": [
+								"**"
+							]
+						},
+						{
+							"event": "workflow_dispatch"
+						}
+					],
+					"jobs": [
+						{
+							"id": "build",
+							"runs_on": "ubuntu-latest",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Use Node.js ${{ matrix.node-version }}",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"run": "npm ci"
+								},
+								{
+									"run": "npx @fuzdev/gro check --workspace --build --lint"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"repo": "corpora",
+			"project": "corpora",
+			"commit": "041b12708fba5a243cfa92725ca95e1f8f153c2f",
+			"npm": true,
+			"cargo": false,
+			"exports": false,
+			"check_script": "gro check",
+			"check_lines": [
+				{
+					"line": 30,
+					"command": "npm run check",
+					"comment": "gro check: typecheck + vitest + gen + format; never reaches collections/",
+					"before_committing": false
+				}
+			],
+			"docs": [
+				{
+					"path": "CLAUDE.md",
+					"title": "corpora"
+				},
+				{
+					"path": "CONTRIBUTING.md",
+					"title": "Contributing to Fuz"
+				},
+				{
+					"path": "README.md",
+					"title": "corpora"
+				}
+			],
+			"third_party": [],
+			"workflows": [
+				{
+					"file": "check.yml",
+					"on": [
+						{
+							"event": "push",
+							"branches": [
+								"main"
+							]
+						},
+						{
+							"event": "pull_request",
+							"branches": [
+								"**"
+							]
+						},
+						{
+							"event": "workflow_dispatch"
+						}
+					],
+					"jobs": [
+						{
+							"id": "check",
+							"runs_on": "ubuntu-latest",
+							"steps": [
+								{
+									"uses": "actions/checkout",
+									"pin": "commit"
+								},
+								{
+									"name": "Use Node.js 24.14",
+									"uses": "actions/setup-node",
+									"pin": "commit"
+								},
+								{
+									"run": "npm ci"
+								},
+								{
+									"run": "npx @fuzdev/gro check --workspace --lint"
+								},
+								{
+									"run": "npm run materialize:check"
 								}
 							]
 						}

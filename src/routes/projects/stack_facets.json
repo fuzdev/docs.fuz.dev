@@ -1,13 +1,12 @@
 {
-	"checked": "2026-12-27",
-	"commit": "914461d6e949d04fc7c0997b46ce071f8e011da7",
+	"checked": "2026-12-28",
+	"commit": "ac78f08231362f1545696ea79ba490f0189f446d",
 	"layers": [
 		"apps",
 		"dev apps",
 		"fullstack",
 		"frontend",
 		"tooling",
-		"native and data",
 		"utilities"
 	],
 	"statuses": [
@@ -220,6 +219,25 @@
 			"site": "https://repos.fuz.dev/"
 		},
 		{
+			"name": "zap",
+			"layer": "tooling",
+			"status": "early",
+			"languages": [
+				"ts",
+				"rust"
+			],
+			"site": "https://zap.fuz.dev/"
+		},
+		{
+			"name": "pglet",
+			"layer": "tooling",
+			"status": "early",
+			"languages": [
+				"rust"
+			],
+			"site": null
+		},
+		{
 			"name": "fuz-stack",
 			"layer": "tooling",
 			"status": "ready",
@@ -231,25 +249,6 @@
 			"layer": "tooling",
 			"status": "ready",
 			"languages": [],
-			"site": null
-		},
-		{
-			"name": "zap",
-			"layer": "native and data",
-			"status": "early",
-			"languages": [
-				"ts",
-				"rust"
-			],
-			"site": "https://zap.fuz.dev/"
-		},
-		{
-			"name": "pglet",
-			"layer": "native and data",
-			"status": "early",
-			"languages": [
-				"rust"
-			],
 			"site": null
 		},
 		{

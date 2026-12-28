@@ -54,10 +54,10 @@ export const stack_projects = [
 	{ name: 'tsv-format', repos: ['vscode-extension-tsv-format'] },
 	{ name: 'svelte-docinfo', repos: ['svelte-docinfo'] },
 	{ name: 'fuz_repos', repos: ['fuz_repos'] },
-	{ name: 'fuz-stack', repos: ['docs.fuz.dev'], routes: ['/skills'] },
-	{ name: 'corpora', repos: ['corpora'] },
 	{ name: 'zap', repos: ['zap'] },
 	{ name: 'pglet', repos: ['pglet'], packages: ['@fuzdev/pglet-wasm'] },
+	{ name: 'fuz-stack', repos: ['docs.fuz.dev'], routes: ['/skills'] },
+	{ name: 'corpora', repos: ['corpora'] },
 	{ name: 'fuz_util', repos: ['fuz_util'] },
 	{ name: 'fuz_schema', repos: ['fuz_schema'] },
 	{ name: 'blake3', repos: ['blake3'], packages: ['@fuzdev/blake3-wasm'] }

@@ -167,10 +167,10 @@ export const nav_coherence_tables = [
 			tsv: 'tsv',
 			'svelte-docinfo': 'svelte-docinfo',
 			fuz_repos: 'fuz_repos',
-			'fuz-stack': 'fuz-stack',
-			corpora: 'corpora',
 			zap: 'zap',
 			pglet: 'pglet',
+			'fuz-stack': 'fuz-stack',
+			corpora: 'corpora',
 			fuz_util: 'fuz_util',
 			fuz_schema: 'fuz_schema',
 			blake3: 'blake3'
@@ -432,31 +432,6 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		}
 	},
 	{
-		name: 'fuz-stack',
-		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
-			opening: 'In the opening of the coherence section',
-			holds: 'Holds that name it',
-			gates: 'Gates',
-			actions: 'Actions kept with a person',
-			moved: 'Rules that moved down',
-			values: 'Values',
-			reads: 'What this site reads of it'
-		}
-	},
-	{
-		name: 'corpora',
-		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
-			gates: 'Gates',
-			reads: 'What this site reads of it'
-		}
-	},
-	{
 		name: 'zap',
 		sections: {
 			commands: 'Its check script and CI',
@@ -487,6 +462,31 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			values: 'Values',
+			reads: 'What this site reads of it'
+		}
+	},
+	{
+		name: 'fuz-stack',
+		sections: {
+			commands: 'Its check script and CI',
+			docs: 'Its own docs',
+			uses: 'What it uses',
+			opening: 'In the opening of the coherence section',
+			holds: 'Holds that name it',
+			gates: 'Gates',
+			actions: 'Actions kept with a person',
+			moved: 'Rules that moved down',
+			values: 'Values',
+			reads: 'What this site reads of it'
+		}
+	},
+	{
+		name: 'corpora',
+		sections: {
+			commands: 'Its check script and CI',
+			docs: 'Its own docs',
+			uses: 'What it uses',
+			gates: 'Gates',
 			reads: 'What this site reads of it'
 		}
 	},

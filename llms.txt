@@ -62,10 +62,10 @@ Each project of the stack as this site sees it, as Markdown: how its repo is che
 - [tsv-format](https://docs.fuz.dev/projects/tsv-format.md): tooling · ready · WASM, TypeScript
 - [svelte-docinfo](https://docs.fuz.dev/projects/svelte-docinfo.md): tooling · ready · TypeScript · https://svelte-docinfo.fuz.dev/
 - [fuz_repos](https://docs.fuz.dev/projects/fuz_repos.md): tooling · ready · TypeScript, Rust · https://repos.fuz.dev/
+- [zap](https://docs.fuz.dev/projects/zap.md): tooling · early · TypeScript, Rust · https://zap.fuz.dev/
+- [pglet](https://docs.fuz.dev/projects/pglet.md): tooling · early · Rust
 - [fuz-stack](https://docs.fuz.dev/projects/fuz-stack.md): tooling · ready · https://docs.fuz.dev/skills/fuz-stack
 - [corpora](https://docs.fuz.dev/projects/corpora.md): tooling · ready
-- [zap](https://docs.fuz.dev/projects/zap.md): native and data · early · TypeScript, Rust · https://zap.fuz.dev/
-- [pglet](https://docs.fuz.dev/projects/pglet.md): native and data · early · Rust
 - [fuz_util](https://docs.fuz.dev/projects/fuz_util.md): utilities · ready · TypeScript · https://util.fuz.dev/
 - [fuz_schema](https://docs.fuz.dev/projects/fuz_schema.md): utilities · ready · TypeScript, Rust · https://schema.fuz.dev/
 - [blake3](https://docs.fuz.dev/projects/blake3.md): utilities · ready · Rust, WASM

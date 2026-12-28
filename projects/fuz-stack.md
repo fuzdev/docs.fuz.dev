@@ -2,7 +2,7 @@
 
 > tooling · ready · https://docs.fuz.dev/skills/fuz-stack
 
-[fuz-stack](https://github.com/fuzdev/docs.fuz.dev) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-27, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz-stack
+[fuz-stack](https://github.com/fuzdev/docs.fuz.dev) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz-stack
 
 Listed below: 9 dependencies for development, 1 opening paragraph, 36 holds, 10 gate entries, 4 kept actions, 5 moved rules, 5 values records.
 

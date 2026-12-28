@@ -85,6 +85,8 @@ A crate with no note does the obvious thing. A note is a rule for using it.
   §Kernel box)
 - `flate2` takes the `zlib-rs` backend, set at the workspace so one backend
   compiles
+- `brotli` — decodes `br` bodies in gro's `net.fetch`, as `deno_web` already
+  links it
 
 **CLI** — `argh` (see ./rust-patterns.md §CLI)
 

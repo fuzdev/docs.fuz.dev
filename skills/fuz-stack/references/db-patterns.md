@@ -72,9 +72,9 @@ export const query_cell_grant_get = async (
   the cursor.
 - **The SQL runs on PostgreSQL and on pglet**, which the DB tests use by
   default. Spell a construct pglet lacks in the common subset (the find
-  cursor's row-value comparison is written out as its `OR` expansion), or
-  give the case a Postgres-only test (./testing-patterns.md,
-  ./rust-patterns.md §Testing).
+  cursor's row-value comparison is written out as a bound on the sort key
+  and the ties), or give the case a Postgres-only test
+  (./testing-patterns.md, ./rust-patterns.md §Testing).
 
 ## Named-column projections
 

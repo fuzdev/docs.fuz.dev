@@ -345,8 +345,7 @@ fn thing_get_spec() -> ActionSpec {
             let thing = fuz_db::action_db_call!(ctx, query_thing_get(id))
                 .map_err(|e| fuz_http::internal_error_with_source("thing_get", &e))?
                 .ok_or_else(|| fuz_http::not_found("thing", None))?;
-            serde_json::to_value(thing)
-                .map_err(|e| fuz_http::internal_error_with_source("thing_get", &e))
+            fuz_http::serialize_result(thing)
         })
     });
     ActionSpec::read_only(

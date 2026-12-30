@@ -466,7 +466,7 @@ export const skills = [
 				file: 'arc-method',
 				title: 'The arc method',
 				description:
-					'The arc method — opening, picking up and closing an arc, roles, the review loop and its stopping rule, commits, gates, control cases, forks, stopping and handing off, a session prompt',
+					'The arc method — opening, picking up and closing an arc, roles, the review loop and its stopping rule, commits, gates, control cases, forks, autonomous sessions, stopping and handing off, a session prompt',
 				sections: {
 					'opening-picking-up-closing': 'Opening, picking up, closing',
 					roles: 'Roles',
@@ -478,6 +478,7 @@ export const skills = [
 					discipline: 'Discipline',
 					'reports-and-ledgers': 'Reports and ledgers',
 					forks: 'Forks',
+					'autonomous-sessions': 'Autonomous sessions',
 					'stopping-and-handing-off': 'Stopping and handing off',
 					'a-session-prompt': 'A session prompt'
 				}

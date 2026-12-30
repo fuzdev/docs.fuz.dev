@@ -291,11 +291,10 @@ both spines.
   another order is the next deadlock. Every writer of an account takes its
   row first, a purge too (`query_account_lock_for_purge`, `FOR UPDATE`,
   before it revokes the credentials its cascade would otherwise delete in
-  plan order). The last-admin guard goes account by account instead: its one
-  locking read holds each account's row, actors, and grants before the next
-  account's, so a transaction that holds a later account's row and waits on
-  an earlier account's grant can still meet it in a cycle. Where the order
-  can't exclude one, Postgres ends a transaction (`40P01`), which rolls back
+  plan order). The last-admin guard locks the admins' account rows and no
+  actor or grant row, so a transaction that ends an actor or a grant takes
+  the account row first, or the guard's count can miss it. Where the order
+  can't exclude a cycle, Postgres ends a transaction (`40P01`), which rolls back
   whole, and both spines answer it 503 with no retry in the server.
 - **The scope lock comes before every row.** A write that brings a grant or
   an offer into a scope takes the scope's advisory lock shared
@@ -329,12 +328,15 @@ both spines.
   in one id-ordered statement, after every lock the handler took.
   `FOR KEY SHARE` wouldn't do, since it admits a revoke, whose write of the
   non-key `revoked_at` takes `FOR NO KEY UPDATE`. Taken at the transaction's
-  start instead, the lock deadlocks the last-admin guard, which locks an
-  account's row before that account's grants.
+  start instead, the lock deadlocks a revoke, which locks its revokee's
+  account row before the grant.
 - **Lock several rows of one class in one statement, in id order**
-  (`query_account_lock_live_many`; `ORDER BY` the ids on a locking read that
-  feeds a count, as the last-admin guard does). Two transactions that take
-  two rows in opposite orders deadlock.
+  (`query_account_lock_live_many`). Two transactions that take two rows in
+  opposite orders deadlock.
+- **Count in a statement after the lock's.** A locking read that waited
+  re-reads the rows it locks and joins the others as they were before the
+  wait, so a count taken from it can include a grant revoked meanwhile. The
+  last-admin guard locks, then counts.
 - **A multi-row write locks its rows first, in one id-ordered statement**
   (`WHERE id IN (SELECT id … ORDER BY id FOR UPDATE)`), an `UPDATE` as much
   as a `DELETE`: a bare one walks whatever order the plan picks, a cached

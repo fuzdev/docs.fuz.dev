@@ -48,8 +48,11 @@ A crate with no note does the obvious thing. A note is a rule for using it.
 
 - `hyper` / `hyper-util` — named directly only where a server owns its accept
   loop (`fuz_http::serve_with_shutdown`); kept on the versions axum links
-- `tungstenite` — named directly only to downcast axum's WebSocket read
-  errors, so it must track the version axum links
+- `tungstenite`, `tokio-tungstenite` — named directly for the spine's own
+  server WebSocket (`fuz_realtime::WsSocket`), which sends a large message as
+  fragments, as axum's socket can't, and tells an oversized message from
+  other read errors by the error's type; kept together, on the versions axum
+  links
 - `rustls`, `rustls-graviola`, `graviola` — `reqwest` is wired
   `rustls-no-provider` and the process installs one provider itself, never
   `aws-lc-sys` (a C library behind a cmake build), so binaries cross-compile
@@ -87,6 +90,8 @@ A crate with no note does the obvious thing. A note is a rule for using it.
   compiles
 - `brotli` — decodes `br` bodies in gro's `net.fetch`, as `deno_web` already
   links it
+- `memchr` — the boundary search in gro's `formData()` parse, at the version
+  other crates already link
 
 **CLI** — `argh` (see ./rust-patterns.md §CLI)
 

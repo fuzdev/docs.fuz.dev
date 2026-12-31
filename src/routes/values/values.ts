@@ -325,7 +325,7 @@ export const values: Array<Value> = [
 						kind: 'file',
 						repo: 'gro',
 						path: 'crates/gro_runtime/src/policy.rs',
-						has: 'Capability::Env | Capability::Spawn => false'
+						has: 'Capability::Env | Capability::Spawn | Capability::Net => false'
 					}
 				]
 			}

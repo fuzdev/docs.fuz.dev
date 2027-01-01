@@ -181,21 +181,21 @@ export type StackSnapshot = s.Infer<typeof StackSnapshot>;
 /** What a reader needs to know before trusting a list drawn from the snapshot. */
 export const snapshot_notes = {
 	consumers:
-		'A consumer is a stack repo whose manifest declares a dependency on the project. A breaking change has to reach each one, and any consumer that no manifest declares.',
+		'A consumer is a stack repo whose manifest declares a dependency on the project. A breaking change has to be carried through each one, and through any consumer that no manifest declares.',
 	declares:
-		"This reads each repo's root package.json and the crates of its root Cargo workspace, and no package.json below the root. A manifest shows what a repo declares, which is not always what its code imports, and misses a dependency that no manifest states, such as a sibling checkout a test reads.",
+		"The manifests read are each repo's root package.json and the crates of its root Cargo workspace, and no package.json below the root. A manifest shows what a repo declares, which is not always what its code imports. A dependency that no manifest states, such as a sibling checkout a test reads, is missing.",
 	reach:
-		'Each is shown by one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along it, and whether it does depends on what each project uses of the next.',
+		'Each project is shown with one shortest chain of what the manifests declare outside their dev tables, through required dependencies where there is such a chain. A change can travel along the chain. Whether it does depends on what each project uses of the next.',
 	stack_only:
 		"Only the stack's own projects are listed, so a consumer outside the stack is missing.",
 	tables:
-		'The kind is the strongest manifest table a repo declares the dependency in, not how much its code depends on it: a site that bundles what it imports can declare all of it as dev, as this site does.',
+		"The kind is the strongest manifest table a repo declares the dependency in. It does not say how much the repo's code depends on it: a site that bundles what it imports can declare all of it as dev, as this site does.",
 	third_party:
-		"Names only, without versions or the dev tables, so what a site bundles from its dev table is missing. A Cargo workspace's list joins all its crates, and shows what they declare, not what a release build links. It omits a crate's dependencies as tooling only when the crate is named xtask or testing_*, or its Cargo.toml sets dev_only under package.metadata.fuz_audit, so those of a bench, debug or test-support crate under another name are listed.",
+		"The lists give names without versions. They leave out the dev tables, so what a site bundles from its dev table is missing. A Cargo workspace's list joins all its crates, and shows what they declare, not what a release build links. A crate's dependencies are left out as tooling only when the crate is named xtask or testing_*, or its Cargo.toml sets dev_only under package.metadata.fuz_audit. What a bench, debug or test-support crate under another name uses is listed with the rest.",
 	commands:
 		"Jobs and steps are as the workflow file writes them: a step's command, or the action it uses without its version. An action's inputs, a matrix's values, permissions, environment and working directories are left out.",
 	check_lines:
-		"This quotes a line from a code block of the repo's CLAUDE.md when a # comment follows the command, and either the command is gro check or npm run check, or the comment says to run it before committing. A repo that describes its check command in a sentence or a list, or in another file, has no line here.",
+		"A line is quoted when it sits in a code block of the repo's CLAUDE.md and has a # comment after the command. The command must also be gro check or npm run check, or the comment must say to run it before committing. A repo that describes its check command in a sentence or a list, or in another file, has no line here.",
 	docs: "A doc is a Markdown file at the repo's root other than its changelog, one under docs/ or src/docs/, or a CLAUDE.md or SKILL.md in any directory, listed by its first heading. Fixtures, vendored code, collected corpora, links to another file and a README below the root are left out.",
 	main: "Every file is read at the repo's main branch as the checkout last fetched it, so uncommitted and unpushed work is missing."
 };

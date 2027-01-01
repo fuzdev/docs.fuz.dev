@@ -46,9 +46,8 @@
 	<header>
 		<h1>Third-party code</h1>
 		<p class="width_atmost_md">
-			Every package and crate that a stack repo's manifests declare outside their dev tables and
-			that is no stack project's, read on
-			<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
+			Every package and crate from outside the stack that a stack repo's manifests declare, dev
+			tables aside, read on <time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
 		</p>
 		<p class="width_atmost_md">{snapshot_notes.third_party}</p>
 		<p class="width_atmost_md"><small>{snapshot_notes.tables} {snapshot_notes.main}</small></p>
@@ -87,9 +86,10 @@
 		</p>
 		<p class="width_atmost_md">
 			<small class="text_70">
-				Named means the list's section gives the name in backticks, which catches a dependency the
-				list has never heard of and not one it argues against. The Rust list says it mirrors the
-				manifests, so a test of this site fails on a crate it does not name; the npm list says it
+				A package or crate is named when the list's section gives it in backticks. That catches a
+				dependency the list has never heard of, and not one it argues against. The Rust list says it
+				mirrors the manifests, so a test of this site fails on a crate the list does not name. The
+				test exempts a workspace that the list leaves to a list of its own. The npm list says it
 				leaves out what only one repo's domain needs.
 			</small>
 		</p>
@@ -140,7 +140,7 @@
 		{#if without.length > 0}
 			<p class="width_atmost_md">
 				<span class="text_70">
-					Declaring nothing from outside the stack, outside the dev tables:
+					Repos that declare nothing from outside the stack, dev tables aside:
 				</span>
 				{#each without as repo, index (repo.repo)}
 					{#if index > 0},{' '}{/if}{@render repo_link(repo)}

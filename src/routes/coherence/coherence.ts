@@ -226,32 +226,32 @@ export const written_by = 'Claude Fable 5.2 and Claude Opus 5.6';
 /** The section's opening, a paragraph each as mdz, shown on its index. */
 export const intro: Array<string> = [
 	"Agents write much of the Fuz stack's code. The READMEs of [fuz_app](https://github.com/fuzdev/fuz_app/blob/main/README.md) and [zap](https://github.com/fuzdev/zap/blob/main/README.md), among others, each disclose a codebase that is LLM-generated with uneven human review. This section lists the ways agent-written work goes wrong here, and what holds each one.",
-	'The written rule is that work stays uncommitted until it is reviewed, and that commits that have landed are [reviewed again](/skills/grimoire#work-loop), by agents when asked and by the maintainer.',
-	'The goal is coherence: software that still reads as one design, with one way to do each thing, one name for each concept, documents that are still true, and checks that mean what they say. The first family of rows is its loss, a design that drifts. The other three are how the loss starts: checks that mean less than they say, claims that nothing confirmed, and sessions that repeat a mistake, collide or overstep.',
+	'The written rules keep work uncommitted until it is reviewed. They also call for commits that have landed to be [reviewed again](/skills/grimoire#work-loop), by the maintainer and, when asked, by agents.',
+	'The goal is coherence: software that still reads as one design, with one way to do each thing, one name for each concept, documents that are still true, and checks that mean what they say. The first family of rows is the loss of coherence itself: a design that drifts. The other three are how the loss starts: checks that mean less than they say, claims that nothing confirmed, and sessions that repeat a mistake, collide or overstep.',
 	"A hold is whatever stops a failure or catches it. Holds sit on the rungs of a ladder, from a person's judgment down to the shape of the system, and each rung down depends less on anyone remembering. A rule moves down when it gains a lower form: a check that holds it, or a structure that makes it unnecessary."
 ];
 
 /** The prose above the grid and above each table. */
 export const passages = {
-	grid: 'Each row is a failure and each column a rung of the ladder; columns further right depend less on anyone remembering. A cell names what stops or catches the failure there, and its mark shows only how much of the stack has it, so a full mark on a written rule is still a rule someone has to follow. A blank cell means nothing at that rung is aimed at the failure. Two holds apply to every row and are listed once: review after landing, under "Green but wrong", and the gate, under "A known mistake comes back".',
-	gaps: "Every hold marked in places leaves something out. This page lists those gaps by failure, with the rungs that can't hold it, the rungs with nothing aimed at it, and anything intended but not built. Review after landing and the gate apply to every row, so a rung with nothing aimed at a failure lacks only a more specific hold.",
+	grid: 'Each row is a failure and each column a rung of the ladder. The further right the column, the less its holds depend on anyone remembering. A cell names what stops or catches the failure at that rung. Its mark shows how much of the stack has the hold, not how strong the hold is: a full mark on a written rule is still a rule someone has to follow. A blank cell means nothing at that rung is aimed at the failure. Two holds apply to every row and are listed once: review after landing, under "Green but wrong", and the gate, under "A known mistake comes back".',
+	gaps: "Every hold marked in places leaves something out. This page lists those gaps by failure. For each failure it also lists the rungs that can't hold it, the rungs with nothing aimed at it, and anything intended but not built. Review after landing and the gate apply to every failure, so a rung with nothing aimed at a failure lacks only a more specific hold.",
 	gaps_actions:
 		'For these actions kept with a person, no tool refuses any part and no permission rule denies one. An action left off this list may still have a part that nothing refuses, which its entry says.',
 	rungs:
-		'Each rung is a way to hold a failure, from a person deciding each time down to a system built so the failure cannot be expressed. A rung says how strong a hold is; the counts say how many failures it holds, and how far across the stack.',
+		'Each rung is a way to hold a failure, from a person deciding each time down to a system built so the failure cannot be expressed. The rung says how strong a hold is. The counts say how many failures each rung holds, and how far across the stack.',
 	moved:
-		'Each rule once depended on someone remembering it and gained a lower form: a check that holds the rule, or a structure that replaces it. A mark shows each rung that holds it now, and its entry says what it became.',
+		'Each rule once depended on being remembered, and has gained a lower form: a check that holds the rule, or a structure that replaces it. The marks show which rungs hold the rule now. The entry for each rule says what the rule became.',
 	oracles:
-		"Each entry checks a project's output against an oracle, something it must agree with. Entries are grouped by project, soonest-reporting first, and the table counts each project's comparisons by when a part of one runs.",
+		"Each entry compares a project's output with an oracle: something the output must agree with. The projects are in the stack page's order. Within a project, entries are sorted by how soon the comparison first reports, not by how much it catches. The table counts each project's comparisons by when a part of one runs.",
 	disciplines:
-		"Where a project's docs say what keeps a comparison's result meaning what it says, the entry lists it by discipline. If an entry omits a discipline, it makes no claim about it.",
+		"A discipline is a practice that keeps a comparison's result meaning what it says. An entry lists a discipline only where the project's docs state it, and makes no claim about the ones it omits.",
 	actions:
-		'Each row is an action the stack keeps with the maintainer. A mark shows each mechanism that holds some part of it, hardest to get past first, and its entry says which part.',
+		'Each row is an action the stack keeps with the maintainer. The marks show which mechanisms hold some part of the action, hardest to get past first. The entry for each action says which part each mechanism holds.',
 	gates:
 		'A gate is a check that gives a verdict on a change. These are the kinds the stack runs, grouped by how soon each reports.',
 	gate_gaps: 'Where CI runs less than the local gate, or does not run:',
 	probes:
-		"A probe ties an entry to text in a repo: a string that a check script or CI step must have or must not have, or a file that must exist, sometimes with a given string. This site's tests check the first two against its snapshot of the repos, and the evidence task checks the files. A passing probe shows the text is still there, not that the check is sound. A probe for a missing step cannot see the same thing reached through another script or switched on by an environment variable, and a probe of a CI step does not read what starts its workflow.",
+		"A probe ties an entry to text in a repo. It names a string that a check script or CI step must have or must not have, or a file that must exist, sometimes with a given string. This site's tests check the probes of check scripts and CI steps against its snapshot of the repos, and the evidence task checks the probes of files. A passing probe shows that the text still matches, not that the check is sound. A probe for an absent command cannot see the same check reached through another script or switched on by an environment variable. A probe of a CI step does not read what starts its workflow.",
 	where_class:
 		"Where an entry speaks of a class of repos, it lists the class's members, computed from this site's snapshot of each repo's files. A repo that reaches the same check another way, such as through a script its check script calls, is not a member, so the entry names it."
 };
@@ -325,7 +325,7 @@ export const run_whens: Record<RunWhenId, LegendEntry> = {
 		meaning: 'In CI on a timer, nightly or weekly, and not on a push or a pull request.'
 	},
 	release: { label: 'Release', meaning: 'Before a release, and not on each change.' },
-	on_demand: { label: 'On demand', meaning: 'When someone chooses to run it.' }
+	on_demand: { label: 'On demand', meaning: 'When it is run by hand.' }
 };
 
 export const run_when_ids = Object.keys(run_whens) as Array<RunWhenId>;
@@ -356,13 +356,12 @@ export const oracle_disciplines: Record<OracleDisciplineId, LegendEntry> = {
 	},
 	pinned: {
 		label: 'Pinned',
-		meaning:
-			'The project holds the other side to one version, so it changes only when someone changes it.'
+		meaning: 'The project holds the other side to one version, which changes only on purpose.'
 	},
 	live: {
 		label: 'Run live',
 		meaning:
-			'The project checks an expectation against the other side as it runs, not only against a recording.'
+			'The comparison runs the other side and checks the expectation against it, not only against a recording.'
 	},
 	sorted: {
 		label: 'Sorted',
@@ -475,7 +474,7 @@ export const failures: Array<Failure> = [
 				label: 'Lints for the mechanical rules',
 				does: 'Lints and audits enforce the conventions that have a mechanical form: import paths, unique export names where a project turns that check on, denied Rust lints and the crate graph.',
 				gap: "Nothing checks the naming forms, the styling ladder or whether a feature belongs. Checks reach only their mechanical edges, such as Rust's case lints and fuz_css's class diagnostics.",
-				fails: 'When someone reads a green lint run as the conventions being followed.',
+				fails: 'When a green lint run is taken to mean that the conventions were followed.',
 				evidence: [
 					'The fuz-stack skill on the [flat namespace](/skills/fuz-stack#flat-namespace), which a check enforces where a project turns it on',
 					'The [release audit](/skills/fuz-stack/references/rust-spine#check-release), which holds the crate graph to its layering rules',
@@ -502,7 +501,7 @@ export const failures: Array<Failure> = [
 			written: {
 				status: 'throughout',
 				label: 'One name, one copy, no shims',
-				does: 'The written rules give one identifier to the same thing in TypeScript, Rust and SQL, allow no compatibility layers, give a TypeScript symbol one module with no re-export outside the exceptions the rule names, and move a Rust utility into one shared crate: on first use when its reuse is known, and otherwise on the third copy.',
+				does: 'The written rules give the same thing one identifier in TypeScript, Rust and SQL, and allow no compatibility layers. A TypeScript symbol has one module, with no re-export outside the exceptions the rule names. A Rust utility moves into one shared crate on first use when its reuse is known, and otherwise on the third copy.',
 				fails:
 					"When an outside consumer exists and the migration is no longer the maintainer's to finish.",
 				cost: "The naming goes against TypeScript's usual convention, and a breaking change has to be carried through every consumer at once.",
@@ -517,7 +516,7 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Drift checks and twin suites',
 				does: "Each TypeScript gate fails on a drifted generated file, and shared suites hold the wire-visible names and shapes of the TypeScript and Rust twins equal. fuz_forge's and fuz_schema's shared case tables run on both sides on every change.",
-				gap: "The Rust legs of the cross-backend suites never run on a push. fuz_app's run nightly in fuz's CI, except its swap and both-live projects, which run on demand, and those of fuz_forge, cord and zzz run nightly in their own. Nothing checks internal names.",
+				gap: "The Rust legs of the cross-backend suites never run on a push. Those of fuz_forge, cord and zzz run nightly in each repo's own CI. Those of fuz_app run nightly in fuz's CI, except its swap and both-live projects, which run on demand. Nothing checks internal names.",
 				fails:
 					'When a path is tested on one backend only, and the twins agree on the happy path and drift at the edges.',
 				evidence: [
@@ -555,7 +554,7 @@ export const failures: Array<Failure> = [
 				status: 'throughout',
 				label: 'Fail loud, not just closed',
 				does: 'The written rules have a server refuse to boot on a misconfiguration with a security consequence, rule out an optional capability that quietly falls back to a platform default, and make a test stub throw unless a test says otherwise.',
-				fails: 'When a new fallback reads as resilience and nobody asks what it hides.',
+				fails: 'When a new fallback reads as resilience, and what it hides goes unquestioned.',
 				evidence: [
 					'The spine [rules](/skills/fuz-stack/references/rust-spine#rules), under "Fail loud, not just closed"',
 					'The dependency-injection [traps](/skills/fuz-stack/references/dependency-injection#traps), on an optional capability with a platform fallback',
@@ -575,7 +574,7 @@ export const failures: Array<Failure> = [
 			shape: {
 				status: 'in_places',
 				label: 'No quiet path to take',
-				does: 'Where a read names its columns, a dropped column is an error at first read, where a wildcard would hydrate it as undefined. Rate limiters built through the one mode cannot disagree about whether they enforce, and the kernel box under gro eval has no flag to opt out.',
+				does: 'When a read names its columns, a dropped column is an error at the first read. A wildcard read would hydrate the column as undefined instead. Rate limiters built through the one mode cannot disagree about whether they enforce, and the kernel box under gro eval has no flag to opt out.',
 				gap: 'The first two hold only where code follows the rule that asks for them, and code outside all three can still catch an error and carry on.',
 				evidence: [
 					'The database reference on [named-column projections](/skills/fuz-stack/references/db-patterns#named-column-projections), where a dropped column fails loud',
@@ -613,7 +612,7 @@ export const failures: Array<Failure> = [
 			session: {
 				status: 'in_places',
 				label: 'Writer and reviewer loop',
-				does: "In long-running work a writer implements each unit of work and a read-only reviewer reports findings, and a review follows every writer pass until a round surfaces no real finding in the unit's scope. A real finding in scope cannot be declined, whatever severity its reviewer gave it, and one outside it is logged as tracked work.",
+				does: "In long-running work, a writer implements each unit of work and a read-only reviewer reports findings. A review follows every writer pass until a round surfaces no real finding in the unit's scope. A real finding in scope cannot be declined, whatever severity its reviewer gave it. A finding outside the scope is logged as tracked work.",
 				gap: 'The loop is for long-running work and not for every change, and its reviewer is another agent. A unit whose only findings are exact fixes to comments, docs or test-only code closes on those fixes with no further review.',
 				fails:
 					"When the reviewer's own severity grades are accepted, and a loop closes with wrong answers filed as minor.",
@@ -678,7 +677,8 @@ export const failures: Array<Failure> = [
 				label: 'Suppressions that expire',
 				does: "A Rust lint suppressed with an expectation warns once the lint stops firing, and the gate treats the warning as an error. A recorded difference between twins fails once the difference is gone. tsv's pinned counts fail when a count moves, and it compares its fixtures against a live, pinned Prettier, so a fixture edited by hand fails.",
 				gap: 'Where no outside reference exists, an expected file regenerated from wrong output passes, and so does a suppression with a plausible reason. The record of twin differences is checked only when the cross-backend suites run, which for the Rust side is nightly at the soonest.',
-				fails: 'When nobody checks the reason on a suppression against the code.',
+				fails:
+					'When the reason on a suppression is accepted without being checked against the code.',
 				evidence: [
 					'The Rust [lint rules](/skills/fuz-stack/references/rust-patterns#lints), where a suppression warns once its lint stops firing',
 					'The twin reference on [enforcement](/skills/fuz-stack/references/twin-impl#enforcement), where a recorded difference fails once it stops showing',
@@ -709,9 +709,9 @@ export const failures: Array<Failure> = [
 			tool: {
 				status: 'in_places',
 				label: 'Suites that fail on a skip',
-				does: "zap's suites fail when a program a test needs is missing, and fuz's suite when the one its FIFO tests need is, unless an explicit allowance names it. fuz, fuz_forge and cord each fail when a database suite is left off a CI list, pglet's CI fails when a gate does not report a counter its baseline records, and tsv's pinned counts fail when a count moves.",
+				does: "zap's suites fail when a program a test needs is missing, unless an explicit allowance names the program. fuz's suite does the same for the program its FIFO tests need. fuz, fuz_forge and cord each fail when a database suite is left off a CI list. pglet's CI fails when a gate does not report a counter its baseline records, and tsv's pinned counts fail when a count moves.",
 				gap: "Elsewhere a skip may only warn, as when fuz's install suite finds a program it needs missing.",
-				fails: 'When a skip stays green with a warning that nobody reads.',
+				fails: 'When a skip stays green and its warning goes unread.',
 				evidence: [
 					"tsv's [pinned gate counts](https://github.com/fuzdev/tsv/blob/main/docs/gate_counts.md#pinned-gate-counts), which fail when a count moves",
 					"pglet's [CI workflow](https://github.com/fuzdev/pglet/blob/main/.github/workflows/check.yml), which refuses to be green because a prerequisite was missing",
@@ -799,7 +799,7 @@ export const failures: Array<Failure> = [
 				does: 'An agent derives a claim again from the code before acting on it, and in tsv runs the canonical parser before building on a guess about syntax.',
 				gap: 'A session leaves no record of having checked, so the hold is as good as the session.',
 				fails:
-					'When a session accepts that nothing uses a function from a search of one package, without tracing every consumer.',
+					'When a search of one package is taken to show that nothing uses a function, without tracing every consumer.',
 				evidence: [
 					'The [grimoire skill](/skills/grimoire#health), which asks for a claim to be derived again before it is acted on',
 					"The tsv fixture workflow's [parser verification](https://github.com/fuzdev/tsv/blob/main/docs/fixture_workflow.md#22-parser-verification), which runs the canonical parser before any implementation"
@@ -833,7 +833,8 @@ export const failures: Array<Failure> = [
 		id: 'stale',
 		family: 'claims',
 		name: 'A stale statement is trusted',
-		summary: 'Agents still quote a statement long after it stopped being true.',
+		summary:
+			'A statement that was true when written is still quoted long after it stopped being true.',
 		reviewed: false,
 		holds: {
 			session: {
@@ -850,10 +851,11 @@ export const failures: Array<Failure> = [
 			written: {
 				status: 'in_places',
 				label: 'Mark built from designed',
-				does: "The written rules have a doc say which of its statements describe what is built, which a design that is not built and which speculation, and treat a wrong doc comment as worse than a missing one. Design docs of gro's runtime, such as the one on its box, open with a status line that says what is built and what is only designed, and fuz_forge's forge doc lists what is not built.",
-				gap: "The rule to mark what is built covers the docs of a planning layer. The fuz-stack skill, whose rules cover a repo's own docs, does not state it, so in a repo the marks are the practice of the docs that carry them.",
+				does: "The written rules have a doc say which of its statements describe what is built, which describe a design that is not built, and which are speculation. They treat a wrong doc comment as worse than a missing one. Design docs of gro's runtime, such as the one on its box, open with a status line that says what is built and what is only designed. fuz_forge's forge doc lists what is not built.",
+				gap: "The rule to mark what is built covers the docs of a planning layer. For a repo's own docs, the fuz-stack skill says only to keep what is planned out of sentences about what is built. In a repo, the docs that mark what is built do so by practice, not by rule.",
 				evidence: [
 					'The [grimoire skill](/skills/grimoire#health), under "Mark what is built"',
+					'The fuz-stack skill\'s [shared rules](/skills/fuz-stack#shared-rules), under "Docs prose"',
 					'A [gro design doc](https://github.com/fuzdev/gro/blob/main/src/docs/box.md) that opens with its status',
 					"fuz_forge's [list of what is not built](https://github.com/fuzdev/fuz_forge/blob/main/docs/forge.md#not-built)",
 					'The rule that [a wrong doc comment is worse than a missing one](/skills/fuz-stack/references/tsdoc-comments#keeping-it-true)'
@@ -862,7 +864,7 @@ export const failures: Array<Failure> = [
 			tool: {
 				status: 'in_places',
 				label: 'Link and drift checks',
-				does: 'The Rust workspaces but zervo fail on a broken doc link, tsv fails on any dead relative link or anchor in the Markdown of its repo, and each TypeScript gate fails when a generated file has drifted. A task on this site resolves the links on this page against the repos they cite, when someone runs it.',
+				does: 'The Rust workspaces except zervo fail on a broken doc link. tsv fails on any dead relative link or anchor in the Markdown of its repo. Each TypeScript gate fails when a generated file has drifted. A task on this site, run by hand, resolves the links on this page against the repos they cite.',
 				gap: "Outside tsv, no gate checks the links in a repo's own Markdown files, such as its README and docs. Only Markdown that a site renders is crawled, by that site's build.",
 				fails: 'When the links resolve and the sentences around them are no longer true.',
 				evidence: [
@@ -876,7 +878,7 @@ export const failures: Array<Failure> = [
 			shape: {
 				status: 'in_places',
 				label: 'Docs generated from source',
-				does: "Tools generate API docs from the source and this site's skill pages from the skill files, so nobody writes either twice.",
+				does: "API docs are generated from the source, and this site's skill pages from the skill files, so neither is written twice.",
 				gap: 'Hand-written prose has no such source.',
 				evidence: [
 					'The [documentation system](/skills/fuz-stack/references/documentation-system) reference, on the pipeline from source to API pages',
@@ -889,14 +891,14 @@ export const failures: Array<Failure> = [
 		id: 'speedup',
 		family: 'claims',
 		name: 'A predicted speedup that is not one',
-		summary: 'An optimization lands on a prediction that it helps, and it does not.',
+		summary: 'An optimization lands because it was predicted to help, and it does not help.',
 		reviewed: false,
 		holds: {
 			session: {
 				status: 'in_places',
 				label: 'Race the candidates',
 				does: 'fuz_schema, tsv and gro grade a candidate change against its base on real workloads before it lands. fuz_schema records the trades it built, measured and declined, and pglet what it cut and kept for its size budget.',
-				gap: 'Someone runs the grading by hand, and nothing refuses a change that skipped it.',
+				gap: 'The grading is run by hand, and nothing refuses a change that skipped it.',
 				fails: 'When a micro-benchmark or a model of the cost stands in for the measured workload.',
 				evidence: [
 					"fuz_schema's [record of trades](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md) that were built, measured and declined",
@@ -919,7 +921,7 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'Committed size limits',
 				does: "Committed limits hold the WebAssembly builds of tsv, pglet, fuz_schema and blake3, tsv's native addon and CLI, and gro's binary and startup snapshot.",
-				gap: "Size is the only axis a gate limits on each change, and not every limit runs then: blake3's runs before a release and on demand, and gro's binary limit only on a release build, its snapshot's on each change. Speed is graded against a base by hand: tsv fails a row that moves past a committed percentage, before a release and on demand, and gro asks for a written reason.",
+				gap: "Size is the only axis a gate limits on each change, and some size limits run less often. blake3's limit runs before a release and on demand. gro's snapshot limit runs on each change, but its binary limit runs only on a release build. Speed is graded against a base by hand: tsv fails a row that moves past a committed percentage, before a release and on demand, and gro asks for a written reason.",
 				fails:
 					'When the gated axis holds and the regression is on another: an instruction count is blind to code size.',
 				evidence: [
@@ -950,7 +952,7 @@ export const failures: Array<Failure> = [
 				label: 'The correction is written down',
 				does: 'When an agent gets something wrong, the correction goes into a file that later sessions load.',
 				fails:
-					'When a written warning stands in for a check, and only a check can prevent the mistake.',
+					'When a written warning is expected to prevent a mistake that only a check can prevent.',
 				evidence: [
 					"The tsv fixture workflow's [list of common mistakes](https://github.com/fuzdev/tsv/blob/main/docs/fixture_workflow.md#common-mistakes), each with its symptom and fix",
 					'The [grimoire skill](/skills/grimoire), on a mistake becoming guidance'
@@ -960,9 +962,9 @@ export const failures: Array<Failure> = [
 				status: 'in_places',
 				label: 'The gate',
 				does: 'Each repo has a gate that a session runs before landing: types, tests and format checks, and in the TypeScript repos drift in generated files. Lints are in the Rust gate, and for TypeScript in CI. CI runs the gate again on a push to the main branch.',
-				gap: 'A few repos have no CI, or one that runs less than the local gate; the list under the gates table names them. A mistake reaches the gate only once someone has given it a mechanical form.',
+				gap: 'A few repos have no CI, or one that runs less than the local gate; the list under the gates table names them. The gate catches a mistake only once the mistake has been given a mechanical form.',
 				fails:
-					'When someone reads green as correct. Agents push to the main branch, so CI reports after a commit has landed and the local run is the only check before it.',
+					'When green is taken to mean correct. Agents push to the main branch, so CI reports after a commit has landed, and the local run is the only check before that.',
 				evidence: [
 					"gro's [check task](https://github.com/fuzdev/gro/blob/main/src/lib/check.task.ts), the gate for the TypeScript repos",
 					'The Rust [gate](/skills/fuz-stack/references/rust-patterns#the-gate)',
@@ -997,7 +999,7 @@ export const failures: Array<Failure> = [
 				does: 'The written rules give a long-running effort one checkout with at most one live session, keep one writer alive at a time within it unless the work cannot overlap, and make a worktree the way to work in parallel.',
 				gap: 'The rule is written for long-running efforts, not for every session.',
 				fails:
-					'When isolation rests on convention: the rule itself says there are no locks, and the maintainer owns it.',
+					'When isolation rests on convention: the rule itself says that there are no locks and that the maintainer owns isolation.',
 				evidence: [
 					'The [grimoire skill](/skills/grimoire#arcs), on one checkout, one live session and one writer at a time'
 				]
@@ -1005,9 +1007,9 @@ export const failures: Array<Failure> = [
 			tool: {
 				status: 'in_places',
 				label: 'Busy detection and rebase on push',
-				does: 'The repos tool reads the live agent sessions and holds every sync and push on a checkout one is working in, and holds everything when it cannot tell. A push onto a branch another session moved replays the commits onto it first and says that their checks ran on the old base, and a dirty checkout holds that push.',
+				does: 'The repos tool reads the live agent sessions and holds every sync and push on a checkout where one is working. When it cannot tell, it holds everything. When another session has moved the remote branch, a push first replays the commits onto it, and says that their checks ran on the old base. A dirty checkout holds such a push.',
 				gap: 'It holds syncs and pushes, not edits: two sessions can still write the same files. It cannot see a session that writes no session file, and it works on Linux alone.',
-				fails: 'When rebased commits go out and nobody reruns their checks on the new base.',
+				fails: 'When rebased commits go out without their checks being run again on the new base.',
 				evidence: [
 					"The repos tool's [busy detection](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#busy-detection), with what it reads and what it cannot see",
 					"The same docs on [an agent's push](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#agents-push-through-repos-push), which may rebase and says so"
@@ -1098,8 +1100,8 @@ export const failures: Array<Failure> = [
 			tool: {
 				status: 'in_places',
 				label: 'Push deny rule and dry runs',
-				does: 'The docs of the push tool recommend agent settings that deny a raw git push. A new command in a shipped Rust tool whose effect is hard to undo is a dry run until it is given an explicit flag, a real zap run executes only a plan it has already previewed, and the release scripts of tsv, pglet and blake3 are dry runs by default.',
-				gap: "No gate detects a version change, and a new dependency or package passes nearly every gate: fuz_schema has a test that allows it no runtime dependency, and tsv makes a new crate declare whether it publishes. The recommended deny rule matches a command by its prefix, so a push spelled another way gets past it. gro's publish and deploy tasks, which the TypeScript libraries release with, run for real unless told otherwise, and so do fuz_forge's release task and fuz's xtask publish.",
+				does: 'The docs of the push tool recommend agent settings that deny a raw git push. A new command in a shipped Rust tool whose effect is hard to undo is a dry run until it is given an explicit flag. A real zap run executes only a plan that zap has already previewed, and the release scripts of tsv, pglet and blake3 are dry runs by default.',
+				gap: "No gate detects a version change. A new dependency or package passes nearly every gate, though fuz_schema has a test that allows it no runtime dependency, and tsv makes a new crate declare whether it publishes. The recommended deny rule matches a command by its prefix, so a push spelled another way gets past it. gro's publish and deploy tasks, which the TypeScript libraries release with, run for real unless told otherwise, and so do fuz_forge's release task and fuz's xtask publish.",
 				fails: 'When a session passes the explicit flag itself.',
 				evidence: [
 					"The repos tool's docs on [what agents push through](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#agents-push-through-repos-push), with the deny rule they recommend and its gap",
@@ -1112,7 +1114,7 @@ export const failures: Array<Failure> = [
 			shape: {
 				status: 'in_places',
 				label: 'A push tool that cannot',
-				does: 'Agents push through a tool that fast-forwards the remote branch, or creates one only under an explicit flag, replaying a diverged local branch onto it first. It has no way to send a tag or a force.',
+				does: "Agents push through a tool that only fast-forwards the remote branch, after replaying a diverged local branch onto it. The tool creates a remote branch only under an explicit flag, which it refuses from an agent's shell. It has no way to send a tag or a force.",
 				gap: 'Only pushing goes through such a tool. Publishing and deploying have none, and git itself is still on the machine, where the recommended deny rule is guidance and not a boundary.',
 				evidence: [
 					"The repos tool's docs on [the push gateway](https://github.com/fuzdev/fuz_repos/blob/main/docs/repos.md#repos-push-the-gateway)",
@@ -1903,7 +1905,7 @@ export const oracle_comparisons: Array<OracleComparison> = [
 		project: "fuz's reader of npm versions and ranges",
 		against: 'The semver and npm-package-arg that npm bundles',
 		kind: 'reference',
-		how: "A committed table records what npm's own code says of each version, range and dependency spec, the Rust tests hold the reader to the table, and CI makes the table again under a pinned npm and fails on a difference",
+		how: "A committed table records what npm's own code says of each version, range and dependency spec. The Rust tests hold the reader to the table, and CI makes the table again under a pinned npm and fails on a difference",
 		runs: [
 			{
 				when: 'every_change',
@@ -2378,7 +2380,7 @@ export const kept_actions: Array<KeptAction> = [
 	{
 		action: 'Deploy a site or a server',
 		held_by: ['default', 'rule'],
-		how: "gro's deploy task, which deploys a site, has no dry default. A server deploy through zap changes nothing without an explicit flag and runs only a plan it has already previewed, which a session can do itself, so there the written rule is what holds",
+		how: "gro's deploy task, which deploys a site, has no dry default. A server deploy through zap changes nothing without an explicit flag, and runs only a plan that zap has already previewed. A session can preview the plan and pass the flag itself, so there the written rule is what holds",
 		source:
 			'[reviewed plans](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed)'
 	},
@@ -2455,7 +2457,7 @@ export const gates: Array<Gate> = [
 		catches: 'Lint and test failures and broken doc links',
 		runs: 'every_change',
 		where:
-			'The repos with a Cargo workspace, less the CI gaps listed under the gates table, and less zervo, whose lints only warn and which checks no doc links',
+			'The repos with a Cargo workspace, except for the CI gaps listed under the gates table, and except zervo, whose lints only warn and which checks no doc links',
 		where_class: 'cargo',
 		probes: [{ kind: 'file', repo: 'zervo', path: 'Cargo.toml', has: 'all = { level = "warn"' }],
 		source: '[Rust gate](/skills/fuz-stack/references/rust-patterns#the-gate)'
@@ -2764,7 +2766,7 @@ export const gate_gaps: Array<string> = [
 	'[blake3](https://github.com/fuzdev/blake3) has no CI, so its size limits and test vectors run only by hand and before a release',
 	'[tsv-format](https://github.com/fuzdev/vscode-extension-tsv-format) has no CI, so its typecheck, build and tests run only locally',
 	"[tsv's CI](https://github.com/fuzdev/tsv/blob/main/.github/workflows/check.yml) skips the two legs of its gate that read sibling checkouts, the wider Prettier round trip and corpus discovery",
-	"pglet's CI runs the tasks of [its gate set](https://github.com/fuzdev/pglet/blob/main/CLAUDE.md#the-gate-runner) less two, the WebAssembly integration suite and the concurrency suite",
+	"pglet's CI runs the tasks of [its gate set](https://github.com/fuzdev/pglet/blob/main/CLAUDE.md#the-gate-runner) except two, the WebAssembly integration suite and the concurrency suite",
 	"[zap's CI](https://github.com/fuzdev/zap/blob/main/.github/workflows/check.yml) has no build of gro's runtime, so the tests that evaluate config through it are skipped there, by an explicit allowance"
 ];
 

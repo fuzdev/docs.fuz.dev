@@ -57,9 +57,10 @@
 		<p class="mb_xs">
 			Of this site's <strong>{data.claims.total}</strong> claims about the stack,
 			{#each claim_holds as hold, index (hold)}
-				{#if index > 0},{' '}{/if}<strong>{data.claims.counts[hold]}</strong> are backed by
+				{#if index > 0},{' '}{/if}<strong>{data.claims.counts[hold]}</strong>
+				{index === 0 ? 'are backed by' : 'by'}
 				{claim_hold_labels[hold].label.toLowerCase()}
-			{/each}: <a href={resolve('/about')}>how they are backed</a>.
+			{/each}. <a href={resolve('/about')}>How the claims are backed</a>.
 		</p>
 		<ClaimBar counts={data.claims.counts} />
 	</section>

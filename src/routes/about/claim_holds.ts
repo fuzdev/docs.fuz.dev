@@ -22,7 +22,7 @@ export const claim_hold_labels: Record<ClaimHold, { label: string; meaning: stri
 	link: {
 		label: 'A link only',
 		meaning:
-			'The evidence task resolves each link to a file of a stack repo or a page of this site, with the Markdown heading it names, and the gate resolves the ones to this site too. Nothing checks a link to another site. A link shows only that the document exists.'
+			'The evidence task resolves each link to a file of a stack repo or a page of this site, with the Markdown heading the link names. The gate also resolves the links to this site. Nothing checks a link to any other site. A link shows only that the document exists.'
 	},
 	none: {
 		label: 'Neither',

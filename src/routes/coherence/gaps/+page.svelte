@@ -116,7 +116,7 @@
 			<a href={resolve(coherence_inventory_pages.actions.path)}>
 				{coherence_inventory_pages.actions.title}
 			</a>
-			says what holds each, and which part.
+			says what holds each action, and which part of it.
 		</p>
 	</section>
 

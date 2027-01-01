@@ -150,8 +150,7 @@
 	<section>
 		<h2 id="unheld">{about_sections.unheld}</h2>
 		<p class="width_atmost_md">
-			These records have no link and no probe, so each stands until someone reads it against the
-			repos.
+			These records have no link and no probe, so only review checks them.
 		</p>
 		{#each unheld_sections as { section, unheld } (section.name)}
 			<h3>{section.name}</h3>

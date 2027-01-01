@@ -64,8 +64,7 @@
 </div>
 <p class="width_atmost_md">
 	<small>
-		A written rule and nothing else holds {rule_only_count} of the {kept_actions.length} actions. A
-		mark says the mechanism holds some part of the action, which the action's entry names.
+		A written rule and nothing else holds {rule_only_count} of the {kept_actions.length} actions.
 	</small>
 </p>
 {#if legend}

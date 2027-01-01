@@ -56,7 +56,7 @@ export const checks: Array<VerificationCheck> = [
 		name: 'Content addressing',
 		tool: { path: '/tools/hash', label: 'hash a file in the browser' },
 		shows:
-			"The bytes in hand are the bytes that were named. The BLAKE3 hash of an artifact's content identifies it, so changed bytes no longer match the name.",
+			'The bytes in hand are the bytes that were named. An artifact is identified by the BLAKE3 hash of its content, so changed bytes no longer match the name.',
 		built: [
 			{
 				text: 'fuz names a built artifact by the [hash of its binaries](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#two-hashes)'
@@ -65,7 +65,7 @@ export const checks: Array<VerificationCheck> = [
 				text: "fuz [re-hashes an artifact's binary](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#build-and-verification) against its recorded hash before switching to the artifact, and `fuz artifact verify` runs the same check on request"
 			},
 			{
-				text: "fuz_forge's file store uses a file's BLAKE3 hash as its [address and only digest](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), and `fuzf file get` checks the bytes it receives against it"
+				text: "fuz_forge's file store uses a file's BLAKE3 hash as its [address and only digest](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), and `fuzf file get` checks the bytes it receives against that hash"
 			},
 			{
 				text: 'zap pins each fetched file, build source and apt key by the [BLAKE3 of the fetched bytes](https://github.com/fuzdev/zap/blob/main/docs/lock.md#two-kinds-of-fetched-content)'
@@ -87,10 +87,10 @@ export const checks: Array<VerificationCheck> = [
 				]
 			},
 			{
-				text: "`fuzf file get` checks against [the hash in fuz_forge's own metadata](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), so it catches damaged bytes and not a server that changes the bytes and the hash together; zap checks against its lock pin and `fuz tool install` against the signed manifest"
+				text: "`fuzf file get` checks against [the hash in fuz_forge's own metadata](https://github.com/fuzdev/fuz_forge/blob/main/docs/distribution.md#file-store-contract), so it catches damaged bytes and not a server that changes the bytes and the hash together. zap checks against its lock pin and `fuz tool install` against the signed manifest"
 			},
 			{
-				text: 'zap mints a tracked pin from what its URL serves when the lock is written, and checks a signature first only for a `build` source that [declares `verify`](https://github.com/fuzdev/zap/blob/main/docs/lock.md#verification), so any other pin shows the bytes are unchanged since, not whose they were',
+				text: 'zap mints a tracked pin from what its URL serves when the lock is written. It checks a signature first only for a `build` source that [declares `verify`](https://github.com/fuzdev/zap/blob/main/docs/lock.md#verification). Any other pin shows that the bytes are unchanged since then, not whose they were',
 				probes: [
 					{
 						kind: 'file',
@@ -108,7 +108,7 @@ export const checks: Array<VerificationCheck> = [
 		shows: "A holder of the publisher's key signed the bytes, whichever server delivered them.",
 		built: [
 			{
-				text: "fuz checks a release's Ed25519 signature against the keys built into its binary, which [links verification only](https://github.com/fuzdev/fuz/blob/main/docs/signing.md#architecture), never the code that signs",
+				text: "fuz checks a release's Ed25519 signature against the keys built into its binary. The binary [links verification only](https://github.com/fuzdev/fuz/blob/main/docs/signing.md#architecture), never the code that signs",
 				probes: [
 					{
 						kind: 'file',
@@ -216,7 +216,7 @@ export const checks: Array<VerificationCheck> = [
 				]
 			},
 			{
-				text: "gro links V8 as a [prebuilt archive](https://github.com/fuzdev/gro/blob/main/crates/xtask/src/v8_archive.rs) pinned by the hash it had when first fetched, since upstream publishes no checksum, and both builds of the check link that archive, so a pass shows that gro's own code reproduces, not V8's",
+				text: "gro links V8 as a [prebuilt archive](https://github.com/fuzdev/gro/blob/main/crates/xtask/src/v8_archive.rs) pinned by the hash it had when first fetched, since upstream publishes no checksum. Both builds of the check link that archive, so a pass shows that gro's own code reproduces, not V8's",
 				probes: [
 					{
 						kind: 'file',
@@ -257,7 +257,7 @@ export const checks: Array<VerificationCheck> = [
 			'The release is the one everyone else was shown, and its publisher has not withdrawn it.',
 		built: [
 			{
-				text: "fuz's [release log check](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#what-it-adds) asks every configured witness for one signed, append-only list of releases, and requires the release to be a row of the newest with the same hashes, not revoked"
+				text: "fuz's [release log check](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#what-it-adds) asks every configured witness for one signed, append-only list of releases. The release must be a row of the newest list, with the same hashes, and not revoked"
 			},
 			{
 				text: "The fuz repo's `cargo xtask publish` and fuz_forge's `fuzf tool publish`, given a log repository, [record the release](https://github.com/fuzdev/fuz/blob/main/docs/release_log.md#recording-a-release) in that list"
@@ -276,7 +276,7 @@ export const checks: Array<VerificationCheck> = [
 				]
 			},
 			{
-				text: "fuz's log [does not prevent a bad release](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#limits): it makes one a public, permanent row, and a witness serving an old list hides a newer withdrawal from a machine that has not seen it"
+				text: "fuz's log [does not prevent a bad release](https://github.com/fuzdev/fuz/blob/main/docs/release_log_check.md#limits): it makes a bad release a public, permanent row. A witness serving an old list hides a newer withdrawal from a machine that has not seen it"
 			},
 			{
 				text: "The key that signs fuz's releases signs the log's head too, so the log alone [does not survive that key's compromise](https://github.com/fuzdev/fuz/blob/main/docs/security-model.md#key-compromise-response)"

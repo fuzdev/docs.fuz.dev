@@ -55,6 +55,22 @@ states.
   one that applies in several places. A planning doc that spans sessions
   lives outside the repo, in whatever planning layer the workspace has:
   `gro check` refuses a `TODO*.md` at a repo's root on CI.
+- **Docs prose is for a reader who hasn't seen the source.** That covers docs
+  pages, READMEs, and page copy. The usual fault is density, not length: true
+  facts packed until the reader has to unpack them. Unpacking can make a page
+  longer; padding it doesn't help.
+  - Give a new fact its own sentence or list item, where a reader would look
+    for it, not one more clause on a sentence that was clear. On a dense page,
+    write your part plainly, and leave the rest alone unless asked.
+  - Say what happens or what to do first, then why, then how it works if the
+    reader needs that. State a rule once on a page.
+  - A sentence holds one rule and any condition it would be false without.
+    Join two sentences when the second means nothing alone.
+  - Repeat the noun where "it" or "one" could mean two things. Use the usual
+    word, and define or link a term the reader can't know.
+  - Keep what is planned out of sentences about what is built.
+  - A rewrite is a new claim: check it against the code, and search this repo
+    and its siblings for links to its heading and quotes of its text.
 - **A claim about what JS, HTML, or CSS does cites the spec**, read from an
   upstream clone whose age you checked, and says whether it follows an
   editor's draft or a published version. Which spec answers what, and how to
@@ -245,7 +261,7 @@ gro sync        # svelte-kit sync, package.json exports, gen; run when check say
   identifier; on API pages they become links. A URL is bare or a markdown
   link, never `{@link}`. `@param name - description`,
   `@throws ErrorType description`, `@mutates target - description`.
-- **Docs prose** — a bare `./` or `../` path is a promise that it resolves on
+- **Paths and mdz** — a bare `./` or `../` path is a promise that it resolves on
   disk and renders as a link; backtick an illustrative one. A module is its
   backticked `src/lib`-relative path. mdz is not GFM: single `*` is literal,
   emphasis needs word boundaries, and `snake_case` survives.

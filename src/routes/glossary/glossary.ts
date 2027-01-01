@@ -119,7 +119,7 @@ const term_list = [
 		term: 'probe',
 		group: 'checks',
 		definition:
-			'A check that a repo still matches a claim on this site: a string that a check script or CI step must have or must not have, or a named file that must exist, sometimes with a given string. A passing probe shows the text is still there, not that what it describes is sound.',
+			'A check that a repo still matches a claim on this site, by a string that a check script or CI step must have or must not have, or a file that must exist, sometimes with a given string. A passing probe shows that the text still matches, not that what the text describes is sound.',
 		source: "This site's table of [gates](/coherence/gates)"
 	},
 	{
@@ -153,7 +153,7 @@ const term_list = [
 		term: 'fixture',
 		group: 'checks',
 		definition:
-			'A test case kept as files: an input, and an expected output that a task generates and nobody edits by hand.',
+			'A test case kept as files: an input, and an expected output that a task generates and that is never edited by hand.',
 		also: 'The twin reference also calls a JSON table of cases that both implementations read a shared fixture.',
 		source:
 			'The testing reference on [fixture tests](/skills/fuz-stack/references/testing-patterns#fixture-tests)'

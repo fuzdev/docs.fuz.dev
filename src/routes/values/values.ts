@@ -176,7 +176,7 @@ export const headword = {
 
 /** How a claim about any of the values is made. A method, not a ranked value. */
 export const method: Passage = {
-	text: 'A performance claim comes from a measurement, the measurement is published where the work loses too, a trade that was built and declined is recorded with its numbers, and a thing not built is called planned.',
+	text: 'A performance claim comes from a measurement, and the measurement is published where the work loses too. A trade that was built and declined is recorded with its numbers. A thing not built is called planned.',
 	evidence: [
 		'The [fuz_schema README](https://github.com/fuzdev/fuz_schema/blob/main/README.md), which lists where other libraries are faster',
 		"fuz_schema's [record of trades](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md) that were built, measured and declined",
@@ -223,7 +223,7 @@ export const values: Array<Value> = [
 		],
 		shortfalls: [
 			{
-				text: "The [oracle table](/coherence/oracles) lists a comparison for only some of the stack's projects, and some of the comparisons it lists run in CI on a push or on a timer, before a release or on demand, not on every change"
+				text: "The [oracle table](/coherence/oracles) lists a comparison for only some of the stack's projects. Some of the comparisons it lists run in CI on a push or on a timer, before a release or on demand, not on every change"
 			},
 			{
 				text: "tsv's [README](https://github.com/fuzdev/tsv/blob/main/README.md#tsv) says its parsers' rejection of invalid code is unfinished",
@@ -360,7 +360,7 @@ export const values: Array<Value> = [
 		],
 		shortfalls: [
 			{
-				text: "That library code takes its effects as parameters is a written rule, which gro tests, by what a module's imports reach, over [named lists of its own modules](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts)",
+				text: "That library code takes its effects as parameters is a written rule. gro tests the rule, by what a module's imports reach, over [named lists of its own modules](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts)",
 				probes: [
 					{
 						kind: 'file',
@@ -371,7 +371,7 @@ export const values: Array<Value> = [
 				]
 			},
 			{
-				text: "gro's policy file [accepts so far](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file) a project's listed tasks and, for a package, the args, exit, stdout, stderr, fs and net grants, not yet env or spawn",
+				text: "gro's policy file [accepts so far](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file) a project's listed tasks and, for a package, the args, exit, stdout, stderr, fs and net grants. It does not yet accept env or spawn for a package",
 				probes: [
 					{
 						kind: 'file',
@@ -579,7 +579,7 @@ export const contexts: Array<Context> = [
 		id: 'untrusted',
 		name: 'Input a remote party wrote',
 		order: [['worst_case'], ['speed', 'size'], ['memory']],
-		why: 'fuz_schema ranks a fix for the time or memory an input can force with correctness, ahead of speed and size.',
+		why: 'fuz_schema ranks a fix for the time or memory an input can force alongside correctness, ahead of speed and size.',
 		source:
 			"[fuz_schema's priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities)"
 	},
@@ -628,7 +628,7 @@ export const decisions: Array<Decision> = [
 		won: 'correctness',
 		lost: 'simplicity',
 		chose:
-			'A TypeScript server kept as the reference twin of the Rust one, the two held to wire parity, documented divergences aside, by a cross-backend harness and shared fixtures',
+			'A TypeScript server kept as the reference twin of the Rust one. A cross-backend harness and shared fixtures hold the two to wire parity, apart from documented divergences',
 		cost: 'Two servers to keep in step',
 		source: '[overview](https://github.com/fuzdev/fuz_forge/blob/main/CLAUDE.md#overview)'
 	},

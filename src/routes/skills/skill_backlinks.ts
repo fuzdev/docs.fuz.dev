@@ -68,6 +68,11 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 					anchor: 'copies-shape'
 				},
 				{
+					label: 'A stale statement is trusted, Written: Mark built from designed',
+					path: '/coherence/claims',
+					anchor: 'stale-written'
+				},
+				{
 					label: 'Private content reaches a public repo, Written: The planning layer stays out',
 					path: '/coherence/sessions',
 					anchor: 'leak-written'

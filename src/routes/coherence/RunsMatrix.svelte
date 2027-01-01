@@ -79,7 +79,7 @@
 </div>
 <p class="width_atmost_md">
 	<small class="text_70">
-		Soonest first: how long a break can sit before the check reports it. A
+		The columns run soonest first, by how long a break can sit before the check reports it. A
 		<GlossaryLink term="gate" /> or a comparison counts at each time a part of it runs.
 	</small>
 </p>

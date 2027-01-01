@@ -34,8 +34,8 @@
 		<p class="width_atmost_md">
 			Each project of the stack in the layer the
 			<a href="https://www.fuz.dev/stack">Fuz stack page</a> files it under, over the foundations
-			that page says the stack builds on and speaks. The layers, their order and the foundations are
-			the stack page's, which describes each one and says which are planned.
+			that page says the stack builds on and speaks. The layers, their order and the foundations
+			come from that page, which also describes each one and says which are planned.
 		</p>
 		<p class="width_atmost_md">
 			<small>

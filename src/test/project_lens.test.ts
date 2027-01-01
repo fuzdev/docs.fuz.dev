@@ -82,10 +82,7 @@ describe('text_mentions_project', () => {
 		);
 		assert.ok(text_mentions_project('[x](https://github.com/fuzdev/tsv)', tsv));
 		assert.ok(
-			text_mentions_project(
-				'[x](https://github.com/fuzdev/vscode-extension-tsv-format)',
-				project('tsv-format')
-			)
+			text_mentions_project('[x](https://github.com/fuzdev/docs.fuz.dev)', project('fuz-stack'))
 		);
 		for (const text of [
 			'[x](https://github.com/fuzdev/tsv.fuz.dev/blob/main/a.md)',

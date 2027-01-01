@@ -190,16 +190,6 @@
 			"site": "https://tsv.fuz.dev/"
 		},
 		{
-			"name": "tsv-format",
-			"layer": "tooling",
-			"status": "ready",
-			"languages": [
-				"wasm",
-				"ts"
-			],
-			"site": null
-		},
-		{
 			"name": "svelte-docinfo",
 			"layer": "tooling",
 			"status": "ready",

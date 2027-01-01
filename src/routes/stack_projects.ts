@@ -51,7 +51,6 @@ export const stack_projects = [
 			'@fuzdev/tsv-parse-wasm'
 		]
 	},
-	{ name: 'tsv-format', repos: ['vscode-extension-tsv-format'] },
 	{ name: 'svelte-docinfo', repos: ['svelte-docinfo'] },
 	{ name: 'fuz_repos', repos: ['fuz_repos'] },
 	{ name: 'zap', repos: ['zap'] },

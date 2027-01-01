@@ -380,13 +380,13 @@ describe('stack_page_repo_names', () => {
 				site: 'https://tsv.fuz.dev/',
 				repo: github('tsv')
 			},
-			{ name: 'tsv-format', tagline: 'another', repo: github('vscode-extension-tsv-format') }
+			{ name: 'fuz-stack', tagline: 'another', repo: github('docs.fuz.dev') }
 		]
 	}
 ]`;
 		assert.deepEqual(
 			[...stack_page_repo_names(source)].toSorted(),
-			['tsv', 'tsv.fuz.dev', 'vscode-extension-tsv-format'].toSorted()
+			['tsv', 'tsv.fuz.dev', 'docs.fuz.dev'].toSorted()
 		);
 	});
 
@@ -404,7 +404,7 @@ describe('stack_page_project_repos', () => {
 		pieces: [
 			{ name: 'tsv', tagline: 'a project', site: 'https://tsv.fuz.dev/', repo: github('tsv') },
 			{ name: 'planned', tagline: 'no repo yet' },
-			{ name: 'tsv-format', tagline: 'another', repo: github('vscode-extension-tsv-format') }
+			{ name: 'fuz-stack', tagline: 'another', repo: github('docs.fuz.dev') }
 		]
 	}
 ]`;
@@ -412,7 +412,7 @@ describe('stack_page_project_repos', () => {
 			[...stack_page_project_repos(source)],
 			[
 				['tsv', 'tsv'],
-				['tsv-format', 'vscode-extension-tsv-format']
+				['fuz-stack', 'docs.fuz.dev']
 			]
 		);
 	});

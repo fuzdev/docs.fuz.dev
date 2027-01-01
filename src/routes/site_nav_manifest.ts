@@ -310,16 +310,6 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 		}
 	},
 	{
-		name: 'tsv-format',
-		sections: {
-			commands: 'Checks and CI',
-			docs: 'Docs',
-			uses: 'Uses',
-			gates: 'Gates',
-			reads: 'Cited by this site'
-		}
-	},
-	{
 		name: 'svelte-docinfo',
 		sections: {
 			commands: 'Checks and CI',

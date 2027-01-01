@@ -4256,39 +4256,6 @@
 			]
 		},
 		{
-			"repo": "vscode-extension-tsv-format",
-			"project": "tsv-format",
-			"commit": "21967b4874f4c8a3327c81534609879fd894ecad",
-			"npm": true,
-			"cargo": false,
-			"exports": false,
-			"check_script": "npm run typecheck && npm run build && npm run test",
-			"check_lines": [
-				{
-					"line": 19,
-					"command": "npm run check",
-					"comment": "typecheck, build both bundles, run the smoke test",
-					"before_committing": false
-				}
-			],
-			"docs": [
-				{
-					"path": "CLAUDE.md",
-					"title": "fuzdev.tsv-format"
-				},
-				{
-					"path": "CONTRIBUTING.md",
-					"title": "Contributing to Fuz"
-				},
-				{
-					"path": "README.md",
-					"title": "fuzdev.tsv-format"
-				}
-			],
-			"third_party": [],
-			"workflows": []
-		},
-		{
 			"repo": "svelte-docinfo",
 			"project": "svelte-docinfo",
 			"commit": "2017d101d4b2ac500baa24a9f89a861d9cbfabb8",
@@ -7601,16 +7568,6 @@
 			"kind": "runtime",
 			"via": [
 				"@fuzdev/tsv"
-			]
-		},
-		{
-			"from": "tsv-format",
-			"from_repo": "vscode-extension-tsv-format",
-			"to": "tsv",
-			"manifest": "npm",
-			"kind": "runtime",
-			"via": [
-				"@fuzdev/tsv-format-wasm"
 			]
 		},
 		{

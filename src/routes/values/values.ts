@@ -141,7 +141,7 @@ export const value_kinds: Record<ValueKindId, ValueKind> = {
 	},
 	budget: {
 		label: 'Budget',
-		meaning: 'It has a limit, and spending within it still needs a reason.'
+		meaning: 'Less is better, and an increase needs a return.'
 	},
 	overarching: {
 		label: 'Overarching',
@@ -284,7 +284,7 @@ export const values: Array<Value> = [
 		terms: ['speed', 'startup', 'worst_case', 'size', 'memory'],
 		means:
 			'Fast for the person waiting and light on the machine it runs on. Where the code runs decides which cost matters most, spending one to save another needs a reason, and what an input can force has a limit.',
-		question: 'What does this cost, who pays it, and was it measured?',
+		question: 'What does this cost, who pays it, and what measurement shows it is worth it?',
 		passes: [
 			'The fuz-stack [performance reference](/skills/fuz-stack/references/rust-perf#measure), where a claim comes from a harness and states its noise floor',
 			"fuz's [daemon](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#scope), where a long-running workload is tied to client demand and one watcher serves many clients",
@@ -389,7 +389,7 @@ export const values: Array<Value> = [
 		terms: ['simplicity'],
 		means:
 			'Small enough to audit and to hold in one head: few dependencies, few concepts, one way to do a thing.',
-		question: 'What did this design refuse?',
+		question: 'What could this do without?',
 		passes: [
 			"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where staying simple and small is what keeps the surface small enough to audit",
 			"tsv's [formatter](https://github.com/fuzdev/tsv/blob/main/README.md#tsv), which has a single style and no style options"
@@ -413,7 +413,7 @@ export const values: Array<Value> = [
 		name: 'Ownership',
 		terms: ['ownership'],
 		means:
-			'The software runs on a machine its user controls, with no service in the middle, and any part of it can be changed or swapped out.',
+			'The software runs on a machine its user controls, with no service in the middle. They can take their data with them, and change or swap out any part of it.',
 		question:
 			'Could a person keep running this, change it, and leave with their data, without asking anyone?',
 		passes: [

@@ -2,7 +2,7 @@
 
 > tooling · ready · https://docs.fuz.dev/skills/fuz-stack
 
-[fuz-stack](https://github.com/fuzdev/docs.fuz.dev) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz-stack
+[fuz-stack](https://github.com/fuzdev/docs.fuz.dev) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz-stack
 
 Listed below: 9 dependencies for development, 1 opening paragraph, 36 holds, 10 gate entries, 4 kept actions, 5 moved rules, 5 values records.
 
@@ -131,7 +131,7 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 - Passes the question of security: The fuz-stack [spine rules](https://docs.fuz.dev/skills/fuz-stack/references/rust-spine#rules), where a misconfiguration with a security consequence refuses the boot instead of running degraded
 - Passes the question of performance: The fuz-stack [performance reference](https://docs.fuz.dev/skills/fuz-stack/references/rust-perf#measure), where a claim comes from a harness and states its noise floor
 - Passes the question of controllability: In the source: the fuz-stack [dependency injection](https://docs.fuz.dev/skills/fuz-stack/references/dependency-injection#the-convention) convention, where a side effect is a parameter and a root decides what is passed
-- A context: WASM loaded by a page. The build is picked by measurement per runtime, and the small build is right wherever bundle size matters. The [WASM reference](https://docs.fuz.dev/skills/fuz-stack/references/wasm-patterns#wasm-bindgen-builds)
+- A context: WASM in a browser bundle. A browser bundle cannot spend bytes for speed the way a host can. The [WASM reference](https://docs.fuz.dev/skills/fuz-stack/references/wasm-patterns#component-model)
 - A context: WASM run by a host. A host can spend bytes for speed where a browser bundle cannot. The [WASM reference](https://docs.fuz.dev/skills/fuz-stack/references/wasm-patterns#component-model)
 
 From the [values](https://docs.fuz.dev/values) page.

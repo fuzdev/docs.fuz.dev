@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/4LX7VM4J.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.BBvvXhZn.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.I0EMGiQb.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.DD3x8M48.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.BpmUr-YE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/VkISOEpb.js" rel="modulepreload">
@@ -42,15 +42,15 @@
 		<link href="/_app/immutable/chunks/P4KGtBr1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DKYqh12X.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdyrSMAI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D3--j3S9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-C-hwkFh.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cj34zxTL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/41.Dvt5FNML.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CLK6vq_3.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/41.DOYtjDO_.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cy5lZK0d.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Kusm-Xys.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/xLMuFUky.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/rwmeHnXE.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D6w-xrNa.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C7li0qWp.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -118,8 +118,11 @@ crate needn't link <!--]--><!--[3--><!--[-1--><code>serde_json</code><!--]--><!-
 safe API (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-perf"><!--[--><!--[2-->./rust-perf<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Stores and arenas)<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>phf</code><!--]--><!--]--><!--[2--> — compile-time perfect-hash keyword tables<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>crc32fast</code><!--]--><!--]--><!--[2--> — storage page checksums (pglet)<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>lru</code><!--]--><!--]--><!--[2--> — bounds a map an attacker can grow by enumerating keys (the
 <!--]--><!--[3--><!--[-1--><code>RateLimiter</code><!--]--><!--]--><!--[2-->) or a cache<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Async and network<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>tokio</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>tokio-util</code><!--]--><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>CancellationToken</code><!--]--><!--]--><!--[2-->,
 <!--]--><!--[3--><!--[-1--><code>TaskTracker</code><!--]--><!--]--><!--[2-->), <!--]--><!--[3--><!--[-1--><code>axum</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>tower</code><!--]--><!--]--><!--[2--> / <!--]--><!--[3--><!--[-1--><code>tower-http</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>reqwest</code><!--]--><!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>hyper</code><!--]--><!--]--><!--[2--> / <!--]--><!--[3--><!--[-1--><code>hyper-util</code><!--]--><!--]--><!--[2--> — named directly only where a server owns its accept
-loop (<!--]--><!--[3--><!--[-1--><code>fuz_http::serve_with_shutdown</code><!--]--><!--]--><!--[2-->); kept on the versions axum links<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>tungstenite</code><!--]--><!--]--><!--[2--> — named directly only to downcast axum's WebSocket read
-errors, so it must track the version axum links<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>rustls</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>rustls-graviola</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>graviola</code><!--]--><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>reqwest</code><!--]--><!--]--><!--[2--> is wired
+loop (<!--]--><!--[3--><!--[-1--><code>fuz_http::serve_with_shutdown</code><!--]--><!--]--><!--[2-->); kept on the versions axum links<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>tungstenite</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>tokio-tungstenite</code><!--]--><!--]--><!--[2--> — named directly for the spine's own
+server WebSocket (<!--]--><!--[3--><!--[-1--><code>fuz_realtime::WsSocket</code><!--]--><!--]--><!--[2-->), which sends a large message as
+fragments, as axum's socket can't, and tells an oversized message from
+other read errors by the error's type; kept together, on the versions axum
+links<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>rustls</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>rustls-graviola</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>graviola</code><!--]--><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>reqwest</code><!--]--><!--]--><!--[2--> is wired
 <!--]--><!--[3--><!--[-1--><code>rustls-no-provider</code><!--]--><!--]--><!--[2--> and the process installs one provider itself, never
 <!--]--><!--[3--><!--[-1--><code>aws-lc-sys</code><!--]--><!--]--><!--[2--> (a C library behind a cmake build), so binaries cross-compile
 to static musl. <!--]--><!--[3--><!--[-1--><code>fuz_sys::tls</code><!--]--><!--]--><!--[2--> installs <!--]--><!--[3--><!--[-1--><code>rustls-graviola</code><!--]--><!--]--><!--[2--> (pure Rust, with
@@ -133,7 +136,8 @@ graph, behind one wrapper module so the backend swaps in one place<!--]--><!--]-
 filter). Don't use two of the three for one job.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>landlock</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>seccompiler</code><!--]--><!--]--><!--[2--> — the kernel box (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-patterns"><!--[--><!--[2-->./rust-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->
 §Kernel box)<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>flate2</code><!--]--><!--]--><!--[2--> takes the <!--]--><!--[3--><!--[-1--><code>zlib-rs</code><!--]--><!--]--><!--[2--> backend, set at the workspace so one backend
 compiles<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>brotli</code><!--]--><!--]--><!--[2--> — decodes <!--]--><!--[3--><!--[-1--><code>br</code><!--]--><!--]--><!--[2--> bodies in gro's <!--]--><!--[3--><!--[-1--><code>net.fetch</code><!--]--><!--]--><!--[2-->, as <!--]--><!--[3--><!--[-1--><code>deno_web</code><!--]--><!--]--><!--[2--> already
-links it<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->CLI<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>argh</code><!--]--><!--]--><!--[2--> (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-patterns"><!--[--><!--[2-->./rust-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §CLI)<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Logging<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>tracing</code><!--]--><!--]--><!--[2-->; <!--]--><!--[3--><!--[-1--><code>tracing-subscriber</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>tracing-appender</code><!--]--><!--]--><!--[2--> are
+links it<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>memchr</code><!--]--><!--]--><!--[2--> — the boundary search in gro's <!--]--><!--[3--><!--[-1--><code>formData()</code><!--]--><!--]--><!--[2--> parse, at the version
+other crates already link<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->CLI<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>argh</code><!--]--><!--]--><!--[2--> (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-patterns"><!--[--><!--[2-->./rust-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §CLI)<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->Logging<!--]--><!--]--><!----></strong><!--]--><!--[2--> — <!--]--><!--[3--><!--[-1--><code>tracing</code><!--]--><!--]--><!--[2-->; <!--]--><!--[3--><!--[-1--><code>tracing-subscriber</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>tracing-appender</code><!--]--><!--]--><!--[2--> are
 consumed through <!--]--><!--[3--><!--[-1--><code>fuz_sys::logging</code><!--]--><!--]--><!--[2-->, not per consumer (a test may take
 <!--]--><!--[3--><!--[-1--><code>tracing-subscriber</code><!--]--><!--]--><!--[2--> as a dev-dep to capture logs)<!--]--><!--]--><!----></p><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->WASM, N-API, and JS hosts<!--]--><!--]--><!----></strong><!--]--><!--[2--> (see <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/wasm-patterns"><!--[--><!--[2-->./wasm-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->)<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>wasm-bindgen</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>js-sys</code><!--]--><!--]--><!--[2--> — pin <!--]--><!--[3--><!--[-1--><code>wasm-bindgen</code><!--]--><!--]--><!--[2--> exactly where wasm-pack's CLI
 must match it<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[3--><!--[-1--><code>wasm-bindgen-futures</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>web-sys</code><!--]--><!--]--><!--[2--> — a browser binding's default-off OPFS
@@ -194,16 +198,16 @@ maintainer's.<!--]--><!--]--><!----></p><!--]--><!--]--><!--]--><!----></div><!-
 			
 			<script>
 				{
-					__sveltekit_1cacaoy = {
+					__sveltekit_apxyup = {
 						base: "",
-						version: "b927c9d7cb5b752f0a5a4a2469977285383929cf"
+						version: "501456ed0254e0f3ef022428c20f0fb4061638e0"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DlrE09En.js").then(async (kit) => {
-						kit.init(__sveltekit_1cacaoy);
-						const app = await import("/_app/immutable/entry/app.BBvvXhZn.js");
+						kit.init(__sveltekit_apxyup);
+						const app = await import("/_app/immutable/entry/app.DD3x8M48.js");
 						kit.start(app, element, {
 							node_ids: [0, 41],
 							data: [null,null],

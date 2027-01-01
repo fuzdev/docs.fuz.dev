@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/4LX7VM4J.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.BBvvXhZn.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.I0EMGiQb.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.DD3x8M48.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.BpmUr-YE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/VkISOEpb.js" rel="modulepreload">
@@ -42,15 +42,15 @@
 		<link href="/_app/immutable/chunks/P4KGtBr1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DKYqh12X.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdyrSMAI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D3--j3S9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-C-hwkFh.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cj34zxTL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/54.B_IBciYj.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CLK6vq_3.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/54.DKktI4kx.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cy5lZK0d.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Kusm-Xys.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/xLMuFUky.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/rwmeHnXE.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/e7kmUwJj.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/ParV3yx7.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -340,8 +340,12 @@ tracked work, never dropped.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!
 review rounds, each of which runs the arc's pinned gates, and the
 orchestrator commits it once review closes the slice.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Forks go to the operator early and in batches<!--]--><!--]--><!----></strong><!--]--><!--[2-->: what is public or hard
 to reverse is asked before a slice waits on it.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Every stop ends on a question to the operator<!--]--><!--]--><!----></strong><!--]--><!--[2-->, asked after the stop's
-bookkeeping, unless the operator has said to end the session. The
-question is how the operator learns that the arc stopped.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="health"><!--[--><!--[2-->Health<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Dense, quality information over volume: agents load a grimoire's context and
+bookkeeping, unless the operator has said to end the session or asked for
+an autonomous one. The question is how the operator learns that the arc
+stopped.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->An autonomous session asks only at the start<!--]--><!--]--><!----></strong><!--]--><!--[2-->, when the operator wants a
+long run without questions. It works in whatever order makes sense, saves
+what it can't answer for a later session, runs until nothing is left that
+it may do, and ends on a report.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="health"><!--[--><!--[2-->Health<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Dense, quality information over volume: agents load a grimoire's context and
 index docs constantly, and noise wastes context and degrades judgment.<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Distill.<!--]--><!--]--><!----></strong><!--]--><!--[2--> Lore grows, and a burst of exploration can live as a noisy
 TODO doc. The ongoing work is distilling what's learned and removing
 what's resolved or superseded. Process notes (dates, PR numbers, what
@@ -412,16 +416,16 @@ question). Without one of these, that part needs another route.<!--]--><!--]--><
 			
 			<script>
 				{
-					__sveltekit_1cacaoy = {
+					__sveltekit_apxyup = {
 						base: "",
-						version: "b927c9d7cb5b752f0a5a4a2469977285383929cf"
+						version: "501456ed0254e0f3ef022428c20f0fb4061638e0"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DlrE09En.js").then(async (kit) => {
-						kit.init(__sveltekit_1cacaoy);
-						const app = await import("/_app/immutable/entry/app.BBvvXhZn.js");
+						kit.init(__sveltekit_apxyup);
+						const app = await import("/_app/immutable/entry/app.DD3x8M48.js");
 						kit.start(app, element, {
 							node_ids: [0, 54],
 							data: [null,null],

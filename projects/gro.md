@@ -2,7 +2,7 @@
 
 > tooling · experimental · TypeScript, Rust
 
-[gro](https://github.com/fuzdev/gro) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/gro
+[gro](https://github.com/fuzdev/gro) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/gro
 
 Listed below: 3 consumers, 17 more for development, 5 dependencies, 4 more for development, 11 holds, 4 comparisons, 10 gate entries, 3 kept actions, 1 moved rule, 11 values records, 5 verify lines.
 
@@ -111,7 +111,7 @@ By one shortest chain of what the manifests declare outside their dev tables, th
 
 ## What it declares from outside the stack
 
-- runtime, in Cargo.toml: argh, blake3, brotli, deno_core, deno_web, deno_webidl, flate2, getrandom, graviola, landlock, libc, rustls, rustls-graviola, seccompiler, serde, serde_json, sha1, sha2, thiserror, tokio, url, v8
+- runtime, in Cargo.toml: argh, blake3, brotli, deno_core, deno_web, deno_webidl, flate2, getrandom, graviola, landlock, libc, memchr, rustls, rustls-graviola, seccompiler, serde, serde_json, sha1, sha2, thiserror, tokio, url, v8
 - runtime, in package.json: chokidar
 - peer, in package.json: svelte, typescript
 - optional peer, in package.json: @sveltejs/kit, vite, vitest
@@ -175,13 +175,13 @@ The order gro states its priorities in, highest first ([gro's runtime design](ht
 
 Over every choice: simple and small.
 
-- A decision: speed over security. One realm, intrinsics left mutable and the JIT on for runs, by default, for speed and compatibility. Cost: Some hardening, with frozen intrinsics per package or trust tier listed as a future opt-in tier. [runtime design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design)
-- Passes the question of security: gro's [authority model](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), where authority enters by import and no global carries it, with the network's import, `net`, not on gro yet
+- A decision: speed over security. One realm, intrinsics left mutable and the JIT on for runs, by default, for speed and compatibility. Cost: Some hardening, with freezing the intrinsics designed for confined runs and not built. [runtime design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design)
+- Passes the question of security: gro's [authority model](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), where authority enters by import and no global carries it
 - Passes the question of controllability: At the boundary: gro's [host modules](https://github.com/fuzdev/gro/blob/main/src/docs/host_modules.md#where-to-import-them), where a root imports authority, narrows it and hands it down
 - Passes the question of simplicity: gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where staying simple and small is what keeps the surface small enough to audit
 - Where the stack falls short of security: gro's security model says its security is not finished, and lists the [open questions](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#open-questions) it knows of
-- Where the stack falls short of controllability: That library code takes its effects as parameters is a written rule, which gro tests over a [named list of its own modules](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts)
-- Where the stack falls short of controllability: gro's policy file [accepts so far](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file) a project's listed tasks and, for a package, the args, exit, stdout, stderr and fs grants, not yet env or spawn
+- Where the stack falls short of controllability: That library code takes its effects as parameters is a written rule, which gro tests, by what a module's imports reach, over [named lists of its own modules](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts)
+- Where the stack falls short of controllability: gro's policy file [accepts so far](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file) a project's listed tasks and, for a package, the args, exit, stdout, stderr, fs and net grants, not yet env or spawn
 - Where the stack falls short of simplicity: gro's runtime is [bootstrapped on deno_core](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design) and Deno's web-standards extension crates, which it uses thinly behind its own seams so each can be rewritten on its own
 - A context: A short command, called in a loop. Startup comes first within speed, since short-lived invocations dominate a loop an agent drives. [gro's runtime design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design)
 - Cited for what efficiency means: gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where the wins are startup, loading, caching and work avoided
@@ -301,7 +301,7 @@ Records:
 17. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
 18. [A stale statement is trusted, Tool: Link and drift checks](https://docs.fuz.dev/coherence/claims#stale-tool)
 19. [Controllability, a decision that passes it](https://docs.fuz.dev/values#controllability)
-20. [The values, on efficiency](https://docs.fuz.dev/values#contexts)
+20. [The values, on efficiency](https://docs.fuz.dev/values#performance)
 21. [Simplicity, a decision that passes it](https://docs.fuz.dev/values#simplicity)
 22. [Simplicity, where the stack falls short](https://docs.fuz.dev/values#simplicity)
 23. [The order gro states](https://docs.fuz.dev/values#orders)

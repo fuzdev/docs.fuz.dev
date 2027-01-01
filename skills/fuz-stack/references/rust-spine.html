@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/4LX7VM4J.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.BBvvXhZn.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.I0EMGiQb.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.DD3x8M48.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.BpmUr-YE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/VkISOEpb.js" rel="modulepreload">
@@ -42,15 +42,15 @@
 		<link href="/_app/immutable/chunks/P4KGtBr1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DKYqh12X.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdyrSMAI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D3--j3S9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-C-hwkFh.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cj34zxTL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/44.Bd9xB58v.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CLK6vq_3.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/44.BtndRsDh.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cy5lZK0d.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Kusm-Xys.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/xLMuFUky.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/rwmeHnXE.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D6w-xrNa.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C7li0qWp.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -298,7 +298,14 @@ workspace enforces it with clippy's <!--]--><!--[3--><!--[-1--><code>disallowed-
 <!--]--><!--[3--><!--[-1--><code>disallowed-methods</code><!--]--><!--]--><!--[2--> (axum's <!--]--><!--[3--><!--[-1--><code>Path</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>RawPathParams</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>Query</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>Form</code><!--]--><!--]--><!--[2-->,
 <!--]--><!--[3--><!--[-1--><code>form_urlencoded::parse</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>Url::query_pairs</code><!--]--><!--]--><!--[2-->); a consumer workspace copies
 those entries into its own <!--]--><!--[3--><!--[-1--><code>clippy.toml</code><!--]--><!--]--><!--[2--> and holds the copy and its
-suppressions with a <!--]--><!--[3--><!--[-1--><code>fuz_testing::request_reads_census!</code><!--]--><!--]--><!--[2--> test.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Route each path in one <!--]--><!--[3--><!--[-1--><code>RouteGroup</code><!--]--><!--]--><!--[2-->: each group's method router carries
+suppressions with a <!--]--><!--[3--><!--[-1--><code>fuz_testing::request_reads_census!</code><!--]--><!--]--><!--[2--> test.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A handler that reads a JSON body takes <!--]--><!--[3--><!--[-1--><code>fuz_http::InboundBody</code><!--]--><!--]--><!--[2--> as its last
+extractor, where it would take <!--]--><!--[3--><!--[-1--><code>Bytes</code><!--]--><!--]--><!--[2-->, and its state hands over the
+server's in-flight budget (<!--]--><!--[3--><!--[-1--><code>FromRef</code><!--]--><!--]--><!--[2-->). The body is charged to the budget
+as it arrives, and a refusal (the budget spent, or too many JSON tokens)
+is carried to the handler, which answers it after its own earlier checks:
+<!--]--><!--[3--><!--[-1--><code>fuz_http::parse_json_body</code><!--]--><!--]--><!--[2--> takes the body and answers a REST route's
+refusals, and <!--]--><!--[3--><!--[-1--><code>InboundBody::admit</code><!--]--><!--]--><!--[2--> gives a handler with a shape of its own
+the body or the refusal.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Route each path in one <!--]--><!--[3--><!--[-1--><code>RouteGroup</code><!--]--><!--]--><!--[2-->: each group's method router carries
 the 405 fallback, and <!--]--><!--[3--><!--[-1--><code>compose_stack</code><!--]--><!--]--><!--[2--> panics at boot on a path split
 across two. A server with a static or SPA fallback of its own answers an
 unmatched <!--]--><!--[3--><!--[-1--><code>/api/</code><!--]--><!--]--><!--[2--> path with <!--]--><!--[3--><!--[-1--><code>fuz_actions::server::unmatched_route_response</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->A server's own token verb mints through <!--]--><!--[3--><!--[-1--><code>fuz_auth::create_capped_api_token</code><!--]--><!--]--><!--[2-->
@@ -353,8 +360,7 @@ counts (exit <!--]--><!--[3--><!--[-1--><code>1</code><!--]--><!--]--><!--[2-->)
             <span class="token_keyword">let</span> thing <span class="token_operator">=</span> fuz_db<span class="token_punctuation">::</span><span class="token_macro token_function">action_db_call!</span><span class="token_punctuation">(</span>ctx<span class="token_punctuation">,</span> <span class="token_function">query_thing_get</span><span class="token_punctuation">(</span>id<span class="token_punctuation">))</span>
                 <span class="token_punctuation">.</span><span class="token_function">map_err</span><span class="token_punctuation">(</span><span class="token_operator">|</span>e<span class="token_operator">|</span> fuz_http<span class="token_punctuation">::</span><span class="token_function">internal_error_with_source</span><span class="token_punctuation">(</span><span class="token_string">"thing_get"</span><span class="token_punctuation">,</span> <span class="token_operator">&amp;</span>e<span class="token_punctuation">))</span><span class="token_operator">?</span>
                 <span class="token_punctuation">.</span><span class="token_function">ok_or_else</span><span class="token_punctuation">(</span><span class="token_operator">||</span> fuz_http<span class="token_punctuation">::</span><span class="token_function">not_found</span><span class="token_punctuation">(</span><span class="token_string">"thing"</span><span class="token_punctuation">,</span> <span class="token_capitalized_identifier token_class_name">None</span><span class="token_punctuation">))</span><span class="token_operator">?</span><span class="token_punctuation">;</span>
-            serde_json<span class="token_punctuation">::</span><span class="token_function">to_value</span><span class="token_punctuation">(</span>thing<span class="token_punctuation">)</span>
-                <span class="token_punctuation">.</span><span class="token_function">map_err</span><span class="token_punctuation">(</span><span class="token_operator">|</span>e<span class="token_operator">|</span> fuz_http<span class="token_punctuation">::</span><span class="token_function">internal_error_with_source</span><span class="token_punctuation">(</span><span class="token_string">"thing_get"</span><span class="token_punctuation">,</span> <span class="token_operator">&amp;</span>e<span class="token_punctuation">))</span>
+            fuz_http<span class="token_punctuation">::</span><span class="token_function">serialize_result</span><span class="token_punctuation">(</span>thing<span class="token_punctuation">)</span>
         <span class="token_punctuation">})</span>
     <span class="token_punctuation">});</span>
     <span class="token_capitalized_identifier token_class_name">ActionSpec</span><span class="token_punctuation">::</span><span class="token_function">read_only</span><span class="token_punctuation">(</span>
@@ -500,16 +506,16 @@ whole runtime graph.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!
 			
 			<script>
 				{
-					__sveltekit_1cacaoy = {
+					__sveltekit_apxyup = {
 						base: "",
-						version: "b927c9d7cb5b752f0a5a4a2469977285383929cf"
+						version: "501456ed0254e0f3ef022428c20f0fb4061638e0"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DlrE09En.js").then(async (kit) => {
-						kit.init(__sveltekit_1cacaoy);
-						const app = await import("/_app/immutable/entry/app.BBvvXhZn.js");
+						kit.init(__sveltekit_apxyup);
+						const app = await import("/_app/immutable/entry/app.DD3x8M48.js");
 						kit.start(app, element, {
 							node_ids: [0, 44],
 							data: [null,null],

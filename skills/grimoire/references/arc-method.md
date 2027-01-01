@@ -1,5 +1,5 @@
 ---
-description: The arc method — opening, picking up and closing an arc, roles, the review loop and its stopping rule, commits, gates, control cases, forks, stopping and handing off, a session prompt
+description: The arc method — opening, picking up and closing an arc, roles, the review loop and its stopping rule, commits, gates, control cases, forks, autonomous sessions, stopping and handing off, a session prompt
 ---
 
 # The arc method
@@ -223,12 +223,47 @@ agents work and no slice waits on a question.
 - **Each option carries its reason, its tradeoff, and how strongly the
   session leans toward it**; none is marked as recommended.
 
+## Autonomous sessions
+
+An operator may ask for a session that runs long without questions. The
+method is the same, with the questions moved to the start.
+
+- **Orient, then ask at the start.** Read the resume state, the specs of what
+  may be built, and the state of each checkout. Then ask what shapes the run,
+  in a batch or two: the ladder and how far it goes, which checkouts are free,
+  who writes, what the session may decide alone, and the public names the
+  ladder is known to need. After the answers it asks nothing.
+- **The order is the session's.** Design docs, fixes, refactors, rewrites and
+  features are taken in whatever order makes sense, within any order the
+  operator ruled. The order may change as the work teaches.
+- **A question it can't answer is saved, not asked.** Research comes first:
+  the code, the recorded rulings, a probe. What is still the operator's goes
+  where the next session looks for questions, written to be answered cold: the
+  case, the options with their reasons and leans, what was learned, and what
+  waits on it.
+- **Where the method says to stop or ask, only the work that rests on the
+  answer stops**, and the rest goes on. A scope fence, a gate failure review
+  can't close, or a checkout another session may be using becomes a saved
+  question. A slice set aside takes its own unstaged edits out of the tree,
+  as a patch kept outside the checkout, which the question names.
+- **What the session decides alone is marked as its own**, in one list the
+  operator can confirm or reverse, and is never cited later as a ruling.
+- **Not asking is not permission.** What needs the operator still needs them
+  (a push, a release, a dependency, a deploy, a change to live data): it is
+  saved like any other question.
+- **The Status section is brought current as each slice closes**, not at the
+  end, since the session may outlive its own context.
+- **It runs until nothing is left that it may do**, or until its context runs
+  out and the harness can't carry it on. Then it stops with no question: the
+  bookkeeping, and a plain report of what landed, what it decided alone, and
+  where the saved questions are.
+
 ## Stopping and handing off
 
-- **Every stop ends on a question.** When the session would otherwise go
-  idle (the target reached, the ladder exhausted, a handoff, context running
-  out), its last act is a question to the operator. The question is how the
-  operator learns that the arc stopped.
+- **Every stop ends on a question**, except in an autonomous session. When
+  the session would otherwise go idle (the target reached, the ladder
+  exhausted, a handoff, context running out), its last act is a question to
+  the operator. The question is how the operator learns that the arc stopped.
 - **Bookkeeping comes before the question**: the quest doc's Status section
   current, lore and any memory mirror committed, reviewed commits landed.
   Answering "stop" then costs nothing.
@@ -248,7 +283,8 @@ agents work and no slice waits on a question.
   section current with the precise state, the findings verbatim, the next
   action, and what sits unstaged, commit the lore, and stop on the question.
   Keep the question short, since the doc carries the detail.
-  Unreviewed work stays unstaged for the next session.
+  Unreviewed work stays unstaged for the next session. An autonomous session
+  hands off only when its context runs out, and on its report.
 
 ## A session prompt
 
@@ -266,6 +302,9 @@ LADDER: {the rungs in order, each with its scope and any decided design points}
 GATES (every slice and review round): {commands, pinned baselines, gates known to be red}
 CHECKPOINTS: ask only at {named forks} and at every stop. Hand off on a
   scope-fence hit, a gate failure review can't close, or context running out.
+  (Autonomous: ask nothing after the start; save questions in {place}; on a
+  fence or a gate failure, set the slice aside and go on.)
 CLOSE: full gates, lore updated (Status, landed log, ledger), a summary
-  of what moved against {baseline}, then the closing question.
+  of what moved against {baseline}, then the closing question
+  (autonomous: a plain report, no question).
 ```

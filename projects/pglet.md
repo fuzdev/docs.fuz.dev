@@ -2,9 +2,9 @@
 
 > tooling · early · Rust
 
-[pglet](https://github.com/fuzdev/pglet) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/pglet
+[pglet](https://github.com/fuzdev/pglet) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/pglet
 
-Listed below: 1 consumer, 2 more for development, 2 dependencies for development, 6 holds, 1 comparison, 7 gate entries, 1 kept action, 3 values records.
+Listed below: 1 consumer, 2 more for development, 2 dependencies for development, 6 holds, 1 comparison, 7 gate entries, 1 kept action, 4 values records.
 
 In brief:
 
@@ -139,6 +139,7 @@ The order pglet states its priorities in, highest first ([pglet's tradeoffs](htt
 2. feature completeness
 
 - A decision: correctness over speed. Float text written as PostgreSQL writes it, not as Rust's shortest spelling. Cost: A measured slowdown against Rust's own formatting. [tradeoffs](https://github.com/fuzdev/pglet/blob/main/TRADEOFFS.md#float-text-186s-digits-at-a-measured-cost)
+- Passes the question of correctness: pglet's [crash-safety tests](https://github.com/fuzdev/pglet/blob/main/README.md#status-early-and-not-safe-for-real-data), which kill a real process and replay the writes a power loss could leave behind
 - A context: A database for tests. pglet's bar is to beat PGlite on startup and size and stay within an acceptable factor of SQLite on throughput. [pglet's plan](https://github.com/fuzdev/pglet/blob/main/PLAN.md#1-size-and-startup--benchmarking--size-lock-in)
 
 From the [values](https://docs.fuz.dev/values) page.
@@ -166,18 +167,19 @@ The files and headings of its repos that a record of this site cites, and the pr
   - cited at `#1-size-and-startup--benchmarking--size-lock-in`: 9
 - `README.md`
   - cited at `#size-and-startup`: 10, 11
+  - cited at `#status-early-and-not-safe-for-real-data`: 12
 - `tests/gates_baseline.txt`
-  - probed, has `fixtures.passed`: 12
+  - probed, has `fixtures.passed`: 13
 - `tests/README.md`
   - cited at `#fixtures-fixtures`: 3
 - `TRADEOFFS.md`
-  - cited: 13
+  - cited: 14
   - cited at `#simplified-behaviors-differ-from-postgres`: 3
-  - cited at `#tradeoffs`: 14
-  - cited at `#float-text-186s-digits-at-a-measured-cost`: 15
+  - cited at `#tradeoffs`: 15
+  - cited at `#float-text-186s-digits-at-a-measured-cost`: 16
 - any CI workflow
   - probed, has `npm run check`: 6
-  - probed, has `cargo xtask gates --check`: 12
+  - probed, has `cargo xtask gates --check`: 13
   - probed, has `npm run size:check`: 4
 
 Records:
@@ -193,7 +195,8 @@ Records:
 9. [Performance by context: A database for tests](https://docs.fuz.dev/values#contexts)
 10. [A slow check gets skipped, Shape: Fast tools](https://docs.fuz.dev/coherence/checks#slow-shape)
 11. [A predicted speedup that is not one, Tool: Committed size limits](https://docs.fuz.dev/coherence/claims#speedup-tool)
-12. [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
-13. [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
-14. [The order pglet states](https://docs.fuz.dev/values#orders)
-15. [A decision of pglet: correctness over speed](https://docs.fuz.dev/values#decisions)
+12. [Correctness, a decision that passes it](https://docs.fuz.dev/values#correctness)
+13. [Gates: Pinned pass counts](https://docs.fuz.dev/coherence/gates#gate-pinned-pass-counts)
+14. [A predicted speedup that is not one, Session: Race the candidates](https://docs.fuz.dev/coherence/claims#speedup-session)
+15. [The order pglet states](https://docs.fuz.dev/values#orders)
+16. [A decision of pglet: correctness over speed](https://docs.fuz.dev/values#decisions)

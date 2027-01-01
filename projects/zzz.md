@@ -2,9 +2,9 @@
 
 > dev apps · experimental · TypeScript, Svelte, Rust
 
-[zzz](https://github.com/fuzdev/zzz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/zzz
+[zzz](https://github.com/fuzdev/zzz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/zzz
 
-Listed below: 7 dependencies, 5 more for development, 1 opening paragraph, 1 hold, 1 comparison, 8 gate entries.
+Listed below: 7 dependencies, 5 more for development, 1 opening paragraph, 1 hold, 1 comparison, 8 gate entries, 1 values record.
 
 In brief:
 
@@ -103,6 +103,12 @@ The written rule is that work stays uncommitted until it is reviewed, and that c
 - [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, a database suite is left off the CI list, or a test file is in no test binary. Where: zap and fuz for programs, and the release audit for the lists and files of fuz, fuz_forge, cord and zzz.
 - zzz, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
+## Values
+
+- Where the stack falls short of ownership: zzz's [setup](https://github.com/fuzdev/zzz/blob/main/README.md#setup) says a build from a clone of its repo alone is not reproducible yet
+
+From the [values](https://docs.fuz.dev/values) page.
+
 ## What this site reads of it
 
 The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
@@ -116,14 +122,18 @@ The files and headings of its repos that a record of this site cites, and the pr
   - probed, has `cargo xtask check-release`: 2
 - `docs/projects.md`
   - cited at `#projects`: 3
+- `README.md`
+  - cited at `#setup`: 4
+  - probed, has `building from a bare clone isn't yet`: 4
 - `src/test/cross_backend/spine_suites.cross.test.ts`
   - probed, has `describe_spine_cross_suites`: 1
 - any CI workflow
-  - probed, has `cargo xtask check-release`: 2, 4
+  - probed, has `cargo xtask check-release`: 2, 5
 
 Records:
 
 1. [Oracles in use: zzz server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-zzz-server-against-fuz_apps-shared-cross-backend-suites)
 2. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
 3. [The opening of the coherence section](https://docs.fuz.dev/coherence)
-4. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+4. [Ownership, where the stack falls short](https://docs.fuz.dev/values#ownership)
+5. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)

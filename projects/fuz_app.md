@@ -2,9 +2,9 @@
 
 > fullstack · early · TypeScript · https://app.fuz.dev/
 
-[fuz_app](https://github.com/fuzdev/fuz_app) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_app
+[fuz_app](https://github.com/fuzdev/fuz_app) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_app
 
-Listed below: 1 consumer, 2 more for development, 6 dependencies, 4 more for development, 1 opening paragraph, 2 holds, 4 comparisons, 6 gate entries, 1 moved rule, 4 values records.
+Listed below: 1 consumer, 2 more for development, 6 dependencies, 4 more for development, 1 opening paragraph, 2 holds, 4 comparisons, 6 gate entries, 1 moved rule, 7 values records.
 
 In brief:
 
@@ -54,6 +54,7 @@ In its docs directory:
 - `docs/identity.md`: Identity Design
 - `docs/local-daemon.md`: PGlite Local Daemon Pattern
 - `docs/migrations.md`: Migrations
+- `docs/recovery.md`: Recovering the keeper's account
 - `docs/security.md`: Security Reference
 - `docs/testing.md`: Testing Guide
 - `docs/usage.md`: Usage Patterns
@@ -120,7 +121,10 @@ Agents write much of the Fuz stack's code. The READMEs of [fuz_app](https://gith
 - A decision: security over speed. A login for an unknown account verifies a dummy password hash, so its timing matches a wrong password's. Cost: An Argon2id verification on each login for an unknown account. [security](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#account-enumeration-prevention)
 - Passes the question of security: fuz_app's [composable suites](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#composable-test-suites), which give an app built on it the attack-surface, adversarial-header, rate-limiting and data-exposure suites fuz_app runs on itself
 - Passes the question of security: fuz_app's [cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend), where one set of security cases, among them the credential ceiling, the privilege gates and login enumeration, runs over the wire against each backend
-- Passes the question of security: fuz_app's [security reference](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#security-posture), which names the attackers its auth stack is designed against
+- Passes the question of security: fuz_app's [security reference](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#security-posture), which names the threats its auth stack is designed against
+- Passes the question of performance: fuz_app's [password hashing](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#password-hashing), where the hashes running at once, and so the memory a burst of logins can take, are capped
+- Passes the question of controllability: Afterward: fuz_app's [audit log](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#audit-logging), where a change and the row that reports it commit together or not at all
+- Passes the question of ownership: fuz_app's [Rust twin](https://github.com/fuzdev/fuz_app/blob/main/CLAUDE.md#the-rust-twin), where an app can swap its TypeScript server for a Rust one, or back, over the same database
 
 From the [values](https://docs.fuz.dev/values) page.
 
@@ -137,31 +141,35 @@ The files and headings of its repos that a record of this site cites, and the pr
   - probed, has `cross_backend_ts_differential`: 3
 - `CHANGELOG.md`
   - cited at `#01480`: 4
+- `CLAUDE.md`
+  - cited at `#the-rust-twin`: 5
 - `docs/security.md`
-  - cited at `#security-posture`: 5
-  - cited at `#account-enumeration-prevention`: 6
+  - cited at `#security-posture`: 6
+  - cited at `#password-hashing`: 7
+  - cited at `#audit-logging`: 8
+  - cited at `#account-enumeration-prevention`: 9
 - `package.json`
   - probed, has `cross_backend_ts_differential`: 3
-  - probed, has `"test:cross:swap"`: 7
-  - probed, has `"test:cross:both-live"`: 7
+  - probed, has `"test:cross:swap"`: 10
+  - probed, has `"test:cross:both-live"`: 10
   - probed, the `check` script lacks `test:faults`: 1
 - `README.md`
-  - cited: 8
+  - cited: 11
 - `src/test/auth/cell_faults_replay.ts`
   - probed, exists: 1
 - `src/test/auth/cell_faults_run.ts`
-  - cited: 9
+  - cited: 12
 - `src/test/CLAUDE.md`
-  - cited at `#cross-backend-self-tests-srctestcross_backend`: 3, 7, 5, 10
+  - cited at `#cross-backend-self-tests-srctestcross_backend`: 3, 10, 6, 13
   - cited at `#cell-fault-list-authcell_faultsts`: 1
-  - cited at `#composable-test-suites`: 5
+  - cited at `#composable-test-suites`: 6
 - `src/test/cross_backend/run_cross.ts`
-  - probed, exists: 7
+  - probed, exists: 10
 - any CI workflow
-  - probed, lacks `test:cross:rust-spine-stub`: 7
-  - probed, lacks `test:cross:parity`: 7
-  - probed, lacks `test:cross:swap`: 7
-  - probed, lacks `test:cross:both-live`: 7
+  - probed, lacks `test:cross:rust-spine-stub`: 10
+  - probed, lacks `test:cross:parity`: 10
+  - probed, lacks `test:cross:swap`: 10
+  - probed, lacks `test:cross:both-live`: 10
 
 Records:
 
@@ -169,9 +177,12 @@ Records:
 2. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
 3. [Oracles in use: fuz_app backend on Node against The same backend on Bun](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-on-node-against-the-same-backend-on-bun)
 4. [Rules that moved down: State a new mount flag in every test server config](https://docs.fuz.dev/coherence/moved#moved-state-a-new-mount-flag-in-every-test-server-config)
-5. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
-6. [A decision of fuz_app: security over speed](https://docs.fuz.dev/values#decisions)
-7. [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
-8. [The opening of the coherence section](https://docs.fuz.dev/coherence)
-9. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
-10. [Glossary: cross-backend suite](https://docs.fuz.dev/glossary#cross-backend-suite)
+5. [Ownership, a decision that passes it](https://docs.fuz.dev/values#ownership)
+6. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
+7. [Performance, a decision that passes it](https://docs.fuz.dev/values#performance)
+8. [Controllability, a decision that passes it](https://docs.fuz.dev/values#controllability)
+9. [A decision of fuz_app: security over speed](https://docs.fuz.dev/values#decisions)
+10. [Oracles in use: fuz_app backend, TypeScript against The fuz spine crates, Rust](https://docs.fuz.dev/coherence/oracles#oracle-fuz_app-backend-typescript-against-the-fuz-spine-crates-rust)
+11. [The opening of the coherence section](https://docs.fuz.dev/coherence)
+12. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
+13. [Glossary: cross-backend suite](https://docs.fuz.dev/glossary#cross-backend-suite)

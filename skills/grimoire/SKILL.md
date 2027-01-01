@@ -386,8 +386,13 @@ one or more slices:
 - **Forks go to the operator early and in batches**: what is public or hard
   to reverse is asked before a slice waits on it.
 - **Every stop ends on a question to the operator**, asked after the stop's
-  bookkeeping, unless the operator has said to end the session. The
-  question is how the operator learns that the arc stopped.
+  bookkeeping, unless the operator has said to end the session or asked for
+  an autonomous one. The question is how the operator learns that the arc
+  stopped.
+- **An autonomous session asks only at the start**, when the operator wants a
+  long run without questions. It works in whatever order makes sense, saves
+  what it can't answer for a later session, runs until nothing is left that
+  it may do, and ends on a report.
 
 ## Health
 

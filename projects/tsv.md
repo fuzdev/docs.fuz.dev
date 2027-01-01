@@ -2,9 +2,9 @@
 
 > tooling · ready · Rust · https://tsv.fuz.dev/
 
-[tsv](https://github.com/fuzdev/tsv) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/tsv
+[tsv](https://github.com/fuzdev/tsv) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/tsv
 
-Listed below: 2 consumers, 1 more for development, 9 dependencies for development, 19 holds, 16 comparisons, 12 gate entries, 3 kept actions, 2 moved rules, 5 values records.
+Listed below: 2 consumers, 1 more for development, 9 dependencies for development, 19 holds, 16 comparisons, 12 gate entries, 3 kept actions, 2 moved rules, 8 values records.
 
 In brief:
 
@@ -294,9 +294,12 @@ The order tsv states its priorities in, highest first (The [tsv README](https://
 Over every choice: staying simple.
 
 - A decision: speed over size. Profile-guided builds of the shipped CLI and N-API addon. Cost: Larger binaries. [performance](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#profile-guided-builds)
-- A decision: speed over simplicity. Hand-written copies of a word loop kept, where folding them onto one shared walker measured slower. Cost: Duplicated code, each copy with its own proof. [performance method](https://github.com/fuzdev/tsv/blob/main/docs/performance_method.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask)
-- Where the stack falls short of performance: tsv [pins the few type widths](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair) a change must not move, in its test build, and prints the rest
-- A context: By default. tsv's stated order: speed, then binary size and memory usage. The [tsv README](https://github.com/fuzdev/tsv/blob/main/README.md#design)
+- A decision: speed over simplicity. Hand-written copies of a word loop kept, where folding them onto one shared walker ran more instructions. Cost: Duplicated code, each copy with its own proof. [performance method](https://github.com/fuzdev/tsv/blob/main/docs/performance_method.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask)
+- Passes the question of simplicity: tsv's [formatter](https://github.com/fuzdev/tsv/blob/main/README.md#tsv), which has a single style and no style options
+- Where the stack falls short of correctness: tsv's [README](https://github.com/fuzdev/tsv/blob/main/README.md#tsv) says its parsers' rejection of invalid code is unfinished
+- Where the stack falls short of performance: tsv [pins the few type widths](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair) a change must not move, and prints the rest
+- Where the stack falls short of ownership: tsv's [README](https://github.com/fuzdev/tsv/blob/main/README.md#tsv) says it can be extended only by using its Rust crates as libraries or by forking it
+- A context: A tool run over many files. tsv states speed first, then binary size and memory usage, and says a minimal build matters more for WASM. The [tsv README](https://github.com/fuzdev/tsv/blob/main/README.md#design)
 
 From the [values](https://docs.fuz.dev/values) page.
 
@@ -411,8 +414,10 @@ The files and headings of its repos that a record of this site cites, and the pr
   - probed, the `check` script lacks `perf:ab`: 43
 - `README.md`
   - cited: 44
-  - cited at `#tsv`: 45
-  - cited at `#design`: 46
+  - cited at `#tsv`: 45, 46, 47, 48
+  - cited at `#design`: 49
+  - probed, has `negative cases (rejecting invalid code) are unfinished`: 45
+  - probed, has `limited to using its Rust crates as libraries (or forking)`: 47
 - `scripts/engine_parity.ts`
   - probed, exists: 7
 - `scripts/publish.ts`
@@ -449,7 +454,7 @@ The files and headings of its repos that a record of this site cites, and the pr
 ### tsv.fuz.dev
 
 - `CLAUDE.md`
-  - cited at `#benchmarks`: 47
+  - cited at `#benchmarks`: 50
 
 Records:
 
@@ -497,6 +502,9 @@ Records:
 42. [Oracles in use: tsv typechecker against The recorded error baselines of TypeScript's Go port](https://docs.fuz.dev/coherence/oracles#oracle-tsv-typechecker-against-the-recorded-error-baselines-of-typescripts-go-port)
 43. [Gates: Wall time and instruction counts against a base](https://docs.fuz.dev/coherence/gates#gate-wall-time-and-instruction-counts-against-a-base)
 44. [A slow check gets skipped, Shape: Fast tools](https://docs.fuz.dev/coherence/checks#slow-shape)
-45. [The order tsv states](https://docs.fuz.dev/values#orders)
-46. [Performance by context: By default](https://docs.fuz.dev/values#contexts)
-47. [A wrong claim gets acted on, Tool: Figures computed from reports](https://docs.fuz.dev/coherence/claims#claim-tool)
+45. [Correctness, where the stack falls short](https://docs.fuz.dev/values#correctness)
+46. [Simplicity, a decision that passes it](https://docs.fuz.dev/values#simplicity)
+47. [Ownership, where the stack falls short](https://docs.fuz.dev/values#ownership)
+48. [The order tsv states](https://docs.fuz.dev/values#orders)
+49. [Performance by context: A tool run over many files](https://docs.fuz.dev/values#contexts)
+50. [A wrong claim gets acted on, Tool: Figures computed from reports](https://docs.fuz.dev/coherence/claims#claim-tool)

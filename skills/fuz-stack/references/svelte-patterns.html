@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/4LX7VM4J.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.BBvvXhZn.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.I0EMGiQb.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.DD3x8M48.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.BpmUr-YE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/VkISOEpb.js" rel="modulepreload">
@@ -42,15 +42,15 @@
 		<link href="/_app/immutable/chunks/P4KGtBr1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DKYqh12X.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdyrSMAI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D3--j3S9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-C-hwkFh.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cj34zxTL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/45.DwY_Aggg.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CLK6vq_3.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/45.dRUn8kT2.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cy5lZK0d.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Kusm-Xys.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/xLMuFUky.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/rwmeHnXE.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D6w-xrNa.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C7li0qWp.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -127,7 +127,10 @@ stops recomputing when that component or effect is destroyed, and reads
 return the last value (Svelte warns <!--]--><!--[3--><!--[-1--><code>derived_inert</code><!--]--><!--]--><!--[2--> in DEV). State that must
 outlive its creator is constructed outside any effect: an event handler, an
 async continuation, or a never-destroyed <!--]--><!--[3--><!--[-1--><code>$effect.root</code><!--]--><!--]--><!--[2--> (zzz's
-<!--]--><!--[3--><!--[-1--><code>create_detached</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->An immutable tree built at module scope uses getters with private
+<!--]--><!--[3--><!--[-1--><code>create_detached</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A value computed in markup is <!--]--><!--[3--><!--[-1--><code>{const x = $derived(…)}</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2-->, not the legacy
+<!--]--><!--[3--><!--[-1--><code>{@const}</code><!--]--><!--]--><!--[2-->. Without <!--]--><!--[3--><!--[-1--><code>$derived</code><!--]--><!--]--><!--[2--> it's read once and never updates, and nothing
+warns. Inside a <!--]--><!--[3--><!--[-1--><code>{#snippet}</code><!--]--><!--]--><!--[2--> write <!--]--><!--[3--><!--[-1--><code>{const x = $derived.by(() => …)}</code><!--]--><!--]--><!--[2-->:
+ESLint's parser fails on <!--]--><!--[3--><!--[-1--><code>$derived(…)</code><!--]--><!--]--><!--[2--> there, and <!--]--><!--[3--><!--[-1--><code>gro check</code><!--]--><!--]--><!--[2--> doesn't lint.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->An immutable tree built at module scope uses getters with private
 caches, not <!--]--><!--[3--><!--[-1--><code>$derived</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></strong><!--]--><!--[2--> Svelte's server runtime memoizes a <!--]--><!--[3--><!--[-1--><code>$derived</code><!--]--><!--]--><!--[2--> only
 when it is created during a render, so a module-scope instance recomputes
 on every read while prerendering. fuz_ui's <!--]--><!--[3--><!--[-1--><code>Library</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>Module</code><!--]--><!--]--><!--[2-->, and
@@ -169,7 +172,23 @@ context itself never changes (<!--]--><!--[3--><!--[-1--><code>theme_state_conte
 it lazily. Calling the getter once at init captures a snapshot:<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!--[--><code data-lang="typescript" class="svelte-jqsy8a"><!--[-1--><!---->theme_state_context<span class="token_punctuation">.</span><span class="token_function">set</span><span class="token_punctuation">(()</span> <span class="token_operator">=></span> theme_state<span class="token_punctuation">);</span>
 <span class="token_comment">// a consumer</span>
 <span class="token_keyword">const</span> get_theme_state <span class="token_operator">=</span> theme_state_context<span class="token_punctuation">.</span><span class="token_function">get</span><span class="token_punctuation">();</span>
-<span class="token_keyword">const</span> theme_state <span class="token_operator">=</span> <span class="token_function">$derived</span><span class="token_punctuation">(</span><span class="token_function">get_theme_state</span><span class="token_punctuation">());</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[14--><!----><h2 id="snippets-and-each-blocks"><!--[--><!--[2-->Snippets and each blocks<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A snippet takes typed arguments.<!--]--><!--]--><!----></strong><!--]--><!--[2--> fuz_ui's <!--]--><!--[3--><!--[-1--><code>Dialog</code><!--]--><!--]--><!--[2--> hands its content a
+<span class="token_keyword">const</span> theme_state <span class="token_operator">=</span> <span class="token_function">$derived</span><span class="token_punctuation">(</span><span class="token_function">get_theme_state</span><span class="token_punctuation">());</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[4--><strong><!--[--><!--[2-->A child that registers with its parent does it during init<!--]--><!--]--><!----></strong><!--]--><!--[2-->, not in an
+effect, which the server never runs. Pass getters for what can change, and give
+<!--]--><!--[3--><!--[-1--><code>onDestroy</code><!--]--><!--]--><!--[2--> the function that removes it. That function removes only its own
+entry, since a replacement initializes before the old child is destroyed:<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!--[--><code data-lang="typescript" class="svelte-jqsy8a"><!--[-1--><!----><span class="token_comment">// after fuz_ui's TomeHeader.svelte, simplified</span>
+<span class="token_keyword">const</span> id <span class="token_operator">=</span> $props<span class="token_punctuation">.</span><span class="token_function">id</span><span class="token_punctuation">();</span>
+<span class="token_function">onDestroy</span><span class="token_punctuation">(</span>
+	docs_links<span class="token_punctuation">.</span><span class="token_function">add</span><span class="token_punctuation">(</span>
+		<span class="token_punctuation">{</span>
+			id<span class="token_punctuation">,</span>
+			<span class="token_keyword">get</span> <span class="token_function">text</span><span class="token_punctuation">()</span> <span class="token_punctuation">{</span>
+				<span class="token_special_keyword">return</span> title<span class="token_punctuation">;</span>
+			<span class="token_punctuation">}</span>
+		<span class="token_punctuation">},</span>
+		page<span class="token_punctuation">.</span>url<span class="token_punctuation">.</span>pathname
+	<span class="token_punctuation">)</span>
+<span class="token_punctuation">);</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[3--><!--[-1--><code>onDestroy</code><!--]--><!--]--><!--[2--> runs on the server too, as the render ends, and a parent that renders
+the entries has to read them after its children.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="snippets-and-each-blocks"><!--[--><!--[2-->Snippets and each blocks<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A snippet takes typed arguments.<!--]--><!--]--><!----></strong><!--]--><!--[2--> fuz_ui's <!--]--><!--[3--><!--[-1--><code>Dialog</code><!--]--><!--]--><!--[2--> hands its content a
 <!--]--><!--[3--><!--[-1--><code>DialogContext</code><!--]--><!--]--><!--[2--> (<!--]--><!--[3--><!--[-1--><code>children: Snippet&lt;[dialog: DialogContext]></code><!--]--><!--]--><!--[2-->), and a
 generic list (<!--]--><!--[3--><!--[-1--><code>generics="T"</code><!--]--><!--]--><!--[2--> on the script tag) takes <!--]--><!--[3--><!--[-1--><code>Snippet&lt;[item: T]></code><!--]--><!--]--><!--[2-->,
 as zzz's <!--]--><!--[3--><!--[-1--><code>SortableList</code><!--]--><!--]--><!--[2--> and fuz_app's <!--]--><!--[3--><!--[-1--><code>Datatable</code><!--]--><!--]--><!--[2--> do.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A tree renders through recursive snippets, not a recursive component<!--]--><!--]--><!----></strong><!--]--><!--[2-->,
@@ -192,7 +211,9 @@ and the effect never reruns:<!--]--><!--[15--><!--[0--><!--[--><code data-lang="
 <!--]--><!--[3--><!--[-1--><code>bind:this</code><!--]--><!--]--><!--[2--> plus a <!--]--><!--[3--><!--[-1--><code>ResizeObserver</code><!--]--><!--]--><!--[2--> in an effect. An observer made by hand is
 for what a binding can't do: watch an element the component doesn't render
 (the scroll container, <!--]--><!--[3--><!--[-1--><code>document.body</code><!--]--><!--]--><!--[2-->), or run an attachment's or a state
-class's own measuring.<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="attachments"><!--[--><!--[2-->Attachments<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[3--><!--[-1--><code>{@attach}</code><!--]--><!--]--><!--[2--> replaces <!--]--><!--[3--><!--[-1--><code>use:</code><!--]--><!--]--><!--[2-->. A standalone attachment is exported as a factory
+class's own measuring.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>untrack</code><!--]--><!--]--><!--[2--> a call that runs the page's code<!--]--><!--]--><!----></strong><!--]--><!--[2-->: <!--]--><!--[3--><!--[-1--><code>focus()</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>showModal()</code><!--]--><!--]--><!--[2-->, and
+<!--]--><!--[3--><!--[-1--><code>showPopover()</code><!--]--><!--]--><!--[2--> fire events at once, so in an effect or an attachment any state
+that a listener reads becomes a dependency (fuz_ui's <!--]--><!--[3--><!--[-1--><code>Dialog.svelte</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="attachments"><!--[--><!--[2-->Attachments<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[3--><!--[-1--><code>{@attach}</code><!--]--><!--]--><!--[2--> replaces <!--]--><!--[3--><!--[-1--><code>use:</code><!--]--><!--]--><!--[2-->. A standalone attachment is exported as a factory
 that takes its config and returns the <!--]--><!--[3--><!--[-1--><code>Attachment</code><!--]--><!--]--><!--[2-->:
 <!--]--><!--[3--><!--[-1--><code>{@attach autofocus(options)}</code><!--]--><!--]--><!--[2--> (fuz_ui's <!--]--><!--[3--><!--[-1--><code>autofocus.svelte.ts</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></p><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->An attachment that builds an expensive observer takes a getter<!--]--><!--]--><!----></strong><!--]--><!--[2-->, as
 <!--]--><!--[3--><!--[-1--><code>intersect(() => params)</code><!--]--><!--]--><!--[2--> does, and reads it in an effect of its own.
@@ -223,11 +244,19 @@ once at init.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4-->
 intersected with the component's own props, spread as <!--]--><!--[3--><!--[-1--><code>{...rest}</code><!--]--><!--]--><!--[2-->, with the
 class merged as an array after the spread (<!--]--><!--[3--><!--[-1--><code>class={['card', rest.class]}</code><!--]--><!--]--><!--[2-->).
 A caller may pass an array or object, which interpolation
-(<!--]--><!--[3--><!--[-1--><code>class="card {rest.class}"</code><!--]--><!--]--><!--[2-->) turns into a string.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->When the root tag varies<!--]--><!--]--><!----></strong><!--]--><!--[2-->, don't intersect both element types. Type the
+(<!--]--><!--[3--><!--[-1--><code>class="card {rest.class}"</code><!--]--><!--]--><!--[2-->) turns into a string.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The caller's class goes last<!--]--><!--]--><!----></strong><!--]--><!--[2-->: <!--]--><!--[3--><!--[-1--><code>class={['card', { selected }, rest.class]}</code><!--]--><!--]--><!--[2-->.
+In Svelte 5.63, a <!--]--><!--[3--><!--[-1--><code>false</code><!--]--><!--]--><!--[2--> in a class object removes that class from everything
+before it, so with the flags last, <!--]--><!--[3--><!--[-1--><code>selected={false}</code><!--]--><!--]--><!--[2--> strips a caller's own
+<!--]--><!--[3--><!--[-1--><code>selected</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->When the root tag varies<!--]--><!--]--><!----></strong><!--]--><!--[2-->, don't intersect both element types. Type the
 shared rest as <!--]--><!--[3--><!--[-1--><code>HTMLAttributes&lt;HTMLElement></code><!--]--><!--]--><!--[2--> and take each branch's own
 attributes as an <!--]--><!--[3--><!--[-1--><code>*_attrs</code><!--]--><!--]--><!--[2--> prop: <!--]--><!--[3--><!--[-1--><code>Card</code><!--]--><!--]--><!--[2-->'s <!--]--><!--[3--><!--[-1--><code>a_attrs?: SvelteHTMLElements['a']</code><!--]--><!--]--><!--[2-->,
 <!--]--><!--[3--><!--[-1--><code>Alert</code><!--]--><!--]--><!--[2-->'s <!--]--><!--[3--><!--[-1--><code>button_attrs</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>div_attrs</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>$props.id()</code><!--]--><!--]--><!--]--><!----></strong><!--]--><!--[2--> for <!--]--><!--[3--><!--[-1--><code>id</code><!--]--><!--]--><!--[2-->/<!--]--><!--[3--><!--[-1--><code>for</code><!--]--><!--]--><!--[2--> pairs and SVG <!--]--><!--[3--><!--[-1--><code>&lt;defs></code><!--]--><!--]--><!--[2--> references. No
-counters, no <!--]--><!--[3--><!--[-1--><code>crypto</code><!--]--><!--]--><!--[2--> ids.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Props are documented inline in the <!--]--><!--[3--><!--[-1--><code>$props()</code><!--]--><!--]--><!--[2--> type (see
+counters, no <!--]--><!--[3--><!--[-1--><code>crypto</code><!--]--><!--]--><!--[2--> ids.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->An owner that may refuse a <!--]--><!--[3--><!--[-1--><code>$bindable</code><!--]--><!--]--><!--[2--> value binds a getter and a setter<!--]--><!--]--><!----></strong><!--]--><!--[2-->:
+<!--]--><!--[3--><!--[-1--><code>bind:value={() => size, (v) => { if (in_stock(v)) size = v; }}</code><!--]--><!--]--><!--[2-->. With a plain
+<!--]--><!--[3--><!--[-1--><code>value={size}</code><!--]--><!--]--><!--[2--> the component shows its own write until it's passed another
+value.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A helper that gives an element attributes and behavior returns props to
+spread<!--]--><!--]--><!----></strong><!--]--><!--[2-->, with the attachment under <!--]--><!--[3--><!--[-1--><code>createAttachmentKey()</code><!--]--><!--]--><!--[2-->: fuz_ui's
+<!--]--><!--[3--><!--[-1--><code>&lt;button {...tooltip('save')}></code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[2-->Props are documented inline in the <!--]--><!--[3--><!--[-1--><code>$props()</code><!--]--><!--]--><!--[2--> type (see
 <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/tsdoc-comments"><!--[--><!--[2-->./tsdoc-comments<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="events"><!--[--><!--[2-->Events<!--]--><!--]--><!----></h2><!----><!--]--><!--[9--><!--[-1--><ul><!--[--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[3--><!--[-1--><code>on()</code><!--]--><!--]--><!--[2--> from <!--]--><!--[3--><!--[-1--><code>svelte/events</code><!--]--><!--]--><!--[2--> for a DOM listener added in code<!--]--><!--]--><!----></strong><!--]--><!--[2-->: an
 attachment, a <!--]--><!--[3--><!--[-1--><code>.svelte.ts</code><!--]--><!--]--><!--[2--> class, a helper. It keeps ordering with
 Svelte's delegated handlers and returns its cleanup. On an ancestor it
@@ -256,16 +285,16 @@ trap are in <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/css-
 			
 			<script>
 				{
-					__sveltekit_1cacaoy = {
+					__sveltekit_apxyup = {
 						base: "",
-						version: "b927c9d7cb5b752f0a5a4a2469977285383929cf"
+						version: "501456ed0254e0f3ef022428c20f0fb4061638e0"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DlrE09En.js").then(async (kit) => {
-						kit.init(__sveltekit_1cacaoy);
-						const app = await import("/_app/immutable/entry/app.BBvvXhZn.js");
+						kit.init(__sveltekit_apxyup);
+						const app = await import("/_app/immutable/entry/app.DD3x8M48.js");
 						kit.start(app, element, {
 							node_ids: [0, 45],
 							data: [null,null],

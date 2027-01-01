@@ -1,0 +1,1 @@
+import{dt as e,ft as t}from"../chunks/BACvywdb.js";import{t as n}from"../chunks/Cy5lZK0d.js";import{n as r}from"../chunks/ParV3yx7.js";function i(i,a){t(a,!0),n(i,{get doc(){return r[1]},skill:`grimoire`,base:`/skills/grimoire/references/`}),e()}export{i as component};

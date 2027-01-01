@@ -331,7 +331,9 @@ over `install_mock_websocket`.
 
 ## DOM tests
 
-`// @vitest-environment jsdom` above the imports. jsdom has no
+`// @vitest-environment jsdom` above the imports. Mounting needs Svelte's client
+build, so the test config resolves the `browser` condition
+(`resolve: { conditions: ['browser'] }`, in test mode only). jsdom has no
 `ResizeObserver` or `IntersectionObserver`, so stub them before the component
 mounts:
 

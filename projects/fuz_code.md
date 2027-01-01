@@ -2,7 +2,7 @@
 
 > frontend · ready · TypeScript · https://code.fuz.dev/
 
-[fuz_code](https://github.com/fuzdev/fuz_code) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_code
+[fuz_code](https://github.com/fuzdev/fuz_code) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_code
 
 Listed below: 1 consumer, 16 more for development, 2 dependencies, 6 more for development, 5 gate entries, 3 values records.
 
@@ -97,6 +97,7 @@ The files and headings of its repos that a record of this site cites, and the pr
   - cited at `#cost-model`: 1
   - cited at `#development-guidelines`: 2, 3
   - probed, has `hand-pasted from the browser benchmark UI`: 1
+  - probed, has `The internal benchmark above is the regression gate`: 1
 
 Records:
 

@@ -2,9 +2,9 @@
 
 > fullstack · early · Rust
 
-[fuz](https://github.com/fuzdev/fuz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz
+[fuz](https://github.com/fuzdev/fuz) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz
 
-Listed below: 4 consumers, 1 dependency for development, 4 holds, 4 comparisons, 4 gate entries, 1 kept action, 1 moved rule, 3 values records, 16 verify lines.
+Listed below: 4 consumers, 1 dependency for development, 4 holds, 4 comparisons, 4 gate entries, 1 kept action, 1 moved rule, 5 values records, 16 verify lines.
 
 In brief:
 
@@ -71,7 +71,7 @@ Paths are from the repo's root. A doc is a Markdown file at the repo's root othe
 
 ## What it declares from outside the stack
 
-- runtime, in Cargo.toml: argh, argon2, axum, base64, blake3, bytes, deadpool-postgres, ed25519-dalek, flate2, futures, futures-util, getrandom, graviola, hex, hmac, hyper, hyper-util, libc, lru, nix, notify, parking_lot, postcard, rand, reqwest, rustls, rustls-graviola, semver, serde, serde_json, sha1, sha2, subtle, tar, tempfile, thiserror, time, tokio, tokio-postgres, tokio-util, tower, tower-http, tracing, tracing-appender, tracing-subscriber, tungstenite, url, uuid, zeroize
+- runtime, in Cargo.toml: argh, argon2, axum, base64, blake3, bytes, deadpool-postgres, ed25519-dalek, flate2, futures, futures-util, getrandom, graviola, hex, hmac, http-body-util, hyper, hyper-util, libc, lru, nix, notify, parking_lot, postcard, rand, reqwest, rustls, rustls-graviola, semver, serde, serde_json, sha1, sha2, subtle, tar, tempfile, thiserror, time, tokio, tokio-postgres, tokio-tungstenite, tokio-util, tower, tower-http, tracing, tracing-appender, tracing-subscriber, tungstenite, url, uuid, zeroize
 
 ## Holds that name it
 
@@ -107,10 +107,12 @@ Paths are from the repo's root. A doc is a Markdown file at the repo's root othe
 The order fuz states its priorities in, highest first ([fuz's values](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy)):
 
 1. security
-2. performance
+2. performance: fast startup, minimal overhead, efficient IPC
 
-- Passes the question of security: fuz's [values and policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), where security comes first, then performance
-- Cited for how a claim is made: fuz's [policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy) to say planned when a thing is not built
+- Passes the question of security: fuz's [values and policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), where security comes first, then performance, and as little information as possible is leaked
+- Passes the question of performance: fuz's [daemon](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#scope), where a long-running workload is tied to client demand and one watcher serves many clients
+- Passes the question of ownership: fuz's [values and policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), where infrastructure is something a person can own, works offline, and keeps sensitive data in local files, and the code is 0BSD-licensed
+- Cited for how a claim is made: fuz's [policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy) to measure rather than guess, and to say planned when a thing is not built
 
 From the [values](https://docs.fuz.dev/values) page.
 
@@ -149,44 +151,45 @@ The files and headings of its repos that a record of this site cites, and the pr
   - probed, has `npm run test:cross:rust-spine-stub`: 3
   - probed, has `npm run test:cross:parity`: 3
 - `CLAUDE.md`
-  - cited at `#values-and-policy`: 6, 7, 8
+  - cited at `#values-and-policy`: 6, 7, 8, 9
+  - cited at `#scope`: 10
   - cited at `#status`: 4
-  - probed, has `cargo xtask check-release`: 9
+  - probed, has `cargo xtask check-release`: 11
   - probed, has `the hosted install channel (nothing published to fetch)`: 4
 - `crates/fuz_audit/src/test_targets.rs`
-  - probed, has `.github/workflows/check.yml`: 10
+  - probed, has `.github/workflows/check.yml`: 12
 - `crates/fuz_npm/tests/semver_diff.rs`
   - probed, exists: 1
 - `crates/fuz_npm/tests/semver/expected.json`
   - probed, exists: 1
 - `crates/fuz/src/build.rs`
-  - probed, has `fn verify_reproducibility`: 11
+  - probed, has `fn verify_reproducibility`: 13
 - `crates/fuz/tests/required_programs.rs`
-  - probed, has `the_mkfifo_the_fifo_tests_run_is_installed`: 10
+  - probed, has `the_mkfifo_the_fifo_tests_run_is_installed`: 12
 - `crates/xtask/src/check_release.rs`
   - probed, has `extra_forbidden: &["fuz_sign"]`: 4
 - `crates/xtask/tests/db_suite_lists.rs`
-  - probed, has `.github/workflows/check.yml`: 10
+  - probed, has `.github/workflows/check.yml`: 12
 - `docs/artifacts.md`
-  - cited at `#two-hashes`: 12
-  - cited at `#build-and-verification`: 12
-  - cited at `#cli-commands`: 11
+  - cited at `#two-hashes`: 14
+  - cited at `#build-and-verification`: 14
+  - cited at `#cli-commands`: 13
 - `docs/deferred_security.md`
-  - cited at `#generic-hardening`: 11
-  - probed, has `Reproducible builds + rebuilder attestations`: 11
+  - cited at `#generic-hardening`: 13
+  - probed, has `Reproducible builds + rebuilder attestations`: 13
 - `docs/release_format.md`
   - cited at `#verification-flow`: 4
 - `docs/release_log_check.md`
-  - cited: 13
-  - cited at `#what-it-adds`: 13
-  - cited at `#limits`: 13
-  - probed, has `Status: implemented, inactive by default`: 13
+  - cited: 15
+  - cited at `#what-it-adds`: 15
+  - cited at `#limits`: 15
+  - probed, has `Status: implemented, inactive by default`: 15
 - `docs/release_log.md`
-  - cited at `#recording-a-release`: 13
+  - cited at `#recording-a-release`: 15
 - `docs/security-model.md`
   - cited at `#trust-model`: 4
   - cited at `#first-binary-bootstrap`: 4
-  - cited at `#key-compromise-response`: 13
+  - cited at `#key-compromise-response`: 15
 - `docs/signing.md`
   - cited at `#architecture`: 4
 - `scripts/fuzi-gate.sh`
@@ -196,12 +199,12 @@ The files and headings of its repos that a record of this site cites, and the pr
 - `scripts/fuzi-gate/README.md`
   - cited at `#what-it-asserts-per-fixture-both-libcs`: 2
 - `scripts/fuzi-resolve-gate/README.md`
-  - cited at `#fuzi-resolution-gate`: 14
+  - cited at `#fuzi-resolution-gate`: 16
 - `scripts/fuzi-resolve-gate/run.mjs`
-  - probed, exists: 14
+  - probed, exists: 16
 - `scripts/install-test/README.md`
-  - cited at `#mutation-gate`: 15, 16
-  - cited at `#run`: 17
+  - cited at `#mutation-gate`: 17, 18
+  - cited at `#run`: 19
 - `scripts/install.sh`
   - probed, has `` the `.sha512` sidecar beside the binary, on the same host ``: 4
 - `scripts/semver-diff/README.md`
@@ -210,10 +213,10 @@ The files and headings of its repos that a record of this site cites, and the pr
   - probed, lacks `musl`: 2
   - probed, lacks `test:cross:swap`: 3
   - probed, lacks `test:cross:both-live`: 3
-  - probed, lacks `fuzi-resolve-gate`: 14
-  - probed, has `cargo xtask check-release`: 9
-  - probed, has `cargo test`: 10
-  - probed, has `scripts/install-test-mutants.sh`: 16
+  - probed, lacks `fuzi-resolve-gate`: 16
+  - probed, has `cargo xtask check-release`: 11
+  - probed, has `cargo test`: 12
+  - probed, has `scripts/install-test-mutants.sh`: 18
 
 Records:
 
@@ -224,13 +227,15 @@ Records:
 5. [Two copies drift apart, Tool: Drift checks and twin suites](https://docs.fuz.dev/coherence/design#copies-tool)
 6. [The values, on how a claim is made](https://docs.fuz.dev/values)
 7. [Security, a decision that passes it](https://docs.fuz.dev/values#security)
-8. [The order fuz states](https://docs.fuz.dev/values#orders)
-9. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-10. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
-11. [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
-12. [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
-13. [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
-14. [Oracles in use: fuz's package resolver against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-resolver-against-npm)
-15. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
-16. [Gates: Mutation gate](https://docs.fuz.dev/coherence/gates#gate-mutation-gate)
-17. [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool)
+8. [Ownership, a decision that passes it](https://docs.fuz.dev/values#ownership)
+9. [The order fuz states](https://docs.fuz.dev/values#orders)
+10. [Performance, a decision that passes it](https://docs.fuz.dev/values#performance)
+11. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
+12. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+13. [What a reader can verify: Reproducible builds](https://docs.fuz.dev/verify#rebuilding)
+14. [What a reader can verify: Content addressing](https://docs.fuz.dev/verify#addressing)
+15. [What a reader can verify: Release log](https://docs.fuz.dev/verify#log)
+16. [Oracles in use: fuz's package resolver against npm](https://docs.fuz.dev/coherence/oracles#oracle-fuzs-package-resolver-against-npm)
+17. [Green but wrong, Tool: Oracles, mutants and control cases](https://docs.fuz.dev/coherence/checks#green-tool)
+18. [Gates: Mutation gate](https://docs.fuz.dev/coherence/gates#gate-mutation-gate)
+19. [A gate stops gating, Tool: Suites that fail on a skip](https://docs.fuz.dev/coherence/checks#gate-tool)

@@ -267,8 +267,18 @@ suite launches.
   workspace enforces it with clippy's `disallowed-types` and
   `disallowed-methods` (axum's `Path`, `RawPathParams`, `Query` and `Form`,
   `form_urlencoded::parse`, `Url::query_pairs`); a consumer workspace copies
-  those entries into its own `clippy.toml` and holds the copy and its
+    those entries into its own `clippy.toml` and holds the copy and its
   suppressions with a `fuz_testing::request_reads_census!` test.
+- A handler that reads a JSON body takes `fuz_http::InboundBody` as its last
+  extractor, where it would take `Bytes`, and its state hands over the
+  server's in-flight budget (`FromRef`). The body is charged to the budget
+    as it arrives, and a refusal (the budget spent, or too many JSON tokens)
+  is carried to the handler, which answers it after its own earlier checks:
+  `fuz_http::parse_json_body` takes the body and answers a REST route's
+  refusals, and `InboundBody::admit` gives a handler with a shape of its own
+  the body or the refusal.
+
+
 - Route each path in one `RouteGroup`: each group's method router carries
   the 405 fallback, and `compose_stack` panics at boot on a path split
   across two. A server with a static or SPA fallback of its own answers an
@@ -345,8 +355,7 @@ fn thing_get_spec() -> ActionSpec {
             let thing = fuz_db::action_db_call!(ctx, query_thing_get(id))
                 .map_err(|e| fuz_http::internal_error_with_source("thing_get", &e))?
                 .ok_or_else(|| fuz_http::not_found("thing", None))?;
-            serde_json::to_value(thing)
-                .map_err(|e| fuz_http::internal_error_with_source("thing_get", &e))
+            fuz_http::serialize_result(thing)
         })
     });
     ActionSpec::read_only(

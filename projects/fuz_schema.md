@@ -2,9 +2,9 @@
 
 > utilities · ready · TypeScript, Rust · https://schema.fuz.dev/
 
-[fuz_schema](https://github.com/fuzdev/fuz_schema) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_schema
+[fuz_schema](https://github.com/fuzdev/fuz_schema) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/fuz_schema
 
-Listed below: 8 consumers, 11 more for development, 8 dependencies for development, 8 holds, 2 comparisons, 8 gate entries, 1 kept action, 12 values records.
+Listed below: 8 consumers, 11 more for development, 8 dependencies for development, 8 holds, 2 comparisons, 8 gate entries, 1 kept action, 13 values records.
 
 In brief:
 
@@ -128,6 +128,7 @@ The order fuz_schema states its priorities in, highest first ([fuz_schema's prio
 - A decision: speed over memory. A lowercase conversion that always copies, where a test that skips the copy allocated less and ran slower. Cost: A copy allocated for a string already lowercase. [declined](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#to_lower_case-returning-an-input-already-lowercase)
 - A decision: memory over speed. No map from key to position held by each object schema, where one made some lookups faster. Cost: The faster lookup on input out of the schema's order. [declined](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md#a-map-from-each-key-to-its-position)
 - Passes the question of correctness: fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a fix for over-acceptance goes ahead of speed and size
+- Passes the question of performance: fuz_schema's [comparison](https://github.com/fuzdev/fuz_schema/blob/main/README.md#fuz_schema), where its interpreted mode holds the least memory of the libraries measured
 - Where the stack falls short of performance: fuz_schema's grade [checks](https://github.com/fuzdev/fuz_schema/blob/main/docs/grading.md#rules) the heap each further schema retains, and only lists what allocates more or retains more in total
 - A context: A library in a bundle. fuz_schema ranks speed and size together, and a written rule prices the bytes every user pays: roughly a 10% speedup per 50 gzipped bytes of core. [fuz_schema's grading rules](https://github.com/fuzdev/fuz_schema/blob/main/docs/grading.md#rules)
 - A context: Input a remote party wrote. fuz_schema ranks a fix for the time or memory an input can force with correctness, ahead of speed and size. [fuz_schema's priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities)
@@ -172,6 +173,7 @@ The files and headings of its repos that a record of this site cites, and the pr
   - cited: 16, 5
   - cited at `#measurements`: 17
   - cited at `#priorities`: 18, 19, 20, 21
+  - cited at `#fuz_schema`: 22
 - `src/test/json.fixtures.test.ts`
   - probed, exists: 2
 - `src/test/mutants.ts`
@@ -179,7 +181,7 @@ The files and headings of its repos that a record of this site cites, and the pr
 - `src/test/schema.differential.test.ts`
   - probed, exists: 3
 - any CI workflow
-  - probed, has `wasm_size_ceiling.txt`: 22
+  - probed, has `wasm_size_ceiling.txt`: 23
   - probed, lacks `mutate`: 14
 
 Records:
@@ -201,8 +203,9 @@ Records:
 15. [Glossary: mutant](https://docs.fuz.dev/glossary#mutant)
 16. [Two copies drift apart, Shape: One schema, one library](https://docs.fuz.dev/coherence/design#copies-shape)
 17. [A wrong claim gets acted on, Tool: Figures computed from reports](https://docs.fuz.dev/coherence/claims#claim-tool)
-18. [The values, on efficiency](https://docs.fuz.dev/values#contexts)
+18. [The values, on efficiency](https://docs.fuz.dev/values#performance)
 19. [Correctness, a decision that passes it](https://docs.fuz.dev/values#correctness)
 20. [The order fuz_schema states](https://docs.fuz.dev/values#orders)
 21. [Performance by context: Input a remote party wrote](https://docs.fuz.dev/values#contexts)
-22. [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)
+22. [Performance, a decision that passes it](https://docs.fuz.dev/values#performance)
+23. [Gates: Size limits in CI](https://docs.fuz.dev/coherence/gates#gate-size-limits-in-ci)

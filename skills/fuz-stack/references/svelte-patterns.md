@@ -52,6 +52,10 @@ rune fields, provided through context.
   outlive its creator is constructed outside any effect: an event handler, an
   async continuation, or a never-destroyed `$effect.root` (zzz's
   `create_detached`).
+- **A value computed in markup is `{const x = $derived(…)}`**, not the legacy
+  `{@const}`. Without `$derived` it's read once and never updates, and nothing
+  warns. Inside a `{#snippet}` write `{const x = $derived.by(() => …)}`:
+  ESLint's parser fails on `$derived(…)` there, and `gro check` doesn't lint.
 - **An immutable tree built at module scope uses getters with private
   caches, not `$derived`.** Svelte's server runtime memoizes a `$derived` only
   when it is created during a render, so a module-scope instance recomputes
@@ -129,6 +133,30 @@ const get_theme_state = theme_state_context.get();
 const theme_state = $derived(get_theme_state());
 ```
 
+**A child that registers with its parent does it during init**, not in an
+effect, which the server never runs. Pass getters for what can change, and give
+`onDestroy` the function that removes it. That function removes only its own
+entry, since a replacement initializes before the old child is destroyed:
+
+```typescript
+// after fuz_ui's TomeHeader.svelte, simplified
+const id = $props.id();
+onDestroy(
+	docs_links.add(
+		{
+			id,
+			get text() {
+				return title;
+			}
+		},
+		page.url.pathname
+	)
+);
+```
+
+`onDestroy` runs on the server too, as the render ends, and a parent that renders
+the entries has to read them after its children.
+
 ## Snippets and each blocks
 
 - **A snippet takes typed arguments.** fuz_ui's `Dialog` hands its content a
@@ -172,6 +200,9 @@ An effect is the last resort. Compute with `$derived`, sync an element with
   for what a binding can't do: watch an element the component doesn't render
   (the scroll container, `document.body`), or run an attachment's or a state
   class's own measuring.
+- **`untrack` a call that runs the page's code**: `focus()`, `showModal()`, and
+  `showPopover()` fire events at once, so in an effect or an attachment any state
+  that a listener reads becomes a dependency (fuz_ui's `Dialog.svelte`).
 
 ## Attachments
 
@@ -219,12 +250,23 @@ that takes its config and returns the `Attachment`:
   class merged as an array after the spread (`class={['card', rest.class]}`).
   A caller may pass an array or object, which interpolation
   (`class="card {rest.class}"`) turns into a string.
+- **The caller's class goes last**: `class={['card', { selected }, rest.class]}`.
+  In Svelte 5.63, a `false` in a class object removes that class from everything
+  before it, so with the flags last, `selected={false}` strips a caller's own
+  `selected`.
 - **When the root tag varies**, don't intersect both element types. Type the
   shared rest as `HTMLAttributes<HTMLElement>` and take each branch's own
   attributes as an `*_attrs` prop: `Card`'s `a_attrs?: SvelteHTMLElements['a']`,
   `Alert`'s `button_attrs` and `div_attrs`.
 - **`$props.id()`** for `id`/`for` pairs and SVG `<defs>` references. No
   counters, no `crypto` ids.
+- **An owner that may refuse a `$bindable` value binds a getter and a setter**:
+  `bind:value={() => size, (v) => { if (in_stock(v)) size = v; }}`. With a plain
+  `value={size}` the component shows its own write until it's passed another
+  value.
+- **A helper that gives an element attributes and behavior returns props to
+  spread**, with the attachment under `createAttachmentKey()`: fuz_ui's
+  `<button {...tooltip('save')}>`.
 - Props are documented inline in the `$props()` type (see
   ./tsdoc-comments.md).
 

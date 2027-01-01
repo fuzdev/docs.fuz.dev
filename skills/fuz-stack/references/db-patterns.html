@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/4LX7VM4J.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.BBvvXhZn.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.I0EMGiQb.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.DD3x8M48.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.BpmUr-YE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/VkISOEpb.js" rel="modulepreload">
@@ -42,15 +42,15 @@
 		<link href="/_app/immutable/chunks/P4KGtBr1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DKYqh12X.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdyrSMAI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D3--j3S9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-C-hwkFh.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cj34zxTL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/32.B7EMhv-L.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CLK6vq_3.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/32.DXApg0qS.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cy5lZK0d.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Kusm-Xys.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/xLMuFUky.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/rwmeHnXE.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D6w-xrNa.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C7li0qWp.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -150,9 +150,9 @@ limit and builds the page. Each spine keeps a census in which every
 <!--]--><!--[3--><!--[-1--><code>*_find</code><!--]--><!--]--><!--[2--> method names its paging shape, with a reason for any shape but
 the cursor.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The SQL runs on PostgreSQL and on pglet<!--]--><!--]--><!----></strong><!--]--><!--[2-->, which the DB tests use by
 default. Spell a construct pglet lacks in the common subset (the find
-cursor's row-value comparison is written out as its <!--]--><!--[3--><!--[-1--><code>OR</code><!--]--><!--]--><!--[2--> expansion), or
-give the case a Postgres-only test (<!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/testing-patterns"><!--[--><!--[2-->./testing-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->,
-<!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-patterns"><!--[--><!--[2-->./rust-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Testing).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="named-column-projections"><!--[--><!--[2-->Named-column projections<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Every read, <!--]--><!--[3--><!--[-1--><code>SELECT</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>RETURNING</code><!--]--><!--]--><!--[2--> alike, projects through the table's
+cursor's row-value comparison is written out as a bound on the sort key
+and the ties), or give the case a Postgres-only test
+(<!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/testing-patterns"><!--[--><!--[2-->./testing-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2-->, <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-patterns"><!--[--><!--[2-->./rust-patterns<!--]--><!--]--><!----></a><!--]--><!--]--><!--[2--> §Testing).<!--]--><!--]--><!----></li><!--]--><!--]--><!----></ul><!--]--><!--]--><!--[14--><!----><h2 id="named-column-projections"><!--[--><!--[2-->Named-column projections<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[2-->Every read, <!--]--><!--[3--><!--[-1--><code>SELECT</code><!--]--><!--]--><!--[2--> and <!--]--><!--[3--><!--[-1--><code>RETURNING</code><!--]--><!--]--><!--[2--> alike, projects through the table's
 exported column const. Never <!--]--><!--[3--><!--[-1--><code>SELECT *</code><!--]--><!--]--><!--[2--> or <!--]--><!--[3--><!--[-1--><code>RETURNING *</code><!--]--><!--]--><!--[2--> in a statement's
 final projection; a <!--]--><!--[3--><!--[-1--><code>*</code><!--]--><!--]--><!--[2--> inside a CTE whose outer select projects through
 the const is fine. A census in each spine holds it (<!--]--><!--[3--><!--[-1--><code>sql_star_census</code><!--]--><!--]--><!--[2-->).<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!--[--><code data-lang="ts" class="svelte-jqsy8a"><!--[-1--><!----><span class="token_special_keyword">export</span> <span class="token_keyword">const</span> <span class="token_constant">CELL_GRANT_COLUMNS</span> <span class="token_operator">=</span> <span class="token_punctuation">[</span>
@@ -301,11 +301,10 @@ grants, each class in id order. A new transaction that takes rows in
 another order is the next deadlock. Every writer of an account takes its
 row first, a purge too (<!--]--><!--[3--><!--[-1--><code>query_account_lock_for_purge</code><!--]--><!--]--><!--[2-->, <!--]--><!--[3--><!--[-1--><code>FOR UPDATE</code><!--]--><!--]--><!--[2-->,
 before it revokes the credentials its cascade would otherwise delete in
-plan order). The last-admin guard goes account by account instead: its one
-locking read holds each account's row, actors, and grants before the next
-account's, so a transaction that holds a later account's row and waits on
-an earlier account's grant can still meet it in a cycle. Where the order
-can't exclude one, Postgres ends a transaction (<!--]--><!--[3--><!--[-1--><code>40P01</code><!--]--><!--]--><!--[2-->), which rolls back
+plan order). The last-admin guard locks the admins' account rows and no
+actor or grant row, so a transaction that ends an actor or a grant takes
+the account row first, or the guard's count can miss it. Where the order
+can't exclude a cycle, Postgres ends a transaction (<!--]--><!--[3--><!--[-1--><code>40P01</code><!--]--><!--]--><!--[2-->), which rolls back
 whole, and both spines answer it 503 with no retry in the server.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->The scope lock comes before every row.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A write that brings a grant or
 an offer into a scope takes the scope's advisory lock shared
 (<!--]--><!--[3--><!--[-1--><code>query_scope_lock_shared</code><!--]--><!--]--><!--[2-->) before it reads the scope or locks a row, and
@@ -334,11 +333,13 @@ the spine reconfirms it just before the commit
 in one id-ordered statement, after every lock the handler took.
 <!--]--><!--[3--><!--[-1--><code>FOR KEY SHARE</code><!--]--><!--]--><!--[2--> wouldn't do, since it admits a revoke, whose write of the
 non-key <!--]--><!--[3--><!--[-1--><code>revoked_at</code><!--]--><!--]--><!--[2--> takes <!--]--><!--[3--><!--[-1--><code>FOR NO KEY UPDATE</code><!--]--><!--]--><!--[2-->. Taken at the transaction's
-start instead, the lock deadlocks the last-admin guard, which locks an
-account's row before that account's grants.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Lock several rows of one class in one statement, in id order<!--]--><!--]--><!----></strong><!--]--><!--[2-->
-(<!--]--><!--[3--><!--[-1--><code>query_account_lock_live_many</code><!--]--><!--]--><!--[2-->; <!--]--><!--[3--><!--[-1--><code>ORDER BY</code><!--]--><!--]--><!--[2--> the ids on a locking read that
-feeds a count, as the last-admin guard does). Two transactions that take
-two rows in opposite orders deadlock.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A multi-row write locks its rows first, in one id-ordered statement<!--]--><!--]--><!----></strong><!--]--><!--[2-->
+start instead, the lock deadlocks a revoke, which locks its revokee's
+account row before the grant.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Lock several rows of one class in one statement, in id order<!--]--><!--]--><!----></strong><!--]--><!--[2-->
+(<!--]--><!--[3--><!--[-1--><code>query_account_lock_live_many</code><!--]--><!--]--><!--[2-->). Two transactions that take two rows in
+opposite orders deadlock.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->Count in a statement after the lock's.<!--]--><!--]--><!----></strong><!--]--><!--[2--> A locking read that waited
+re-reads the rows it locks and joins the others as they were before the
+wait, so a count taken from it can include a grant revoked meanwhile. The
+last-admin guard locks, then counts.<!--]--><!--]--><!----></li><!--]--><!--[10--><li><!--[--><!--[4--><strong><!--[--><!--[2-->A multi-row write locks its rows first, in one id-ordered statement<!--]--><!--]--><!----></strong><!--]--><!--[2-->
 (<!--]--><!--[3--><!--[-1--><code>WHERE id IN (SELECT id … ORDER BY id FOR UPDATE)</code><!--]--><!--]--><!--[2-->), an <!--]--><!--[3--><!--[-1--><code>UPDATE</code><!--]--><!--]--><!--[2--> as much
 as a <!--]--><!--[3--><!--[-1--><code>DELETE</code><!--]--><!--]--><!--[2-->: a bare one walks whatever order the plan picks, a cached
 generic plan included. A transaction that writes rows in two statements
@@ -376,16 +377,16 @@ lock), <!--]--><!--[7--><!--[1--><a href="/skills/fuz-stack/references/rust-spin
 			
 			<script>
 				{
-					__sveltekit_1cacaoy = {
+					__sveltekit_apxyup = {
 						base: "",
-						version: "b927c9d7cb5b752f0a5a4a2469977285383929cf"
+						version: "501456ed0254e0f3ef022428c20f0fb4061638e0"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DlrE09En.js").then(async (kit) => {
-						kit.init(__sveltekit_1cacaoy);
-						const app = await import("/_app/immutable/entry/app.BBvvXhZn.js");
+						kit.init(__sveltekit_apxyup);
+						const app = await import("/_app/immutable/entry/app.DD3x8M48.js");
 						kit.start(app, element, {
 							node_ids: [0, 32],
 							data: [null,null],

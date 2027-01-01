@@ -24,8 +24,8 @@
 		<link href="/_app/immutable/chunks/BVD6feMB.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CqwOFnF0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/4LX7VM4J.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.BBvvXhZn.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.I0EMGiQb.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.DD3x8M48.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.BpmUr-YE.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DcLRJWb4.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/VkISOEpb.js" rel="modulepreload">
@@ -42,15 +42,15 @@
 		<link href="/_app/immutable/chunks/P4KGtBr1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DKYqh12X.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DdyrSMAI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D3--j3S9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-C-hwkFh.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/RLPrK7lm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cj34zxTL.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/48.DYRZDneN.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CLK6vq_3.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/48.Or1AoyNz.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cy5lZK0d.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Kusm-Xys.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/xLMuFUky.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/rwmeHnXE.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D6w-xrNa.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C7li0qWp.js" rel="modulepreload">
 		<!--12qhfyh--><!----><!--4fa0a9--><!--[-1--><!--]--><!----><!--1p7q6x9--><!--[0--><style media="(max-width: 800px)">
 			@layer fuz_ui.app_shell_base, fuz_ui.app_shell_narrow;
 			@layer fuz_ui.app_shell_narrow {
@@ -293,7 +293,9 @@ consumers need its fakes exports them from <!--]--><!--[3--><!--[-1--><code>src/
 <!--]--><!--[3--><!--[-1--><code>runtime/mock.ts</code><!--]--><!--]--><!--[2-->). A frontend state class gets fuz_app's <!--]--><!--[3--><!--[-1--><code>create_stub_api</code><!--]--><!--]--><!--[2-->,
 which throws naming any method the test didn't stub, and a stubbed refusal
 rejects with <!--]--><!--[3--><!--[-1--><code>rpc_error(reason)</code><!--]--><!--]--><!--[2-->; a client that opens sockets runs for real
-over <!--]--><!--[3--><!--[-1--><code>install_mock_websocket</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="dom-tests"><!--[--><!--[2-->DOM tests<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[3--><!--[-1--><code>// @vitest-environment jsdom</code><!--]--><!--]--><!--[2--> above the imports. jsdom has no
+over <!--]--><!--[3--><!--[-1--><code>install_mock_websocket</code><!--]--><!--]--><!--[2-->.<!--]--><!--]--><!----></p><!--]--><!--[14--><!----><h2 id="dom-tests"><!--[--><!--[2-->DOM tests<!--]--><!--]--><!----></h2><!----><!--]--><!--[8--><p><!--[--><!--[3--><!--[-1--><code>// @vitest-environment jsdom</code><!--]--><!--]--><!--[2--> above the imports. Mounting needs Svelte's client
+build, so the test config resolves the <!--]--><!--[3--><!--[-1--><code>browser</code><!--]--><!--]--><!--[2--> condition
+(<!--]--><!--[3--><!--[-1--><code>resolve: { conditions: ['browser'] }</code><!--]--><!--]--><!--[2-->, in test mode only). jsdom has no
 <!--]--><!--[3--><!--[-1--><code>ResizeObserver</code><!--]--><!--]--><!--[2--> or <!--]--><!--[3--><!--[-1--><code>IntersectionObserver</code><!--]--><!--]--><!--[2-->, so stub them before the component
 mounts:<!--]--><!--]--><!----></p><!--]--><!--[15--><!--[0--><!--[--><code data-lang="typescript" class="svelte-jqsy8a"><!--[-1--><!----><span class="token_keyword">class</span> <span class="token_class_name">ResizeObserverMock</span> <span class="token_punctuation">{</span> observe <span class="token_operator">=</span> vi<span class="token_punctuation">.</span><span class="token_function">fn</span><span class="token_punctuation">();</span> unobserve <span class="token_operator">=</span> vi<span class="token_punctuation">.</span><span class="token_function">fn</span><span class="token_punctuation">();</span> disconnect <span class="token_operator">=</span> vi<span class="token_punctuation">.</span><span class="token_function">fn</span><span class="token_punctuation">();</span> <span class="token_punctuation">}</span>
 vi<span class="token_punctuation">.</span><span class="token_function">stubGlobal</span><span class="token_punctuation">(</span><span class="token_string">'ResizeObserver'</span><span class="token_punctuation">,</span> <span class="token_capitalized_identifier token_class_name">ResizeObserverMock</span><span class="token_punctuation">);</span><!----><!--]--></code><!--]--><!--]--><!--]--><!--[8--><p><!--[--><!--[2-->jsdom also normalizes CSS values: <!--]--><!--[3--><!--[-1--><code>setProperty('top', '0')</code><!--]--><!--]--><!--[2--> reads back
@@ -314,16 +316,16 @@ new tests; many older ones use <!--]--><!--[3--><!--[-1--><code>example.com</cod
 			
 			<script>
 				{
-					__sveltekit_1cacaoy = {
+					__sveltekit_apxyup = {
 						base: "",
-						version: "b927c9d7cb5b752f0a5a4a2469977285383929cf"
+						version: "501456ed0254e0f3ef022428c20f0fb4061638e0"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.DlrE09En.js").then(async (kit) => {
-						kit.init(__sveltekit_1cacaoy);
-						const app = await import("/_app/immutable/entry/app.BBvvXhZn.js");
+						kit.init(__sveltekit_apxyup);
+						const app = await import("/_app/immutable/entry/app.DD3x8M48.js");
 						kit.start(app, element, {
 							node_ids: [0, 48],
 							data: [null,null],

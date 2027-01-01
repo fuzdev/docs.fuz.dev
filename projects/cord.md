@@ -2,9 +2,9 @@
 
 > apps · early · TypeScript, Svelte, Rust · https://cord.fuz.dev/
 
-[cord](https://github.com/fuzdev/cord) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-28, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/cord
+[cord](https://github.com/fuzdev/cord) as [this site](https://docs.fuz.dev) sees it: what the stack repos' own files declare, read on 2026-12-31, and every record of its [coherence](https://docs.fuz.dev/coherence), [values](https://docs.fuz.dev/values) and [verify](https://docs.fuz.dev/verify) pages that names the project or links it. It is computed and adds no claim of its own. For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). The same as a page: https://docs.fuz.dev/projects/cord
 
-Listed below: 1 dependency, 10 more for development, 2 holds, 1 comparison, 8 gate entries.
+Listed below: 1 dependency, 10 more for development, 2 holds, 1 comparison, 8 gate entries, 2 values records.
 
 In brief:
 
@@ -79,6 +79,13 @@ Paths are from the repo's root. A doc is a Markdown file at the repo's root othe
 - [Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites) (every change): A suite that passes by skipping: a program a test needs is missing, a database suite is left off the CI list, or a test file is in no test binary. Where: zap and fuz for programs, and the release audit for the lists and files of fuz, fuz_forge, cord and zzz.
 - cord, by the classes of repos above: [Types, tests, format and the install](https://docs.fuz.dev/coherence/gates#gate-types-tests-format-and-the-install) (every change); [Drift in generated files and the exports map](https://docs.fuz.dev/coherence/gates#gate-drift-in-generated-files-and-the-exports-map) (every change); [Format, lints as errors, tests and doc links](https://docs.fuz.dev/coherence/gates#gate-format-lints-as-errors-tests-and-doc-links) (every change); [Build](https://docs.fuz.dev/coherence/gates#gate-build) (CI); [Lints](https://docs.fuz.dev/coherence/gates#gate-lints) (CI); [A clean tree after the run, and no TODO docs at the root](https://docs.fuz.dev/coherence/gates#gate-a-clean-tree-after-the-run-and-no-todo-docs-at-the-root) (CI)
 
+## Values
+
+- Passes the question of ownership: cord's [backups](https://github.com/fuzdev/cord/blob/main/DEPLOY.md#a-copy-off-the-host), where whoever runs an instance can copy its database and files to a machine of their own
+- Where the stack falls short of ownership: cord's [self-hosting](https://github.com/fuzdev/cord/blob/main/README.md#planned-shape) is so far a setup for a single Debian host, with docker compose and a self-hosting guide planned
+
+From the [values](https://docs.fuz.dev/values) page.
+
 ## What this site reads of it
 
 The files and headings of its repos that a record of this site cites, and the probes this site holds them to, by file. Renaming a heading or changing a string below breaks the records whose numbers follow it, which are listed last.
@@ -90,13 +97,20 @@ The files and headings of its repos that a record of this site cites, and the pr
 - `CLAUDE.md`
   - cited at `#testing`: 1
   - probed, has `cargo xtask check-release`: 2
+- `DEPLOY.md`
+  - cited at `#a-copy-off-the-host`: 3
 - `package.json`
   - probed, has `"test:cross"`: 1
+- `README.md`
+  - cited at `#planned-shape`: 4
+  - probed, has `is planned, along with a self-hosting guide`: 4
 - any CI workflow
-  - probed, has `cargo xtask check-release`: 2, 3
+  - probed, has `cargo xtask check-release`: 2, 5
 
 Records:
 
 1. [Oracles in use: cord server against fuz_app's shared cross-backend suites](https://docs.fuz.dev/coherence/oracles#oracle-cord-server-against-fuz_apps-shared-cross-backend-suites)
 2. [Gates: Release audit](https://docs.fuz.dev/coherence/gates#gate-release-audit)
-3. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)
+3. [Ownership, a decision that passes it](https://docs.fuz.dev/values#ownership)
+4. [Ownership, where the stack falls short](https://docs.fuz.dev/values#ownership)
+5. [Gates: Required programs and suites](https://docs.fuz.dev/coherence/gates#gate-required-programs-and-suites)

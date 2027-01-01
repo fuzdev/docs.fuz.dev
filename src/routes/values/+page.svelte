@@ -124,6 +124,13 @@
 					<dd>{value.means}</dd>
 					<dt>Asks</dt>
 					<dd>{value.question}</dd>
+					{#if value.id === 'performance'}
+						<dt>Efficiency</dt>
+						<dd>
+							{efficiency.text}
+							<ClaimLines lines={efficiency.evidence} />
+						</dd>
+					{/if}
 					<dt>Passes</dt>
 					<dd><ClaimLines lines={value.passes} /></dd>
 					<dt>Falls short</dt>
@@ -191,13 +198,6 @@
 				</dd>
 			{/each}
 		</dl>
-		<h3>Efficiency</h3>
-		<p class="width_atmost_md">{efficiency.text}</p>
-		<ul class="unstyled">
-			{#each efficiency.evidence as evidence (evidence)}
-				<li>{@render source(evidence)}</li>
-			{/each}
-		</ul>
 	</section>
 
 	<section>

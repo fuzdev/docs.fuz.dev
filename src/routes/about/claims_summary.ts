@@ -213,7 +213,7 @@ export const claim_sections: Array<ClaimSection> = [
 			kind('The purpose, the method and efficiency', values_place(), [
 				{ record: values.headword, label: 'The purpose the values serve' },
 				{ record: values.method, label: 'How a claim is made' },
-				{ record: values.efficiency, label: 'What efficiency means', anchor: 'contexts' }
+				{ record: values.efficiency, label: 'What efficiency means', anchor: 'performance' }
 			]),
 			kind(
 				'What each value means and asks',

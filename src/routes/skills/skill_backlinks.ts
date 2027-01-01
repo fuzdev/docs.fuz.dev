@@ -524,18 +524,13 @@ export const skill_backlinks: Record<string, ReadonlyArray<SkillBacklinks>> = {
 	],
 	'/skills/fuz-stack/references/wasm-patterns': [
 		{
-			fragment: 'wasm-bindgen-builds',
-			citations: [
-				{
-					label: 'Performance by context: WASM loaded by a page',
-					path: '/values',
-					anchor: 'contexts'
-				}
-			]
-		},
-		{
 			fragment: 'component-model',
 			citations: [
+				{
+					label: 'Performance by context: WASM in a browser bundle',
+					path: '/values',
+					anchor: 'contexts'
+				},
 				{ label: 'Performance by context: WASM run by a host', path: '/values', anchor: 'contexts' }
 			]
 		}

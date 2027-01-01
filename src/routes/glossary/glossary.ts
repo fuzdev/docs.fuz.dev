@@ -111,7 +111,7 @@ const term_list = [
 		term: 'gate',
 		group: 'checks',
 		definition: 'A check that gives a pass-or-fail verdict on a change.',
-		also: "On the values page a gate is a kind of value, one that has to hold before anything else is weighed. The skills also use the word for a check on a request at runtime, and tsv's fixture workflow for a person's approval before code is written.",
+		also: "On the values page a gate is a kind of value: a floor that has to hold before anything else is weighed. The skills also use the word for a check on a request at runtime, and tsv's fixture workflow for a person's approval before code is written.",
 		source: "This site's table of [gates](/coherence/gates)"
 	},
 	{

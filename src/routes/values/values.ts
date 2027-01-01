@@ -20,7 +20,8 @@ import type { ClaimLine, PlacedProbeEntry } from '#routes/probe.ts';
 import type { StackProjectName } from '#routes/stack_projects.ts';
 
 /** A value a design is measured against. Performance is one value with several axes. */
-export type ValueId = 'correctness' | 'security' | 'performance' | 'controllability' | 'simplicity';
+export type ValueId =
+	'correctness' | 'security' | 'performance' | 'controllability' | 'simplicity' | 'ownership';
 
 /** What performance is measured along. */
 export type AxisId = 'speed' | 'startup' | 'size' | 'memory' | 'worst_case';
@@ -115,24 +116,37 @@ export interface Decision {
 }
 
 /** The day these claims were last checked against the repos, as an ISO date. */
-export const claims_checked = '2026-12-20';
+export const claims_checked = '2026-12-31';
 
 /** Whether the maintainer has checked this page's claims. */
 export const reviewed: boolean = false;
 
-/** The model that wrote this file and the page that renders it. */
-export const written_by = 'Claude Fable 5.2';
+/** The models that wrote this file and the page that renders it. */
+export const written_by = 'Claude Fable 5.2 and Claude Opus 5.6';
 
 /** In the order the page shows them. */
 export const value_kinds: Record<ValueKindId, ValueKind> = {
-	gate: { label: 'Gate', meaning: 'It has to hold before anything else is weighed.' },
+	gate: {
+		label: 'Gate',
+		meaning:
+			'It is a floor: it has to hold before anything else is weighed, and what goes beyond it is weighed like the rest.'
+	},
 	default: {
 		label: 'Default',
 		meaning: 'The safe form is what happens unless someone asks otherwise.'
 	},
-	objective: { label: 'Objective', meaning: 'It is pushed as far as it will go.' },
-	budget: { label: 'Budget', meaning: 'It is free to spend until a limit is crossed.' },
-	overarching: { label: 'Overarching', meaning: 'It applies to every choice and ranks nowhere.' }
+	objective: {
+		label: 'Objective',
+		meaning: 'Any gain is worth having, weighed against what it costs.'
+	},
+	budget: {
+		label: 'Budget',
+		meaning: 'It has a limit, and spending within it still needs a reason.'
+	},
+	overarching: {
+		label: 'Overarching',
+		meaning: 'It applies to every choice, usually outside the ranking.'
+	}
 };
 
 export const value_kind_ids = Object.keys(value_kinds) as Array<ValueKindId>;
@@ -147,7 +161,8 @@ export const terms: Record<TermId, Term> = {
 	size: { label: 'size', kind: 'budget', palette: 'd' },
 	memory: { label: 'memory', kind: 'budget', palette: 'g' },
 	controllability: { label: 'controllability', kind: 'default', palette: 'e' },
-	simplicity: { label: 'simplicity', kind: 'overarching', palette: 'i' }
+	simplicity: { label: 'simplicity', kind: 'overarching', palette: 'i' },
+	ownership: { label: 'ownership', kind: 'overarching', palette: 'j' }
 };
 
 export const term_ids = Object.keys(terms) as Array<TermId>;
@@ -161,20 +176,21 @@ export const headword = {
 
 /** How a claim about any of the values is made. A method, not a ranked value. */
 export const method: Passage = {
-	text: 'A claim comes from a measurement, the measurement is published where the work loses too, and a trade that was built and declined is recorded with its numbers.',
+	text: 'A performance claim comes from a measurement, the measurement is published where the work loses too, a trade that was built and declined is recorded with its numbers, and a thing not built is called planned.',
 	evidence: [
 		'The [fuz_schema README](https://github.com/fuzdev/fuz_schema/blob/main/README.md), which lists where other libraries are faster',
 		"fuz_schema's [record of trades](https://github.com/fuzdev/fuz_schema/blob/main/docs/declined.md) that were built, measured and declined",
-		"fuz's [policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy) to say planned when a thing is not built"
+		"fuz's [policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy) to measure rather than guess, and to say planned when a thing is not built"
 	]
 };
 
-/** What efficiency means here, beside performance. */
+/** What efficiency means here, which the page shows as a field of performance. */
 export const efficiency: Passage = {
-	text: 'Performance is a measured result, ranked by context. Efficiency is the stance under it: every cost names its reason, and the cheapest work is the work not done.',
+	text: 'The stance under performance: every cost names its reason, and the cheapest work is the work not done.',
 	evidence: [
 		"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a feature not everyone needs is a separate export that bundles to nothing unused",
-		"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where the wins are startup, loading, caching and work avoided"
+		"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where the wins are startup, loading, caching and work avoided",
+		"zervo's [window](https://github.com/fuzdev/zervo/blob/main/README.md#what-it-is), which sleeps until a window event or the engine wakes it"
 	]
 };
 
@@ -182,11 +198,12 @@ export const efficiency: Passage = {
 export const passages = {
 	values:
 		'Each value has a question to ask of a design, the decisions that pass it, and where the stack falls short of it.',
-	kinds: 'The values are of different kinds, so no one ranked list holds them:',
+	kinds:
+		'The values are of different kinds, so no one ranked list holds them. Each is shown as the kind it usually is, and a project can treat it as another:',
 	orders:
 		'Each column is the order one project states, highest first, in its own words. Items side by side share a rank, and a grey item is one this page does not track. Point at an item to find it in the other columns.',
 	contexts:
-		'Each entry is an order among the axes of performance: where it holds, why, and the document that states it.',
+		'Each entry is an order among the axes of performance: where it holds, why, and a document it rests on.',
 	decisions:
 		'These are recorded decisions where one value, or one axis of performance, won over another, grouped by the pair. A pair decided both ways comes first, and its entries show what the answer turned on: the context, which cost was meant, or a default.'
 };
@@ -197,14 +214,27 @@ export const values: Array<Value> = [
 		id: 'correctness',
 		name: 'Correctness',
 		terms: ['correctness'],
-		means: 'The software does what it says and nothing else, held to a reference where one exists.',
-		question: 'What does this accept or produce that it should not?',
+		means:
+			'The software does what it says and nothing else, including when something fails, held to a reference where one exists.',
+		question: 'Where does it do something other than what it says, and what would show it?',
 		passes: [
-			"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a fix for over-acceptance goes ahead of speed and size"
+			"fuz_schema's [priorities](https://github.com/fuzdev/fuz_schema/blob/main/README.md#priorities), where a fix for over-acceptance goes ahead of speed and size",
+			"pglet's [crash-safety tests](https://github.com/fuzdev/pglet/blob/main/README.md#status-early-and-not-safe-for-real-data), which kill a real process and replay the writes a power loss could leave behind"
 		],
 		shortfalls: [
 			{
 				text: "The [oracle table](/coherence/oracles) lists a comparison for only some of the stack's projects, and some of the comparisons it lists run in CI on a push or on a timer, before a release or on demand, not on every change"
+			},
+			{
+				text: "tsv's [README](https://github.com/fuzdev/tsv/blob/main/README.md#tsv) says its parsers' rejection of invalid code is unfinished",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'tsv',
+						path: 'README.md',
+						has: 'negative cases (rejecting invalid code) are unfinished'
+					}
+				]
 			}
 		]
 	},
@@ -213,15 +243,15 @@ export const values: Array<Value> = [
 		name: 'Security',
 		terms: ['security'],
 		means:
-			'Security comes first in a design, ahead of performance. Code acts only on what it was handed, a misconfiguration with a security consequence fails loudly, and the behavior an attacker would probe is written as test suites that run against each backend.',
-		question: 'What can this reach that it was not given?',
+			'Code reaches only what it was handed, data reaches only who it is meant for, and a misconfiguration with a security consequence fails loudly.',
+		question: 'What can someone do or learn through this that they should not?',
 		passes: [
-			"fuz's [values and policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), where security comes first, then performance",
-			"gro's [authority model](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), where authority enters by import and no global carries it, with the network's import, `net`, not on gro yet",
+			"fuz's [values and policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), where security comes first, then performance, and as little information as possible is leaked",
+			"gro's [authority model](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#imports-or-globals), where authority enters by import and no global carries it",
 			'The fuz-stack [spine rules](/skills/fuz-stack/references/rust-spine#rules), where a misconfiguration with a security consequence refuses the boot instead of running degraded',
 			"fuz_app's [composable suites](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#composable-test-suites), which give an app built on it the attack-surface, adversarial-header, rate-limiting and data-exposure suites fuz_app runs on itself",
 			"fuz_app's [cross-backend tests](https://github.com/fuzdev/fuz_app/blob/main/src/test/CLAUDE.md#cross-backend-self-tests-srctestcross_backend), where one set of security cases, among them the credential ceiling, the privilege gates and login enumeration, runs over the wire against each backend",
-			"fuz_app's [security reference](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#security-posture), which names the attackers its auth stack is designed against"
+			"fuz_app's [security reference](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#security-posture), which names the threats its auth stack is designed against"
 		],
 		shortfalls: [
 			{
@@ -253,12 +283,26 @@ export const values: Array<Value> = [
 		name: 'Performance',
 		terms: ['speed', 'startup', 'worst_case', 'size', 'memory'],
 		means:
-			'Speed is pushed as far as it goes, size and memory are budgets that bind when crossed, and the time or memory an input can force is a limit, not an average.',
-		question: 'Was it measured, on what, and against what?',
+			'Fast for the person waiting and light on the machine it runs on. Where the code runs decides which cost matters most, spending one to save another needs a reason, and what an input can force has a limit.',
+		question: 'What does this cost, who pays it, and was it measured?',
 		passes: [
-			'The fuz-stack [performance reference](/skills/fuz-stack/references/rust-perf#measure), where a claim comes from a harness and states its noise floor'
+			'The fuz-stack [performance reference](/skills/fuz-stack/references/rust-perf#measure), where a claim comes from a harness and states its noise floor',
+			"fuz's [daemon](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#scope), where a long-running workload is tied to client demand and one watcher serves many clients",
+			"fuz_app's [password hashing](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#password-hashing), where the hashes running at once, and so the memory a burst of logins can take, are capped",
+			"fuz_schema's [comparison](https://github.com/fuzdev/fuz_schema/blob/main/README.md#fuz_schema), where its interpreted mode holds the least memory of the libraries measured"
 		],
 		shortfalls: [
+			{
+				text: "zervo's [known gaps](https://github.com/fuzdev/zervo/blob/main/docs/compat.md#a-hidden-window-isnt-throttled) say a hidden window keeps waking for a page that is animating",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'zervo',
+						path: 'docs/compat.md',
+						has: "### A hidden window isn't throttled"
+					}
+				]
+			},
 			{
 				text: "fuz_code's [browser benchmark results](https://github.com/fuzdev/fuz_code/blob/main/CLAUDE.md#cost-model) are pasted in by hand, and the benchmark it calls its regression gate runs outside a browser",
 				probes: [
@@ -267,6 +311,12 @@ export const values: Array<Value> = [
 						repo: 'fuz_code',
 						path: 'CLAUDE.md',
 						has: 'hand-pasted from the browser benchmark UI'
+					},
+					{
+						kind: 'file',
+						repo: 'fuz_code',
+						path: 'CLAUDE.md',
+						has: 'The internal benchmark above is the regression gate'
 					}
 				]
 			},
@@ -282,7 +332,7 @@ export const values: Array<Value> = [
 				]
 			},
 			{
-				text: 'tsv [pins the few type widths](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair) a change must not move, in its test build, and prints the rest',
+				text: 'tsv [pins the few type widths](https://github.com/fuzdev/tsv/blob/main/docs/performance.md#10-tsv_debug-ast_census--tsv_debug-type_sizes--the-density-pair) a change must not move, and prints the rest',
 				probes: [
 					{
 						kind: 'file',
@@ -299,16 +349,18 @@ export const values: Array<Value> = [
 		name: 'Controllability',
 		terms: ['controllability'],
 		means:
-			"What the software can reach and what it will do are visible, reviewable and bounded before it acts, and doing more is a person's decision.",
-		question: 'Where does a person read what this can do, and who decides when it does more?',
+			"What the software can reach and will do is visible and bounded before it acts, what it did is visible after, and doing more is a person's decision.",
+		question:
+			'Where does a person read what this can do and what it did, and who decides when it does more?',
 		passes: [
 			'In the source: the fuz-stack [dependency injection](/skills/fuz-stack/references/dependency-injection#the-convention) convention, where a side effect is a parameter and a root decides what is passed',
 			"At the boundary: gro's [host modules](https://github.com/fuzdev/gro/blob/main/src/docs/host_modules.md#where-to-import-them), where a root imports authority, narrows it and hands it down",
-			"At run time: zap's [reviewed-plan rule](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed), where a wetrun executes only a plan zap printed as a preview or one whose hash the caller names"
+			"At run time: zap's [reviewed-plan rule](https://github.com/fuzdev/zap/blob/main/docs/concepts.md#a-wetrun-executes-only-the-plan-you-reviewed), where a wetrun executes only a plan zap printed as a preview or one whose hash the caller names",
+			"Afterward: fuz_app's [audit log](https://github.com/fuzdev/fuz_app/blob/main/docs/security.md#audit-logging), where a change and the row that reports it commit together or not at all"
 		],
 		shortfalls: [
 			{
-				text: 'That library code takes its effects as parameters is a written rule, which gro tests over a [named list of its own modules](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts)',
+				text: "That library code takes its effects as parameters is a written rule, which gro tests, by what a module's imports reach, over [named lists of its own modules](https://github.com/fuzdev/gro/blob/main/src/test/package_module_closure.test.ts)",
 				probes: [
 					{
 						kind: 'file',
@@ -319,13 +371,13 @@ export const values: Array<Value> = [
 				]
 			},
 			{
-				text: "gro's policy file [accepts so far](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file) a project's listed tasks and, for a package, the args, exit, stdout, stderr and fs grants, not yet env or spawn",
+				text: "gro's policy file [accepts so far](https://github.com/fuzdev/gro/blob/main/src/docs/authority.md#the-policy-file) a project's listed tasks and, for a package, the args, exit, stdout, stderr, fs and net grants, not yet env or spawn",
 				probes: [
 					{
 						kind: 'file',
 						repo: 'gro',
 						path: 'crates/gro_runtime/src/policy.rs',
-						has: 'Capability::Env | Capability::Spawn | Capability::Net => false'
+						has: 'Capability::Env | Capability::Spawn => false'
 					}
 				]
 			}
@@ -339,7 +391,8 @@ export const values: Array<Value> = [
 			'Small enough to audit and to hold in one head: few dependencies, few concepts, one way to do a thing.',
 		question: 'What did this design refuse?',
 		passes: [
-			"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where staying simple and small is what keeps the surface small enough to audit"
+			"gro's [design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design), where staying simple and small is what keeps the surface small enough to audit",
+			"tsv's [formatter](https://github.com/fuzdev/tsv/blob/main/README.md#tsv), which has a single style and no style options"
 		],
 		shortfalls: [
 			{
@@ -354,6 +407,55 @@ export const values: Array<Value> = [
 				]
 			}
 		]
+	},
+	{
+		id: 'ownership',
+		name: 'Ownership',
+		terms: ['ownership'],
+		means:
+			'The software runs on a machine its user controls, with no service in the middle, and any part of it can be changed or swapped out.',
+		question:
+			'Could a person keep running this, change it, and leave with their data, without asking anyone?',
+		passes: [
+			"fuz's [values and policy](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy), where infrastructure is something a person can own, works offline, and keeps sensitive data in local files, and the code is 0BSD-licensed",
+			"fuz_app's [Rust twin](https://github.com/fuzdev/fuz_app/blob/main/CLAUDE.md#the-rust-twin), where an app can swap its TypeScript server for a Rust one, or back, over the same database",
+			"cord's [backups](https://github.com/fuzdev/cord/blob/main/DEPLOY.md#a-copy-off-the-host), where whoever runs an instance can copy its database and files to a machine of their own"
+		],
+		shortfalls: [
+			{
+				text: "cord's [self-hosting](https://github.com/fuzdev/cord/blob/main/README.md#planned-shape) is so far a setup for a single Debian host, with docker compose and a self-hosting guide planned",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'cord',
+						path: 'README.md',
+						has: 'is planned, along with a self-hosting guide'
+					}
+				]
+			},
+			{
+				text: "zzz's [setup](https://github.com/fuzdev/zzz/blob/main/README.md#setup) says a build from a clone of its repo alone is not reproducible yet",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'zzz',
+						path: 'README.md',
+						has: "building from a bare clone isn't yet"
+					}
+				]
+			},
+			{
+				text: "tsv's [README](https://github.com/fuzdev/tsv/blob/main/README.md#tsv) says it can be extended only by using its Rust crates as libraries or by forking it",
+				probes: [
+					{
+						kind: 'file',
+						repo: 'tsv',
+						path: 'README.md',
+						has: 'limited to using its Rust crates as libraries (or forking)'
+					}
+				]
+			}
+		]
 	}
 ];
 
@@ -363,7 +465,7 @@ export const stated_orders: Array<StatedOrder> = [
 		project: 'gro',
 		ranks: [
 			[{ term: 'security', label: 'security' }],
-			[{ term: null, label: 'web-standards conformance' }],
+			[{ term: 'correctness', label: 'web-standards conformance' }],
 			[{ term: 'controllability', label: 'developer control and ergonomics' }],
 			[{ term: 'speed', label: 'speed, startup first' }],
 			[
@@ -406,7 +508,13 @@ export const stated_orders: Array<StatedOrder> = [
 	},
 	{
 		project: 'fuz',
-		ranks: [[{ term: 'security', label: 'security' }], [{ term: 'speed', label: 'performance' }]],
+		ranks: [
+			[{ term: 'security', label: 'security' }],
+			[
+				{ term: 'startup', label: 'performance: fast startup' },
+				{ term: 'speed', label: 'minimal overhead, efficient IPC' }
+			]
+		],
 		source: "[fuz's values](https://github.com/fuzdev/fuz/blob/main/CLAUDE.md#values-and-policy)"
 	},
 	{
@@ -432,9 +540,9 @@ export const stated_orders: Array<StatedOrder> = [
 export const contexts: Array<Context> = [
 	{
 		id: 'steady',
-		name: 'By default',
+		name: 'A tool run over many files',
 		order: [['speed'], ['size', 'memory']],
-		why: "tsv's stated order: speed, then binary size and memory usage.",
+		why: 'tsv states speed first, then binary size and memory usage, and says a minimal build matters more for WASM.',
 		source: 'The [tsv README](https://github.com/fuzdev/tsv/blob/main/README.md#design)'
 	},
 	{
@@ -455,10 +563,10 @@ export const contexts: Array<Context> = [
 	},
 	{
 		id: 'wasm',
-		name: 'WASM loaded by a page',
+		name: 'WASM in a browser bundle',
 		order: [['size'], ['speed']],
-		why: 'The build is picked by measurement per runtime, and the small build is right wherever bundle size matters.',
-		source: 'The [WASM reference](/skills/fuz-stack/references/wasm-patterns#wasm-bindgen-builds)'
+		why: 'A browser bundle cannot spend bytes for speed the way a host can.',
+		source: 'The [WASM reference](/skills/fuz-stack/references/wasm-patterns#component-model)'
 	},
 	{
 		id: 'host',
@@ -520,7 +628,7 @@ export const decisions: Array<Decision> = [
 		won: 'correctness',
 		lost: 'simplicity',
 		chose:
-			'A TypeScript server kept as the reference twin of the Rust one, the two held to wire parity by a cross-backend harness and shared fixtures',
+			'A TypeScript server kept as the reference twin of the Rust one, the two held to wire parity, documented divergences aside, by a cross-backend harness and shared fixtures',
 		cost: 'Two servers to keep in step',
 		source: '[overview](https://github.com/fuzdev/fuz_forge/blob/main/CLAUDE.md#overview)'
 	},
@@ -550,7 +658,7 @@ export const decisions: Array<Decision> = [
 		lost: 'security',
 		chose:
 			'One realm, intrinsics left mutable and the JIT on for runs, by default, for speed and compatibility',
-		cost: 'Some hardening, with frozen intrinsics per package or trust tier listed as a future opt-in tier',
+		cost: 'Some hardening, with freezing the intrinsics designed for confined runs and not built',
 		source: '[runtime design](https://github.com/fuzdev/gro/blob/main/src/docs/runtime.md#design)'
 	},
 	{
@@ -595,7 +703,7 @@ export const decisions: Array<Decision> = [
 		won: 'speed',
 		lost: 'simplicity',
 		chose:
-			'Hand-written copies of a word loop kept, where folding them onto one shared walker measured slower',
+			'Hand-written copies of a word loop kept, where folding them onto one shared walker ran more instructions',
 		cost: 'Duplicated code, each copy with its own proof',
 		source:
 			'[performance method](https://github.com/fuzdev/tsv/blob/main/docs/performance_method.md#a-sorted-table-search-whose-answer-is-a-few-bytes-away-is-a-scan--and-the-class-belongs-to-the-document-not-the-ask)'
@@ -657,7 +765,7 @@ export const values_entries = (): Array<EvidenceEntry> => [
 		content,
 		label: 'The values, on efficiency',
 		path: VALUES_PATH,
-		anchor: 'contexts'
+		anchor: 'performance'
 	})),
 	...values.flatMap((v) => [
 		...v.passes.map((content) => ({

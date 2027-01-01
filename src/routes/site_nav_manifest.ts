@@ -207,6 +207,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
+			values: 'Values',
 			reads: 'What this site reads of it'
 		}
 	},
@@ -221,6 +222,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
+			values: 'Values',
 			reads: 'What this site reads of it'
 		}
 	},
@@ -232,6 +234,7 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 			third_party: 'What it declares from outside the stack',
 			holds: 'Holds that name it',
 			gates: 'Gates',
+			values: 'Values',
 			reads: 'What this site reads of it'
 		}
 	},

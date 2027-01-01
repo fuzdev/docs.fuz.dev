@@ -34,8 +34,7 @@ export const site_sections = [
 	{
 		name: 'verify',
 		icon: '🔏',
-		summary:
-			"what a reader can check of what the stack publishes, without taking the publisher's word"
+		summary: "ways to check what the stack publishes, without taking the publisher's word"
 	},
 	{
 		name: 'projects',
@@ -55,7 +54,7 @@ export const site_sections = [
 	{
 		name: 'about',
 		icon: '🔮',
-		summary: "this site, and what holds each of its pages' claims"
+		summary: 'this site, and how its claims are backed'
 	}
 ] as const satisfies ReadonlyArray<SiteSection>;
 

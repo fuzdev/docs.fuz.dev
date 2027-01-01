@@ -37,7 +37,7 @@ export const claims_checked = '2026-12-20';
 export const reviewed: boolean = false;
 
 /** The model that wrote this file and the page that renders it. */
-export const written_by = 'Claude Fable 5.2';
+export const written_by = 'Claude Fable 5.2 and Claude Opus 5.6';
 
 /** The page's opening, shown as plain text. */
 export const intro =
@@ -119,7 +119,7 @@ const term_list = [
 		term: 'probe',
 		group: 'checks',
 		definition:
-			'What a file must show for a claim on this site to still stand: a string that a check script or CI step of a repo must have or must not have, or a named file that must exist and, where the probe gives a string, have it. A probe that passes says the text is still there, not that what the text describes is sound.',
+			'A check that a repo still matches a claim on this site: a string that a check script or CI step must have or must not have, or a named file that must exist, sometimes with a given string. A passing probe shows the text is still there, not that what it describes is sound.',
 		source: "This site's table of [gates](/coherence/gates)"
 	},
 	{
@@ -201,7 +201,7 @@ const term_list = [
 		term: 'oracle',
 		group: 'comparisons',
 		definition:
-			"What a project's output is compared against and expected to agree with: an independent implementation, an outside suite, a twin, another build, a property the output must satisfy, or an earlier version.",
+			"Something a project's output must agree with: an independent implementation, an outside suite, a twin, another build, a property the output must satisfy, or an earlier version.",
 		source: "This site's table of [oracles in use](/coherence/oracles)"
 	},
 	{

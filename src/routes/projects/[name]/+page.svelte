@@ -111,9 +111,8 @@
 				<a href="https://github.com/{STACK_OWNER}/{project.repos[0]}">{project.name}</a> as this
 				site sees it: what the stack repos' own files declare, and every record on the
 				<a href={resolve('/coherence')}>coherence</a>, <a href={resolve('/values')}>values</a> and
-				<a href={resolve('/verify')}>verify</a> pages that names it or links it. This page is
-				computed and adds nothing of its own. For what the project is, see the
-				<a href="https://www.fuz.dev/stack">Fuz stack page</a>.
+				<a href={resolve('/verify')}>verify</a> pages that names it or links it. The
+				<a href="https://www.fuz.dev/stack">Fuz stack page</a> describes the project.
 				<small>
 					<a href={resolve('/projects/[name].md', { name: project.name })}>
 						This page as Markdown
@@ -157,7 +156,7 @@
 						{:else}
 							{repo.npm ? 'No check script.' : 'No package.json, so no check script.'}
 						{/if}
-						<small><a href="#commands">its check script and CI</a></small>
+						<small><a href="#commands">checks and CI</a></small>
 					</dd>
 				{/each}
 				{#each project_page.repos as repo (repo.repo)}
@@ -181,7 +180,7 @@
 							{#if repo.docs.length > opening.length}
 								<small>
 									<span class="text_70">and {repo.docs.length - opening.length} more</span>
-									<a href="#docs">its own docs</a>
+									<a href="#docs">all docs</a>
 								</small>
 							{/if}
 						</dd>
@@ -225,10 +224,10 @@
 					</dd>
 				{/if}
 				{#if project_page.reads.length > 0}
-					<dt>Read by this site</dt>
+					<dt>Cited by this site</dt>
 					<dd>
-						{cited_count} {cited_count === 1 ? 'place' : 'places'} in its files cited, and
-						{probe_count} {probe_count === 1 ? 'probe' : 'probes'}:
+						{cited_count} {cited_count === 1 ? 'place' : 'places'} in its files, and {probe_count}
+						{probe_count === 1 ? 'probe' : 'probes'}:
 						<a href="#reads">what a change there would break here</a>
 					</dd>
 				{/if}
@@ -245,8 +244,9 @@
 				<p class="width_atmost_md">
 					<small>
 						Read from the repo on
-						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What is quoted,
-						and what is left out: <a href={resolve('/projects/checks')}>every repo's checks</a>.
+						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. See
+						<a href={resolve('/projects/checks')}>every repo's checks</a> for what is quoted and
+						what is left out.
 					</small>
 				</p>
 			</section>
@@ -308,9 +308,9 @@
 			<p class="width_atmost_md">
 				<small>
 					Read from the repos' manifests on
-					<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What is read, and
-					what a kind means:
-					<a href={resolve('/projects/dependencies')}>every dependency in the stack</a>.
+					<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. See
+					<a href={resolve('/projects/dependencies')}>every dependency in the stack</a> for what is
+					read and what each kind means.
 				</small>
 			</p>
 		{/if}
@@ -347,9 +347,9 @@
 				<p class="width_atmost_md">
 					<small>
 						Read from the repo on
-						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. What the list
-						leaves out:
-						<a href={resolve('/projects/third-party')}>what the stack declares from outside it</a>.
+						<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. See
+						<a href={resolve('/projects/third-party')}>the stack's third-party code</a> for what the
+						list leaves out.
 					</small>
 				</p>
 			</section>
@@ -611,8 +611,7 @@
 					The files and headings of its repos that a record of this site cites, and the probes this
 					site holds them to, each with the records that rest on it. A record names a heading by its
 					fragment and a probe names a string, so renaming the heading or changing the string breaks
-					the record beside it. Across every repo:
-					<a href={resolve('/projects/evidence')}>what this site reads of the stack</a>.
+					the record beside it.
 				</p>
 				{#each project_page.reads as reads (reads.repo)}
 					{@const named = project_page.reads.length > 1 || reads.repo !== project.name}

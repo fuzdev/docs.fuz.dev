@@ -24,8 +24,7 @@
 		coherence_family_paths,
 		coherence_gaps_page,
 		coherence_inventory_pages,
-		coherence_rungs_page,
-		coherence_runs_page
+		coherence_rungs_page
 	} from './coherence_pages.ts';
 	import HoldLegend from './HoldLegend.svelte';
 	import HoldMark from './HoldMark.svelte';
@@ -75,7 +74,7 @@
 						<th scope="col"><GlossaryLink term="failure">Failure</GlossaryLink></th>
 						{#each rung_ids as rung_id (rung_id)}
 							<th scope="col">
-								<a href={resolve('/coherence/rungs/[rung]', { rung: rung_id })}>
+								<a href="{resolve(coherence_rungs_page.path)}#{rung_id}">
 									{rungs[rung_id].label}
 								</a>
 								<small class="text_70 display:block font-weight:normal">
@@ -150,7 +149,7 @@
 		<p class="width_atmost_md">
 			<small>
 				{in_places_count} of the {reached.length} <GlossaryLink term="hold">holds</GlossaryLink> are
-				in places: <a href={resolve(coherence_gaps_page.path)}>what each leaves out</a>, gathered.
+				in places, and each leaves <a href={resolve(coherence_gaps_page.path)}>a gap</a>.
 			</small>
 		</p>
 	</section>
@@ -173,11 +172,6 @@
 				}
 			]}
 		/>
-		<p class="width_atmost_md">
-			<small>
-				By project: <a href={resolve(coherence_runs_page.path)}>{coherence_runs_page.title}</a>.
-			</small>
-		</p>
 	</section>
 
 	<section>

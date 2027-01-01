@@ -38,11 +38,11 @@ export const claims_checked = '2026-12-20';
 export const reviewed: boolean = false;
 
 /** Who wrote the page and its data. */
-export const written_by = 'Claude Opus 5.5';
+export const written_by = 'Claude Opus 5.5 and Claude Opus 5.6';
 
 /** The page's opening, shown as plain text. */
 export const intro =
-	"What a reader can check of what the stack publishes without taking the publisher's word. Each check says what passing it shows, where it is built, and what it leaves out.";
+	"Ways to check what the stack publishes without taking the publisher's word. Each says what a pass shows, where it is built, and what it leaves out.";
 
 /**
  * Signing and the release log build on content addressing; reproducible builds stand apart.
@@ -56,7 +56,7 @@ export const checks: Array<VerificationCheck> = [
 		name: 'Content addressing',
 		tool: { path: '/tools/hash', label: 'hash a file in the browser' },
 		shows:
-			'The bytes in hand are the bytes that were named. An artifact is identified by the BLAKE3 hash of its content, so changed bytes no longer match the name.',
+			"The bytes in hand are the bytes that were named. The BLAKE3 hash of an artifact's content identifies it, so changed bytes no longer match the name.",
 		built: [
 			{
 				text: 'fuz names a built artifact by the [hash of its binaries](https://github.com/fuzdev/fuz/blob/main/docs/artifacts.md#two-hashes)'
@@ -334,7 +334,7 @@ export const verify_entries = (): Array<EvidenceEntry> =>
 		[...c.built, ...c.limits].map((line) => ({
 			record: `verify: ${c.id}`,
 			content: line.text,
-			label: `What a reader can verify: ${c.name}`,
+			label: `Verifying what the stack publishes: ${c.name}`,
 			path: '/verify',
 			anchor: c.id
 		}))
@@ -347,7 +347,7 @@ export const verify_probes = (): Array<PlacedProbeEntry> =>
 			(line.probes ?? []).map((probe) => ({
 				record: `verify: ${c.id}`,
 				probe,
-				label: `What a reader can verify: ${c.name}`,
+				label: `Verifying what the stack publishes: ${c.name}`,
 				path: '/verify',
 				anchor: c.id
 			}))

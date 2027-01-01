@@ -8,7 +8,7 @@ agents to read.
 
 How far each section has been reviewed differs. The site says once, on the
 landing page, that it is machine-written and inconsistently reviewed, and
-below that it counts the claims by what holds each; `/coherence`, `/values`,
+below that it counts the claims by what backs each; `/coherence`, `/values`,
 `/verify` and `/glossary` each carry their own review flags and the date
 their claims were checked.
 
@@ -36,7 +36,7 @@ Each section is a route and a directory of `src/routes/` by the same name:
   failure, from `coherence/coherence.ts`. Rules: `src/routes/coherence/CLAUDE.md`
 - **`/values`** - the values the Fuz stack is measured against,
   from `values/values.ts`. Rules: § Values
-- **`/verify`** - what a reader can check of what the stack publishes,
+- **`/verify`** - ways to check what the stack publishes,
   without taking the publisher's word, from `verify/verify.ts`. Rules:
   § Verify
 - **`/projects`** - a page per project of the stack, each also served as
@@ -48,8 +48,8 @@ Each section is a route and a directory of `src/routes/` by the same name:
   own, from `glossary/glossary.ts`. Rules: § Glossary
 - **`/tools`** - browser tools, listed in `tools/tools_manifest.ts`;
   `/tools/hash` is BLAKE3 and SHA hashing
-- **`/about`** - what holds the site's claims: the records of the data pages
-  counted by what holds each (a probe, a link only, neither), from
+- **`/about`** - how the site's claims are backed: the records of the data
+  pages counted by what backs each (a probe, a link only, neither), from
   `about/claims_summary.ts`
 
 **A section's `CLAUDE.md` holds its rules.** Read it before changing the

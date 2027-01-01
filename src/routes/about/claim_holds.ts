@@ -1,5 +1,5 @@
 /**
- * The three things that can hold a record of a data page, strongest first,
+ * The three things that can back a record of a data page, strongest first,
  * with what each means. Apart from `claims_summary.ts` so a component that
  * draws the counts loads these few words and not the data files the counts
  * are computed from.
@@ -17,16 +17,16 @@ export const claim_hold_labels: Record<ClaimHold, { label: string; meaning: stri
 	probe: {
 		label: 'A probe',
 		meaning:
-			'A check script or a CI step of a repo must have a string or must not have it, or a file must exist and may have to hold a string, for the record to stand. A test of this repo or its evidence task fails when that is not so.'
+			'A test of this repo or its evidence task fails when a repo no longer matches the probe.'
 	},
 	link: {
 		label: 'A link only',
 		meaning:
-			'A link to a file of a stack repo is resolved by the evidence task, and one to a page of this site by the gate too, each with the Markdown heading it names. A link to another site is not checked. That the document exists is all a link shows.'
+			'The evidence task resolves each link to a file of a stack repo or a page of this site, with the Markdown heading it names, and the gate resolves the ones to this site too. Nothing checks a link to another site. A link shows only that the document exists.'
 	},
 	none: {
 		label: 'Neither',
-		meaning: 'Nothing a machine checks. Only review holds it.'
+		meaning: 'No machine checks it. Only review does.'
 	}
 };
 

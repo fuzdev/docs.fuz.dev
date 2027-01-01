@@ -21,15 +21,14 @@
 </script>
 
 <svelte:head>
-	<title>what a reader can verify - docs.fuz.dev</title>
+	<title>verifying what the stack publishes - docs.fuz.dev</title>
 </svelte:head>
 
 <PageSections sections={verify_sections}>
 	<header>
-		<h1>What a reader can verify</h1>
+		<h1>Verifying what the stack publishes</h1>
 		<p class="width_atmost_md">
-			{intro} A line may carry <GlossaryLink term="probe">probes</GlossaryLink>: what a file or a CI
-			step of a repo must show for the line to still stand.
+			{intro} A line may carry <GlossaryLink term="probe">probes</GlossaryLink>.
 		</p>
 		<p class="width_atmost_md">
 			<small>
@@ -81,8 +80,8 @@
 	</div>
 	<p class="width_atmost_md">
 		<small class="text_70">
-			A cell counts the lines of a check that name the project: the places the check is built, and
-			what the lines say it leaves out.
+			A cell counts the check's lines that name the project: where it is built, and what it leaves
+			out.
 		</small>
 	</p>
 

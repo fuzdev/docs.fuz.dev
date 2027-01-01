@@ -78,9 +78,9 @@ A page lists a doc's title and never what the doc says of the project.
 
 ## The stack-wide pages
 
-`project_views.ts` lists them. The layers page is a view of the facets, the
-evidence page is a view of the data files' links and probes, and the other
-pages are views of the snapshot, each across the whole stack.
+`project_views.ts` lists them. The layers page is a view of the facets, and the
+other pages are views of the snapshot, each across the whole stack. What the
+site cites of a repo is on its project's page alone.
 
 ## What computes what
 

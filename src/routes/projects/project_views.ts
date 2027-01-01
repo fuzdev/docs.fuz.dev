@@ -44,12 +44,6 @@ export const project_views = [
 		path: '/projects/third-party',
 		summary: 'what each repo declares from outside the stack',
 		sections: { packages: 'By package', repos: 'By repo' }
-	},
-	{
-		title: 'Evidence',
-		path: '/projects/evidence',
-		summary: "the files and headings this site's records cite in each repo, and its probes",
-		sections: { counts: 'Counted by repo', repos: 'By repo' }
 	}
 ] as const satisfies ReadonlyArray<ProjectView>;
 

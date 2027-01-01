@@ -20,7 +20,10 @@ actions kept with a person, and gates. Each failure row has its own
 `coherence_pages.ts` lists them, for headings, the sidebar and the links
 between pages. A page does one job, so a new table or family is a new page,
 not a longer one. The index shows a table as its matrix of marks, each row
-leading to its entry on the table's page, and never the entries.
+leading to its entry on the table's page, and never the entries. A page that
+only regroups records other pages show is not added: a record has one entry,
+and a view earns a page by answering a question the entries don't, as the
+gaps do.
 
 ## Holds
 
@@ -91,8 +94,8 @@ carry probes the same way (`ClaimLine` in `probe.ts`).
 - **A probe that passes** says a command is still wired where the row says,
   not that the check is sound.
 - **The full account of a probe is on the gates page** (`passages.probes`).
-  The oracles page says it in a sentence (`passages.probes_short`) and links
-  there, as the legend of `/about` does.
+  The glossary defines the word, and every other page links to one of the
+  two instead of explaining it again.
 - **A probe reads only the text it names.** A `lacks` does not see the same
   thing reached through another script or switched on by an environment
   variable, so prefer the string of the call itself over a name that also

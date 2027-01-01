@@ -36,7 +36,7 @@
 				<th scope="col"><span class="sr_only">Failure</span></th>
 				{#each grid.rungs as rung (rung.id)}
 					<th scope="col" class="rung">
-						<a href={resolve('/coherence/rungs/[rung]', { rung: rung.id })}>{rung.label}</a>
+						<a href="{resolve('/coherence/rungs')}#{rung.id}">{rung.label}</a>
 					</th>
 				{/each}
 			</tr>

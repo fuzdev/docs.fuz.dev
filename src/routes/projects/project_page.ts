@@ -218,7 +218,8 @@ export interface ProjectColumn {
 
 /**
  * The columns of the index's table, in the order of a project page's sections: one for
- * each section a count belongs to, and two for what this site reads of the project's repos.
+ * each section a count belongs to but the coherence opening's, and two for what this
+ * site reads of the project's repos.
  */
 export const project_columns: Array<ProjectColumn> = [
 	{
@@ -232,12 +233,6 @@ export const project_columns: Array<ProjectColumn> = [
 		label: 'Uses',
 		meaning: 'Stack projects its manifests declare a dependency on',
 		section: 'uses'
-	},
-	{
-		id: 'opening',
-		label: 'Opening',
-		meaning: 'Paragraphs of the coherence opening that name it',
-		section: 'opening'
 	},
 	{
 		id: 'holds',
@@ -338,15 +333,15 @@ export const project_page = (project: StackProject): ProjectPage => {
 		return members.length > 0 ? [{ gate, repos: members }] : [];
 	});
 	const titles: Record<string, string> = project_lens_sections(lens);
-	if (used_by.length > 0) titles.used_by = 'What uses it';
-	if (uses.length > 0) titles.uses = 'What it uses';
+	if (used_by.length > 0) titles.used_by = 'Used by';
+	if (uses.length > 0) titles.uses = 'Uses';
 	if (repos.some((repo) => repo.third_party.length > 0)) {
-		titles.third_party = 'What it declares from outside the stack';
+		titles.third_party = 'Third-party code';
 	}
-	if (repos.length > 0) titles.commands = 'Its check script and CI';
-	if (repos.some((repo) => repo.docs.length > 0)) titles.docs = 'Its own docs';
+	if (repos.length > 0) titles.commands = 'Checks and CI';
+	if (repos.some((repo) => repo.docs.length > 0)) titles.docs = 'Docs';
 	if (class_gates.length > 0) titles.gates = 'Gates';
-	if (reads.length > 0) titles.reads = 'What this site reads of it';
+	if (reads.length > 0) titles.reads = 'Cited by this site';
 	const sections: Record<string, string> = {};
 	for (const id of PROJECT_SECTIONS) {
 		if (titles[id] !== undefined) sections[id] = titles[id];

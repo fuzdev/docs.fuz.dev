@@ -1,25 +1,16 @@
 import type { Gen } from '@fuzdev/gro/gen.ts';
 
-import {
-	families,
-	family_failures,
-	family_ids,
-	rung_ids,
-	rungs
-} from '#routes/coherence/coherence.ts';
+import { families, family_failures, family_ids } from '#routes/coherence/coherence.ts';
 import {
 	coherence_family_paths,
 	coherence_gaps_page,
 	coherence_inventory_ids,
 	coherence_inventory_pages,
-	coherence_rungs_page,
-	coherence_runs_page
+	coherence_rungs_page
 } from '#routes/coherence/coherence_pages.ts';
 import { gaps_sections } from '#routes/coherence/gaps_sections.ts';
 import { oracle_sections } from '#routes/coherence/oracle_groups.ts';
-import { runs_sections } from '#routes/coherence/project_runs.ts';
 import { gates_sections } from '#routes/coherence/run_counts.ts';
-import { rung_page_sections } from '#routes/coherence/rung_tally.ts';
 import { glossary_groups } from '#routes/glossary/glossary.ts';
 import { project_pages } from '#routes/projects/project_page.ts';
 import { verify_sections } from '#routes/verify/verify.ts';
@@ -41,22 +32,14 @@ export const gen: Gen = ({ origin_path }) => {
 		gates: gates_sections
 	};
 	const coherence_tables = [
+		{ ...coherence_rungs_page, sections: {} },
 		{ ...coherence_gaps_page, sections: gaps_sections },
 		...coherence_inventory_ids.map((id) => ({
 			title: coherence_inventory_pages[id].title,
 			path: coherence_inventory_pages[id].path,
 			sections: inventory_sections[id] ?? {}
-		})),
-		{ ...coherence_runs_page, sections: runs_sections() }
-	];
-	const coherence_rungs = {
-		...coherence_rungs_page,
-		rungs: rung_ids.map((id) => ({
-			id,
-			label: rungs[id].label,
-			sections: rung_page_sections(id)
 		}))
-	};
+	];
 	const projects = project_pages.map((page) => ({
 		name: page.project.name,
 		sections: page.sections
@@ -66,10 +49,7 @@ export const gen: Gen = ({ origin_path }) => {
 /** The coherence section's family pages, each with its failures' anchors. */
 export const nav_coherence_families = ${JSON.stringify(coherence_families)} as const;
 
-/** The page of the ladder, with the rungs that each have a page under it, and a rung's page's sections. */
-export const nav_coherence_rungs = ${JSON.stringify(coherence_rungs)} as const;
-
-/** The coherence section's other pages: the gaps, each table, and what runs when, with a page's own sections. */
+/** The coherence section's other pages: the ladder, the gaps and each table, with a page's own sections. */
 export const nav_coherence_tables = ${JSON.stringify(coherence_tables)} as const;
 
 /** The glossary page's sections, by anchor. */

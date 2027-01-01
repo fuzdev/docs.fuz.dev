@@ -119,8 +119,8 @@ export const project_brief_markdown = (
 		`[${project.name}](https://github.com/${STACK_OWNER}/${project.repos[0]}) as ${site_link('this site', '')} sees it: ` +
 			`what the stack repos' own files declare, read on ${stack_snapshot.checked}, and every record of its ` +
 			`${site_link('coherence', '/coherence')}, ${site_link('values', '/values')} and ${site_link('verify', '/verify')} ` +
-			`pages that names the project or links it. It is computed and adds no claim of its own. ` +
-			`For what the project is, see the [Fuz stack page](https://www.fuz.dev/stack). ` +
+			`pages that names the project or links it. ` +
+			`The [Fuz stack page](https://www.fuz.dev/stack) describes the project. ` +
 			`The same as a page: ${base}/projects/${project.name}`
 	);
 	const counts = project_counts_text(page.counts);

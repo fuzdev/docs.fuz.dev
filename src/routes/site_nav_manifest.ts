@@ -42,71 +42,12 @@ export const nav_coherence_families = [
 	}
 ] as const;
 
-/** The page of the ladder, with the rungs that each have a page under it, and a rung's page's sections. */
-export const nav_coherence_rungs = {
-	path: '/coherence/rungs',
-	title: 'The ladder',
-	rungs: [
-		{
-			id: 'person',
-			label: 'Person',
-			sections: {
-				design: 'The design drifts',
-				checks: 'The checks weaken',
-				claims: 'The claims go unverified',
-				sessions: 'The sessions overstep',
-				blank: 'Nothing aimed at this rung'
-			}
-		},
-		{
-			id: 'session',
-			label: 'Session',
-			sections: {
-				checks: 'The checks weaken',
-				claims: 'The claims go unverified',
-				blank: 'Nothing aimed at this rung'
-			}
-		},
-		{
-			id: 'written',
-			label: 'Written',
-			sections: {
-				design: 'The design drifts',
-				checks: 'The checks weaken',
-				claims: 'The claims go unverified',
-				sessions: 'The sessions overstep',
-				blank: 'Nothing aimed at this rung'
-			}
-		},
-		{
-			id: 'tool',
-			label: 'Tool',
-			sections: {
-				design: 'The design drifts',
-				checks: 'The checks weaken',
-				claims: 'The claims go unverified',
-				sessions: 'The sessions overstep'
-			}
-		},
-		{
-			id: 'shape',
-			label: 'Shape',
-			sections: {
-				design: 'The design drifts',
-				checks: 'The checks weaken',
-				claims: 'The claims go unverified',
-				sessions: 'The sessions overstep',
-				blank: 'Nothing aimed at this rung'
-			}
-		}
-	]
-} as const;
-
-/** The coherence section's other pages: the gaps, each table, and what runs when, with a page's own sections. */
+/** The coherence section's other pages: the ladder, the gaps and each table, with a page's own sections. */
 export const nav_coherence_tables = [
+	{ path: '/coherence/rungs', title: 'The ladder', sections: {} },
 	{
 		path: '/coherence/gaps',
-		title: 'What the holds leave out',
+		title: 'Gaps',
 		sections: {
 			design: 'The design drifts',
 			checks: 'The checks weaken',
@@ -146,35 +87,6 @@ export const nav_coherence_tables = [
 			on_demand: 'On demand',
 			gaps: 'CI gaps'
 		}
-	},
-	{
-		path: '/coherence/runs',
-		title: 'What runs when',
-		sections: {
-			cord: 'cord',
-			zzz: 'zzz',
-			zervo: 'zervo',
-			fuz_forge: 'fuz_forge',
-			fuz: 'fuz',
-			fuz_app: 'fuz_app',
-			fuz_template: 'fuz_template',
-			fuz_css: 'fuz_css',
-			fuz_ui: 'fuz_ui',
-			fuz_code: 'fuz_code',
-			mdz: 'mdz',
-			fuz_blog: 'fuz_blog',
-			gro: 'gro',
-			tsv: 'tsv',
-			'svelte-docinfo': 'svelte-docinfo',
-			fuz_repos: 'fuz_repos',
-			zap: 'zap',
-			pglet: 'pglet',
-			'fuz-stack': 'fuz-stack',
-			corpora: 'corpora',
-			fuz_util: 'fuz_util',
-			fuz_schema: 'fuz_schema',
-			blake3: 'blake3'
-		}
 	}
 ] as const;
 
@@ -200,340 +112,338 @@ export const nav_projects: ReadonlyArray<{ name: string; sections: Record<string
 	{
 		name: 'cord',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'zzz',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
-			opening: 'In the opening of the coherence section',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'zervo',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			gates: 'Gates',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz_forge',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
-			opening: 'In the opening of the coherence section',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			moved: 'Rules that moved down',
 			values: 'Values',
-			verify: 'What a reader can verify',
-			reads: 'What this site reads of it'
+			verify: 'Verifying what the stack publishes',
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			moved: 'Rules that moved down',
 			values: 'Values',
-			verify: 'What a reader can verify',
-			reads: 'What this site reads of it'
+			verify: 'Verifying what the stack publishes',
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz_app',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			opening: 'In the opening of the coherence section',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			moved: 'Rules that moved down',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz_template',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			gates: 'Gates'
 		}
 	},
 	{
 		name: 'fuz_css',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			gates: 'Gates',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz_ui',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			gates: 'Gates',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz_code',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			gates: 'Gates',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'mdz',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz_blog',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			gates: 'Gates'
 		}
 	},
 	{
 		name: 'gro',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			moved: 'Rules that moved down',
 			values: 'Values',
-			verify: 'What a reader can verify',
-			reads: 'What this site reads of it'
+			verify: 'Verifying what the stack publishes',
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'tsv',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			moved: 'Rules that moved down',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'tsv-format',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
 			gates: 'Gates',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'svelte-docinfo',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			gates: 'Gates'
 		}
 	},
 	{
 		name: 'fuz_repos',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'zap',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			opening: 'In the opening of the coherence section',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			values: 'Values',
-			verify: 'What a reader can verify',
-			reads: 'What this site reads of it'
+			verify: 'Verifying what the stack publishes',
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'pglet',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz-stack',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
 			opening: 'In the opening of the coherence section',
 			holds: 'Holds that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			moved: 'Rules that moved down',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'corpora',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			uses: 'What it uses',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			uses: 'Uses',
 			gates: 'Gates',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'fuz_util',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			gates: 'Gates'
 		}
 	},
 	{
 		name: 'fuz_schema',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	},
 	{
 		name: 'blake3',
 		sections: {
-			commands: 'Its check script and CI',
-			docs: 'Its own docs',
-			used_by: 'What uses it',
-			uses: 'What it uses',
-			third_party: 'What it declares from outside the stack',
+			commands: 'Checks and CI',
+			docs: 'Docs',
+			used_by: 'Used by',
+			uses: 'Uses',
+			third_party: 'Third-party code',
 			holds: 'Holds that name it',
 			oracles: 'Comparisons that name it',
 			gates: 'Gates',
 			actions: 'Actions kept with a person',
 			values: 'Values',
-			reads: 'What this site reads of it'
+			reads: 'Cited by this site'
 		}
 	}
 ];

@@ -9,8 +9,7 @@ import {
 	project_reads,
 	reads_place_count,
 	repo_reads,
-	site_reads,
-	stack_reads
+	site_reads
 } from '#routes/projects/site_reads.ts';
 import { STACK_OWNER, stack_projects, stack_repos } from '#routes/stack_projects.ts';
 import { values_entries, values_probes } from '#routes/values/values.ts';
@@ -164,7 +163,7 @@ describe('site_reads', () => {
 
 	test('every repo read is a repo of a stack project, and each is listed under its project once', () => {
 		for (const repo of reads.keys()) assert.ok(stack_repos.has(repo), repo);
-		const listed = stack_reads(reads).map((r) => r.repo);
+		const listed = stack_projects.flatMap((p) => project_reads(p, reads)).map((r) => r.repo);
 		assert.deepEqual(listed.toSorted(), [...reads.keys()].toSorted());
 		for (const project of stack_projects) {
 			for (const r of project_reads(project, reads)) assert.include(project.repos, r.repo);

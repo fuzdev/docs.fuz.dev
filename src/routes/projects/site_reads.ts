@@ -15,7 +15,7 @@ import type { DataPagePath } from '#routes/data_pages.ts';
 import { evidence_target_parse, mdz_references, type EvidenceEntry } from '#routes/evidence.ts';
 import { glossary_entries } from '#routes/glossary/glossary.ts';
 import type { PlacedProbeEntry, Probe } from '#routes/probe.ts';
-import { STACK_OWNER, stack_projects, type StackProject } from '#routes/stack_projects.ts';
+import { STACK_OWNER, type StackProject } from '#routes/stack_projects.ts';
 import { values_entries, values_probes } from '#routes/values/values.ts';
 import { verify_entries, verify_probes } from '#routes/verify/verify.ts';
 
@@ -122,12 +122,6 @@ export const project_reads = (
 	project: StackProject,
 	reads: Map<string, RepoReads> = site_reads()
 ): Array<RepoReads> => project.repos.flatMap((repo) => reads.get(repo) ?? []);
-
-/** Every repo the site reads something of, in the stack page's order of projects. */
-export const stack_reads = (reads: Map<string, RepoReads> = site_reads()): Array<RepoReads> => {
-	const projects: ReadonlyArray<StackProject> = stack_projects;
-	return projects.flatMap((project) => project_reads(project, reads));
-};
 
 /** What this site reads of one file of a repo, or of all its CI steps together. */
 export interface FileReads {

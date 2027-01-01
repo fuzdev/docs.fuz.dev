@@ -12,14 +12,12 @@ import {
 	moved_rule_id,
 	moved_rules,
 	oracle_comparison_id,
-	oracle_comparison_owner,
 	oracle_comparisons,
 	rung_ids,
 	run_when_ids
 } from '#routes/coherence/coherence.ts';
 import { grid_summary } from '#routes/coherence/grid_summary.ts';
 import { oracle_sections } from '#routes/coherence/oracle_groups.ts';
-import { project_gates, project_runs, runs_sections } from '#routes/coherence/project_runs.ts';
 import {
 	comparison_run_counts,
 	gate_groups,
@@ -27,17 +25,11 @@ import {
 	gates_sections
 } from '#routes/coherence/run_counts.ts';
 import {
-	RUNG_BLANK_ID,
-	rung_blank_failures,
 	rung_cell_ids,
-	rung_families,
-	rung_page_sections,
 	rung_tally,
 	rung_tally_text,
 	type RungTally
 } from '#routes/coherence/rung_tally.ts';
-import { record_mentions_project } from '#routes/projects/project_mention.ts';
-import { stack_projects, type StackProject } from '#routes/stack_projects.ts';
 
 const sum = (counts: Record<string, number>): number =>
 	Object.values(counts).reduce((total, count) => total + count, 0);
@@ -85,27 +77,6 @@ describe('rung_tally', () => {
 		assert.strictEqual(counted + blank, failures.length * rung_ids.length);
 	});
 
-	test("a rung's page has a section for each family it holds a failure of, and one for its blanks", () => {
-		for (const rung of rung_ids) {
-			const held = rung_families(rung);
-			const blank = rung_blank_failures(rung);
-			// every failure is under its family or among the blanks, and never both
-			assert.strictEqual(
-				held.reduce((total, group) => total + group.held.length, 0) + blank.length,
-				failures.length,
-				rung
-			);
-			for (const failure of blank) assert.strictEqual(failure.holds[rung], undefined, failure.id);
-			assert.deepEqual(
-				Object.keys(rung_page_sections(rung)),
-				[...held.map((group) => group.family), ...(blank.length > 0 ? [RUNG_BLANK_ID] : [])],
-				rung
-			);
-			assert.strictEqual(blank.length, rung_tally(rung).blank, rung);
-		}
-		assert.ok(!(family_ids as Array<string>).includes(RUNG_BLANK_ID));
-	});
-
 	test('the text names each kind of cell a rung has, and no kind it has none of', () => {
 		const tally: RungTally = { throughout: 2, in_places: 0, unreachable: 1, blank: 3 };
 		assert.strictEqual(rung_tally_text(tally), '2 throughout, 1 out of reach, 3 nothing aimed');
@@ -140,64 +111,6 @@ describe('run counts', () => {
 			sum(comparison_run_counts()),
 			oracle_comparisons.reduce((total, comparison) => total + comparison.runs.length, 0)
 		);
-	});
-});
-
-describe('project_runs', () => {
-	const runs = project_runs();
-	const projects: ReadonlyArray<StackProject> = stack_projects;
-
-	test("the projects are in the stack page's order, each with something that runs", () => {
-		const order = runs.map((r) => projects.indexOf(r.project));
-		assert.deepEqual(
-			order,
-			order.toSorted((a, b) => a - b)
-		);
-		for (const r of runs) {
-			assert.ok(r.gates.length + r.comparisons.length > 0, r.project.name);
-			assert.strictEqual(
-				sum(r.counts),
-				r.gates.length + r.comparisons.reduce((total, c) => total + c.runs.length, 0),
-				r.project.name
-			);
-		}
-		assert.deepEqual(
-			Object.keys(runs_sections()),
-			runs.map((r) => r.project.name)
-		);
-	});
-
-	test('every comparison is under the one project whose output it checks', () => {
-		for (const comparison of oracle_comparisons) {
-			const under = runs.filter((r) => r.comparisons.includes(comparison));
-			assert.deepEqual(
-				under.map((r) => r.project),
-				[oracle_comparison_owner(comparison)],
-				comparison.project
-			);
-		}
-	});
-
-	// a gate's page of a project lists a gate that names it, so the axis of time must too
-	test('a gate that names a project is among the gates that hold it', () => {
-		for (const project of projects) {
-			const held_by = project_gates(project);
-			for (const gate of gates) {
-				if (record_mentions_project(gate, project)) {
-					assert.include(held_by, gate, `${project.name}: ${gate.gate}`);
-				}
-			}
-		}
-	});
-
-	test('every gate holds some project', () => {
-		for (const gate of gates) {
-			// the site's own evidence check names no project in its words, and is this site's
-			assert.ok(
-				projects.some((project) => project_gates(project).includes(gate)),
-				gate.gate
-			);
-		}
 	});
 });
 

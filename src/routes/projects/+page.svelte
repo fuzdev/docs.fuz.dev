@@ -40,9 +40,9 @@
 			it depends on, what depends on it, its check script and CI), and every record on the
 			<a href={resolve('/coherence')}>coherence</a>, <a href={resolve('/values')}>values</a> and
 			<a href={resolve('/verify')}>verify</a> pages that names it or links it. Each page is computed
-			and adds nothing of its own. For what each project is, see the
-			<a href="https://www.fuz.dev/stack">Fuz stack page</a>, whose layers, statuses and languages
-			these are, read on <time datetime={stack_facets.checked}>{stack_facets.checked}</time>.
+			and makes no claim of its own. The <a href="https://www.fuz.dev/stack">Fuz stack page</a>
+			describes each project. Its layers, statuses and languages are shown here as of
+			<time datetime={stack_facets.checked}>{stack_facets.checked}</time>.
 		</p>
 		<p class="width_atmost_md">Across the whole stack:</p>
 		<ul>
@@ -123,11 +123,8 @@
 	</div>
 	<p class="width_atmost_md">
 		<small class="text_70">
-			A cell counts what the project's page lists under that heading, and leads there. Under "Used
-			by" and "Uses" a count is of projects, and one after a plus sign is of those declared only for
-			development or a build. A gate counts when its row names the project, links one of its repos
-			or carries a probe of one, or speaks of a class of repos that the snapshot puts one of them
-			in. A cell is shaded by its count against the largest in its column.
+			A number after a plus sign counts projects declared only for development or a build. The
+			darker a cell, the closer its count is to the largest in its column.
 		</small>
 	</p>
 	<details class="width_atmost_md mb_lg">

@@ -400,7 +400,8 @@ describe('project dependencies', () => {
 			}
 			assert.strictEqual(
 				from_counts,
-				page.counts.reduce((sum, c) => sum + c.count, 0),
+				// the table leaves out the paragraphs of the coherence opening
+				page.counts.reduce((sum, c) => sum + (c.section === 'opening' ? 0 : c.count), 0),
 				name
 			);
 			assert.strictEqual(

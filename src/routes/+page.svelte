@@ -7,7 +7,6 @@
 
 	import { claim_hold_labels, claim_holds } from './about/claim_holds.ts';
 	import ClaimBar from './about/ClaimBar.svelte';
-	import ClaimLegend from './about/ClaimLegend.svelte';
 	import GridMini from './coherence/GridMini.svelte';
 	import { site_sections } from './site_sections.ts';
 
@@ -54,21 +53,15 @@
 		<a href={resolve('/projects')}>projects page</a>.
 	</p>
 
-	<section aria-label="what holds this site's claims">
+	<section aria-label="how this site's claims are backed">
 		<p class="mb_xs">
-			The <a href={resolve('/coherence')}>coherence</a>, <a href={resolve('/values')}>values</a>,
-			<a href={resolve('/verify')}>verify</a> and <a href={resolve('/glossary')}>glossary</a> pages
-			carry <strong>{data.claims.total}</strong> records, each a claim about the stack:
+			Of this site's <strong>{data.claims.total}</strong> claims about the stack,
 			{#each claim_holds as hold, index (hold)}
-				{#if index > 0},{' '}{/if}<strong>{data.claims.counts[hold]}</strong> held by
+				{#if index > 0},{' '}{/if}<strong>{data.claims.counts[hold]}</strong> are backed by
 				{claim_hold_labels[hold].label.toLowerCase()}
-			{/each}. The maintainer has reviewed <strong>{data.claims.reviewed.done}</strong> of
-			{data.claims.reviewed.of} {data.claims.reviewed.unit}s of the coherence grid, and
-			<strong>{data.claims.pages_reviewed.done}</strong> of the other
-			{data.claims.pages_reviewed.of} pages. <a href={resolve('/about')}>What holds each</a>.
+			{/each}: <a href={resolve('/about')}>how they are backed</a>.
 		</p>
 		<ClaimBar counts={data.claims.counts} />
-		<ClaimLegend />
 	</section>
 </div>
 

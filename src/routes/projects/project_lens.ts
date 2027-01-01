@@ -164,7 +164,7 @@ const LENS_SECTION_TITLES: Record<LensSectionId, string> = {
 	actions: 'Actions kept with a person',
 	moved: 'Rules that moved down',
 	values: 'Values',
-	verify: 'What a reader can verify'
+	verify: 'Verifying what the stack publishes'
 };
 
 /** How many records a lens holds, which is zero for a project the data never names. */

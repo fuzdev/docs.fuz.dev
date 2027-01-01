@@ -12,7 +12,7 @@ export const about_data_pages = ['coherence', 'values', 'verify', 'glossary'] as
 
 /** Each section's title by its anchor, in page order. */
 export const about_sections: Record<string, string> = {
-	claims: "What holds this site's claims",
+	claims: "How this site's claims are backed",
 	...Object.fromEntries(about_data_pages.map((name) => [name, name])),
-	unheld: 'Records nothing holds'
+	unheld: 'Unbacked records'
 };

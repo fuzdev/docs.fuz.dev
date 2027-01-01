@@ -14,7 +14,7 @@
 
 	const label = $derived(
 		claim_holds
-			.map((hold) => `${counts[hold]} held by ${claim_hold_labels[hold].label.toLowerCase()}`)
+			.map((hold) => `${counts[hold]} backed by ${claim_hold_labels[hold].label.toLowerCase()}`)
 			.join(', ')
 	);
 </script>

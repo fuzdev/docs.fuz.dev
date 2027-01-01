@@ -1,9 +1,7 @@
 /**
  * The gates and the oracle comparisons counted by when each runs, for the
- * index of the gates page, of the oracles page, and of the page that sets
- * both on one axis. Computed, so a count is corrected on the row it counts.
- * It reads the coherence data alone: what needs the snapshot of the repos is
- * in `project_runs.ts`.
+ * coherence index and the tops of the gates and oracles pages. Computed, so a
+ * count is corrected on the row it counts.
  *
  * @module
  */

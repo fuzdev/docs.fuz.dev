@@ -38,29 +38,29 @@
 		<p class="width_atmost_md">
 			{pkg_json.name} is {pkg_json.description}. Its
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={site.repo_url}>source</a> holds the pages, their data and the skills. What the stack
-			is belongs to the <a href="https://www.fuz.dev/stack">Fuz stack page</a> at
+			<a href={site.repo_url}>source</a> holds the pages, their data and the skills. The
+			<a href="https://www.fuz.dev/stack">Fuz stack page</a> at
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={FUZ_DEV_URL}>fuz.dev</a>, and each project's own site is linked from the
-			<a href={resolve('/projects')}>projects</a> page.
+			<a href={FUZ_DEV_URL}>fuz.dev</a> describes the stack, and the
+			<a href={resolve('/projects')}>projects</a> page links each project's own site.
 		</p>
 	</header>
 
 	<section>
-		<h2 id="claims">What holds this site's claims</h2>
+		<h2 id="claims">{about_sections.claims}</h2>
 		<p class="width_atmost_md">
 			Each record of the <a href={resolve('/coherence')}>coherence</a>,
 			<a href={resolve('/values')}>values</a>, <a href={resolve('/verify')}>verify</a> and
 			<a href={resolve('/glossary')}>glossary</a> pages is a claim about the stack, written by a
-			model. This page counts the records of each by the strongest thing that holds one, beside the
-			day each page's claims were last checked against the repos and how far the maintainer's review
-			has gone. It is computed from the pages' data and makes no claim of its own.
+			model. This page counts each page's records by the strongest thing that backs them, with the
+			day its claims were last checked against the repos and how far the maintainer's review has
+			gone. It is computed from the pages' data and makes no claim of its own.
 		</p>
 		<div class="totals width_atmost_md">
 			<p class="mb_xs">
 				<strong>{data.totals.total}</strong> records:
 				{#each claim_holds as hold, index (hold)}
-					{#if index > 0},{' '}{/if}<strong>{data.totals.counts[hold]}</strong> held by
+					{#if index > 0},{' '}{/if}<strong>{data.totals.counts[hold]}</strong> backed by
 					{claim_hold_labels[hold].label.toLowerCase()}
 				{/each}. The maintainer has reviewed <strong>{data.totals.reviewed.done}</strong> of
 				{data.totals.reviewed.of} {data.totals.reviewed.unit}s of the coherence grid, and
@@ -72,8 +72,8 @@
 		<ClaimLegend meanings />
 		<p class="width_atmost_md">
 			<small>
-				What a <a href="{resolve('/glossary')}#probe">probe</a> is, and what one cannot see, is on
-				the <a href="{resolve('/coherence/gates')}#probes">gates page</a>.
+				The <a href="{resolve('/coherence/gates')}#probes">gates page</a> says what a probe checks
+				and what it cannot see.
 			</small>
 		</p>
 	</section>
@@ -148,10 +148,10 @@
 	{/each}
 
 	<section>
-		<h2 id="unheld">Records nothing holds</h2>
+		<h2 id="unheld">{about_sections.unheld}</h2>
 		<p class="width_atmost_md">
-			The records counted under {claim_hold_labels.none.label.toLowerCase()}, each by name: a
-			sentence with no link and no probe, which stands until someone reads it against the repos.
+			These records have no link and no probe, so each stands until someone reads it against the
+			repos.
 		</p>
 		{#each unheld_sections as { section, unheld } (section.name)}
 			<h3>{section.name}</h3>

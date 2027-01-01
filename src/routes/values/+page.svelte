@@ -74,9 +74,10 @@
 			{/each}
 		</ul>
 		<p class="width_atmost_md">
-			Of Fuz's projects this page names only those on the
-			<a href="https://www.fuz.dev/stack">Fuz stack page</a>. How agent-written work goes wrong, and
-			what holds each failure, is on the <a href={resolve('/coherence')}>coherence</a> page.
+			This page names only the projects on the
+			<a href="https://www.fuz.dev/stack">Fuz stack page</a>. The
+			<a href={resolve('/coherence')}>coherence</a> page covers how agent-written work goes wrong,
+			and what holds each failure.
 		</p>
 		<p class="width_atmost_md">
 			<small>
@@ -93,8 +94,7 @@
 		{@render section_heading('values')}
 		<p class="width_atmost_md">
 			{passages.values} A falls-short line may carry
-			<GlossaryLink term="probe">probes</GlossaryLink>: what a file or a CI step of a repo must show
-			for the line to still stand. {passages.kinds}
+			<GlossaryLink term="probe">probes</GlossaryLink>. {passages.kinds}
 		</p>
 		<ul class="unstyled column gap_xs mb_lg">
 			{#each value_kind_ids as kind_id (kind_id)}

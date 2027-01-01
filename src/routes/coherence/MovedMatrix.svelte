@@ -10,7 +10,7 @@
 	import { resolve } from '$app/paths';
 
 	import { moved_rule_id, moved_rules, rung_ids, rungs } from './coherence.ts';
-	import { coherence_inventory_pages } from './coherence_pages.ts';
+	import { coherence_inventory_pages, coherence_rungs_page } from './coherence_pages.ts';
 
 	const page = resolve(coherence_inventory_pages.moved.path);
 </script>
@@ -23,7 +23,7 @@
 				<th scope="col">The rule was</th>
 				{#each rung_ids as rung_id (rung_id)}
 					<th scope="col" title={rungs[rung_id].how}>
-						<a href={resolve('/coherence/rungs/[rung]', { rung: rung_id })}>
+						<a href="{resolve(coherence_rungs_page.path)}#{rung_id}">
 							{rungs[rung_id].label}
 						</a>
 					</th>

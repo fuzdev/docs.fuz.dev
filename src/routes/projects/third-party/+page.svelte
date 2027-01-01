@@ -44,12 +44,11 @@
 
 <PageSections sections={view.sections}>
 	<header>
-		<h1>What the stack declares from outside itself</h1>
+		<h1>Third-party code</h1>
 		<p class="width_atmost_md">
 			Every package and crate that a stack repo's manifests declare outside their dev tables and
 			that is no stack project's, read on
-			<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. This page is computed
-			and makes no claim of its own.
+			<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>.
 		</p>
 		<p class="width_atmost_md">{snapshot_notes.third_party}</p>
 		<p class="width_atmost_md"><small>{snapshot_notes.tables} {snapshot_notes.main}</small></p>

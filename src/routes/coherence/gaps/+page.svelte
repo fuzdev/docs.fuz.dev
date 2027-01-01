@@ -113,10 +113,10 @@
 			{/each}
 		</ul>
 		<p class="width_atmost_md">
-			What holds each, and which part:
 			<a href={resolve(coherence_inventory_pages.actions.path)}>
 				{coherence_inventory_pages.actions.title}
-			</a>.
+			</a>
+			says what holds each, and which part.
 		</p>
 	</section>
 

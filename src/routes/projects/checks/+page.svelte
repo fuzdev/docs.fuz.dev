@@ -49,9 +49,9 @@
 		<p class="width_atmost_md">
 			Every repo of the stack with its check command, what its own docs say of that command, and
 			what its CI runs. Each command and comment is the repo's own text, read on
-			<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. This page is computed
-			and makes no claim of its own. It does not say which command is a repo's gate: where this site
-			says that, it is on the <a href={resolve('/coherence/gates')}>gates</a> page.
+			<time datetime={stack_snapshot.checked}>{stack_snapshot.checked}</time>. It does not say which
+			command is a repo's gate: where this site says that, it is on the
+			<a href={resolve('/coherence/gates')}>gates</a> page.
 		</p>
 		<p class="width_atmost_md"><small>{snapshot_notes.main}</small></p>
 	</header>
@@ -191,7 +191,7 @@
 	<section>
 		<h2 id="actions">{view.sections.actions}</h2>
 		<p class="width_atmost_md">
-			Each action a step of these workflows uses, and what its steps pin it to.
+			Each action these workflows use, and how their steps pin it.
 			{#each pin_counts as { pin, steps }, index (pin)}
 				{index === 0 ? 'Across the stack,' : index === pin_counts.length - 1 ? ' and' : ','}
 				{steps}
@@ -201,8 +201,7 @@
 					.
 				{/if}
 			{/each}
-			The version an action is pinned at is not recorded, so this table does not change when one is
-			upgraded.
+			This table omits the pinned version, so it does not change when an action is upgraded.
 		</p>
 		<div class="overflow-x:auto">
 			<table>

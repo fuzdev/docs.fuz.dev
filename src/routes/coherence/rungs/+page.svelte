@@ -41,11 +41,9 @@
 		<tbody>
 			{#each rung_ids as rung_id (rung_id)}
 				{@const tally = rung_tally(rung_id)}
-				<tr>
+				<tr id={rung_id}>
 					<th scope="row" class="text-align:left">
-						<a href={resolve('/coherence/rungs/[rung]', { rung: rung_id })}>
-							{rungs[rung_id].label}
-						</a>
+						{rungs[rung_id].label}
 					</th>
 					<td>{rungs[rung_id].how}</td>
 					<td class="bar-column"><RungBar {tally} /></td>

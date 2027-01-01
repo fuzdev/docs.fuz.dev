@@ -42,10 +42,8 @@
 		{/each}
 	</ul>
 	<p class="width_atmost_md">
-		{passages.probes_short}
-		<a href="{resolve(coherence_inventory_pages.gates.path)}#probes">
-			What a probe checks, and what it cannot see
-		</a>.
+		An entry may carry <a href="{resolve(coherence_inventory_pages.gates.path)}#probes">probes</a>,
+		which the gates page explains.
 	</p>
 
 	{#each oracle_groups as group (group.project.name)}
